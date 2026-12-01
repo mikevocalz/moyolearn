@@ -1,6 +1,6 @@
 'use client';
 import { Schedule } from './Schedule.tsx';
-import { DEMO_DAY } from './fixtures.ts';
+import { DEMO_DAY, buildDemoDay } from './fixtures.ts';
 import { useNow } from './use-now.ts';
 import type { Slot } from './slots.ts';
 import { useScheduleStore } from './store.ts';
@@ -19,6 +19,10 @@ export interface ScheduleScreenProps {
 export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {}) {
   const selectEvent = useScheduleStore((state) => state.selectEvent);
   const now = useNow();
+  const selectedDate = useScheduleStore((state) => state.selectedDate);
+  const selectDate = useScheduleStore((state) => state.selectDate);
+  const clearMoves = useScheduleStore((state) => state.clearMoves);
+  const day = selectedDate ? buildDemoDay(new Date(selectedDate)) : DEMO_DAY;
 
   const handleBook = (slot: Slot) => {
     // Until booking creation lands, confirming a slot selects it, which is what
@@ -28,7 +32,8 @@ export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {})
 
   return (
     <Schedule
-      day={DEMO_DAY}
+      day={day}
+      onDateChange={(date) => { clearMoves(); selectDate(date.toISOString()); }}
       now={now}
       /*
         DEMO_DAY names itself on the surface. The screen's own doc line has

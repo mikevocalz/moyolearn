@@ -28,6 +28,7 @@ import { View, Text, Pressable } from '@acme/ui/tw';
 import { Badge, Button, Card, Container, Dial, EmptyState, Heading, LoadingSkeleton, SegmentedControl, useSizeClass } from '@acme/ui';
 import { Calendar } from '@acme/ui/icons';
 import { BookingSurface } from './BookingSurface.tsx';
+import { MiniCalendar } from './MiniCalendar';
 import { ScheduleGrid } from './ScheduleGrid.tsx';
 import type { ScheduleDay } from './model.ts';
 import { formatTimeRange } from './format.ts';
@@ -53,6 +54,8 @@ export interface ScheduleProps {
    * the reason stated, rather than firing at nothing.
    */
   onNewBooking?: () => void;
+  /** Request another day from the host; the host must load its availability. */
+  onDateChange?: (date: Date) => void;
 }
 
 const VIEWS: { value: ScheduleView; label: string }[] = [
@@ -68,13 +71,15 @@ const VIEWS: { value: ScheduleView; label: string }[] = [
  * what lets the detail pane host it without either side importing the other.
  */
 export function Schedule({
-  fill, day, now, loading = false, exampleData = false, onBook, onNewBooking }: ScheduleProps) {
+  fill, day, now, loading = false, exampleData = false, onBook, onNewBooking, onDateChange }: ScheduleProps) {
   const sizeClass = useSizeClass();
   const view = useScheduleStore((state) => state.view);
   const setView = useScheduleStore((state) => state.setView);
   const selectedEventId = useScheduleStore((state) => state.selectedEventId);
   const selectEvent = useScheduleStore((state) => state.selectEvent);
 
+  const visibleMonth = useScheduleStore((state) => state.visibleMonth);
+  const showMonth = useScheduleStore((state) => state.showMonth);
   const [firstResource] = day.resources;
   /*
     Look the event UP; do not try to read a time out of its id.
@@ -165,6 +170,14 @@ export function Schedule({
             Booking isn&apos;t open on this surface yet — sessions are created from the mobile
             schedule while the write path is being wired.
           </Text>
+        ) : null}
+
+        {onDateChange ? (
+          <View className="w-full max-w-[360px]">
+            <MiniCalendar month={visibleMonth ? new Date(visibleMonth) : day.dayStart} selected={day.dayStart} today={now}
+              onMonthChange={(date) => showMonth(date.toISOString())}
+              onSelect={(date) => { selectEvent(null); onDateChange(date); }} />
+          </View>
         ) : null}
 
         {loading ? (
