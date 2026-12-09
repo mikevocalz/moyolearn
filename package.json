@@ -109,7 +109,7 @@
       "react-native-enriched-html@1.1.1": "patches/react-native-enriched-html@1.1.1.patch",
       "react-native-audio-api@0.13.4": "patches/react-native-audio-api@0.13.4.patch",
       "react-native-safe-area-context@5.11.1": "patches/react-native-safe-area-context@5.11.1.patch",
-      "react-native@0.89.0-rc.4": "patches/react-native@0.88.1.patch",
+      "react-native@0.89.0-rc.4": "patches/react-native-sdk59.patch",
       "expo@59.0.0-canary-20261202212253-0a54c1b2aa55839ae9b668e6412fa888ee8e7ac9": "patches/expo-sdk59.patch",
       "expo-modules-core@59.0.0-canary-20261202212253-0a54c1b2aa55839ae9b668e6412fa888ee8e7ac9": "patches/expo-modules-core-sdk59.patch",
       "expo-modules-autolinking@59.0.0-canary-20261202212253-0a54c1b2aa55839ae9b668e6412fa888ee8e7ac9": "patches/expo-modules-autolinking-sdk59.patch",

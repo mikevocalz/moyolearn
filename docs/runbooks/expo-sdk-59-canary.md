@@ -21,10 +21,17 @@ autolinking, SwiftPM, keep-awake, and Router toolbar guards against the publishe
 sources. Screen capture and sharing now import their frameworks upstream. Task
 Manager ships its own SwiftPM descriptor, and Image Picker removed the old
 status-bar controller. Verify those changed native paths in Xcode before claiming
-parity. The React Native SwiftPM patch applies to the RC. Spark desktop is not
+parity. The React Native SwiftPM patch was rebased onto the RC and validated by a
+frozen install. Spark desktop is not
 part of this qualification.
 
 ## What this does and does not qualify
+
+- The frozen mobile dependency install passed with Graphite/Dawn assets staged,
+  and all 78 tests in the mobile workspace suite passed. Expo validation flagged
+  three deliberately retained repository pins: Sentry 8.36.0, keyboard controller
+  1.22.9, and SVG 15.16.0. Review the device impact before replacing their native
+  patches with versions recommended by the canary.
 
 - 23 source tests passed for conference admission policy, geometry, and board
   motion dispatch. 52 additional source tests passed for routes, storage
