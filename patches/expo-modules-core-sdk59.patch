@@ -1,0 +1,352 @@
+diff --git a/ios/AppDelegates/ExpoAppDelegateSubscriberManager.swift b/ios/AppDelegates/ExpoAppDelegateSubscriberManager.swift
+index 32f0510..c6a323c 100644
+--- a/ios/AppDelegates/ExpoAppDelegateSubscriberManager.swift
++++ b/ios/AppDelegates/ExpoAppDelegateSubscriberManager.swift
+@@ -4,7 +4,7 @@ import Foundation
+ @MainActor
+ @preconcurrency
+ public class ExpoAppDelegateSubscriberManager: NSObject {
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ 
+   @objc
+   public static func application(
+@@ -67,7 +67,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+ 
+   // MARK: - Responding to App Life-Cycle Events
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ 
+   @objc
+   public static func applicationDidBecomeActive(_ application: UIApplication) {
+@@ -143,7 +143,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+ 
+   // MARK: - Responding to Environment Changes
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ 
+   @objc
+   public static func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+@@ -158,7 +158,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+ 
+   // MARK: - Downloading Data in the Background
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+   @objc
+   public static func application(
+     _ application: UIApplication,
+@@ -206,7 +206,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+       .forEach { $0.application?(application, didFailToRegisterForRemoteNotificationsWithError: error) }
+   }
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+   @objc
+   public static func application(
+     _ application: UIApplication,
+@@ -277,7 +277,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+       }
+   }
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+   @objc
+   public static func application(
+     _ application: UIApplication,
+@@ -437,7 +437,7 @@ public class ExpoAppDelegateSubscriberManager: NSObject {
+ #endif
+ 
+   // MARK: - Opening a URL-Specified Resource
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ 
+   @objc
+   public static func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+diff --git a/ios/Core/AppContext.swift b/ios/Core/AppContext.swift
+index abb9398..8356640 100644
+--- a/ios/Core/AppContext.swift
++++ b/ios/Core/AppContext.swift
+@@ -417,7 +417,7 @@ public class AppContext: NSObject, EXAppContextProtocol, @unchecked Sendable {
+    Starts listening to `UIApplication` notifications.
+    */
+   private func listenToClientAppNotifications() {
+-    #if os(iOS) || os(tvOS)
++    #if os(iOS) || os(tvOS) || os(visionOS)
+     let notifications = [
+       UIApplication.willEnterForegroundNotification,
+       UIApplication.didBecomeActiveNotification,
+@@ -451,7 +451,7 @@ public class AppContext: NSObject, EXAppContextProtocol, @unchecked Sendable {
+   @objc
+   private func handleClientAppNotification(_ notification: Notification) {
+     switch notification.name {
+-    #if os(iOS) || os(tvOS)
++    #if os(iOS) || os(tvOS) || os(visionOS)
+     case UIApplication.willEnterForegroundNotification:
+       postToModules(event: .appEntersForeground)
+     case UIApplication.didBecomeActiveNotification:
+diff --git a/ios/Core/Coding/JavaScriptCodable+Color.swift b/ios/Core/Coding/JavaScriptCodable+Color.swift
+index 19052c4..a471b7d 100644
+--- a/ios/Core/Coding/JavaScriptCodable+Color.swift
++++ b/ios/Core/Coding/JavaScriptCodable+Color.swift
+@@ -146,7 +146,7 @@ internal func uiColorFromAny(_ value: Any?) throws -> UIColor {
+       let highContrastLightColor = try appearances["highContrastLight"].map({ try uiColorFromAny($0) })
+       let highContrastDarkColor = try appearances["highContrastDark"].map({ try uiColorFromAny($0) })
+ 
+-      #if os(iOS) || os(tvOS)
++      #if os(iOS) || os(tvOS) || os(visionOS)
+       return UIColor { (traitCollection: UITraitCollection) -> UIColor in
+         if traitCollection.userInterfaceStyle == .dark {
+           if traitCollection.accessibilityContrast == .high, let highContrastDarkColor {
+diff --git a/ios/Core/Views/SwiftUI/SwiftUIHostingView.swift b/ios/Core/Views/SwiftUI/SwiftUIHostingView.swift
+index d984bdd..1e2ae9c 100644
+--- a/ios/Core/Views/SwiftUI/SwiftUIHostingView.swift
++++ b/ios/Core/Views/SwiftUI/SwiftUIHostingView.swift
+@@ -67,7 +67,7 @@ extension ExpoSwiftUI {
+       self.contentView = ContentView(props: props)
+       let rootView = AnyView(contentView)
+       self.props = props
+-      #if os(iOS) || os(tvOS)
++      #if os(iOS) || os(tvOS) || os(visionOS)
+       let controller: UIHostingController<AnyView> = AppearanceTrackingHostingController(rootView: rootView)
+       #else
+       let controller = UIHostingController(rootView: rootView)
+@@ -93,7 +93,7 @@ extension ExpoSwiftUI {
+ 
+       shadowNodeProxy.objectWillChange.send()
+ 
+-      #if os(iOS) || os(tvOS)
++      #if os(iOS) || os(tvOS) || os(visionOS)
+       // Hosting controller has white background by default,
+       // but we always want it to be transparent.
+       hostingController.view.backgroundColor = .clear
+@@ -208,7 +208,7 @@ extension ExpoSwiftUI {
+       }
+       let frame = self.bounds
+       view.frame = frame
+-        #if os(iOS) || os(tvOS)
++        #if os(iOS) || os(tvOS) || os(visionOS)
+         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+         #elseif os(macOS)
+         view.autoresizingMask = [.width, .height]
+@@ -265,14 +265,14 @@ extension ExpoSwiftUI {
+       }
+       #endif
+       addSubview(hostingController.view)
+-      #if os(iOS) || os(tvOS)
++      #if os(iOS) || os(tvOS) || os(visionOS)
+       hostingController.didMove(toParent: parentController)
+       forwardAppearanceIfMissed(parentController: parentController)
+       #endif
+       setupHostingViewConstraints()
+     }
+ 
+-    #if os(iOS) || os(tvOS)
++    #if os(iOS) || os(tvOS) || os(visionOS)
+     // A child added during a transition after its parent appeared never appears, so it gets no safe area (#51288).
+     // TODO: Workaround for https://github.com/software-mansion/react-native-screens/pull/4997, remove once it ships.
+     private func forwardAppearanceIfMissed(parentController: UIViewController) {
+@@ -303,7 +303,7 @@ extension ExpoSwiftUI {
+   }
+ }
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ // Records whether UIKit forwarded appearance, so `HostingView` can forward it when UIKit misses it.
+ private final class AppearanceTrackingHostingController: UIHostingController<AnyView> {
+   private(set) var isAppearing = false
+diff --git a/ios/Core/Views/SwiftUI/SwiftUIVirtualViewObjCDev.mm b/ios/Core/Views/SwiftUI/SwiftUIVirtualViewObjCDev.mm
+index b7717e6..2f62c5e 100644
+--- a/ios/Core/Views/SwiftUI/SwiftUIVirtualViewObjCDev.mm
++++ b/ios/Core/Views/SwiftUI/SwiftUIVirtualViewObjCDev.mm
+@@ -100,14 +100,14 @@ static std::unordered_map<std::string, expo::ExpoViewComponentDescriptor<>::Flav
+     static const auto defaultProps = std::make_shared<const expo::SwiftUIViewProps>();
+     _props = defaultProps;
+     self.hidden = YES;
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+     self.userInteractionEnabled = NO;
+ #endif
+   }
+   return self;
+ }
+ 
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+ - (void)didMoveToSuperview
+ {
+   [super didMoveToSuperview];
+@@ -129,7 +129,7 @@ static std::unordered_map<std::string, expo::ExpoViewComponentDescriptor<>::Flav
+                 self.componentName ?: NSStringFromClass([self class]), (long)self.tag);
+   }
+ }
+-#endif // TARGET_OS_IOS || TARGET_OS_TV
++#endif // TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+ 
+ #if TARGET_OS_OSX
+ - (NSInteger)tag
+diff --git a/ios/Interfaces/FaceDetector/EXFaceDetectorManagerInterface.h b/ios/Interfaces/FaceDetector/EXFaceDetectorManagerInterface.h
+index faf34a7..1cec248 100644
+--- a/ios/Interfaces/FaceDetector/EXFaceDetectorManagerInterface.h
++++ b/ios/Interfaces/FaceDetector/EXFaceDetectorManagerInterface.h
+@@ -4,7 +4,7 @@
+ #import <AVFoundation/AVFoundation.h>
+ 
+ @protocol EXFaceDetectorManagerInterface
+-#if !TARGET_OS_TV
++#if !TARGET_OS_TV && !TARGET_OS_VISION
+ - (void)setSessionQueue:(dispatch_queue_t)sessionQueue;
+ - (void)setIsEnabled:(BOOL)enabled;
+ - (void)setOnFacesDetected:(void (^)(NSArray<NSDictionary *> *))onFacesDetected;
+@@ -15,5 +15,5 @@
+ - (void)maybeStartFaceDetectionOnSession:(AVCaptureSession *)session withPreviewLayer:(AVCaptureVideoPreviewLayer *)previewLayer;
+ - (void)maybeStartFaceDetectionOnSession:(AVCaptureSession *)session withPreviewLayer:(AVCaptureVideoPreviewLayer *)previewLayer mirrored:(BOOL) mirrored;
+ - (void)stopFaceDetection;
+-#endif
++#endif // !TARGET_OS_TV && !TARGET_OS_VISION
+ @end
+diff --git a/ios/Legacy/EXUtilities.m b/ios/Legacy/EXUtilities.m
+index fa9a01f..1f30d1f 100644
+--- a/ios/Legacy/EXUtilities.m
++++ b/ios/Legacy/EXUtilities.m
+@@ -40,14 +40,33 @@ EX_REGISTER_MODULE();
+ 
+ - (UIViewController *)currentViewController
+ {
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+   id<EXUtilService> utilService = [_moduleRegistry getSingletonModuleForName:@"Util"];
+ 
+   if (utilService != nil) {
+     return [utilService currentViewController];
+   }
+ 
++#if TARGET_OS_VISION
++  UIWindow *keyWindow = nil;
++  for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
++    if (![scene isKindOfClass:[UIWindowScene class]]) {
++      continue;
++    }
++    for (UIWindow *window in ((UIWindowScene *)scene).windows) {
++      if (window.isKeyWindow) {
++        keyWindow = window;
++        break;
++      }
++    }
++    if (keyWindow != nil) {
++      break;
++    }
++  }
++  UIViewController *controller = keyWindow.rootViewController;
++#else
+   UIViewController *controller = [[[UIApplication sharedApplication] keyWindow] rootViewController];
++#endif
+   UIViewController *presentedController = controller.presentedViewController;
+ 
+   while (presentedController && ![presentedController isBeingDismissed]) {
+diff --git a/ios/Legacy/Services/EXReactNativeAdapter.mm b/ios/Legacy/Services/EXReactNativeAdapter.mm
+index b1d0f59..c246f13 100644
+--- a/ios/Legacy/Services/EXReactNativeAdapter.mm
++++ b/ios/Legacy/Services/EXReactNativeAdapter.mm
+@@ -303,7 +303,7 @@ EX_REGISTER_MODULE();
+ 
+ - (BOOL)isApplicationStateBackground
+ {
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+   return RCTSharedApplication().applicationState == UIApplicationStateBackground;
+ #elif TARGET_OS_OSX
+   return RCTSharedApplication().isHidden;
+@@ -312,7 +312,7 @@ EX_REGISTER_MODULE();
+ 
+ - (BOOL)isApplicationStateActive
+ {
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+   return RCTSharedApplication().applicationState == UIApplicationStateActive;
+ #elif TARGET_OS_OSX
+   return RCTSharedApplication().isActive;
+diff --git a/ios/Platform/Platform.h b/ios/Platform/Platform.h
+index 6ba9841..b26d5e8 100644
+--- a/ios/Platform/Platform.h
++++ b/ios/Platform/Platform.h
+@@ -1,6 +1,6 @@
+ // Copyright 2024-present 650 Industries. All rights reserved.
+ 
+-#if TARGET_OS_IOS || TARGET_OS_TV
++#if TARGET_OS_IOS || TARGET_OS_TV || TARGET_OS_VISION
+ 
+ #import <UIKit/UIKit.h>
+ 
+diff --git a/ios/Utilities/ConstantsProvider.swift b/ios/Utilities/ConstantsProvider.swift
+index 372d855..0b9e278 100644
+--- a/ios/Utilities/ConstantsProvider.swift
++++ b/ios/Utilities/ConstantsProvider.swift
+@@ -57,7 +57,7 @@ private func getStatusBarHeight() -> Double {
+ 
+ @MainActor
+ private func getSystemFontNames() -> [String] {
+-  #if os(iOS) || os(tvOS)
++  #if os(iOS) || os(tvOS) || os(visionOS)
+   let familyNames = UIFont.familyNames
+   var fontNames = Set<String>()
+ 
+@@ -80,7 +80,7 @@ private func getSystemFontNames() -> [String] {
+ 
+ @MainActor
+ private func getDeviceName() -> String {
+-  #if os(iOS) || os(tvOS)
++  #if os(iOS) || os(tvOS) || os(visionOS)
+   return UIDevice.current.name
+   #elseif os(macOS)
+   return ProcessInfo.processInfo.hostName
+diff --git a/ios/Utilities/SceneGeometry.swift b/ios/Utilities/SceneGeometry.swift
+index 3cb0cfe..0b07cc1 100644
+--- a/ios/Utilities/SceneGeometry.swift
++++ b/ios/Utilities/SceneGeometry.swift
+@@ -1,6 +1,6 @@
+ // Copyright 2026-present 650 Industries. All rights reserved.
+ 
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+ 
+ import UIKit
+ 
+@@ -79,7 +79,13 @@ public extension SceneGeometry {
+   static func interfaceOrientation(for view: UIView? = nil) -> UIInterfaceOrientation {
+     return windowScene(for: view)?.effectiveGeometry.interfaceOrientation ?? .unknown
+   }
++}
++#endif
+ 
++// Moyo patch: iOS and visionOS. expo-sharing's SharingModule calls this unconditionally,
++// and visionOS builds Expo pods from source, so an iOS-only symbol fails the compile there.
++#if os(iOS) || os(visionOS)
++public extension SceneGeometry {
+   /// Popovers are a regular-width behavior, not an iPad one, so never gate the call on idiom.
+   @discardableResult
+   static func anchorPopover(of controller: UIViewController, to view: UIView?, rect: CGRect? = nil) -> Bool {
+diff --git a/ios/Utilities/Utilities.swift b/ios/Utilities/Utilities.swift
+index a80c006..7087ad0 100644
+--- a/ios/Utilities/Utilities.swift
++++ b/ios/Utilities/Utilities.swift
+@@ -130,7 +130,7 @@ public struct Utilities {
+    */
+   @MainActor
+   public static func keyWindow() -> UIWindow? {
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+     return SceneGeometry.keyWindow()
+ #elseif os(macOS)
+     return NSApplication.shared.keyWindow
+@@ -139,7 +139,7 @@ public struct Utilities {
+ 
+   nonisolated public func currentViewController() -> UIViewController? {
+     return MainActor.assumeIsolated {
+-#if os(iOS) || os(tvOS)
++#if os(iOS) || os(tvOS) || os(visionOS)
+       var controller = Utilities.keyWindow()?.rootViewController
+ 
+       while let presentedController = controller?.presentedViewController, !presentedController.isBeingDismissed {

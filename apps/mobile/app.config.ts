@@ -27,9 +27,7 @@ const config: ExpoConfig = {
   name: 'Moyo',
   slug: 'moyo',
   scheme: 'moyo',
-  // Source of truth is apps/mobile/package.json "version" — keep the two in sync by hand.
-  // (Not read dynamically: runtimeVersion policy 'appVersion' derives OTA runtime versions
-  // from this field, so it must stay a literal the config loader can resolve without I/O.)
+  // Source of truth is apps/mobile/package.json "version".
   version: '1.0.0',
   orientation: 'default',
   icon: './assets/images/icon.png',
@@ -498,8 +496,9 @@ const config: ExpoConfig = {
     typedRoutes: true,
     reactCompiler: true,
   },
-  runtimeVersion: { policy: 'appVersion' },
+  runtimeVersion: 'moyo-expo-sdk-59-canary',
   updates: {
+    enabled: false,
     // Doc 07 §2.5: end-to-end code signing on from day one. The certificate is
     // committed (it is public by construction); `keys/` is gitignored and the
     // private key belongs in KMS — see docs/runbooks/update-signing-rotation.md.

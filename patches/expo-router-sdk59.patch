@@ -1,0 +1,75 @@
+diff --git a/ios/Toolbar/RouterToolbarHostView.swift b/ios/Toolbar/RouterToolbarHostView.swift
+index b46c252..d30b3ce 100644
+--- a/ios/Toolbar/RouterToolbarHostView.swift
++++ b/ios/Toolbar/RouterToolbarHostView.swift
+@@ -80,6 +80,7 @@ class RouterToolbarHostView: RouterViewWithLogger, LinkPreviewMenuUpdatable {
+             )
+             // Otherwise, the menu items will be reversed in the toolbar
+             item.preferredMenuElementOrder = .fixed
++#if !os(visionOS)
+             if #available(iOS 26.0, *) {
+               if let hidesSharedBackground = menu.hidesSharedBackground {
+                 item.hidesSharedBackground = hidesSharedBackground
+@@ -88,6 +89,7 @@ class RouterToolbarHostView: RouterViewWithLogger, LinkPreviewMenuUpdatable {
+                 item.sharesBackground = sharesBackground
+               }
+             }
++#endif
+             (menu.axisBehavior ?? .automatic).apply(to: item)
+             if let titleStyle = menu.titleStyle {
+               RouterFontUtils.setTitleStyle(fromConfig: titleStyle, for: item)
+diff --git a/ios/Toolbar/RouterToolbarItemView.swift b/ios/Toolbar/RouterToolbarItemView.swift
+index c486789..7c6f409 100644
+--- a/ios/Toolbar/RouterToolbarItemView.swift
++++ b/ios/Toolbar/RouterToolbarItemView.swift
+@@ -114,7 +114,12 @@ class RouterToolbarItemView: RouterViewWithLogger {
+         return
+       }
+ 
++#if os(visionOS)
++      currentBarButtonItem = nil
++      return
++#else
+       item = controller.navigationItem.searchBarPlacementBarButtonItem
++#endif
+     } else {
+       // Normal button - apply content properties during initial creation
+       applyContentProperties(to: item)
+@@ -161,10 +166,12 @@ class RouterToolbarItemView: RouterViewWithLogger {
+   }
+ 
+   private func applyCommonProperties(to item: UIBarButtonItem) {
++#if !os(visionOS)
+     if #available(iOS 26.0, *) {
+       item.hidesSharedBackground = hidesSharedBackground
+       item.sharesBackground = sharesBackground
+     }
++#endif
+     (axisBehavior ?? .automatic).apply(to: item)
+     item.style = barButtonItemStyle ?? .plain
+     item.width = width.map { CGFloat($0) } ?? 0
+@@ -172,9 +179,11 @@ class RouterToolbarItemView: RouterViewWithLogger {
+     item.accessibilityLabel = routerAccessibilityLabel
+     item.accessibilityHint = routerAccessibilityHint
+     item.isEnabled = !disabled
++#if !os(visionOS)
+     if #available(iOS 26.0, *) {
+       item.badge = badgeConfiguration?.toBarButtonItemBadge()
+     }
++#endif
+   }
+ 
+   required init(appContext: AppContext? = nil) {
+diff --git a/ios/Toolbar/RouterToolbarModule.swift b/ios/Toolbar/RouterToolbarModule.swift
+index 1d77da2..beddaa1 100644
+--- a/ios/Toolbar/RouterToolbarModule.swift
++++ b/ios/Toolbar/RouterToolbarModule.swift
+@@ -94,7 +94,7 @@ enum AxisBehavior: String, Enumerable {
+   case verticalPreferred
+ 
+   func apply(to item: UIBarButtonItem) {
+-    #if canImport(UIKit, _version: 9127.0.85) // iOS 27.1 SDK
++    #if !os(visionOS) && canImport(UIKit, _version: 9127.0.85) // iOS 27.1 SDK
+     if #available(iOS 27.1, *) {
+       switch self {
+       case .automatic:

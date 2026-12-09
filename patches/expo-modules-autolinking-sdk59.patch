@@ -1,0 +1,68 @@
+diff --git a/build/commands/generateModulesProviderCommand.js b/build/commands/generateModulesProviderCommand.js
+index 88bf880..3e60a87 100644
+--- a/build/commands/generateModulesProviderCommand.js
++++ b/build/commands/generateModulesProviderCommand.js
+@@ -67,7 +67,8 @@ function generateModulesProviderCommand(cli) {
+     return (0, _autolinkingOptions.registerAutolinkingArguments)(cli.command('generate-modules-provider [searchPaths...]')).option('-t, --target <path>', 'Path to the target file, where the package list should be written to.').option('--target-name <name>', 'Name of the user target the package list is generated for. Used to match against the inline modules targets.').option('--entitlement <path>', 'Path to the Apple code signing entitlements file.').option('-p, --packages <packages...>', 'Names of the packages to include in the generated modules provider.').addOption(new (_commander()).Option('--target-platform <platform>', 'The concrete Apple platform the target builds for. Decides which conditionally compiled module classes are linked; without it every scanned class is linked.').choices([
+         'ios',
+         'macos',
+-        'tvos'
++        'tvos',
++        'visionos'
+     ])).option('--app-root <path>', 'Path to the app root directory.').option('--podfile-properties-file-path <path>', 'Path to the Podfile properties file.').action(async (searchPaths, commandArguments)=>{
+         const platform = commandArguments.platform ?? 'apple';
+         const autolinkingOptionsLoader = (0, _autolinkingOptions.createAutolinkingOptionsLoader)({
+diff --git a/build/platforms/apple/moduleScanner.js b/build/platforms/apple/moduleScanner.js
+index 3d1fbf9..d1b2a10 100644
+--- a/build/platforms/apple/moduleScanner.js
++++ b/build/platforms/apple/moduleScanner.js
+@@ -62,7 +62,8 @@ function _interop_require_default(obj) {
+  */ const SCANNER_PLATFORM_NAMES = {
+     ios: 'iOS',
+     macos: 'macOS',
+-    tvos: 'tvOS'
++    tvos: 'tvOS',
++    visionos: 'visionOS'
+ };
+ function loadModulesScanner(resolutionBasePath) {
+     try {
+diff --git a/scripts/ios/autolinking_manager.rb b/scripts/ios/autolinking_manager.rb
+index dd26532..ead2eee 100644
+--- a/scripts/ios/autolinking_manager.rb
++++ b/scripts/ios/autolinking_manager.rb
+@@ -293,8 +293,8 @@ module Expo
+         raise "Undefined platform for target #{@target_definition.name}, make sure to call `platform` method globally or inside the target"
+       end
+ 
+-      # The declared platform must be iOS, macOS or tvOS, others are not supported.
+-      unless ['iOS', 'macOS', 'tvOS'].include?(platform_name)
++      # visionOS uses the same Apple module discovery path; podspec support remains authoritative.
++      unless ['iOS', 'macOS', 'tvOS', 'visionOS'].include?(platform_name)
+         raise "Target #{@target_definition.name} is dedicated to #{platform_name} platform, which is not supported by Expo Modules"
+       end
+     end
+diff --git a/src/commands/generateModulesProviderCommand.ts b/src/commands/generateModulesProviderCommand.ts
+index 349136b..bf9933f 100644
+--- a/src/commands/generateModulesProviderCommand.ts
++++ b/src/commands/generateModulesProviderCommand.ts
+@@ -79,7 +79,7 @@ export function generateModulesProviderCommand(cli: commander.CommanderStatic) {
+       new Option(
+         '--target-platform <platform>',
+         'The concrete Apple platform the target builds for. Decides which conditionally compiled module classes are linked; without it every scanned class is linked.'
+-      ).choices(['ios', 'macos', 'tvos'])
++      ).choices(['ios', 'macos', 'tvos', 'visionos'])
+     )
+     .option('--app-root <path>', 'Path to the app root directory.')
+     .option('--podfile-properties-file-path <path>', 'Path to the Podfile properties file.')
+diff --git a/src/platforms/apple/moduleScanner.ts b/src/platforms/apple/moduleScanner.ts
+index 9722851..722ed06 100644
+--- a/src/platforms/apple/moduleScanner.ts
++++ b/src/platforms/apple/moduleScanner.ts
+@@ -12,6 +12,7 @@ const SCANNER_PLATFORM_NAMES: Record<string, string> = {
+   ios: 'iOS',
+   macos: 'macOS',
+   tvos: 'tvOS',
++  visionos: 'visionOS',
+ };
+ 
+ /** An `@ExpoModule`, `@SharedObject` or `@ExpoView` class that the scanner found. */
