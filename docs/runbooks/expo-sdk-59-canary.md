@@ -28,7 +28,8 @@ part of this qualification.
 ## What this does and does not qualify
 
 - The frozen mobile dependency install passed with Graphite/Dawn assets staged,
-  and all 78 tests in the mobile workspace suite passed. Expo validation flagged
+  and all 78 tests in the mobile workspace suite passed. Mobile typecheck passes
+  with typed splash keyframes and a guarded Viro thumbstick scroll handler. Expo validation flagged
   three deliberately retained repository pins: Sentry 8.36.0, keyboard controller
   1.22.9, and SVG 15.16.0. Review the device impact before replacing their native
   patches with versions recommended by the canary.
