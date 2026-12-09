@@ -1,0 +1,3 @@
+{
+  "git": { "deploymentEnabled": { "test/expo-sdk-59": false } }
+}

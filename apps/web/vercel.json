@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "test/expo-sdk-59": false } },
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "crons": [
     {
