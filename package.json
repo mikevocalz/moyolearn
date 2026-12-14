@@ -76,6 +76,7 @@
       "react-dom": "19.3.1",
       "nitro-canvas-in-Vision": "file:./vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz",
       "react-native": "0.89.0",
+      "react-native-web": "0.22.0-rc.1",
       "react-server-dom-webpack": "19.3.1",
       "react-native-worklets": "catalog:",
       "react-native-mmkv": "file:./vendors/react-native-mmkv-4.3.2-nitro-v1.tgz",
