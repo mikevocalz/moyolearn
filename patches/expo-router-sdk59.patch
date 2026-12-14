@@ -60,6 +60,22 @@ index c486789..7c6f409 100644
    }
  
    required init(appContext: AppContext? = nil) {
+@@ -215,6 +224,7 @@ struct BadgeConfiguration: Equatable {
+   var fontWeight: String?
+ }
+ 
++#if !os(visionOS)
+ extension BadgeConfiguration {
+   @available(iOS 26.0, *)
+   @MainActor
+@@ -237,6 +247,7 @@ extension BadgeConfiguration {
+     return badge
+   }
+ }
++#endif
+ 
+ struct TitleStyle: Equatable {
+   var fontFamily: String?
 diff --git a/ios/Toolbar/RouterToolbarModule.swift b/ios/Toolbar/RouterToolbarModule.swift
 index 1d77da2..beddaa1 100644
 --- a/ios/Toolbar/RouterToolbarModule.swift

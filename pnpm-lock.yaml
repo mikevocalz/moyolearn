@@ -467,7 +467,7 @@ patchedDependencies:
     hash: 5ff84f037239141ed1387c8d23b9643112351a78fbb23631da49aa27e99cf24c
     path: patches/expo-modules-jsi.patch
   expo-router@59.0.1:
-    hash: 7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f
+    hash: 293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff
     path: patches/expo-router-sdk59.patch
   expo@59.0.1:
     hash: 2ef20efc912d6aa2e55b8e2ebea53974f81236308f76f4d1d5ed547d9f3fcd81
@@ -702,7 +702,7 @@ importers:
         version: 59.0.0(expo@59.0.1)(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))
       expo-router:
         specifier: 59.0.1
-        version: 59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54)
+        version: 59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54)
       expo-screen-capture:
         specifier: 'catalog:'
         version: 59.0.0(expo@59.0.1)(react@19.3.1)
@@ -1826,7 +1826,7 @@ importers:
         version: 0.2.2(expo@59.0.1)(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       expo-router:
         specifier: 59.0.1
-        version: 59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54)
+        version: 59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54)
       lucide-react:
         specifier: 'catalog:'
         version: 1.91.0(@types/react@19.3.3)(react@19.3.1)
@@ -13842,7 +13842,7 @@ snapshots:
       wrap-ansi: 7.0.0
       ws: 8.23.2
     optionalDependencies:
-      expo-router: 59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54)
+      expo-router: 59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54)
       react-native: 0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1)
     transitivePeerDependencies:
       - '@expo/dom-webview'
@@ -14145,7 +14145,7 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@expo/metro-runtime': 59.0.1(@expo/log-box@59.0.1)(expo@59.0.1)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
-      expo-router: 59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54)
+      expo-router: 59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54)
       react-dom: 19.3.1(react@19.3.1)
     transitivePeerDependencies:
       - supports-color
@@ -16453,7 +16453,7 @@ snapshots:
       '@react-navigation/native': 7.5.3(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       dotenv: 17.4.2
       expo: 59.0.1(patch_hash=2ef20efc912d6aa2e55b8e2ebea53974f81236308f76f4d1d5ed547d9f3fcd81)(86266f259b02ce84de325591efadb51e)
-      expo-router: 59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54)
+      expo-router: 59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54)
       expo-updates: 59.0.0(expo@59.0.1)(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       metro: 0.88.2
       metro-config: 0.88.2
@@ -19515,7 +19515,7 @@ snapshots:
       expo: 59.0.1(patch_hash=2ef20efc912d6aa2e55b8e2ebea53974f81236308f76f4d1d5ed547d9f3fcd81)(86266f259b02ce84de325591efadb51e)
       react-native: 0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1)
 
-  expo-router@59.0.1(patch_hash=7302cc445e975eba8172e43997bfc688731e45884fb77d0a2b412dda32047d9f)(4be75b52187166b60c66b8fd9408fe54):
+  expo-router@59.0.1(patch_hash=293643fe34018823b6c714eccd141f00f45d3476f848195e08f7ebdbdc2477ff)(4be75b52187166b60c66b8fd9408fe54):
     dependencies:
       '@expo/log-box': 59.0.1(@expo/dom-webview@59.0.0)(expo@59.0.1)(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
       '@expo/metro-runtime': 59.0.1(@expo/log-box@59.0.1)(expo@59.0.1)(react-dom@19.3.1(react@19.3.1))(react-native@0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
