@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@acme/theme": "workspace:*",
-    "@cortex-js/compute-engine": "0.201.3",
+    "@cortex-js/compute-engine": "0.220.0",
     "@expo/html-elements": "catalog:",
     "@expo/ui": "catalog:",
     "@legendapp/list": "catalog:",

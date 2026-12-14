@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildConfig } from 'payload';
 import type { PayloadRequest } from 'payload';
+import { sharpTransformer } from '@payloadcms/transformer-sharp';
 import sharp from 'sharp';
 import { mcpPlugin } from '@payloadcms/plugin-mcp';
 import { bunnyStorage } from '@seshuk/payload-storage-bunny';
@@ -218,7 +219,7 @@ export default buildConfig({
   cors: [serverURL],
   csrf: [serverURL],
   secret: process.env.PAYLOAD_SECRET || '',
-  sharp,
+  upload: { transformers: [sharpTransformer({ sharp })] },
   plugins: [
     /*
       Admin-panel uploads go to Bunny, not to local disk.
@@ -233,7 +234,7 @@ export default buildConfig({
 
       This adapter is patched (see patches/) — it targets Payload 3 and imports
       `initClientUploads`, which Payload 4 removed. The patch vendors that one
-      function; everything else it imports still exists.
+      function and preserves file size validation removed from Payload 4 internal exports.
 
       Note this covers the ADMIN path only. Doc 29 §3's learner/guardian uploads
       go client-direct to Bunny with a server-minted presigned URL and never pass

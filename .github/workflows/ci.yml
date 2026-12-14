@@ -48,13 +48,13 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          # Single source of truth for the Node floor (Payload 4 canary requires >= 24.15.0, Expo breaks on 26).
+          # Use the shared Node 24 version supported by Payload and Expo.
           # Bump .nvmrc and the root package.json "engines" together.
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Module exports, protected learner routes and the motion-duration gate
-        run: node --test tooling/check-barrels.test.mjs tooling/learner-routes.test.mjs tooling/check-motion-durations.test.mjs tooling/check-machine-routes.test.mjs tooling/check-store-separation.test.mjs tooling/check-dev-hatch.test.mjs
+        run: node --test tooling/native-dependencies.test.mjs tooling/check-barrels.test.mjs tooling/learner-routes.test.mjs tooling/check-motion-durations.test.mjs tooling/check-machine-routes.test.mjs tooling/check-store-separation.test.mjs tooling/check-dev-hatch.test.mjs
       - name: Prepare avatar assets for repository guards
         run: node apps/web/scripts/copy-avatar-assets.mjs
       - name: Repository guards and workspace lint

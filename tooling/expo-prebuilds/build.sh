@@ -22,11 +22,7 @@ OUT=${2:?out dir}
 REPO_ROOT=$(cd "$(dirname "$0")/../.." && pwd -P)
 HERE="$REPO_ROOT/tooling/expo-prebuilds"
 
-# expo-commit.txt is the head of expo/expo's sdk-58 branch on 2026-11-25, where
-# expo is 58.0.26, expo-modules-core 58.1.0 and expo-modules-jsi 58.0.23. Every
-# package built below has the same version in its package.json at this commit as
-# the one pnpm installs. Move the pin whenever an Expo patch release changes any
-# of them: the SPM plugin refuses headers built from another expo-modules-jsi.
+# expo/expo tag expo@59.0.1. Match the installed core, JSI and SwiftPM manifests.
 EXPO_COMMIT=$(tr -d '[:space:]' < "$HERE/expo-commit.txt")
 RN_VERSION=$(node -p "require('$REPO_ROOT/node_modules/react-native/package.json').version")
 
@@ -63,8 +59,8 @@ git -C "$EXPO" sparse-checkout set \
 git -C "$EXPO" fetch -q --depth 1 --filter=blob:none origin "$EXPO_COMMIT"
 git -C "$EXPO" checkout -q --force FETCH_HEAD
 
-# expo-task-manager ships no spm.config.json; ours comes from the pnpm patch.
-cp "$REPO_ROOT/node_modules/expo-task-manager/spm.config.json" "$EXPO/packages/expo-task-manager/spm.config.json"
+# SDK 59 resolves target paths through the checked-in SwiftPM manifest.
+test -f "$EXPO/packages/expo-task-manager/Package.swift"
 
 # The pipeline resolves react-native (and Hermes' version) from apps/bare-expo.
 # Lend it the app's own copy so the artifacts match what the app links.

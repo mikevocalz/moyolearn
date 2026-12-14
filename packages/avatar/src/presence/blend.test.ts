@@ -95,7 +95,7 @@ describe('clip base under the live presence', { skip: !existsSync(CLIP_PATH) && 
         for (let i = 0; i < 60; i += 1) presence.step(1 / 60, QUIET);
         root.updateMatrixWorld(true);
         const entry = toe.getWorldPosition(new THREE.Vector3());
-        for (let f = start + 1; f <= end; f += 1) {
+        for (let f: number = start + 1; f <= end; f += 1) {
           presence.step(1 / clip!.fps, QUIET);
           root.updateMatrixWorld(true);
           const p = toe.getWorldPosition(new THREE.Vector3());

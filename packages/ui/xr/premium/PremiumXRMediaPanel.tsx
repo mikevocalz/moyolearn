@@ -846,6 +846,16 @@ export const PremiumXRMediaPanel: React.FC<Props> = ({
     onTransition?.('scroll');
   };
 
+  const onSpatialScroll = (event: unknown) => {
+    // Viro sends a coordinate array. React Native also exposes an onScroll
+    // prop on View, whose synthetic events do not contain a thumbstick vector.
+    if (!Array.isArray(event)) return;
+    const dy: unknown = event[1];
+    if (typeof dy !== 'number' || !Number.isFinite(dy)) return;
+    if (dy > 0.25) scrollBy(-1);
+    else if (dy < -0.25) scrollBy(1);
+  };
+
   useEffect(() => {
     const current = store.getState().scrollTop;
     if (current > maxScroll) store.setState({ scrollTop: maxScroll });
@@ -1184,11 +1194,7 @@ export const PremiumXRMediaPanel: React.FC<Props> = ({
                 // Thumbstick scroll while pointing at the content: the fork
                 // surfaces stick motion as onScroll (Viro3DPoint; Y = stick Y
                 // in ~[-1, 1] per tick).
-                onScroll={(scrollPos: [number, number, number]) => {
-                  const dy = scrollPos?.[1] ?? 0;
-                  if (dy > 0.25) scrollBy(-1);
-                  else if (dy < -0.25) scrollBy(1);
-                }}
+                onScroll={onSpatialScroll}
               >
                 <ViroQuad
                   width={plateW}
@@ -1234,11 +1240,7 @@ export const PremiumXRMediaPanel: React.FC<Props> = ({
                 if (state === 1) scrollBy(visibleRows);
                 else if (state === 2) scrollBy(-visibleRows);
               }}
-              onScroll={(scrollPos: [number, number, number]) => {
-                const dy = scrollPos?.[1] ?? 0;
-                if (dy > 0.25) scrollBy(-1);
-                else if (dy < -0.25) scrollBy(1);
-              }}
+              onScroll={onSpatialScroll}
             />
           ) : null}
           <ViroNode position={[0, 0, 0]} opacity={1}>

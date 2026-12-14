@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = { board: 'fb6b14b9f9093d663e18c657ac6016ff972dc63a', icons: '3c79e3d4c2dbd0c42d7fdccea40eb0a7162b6c48' };
-const nitro = '1.0.0-alpha.nightly.100.g107f6fc66597';
+const nitro = '1.0.0-nightly.141.gd8c0fd3b1c0d';
 const temporary = mkdtempSync(join(tmpdir(), 'moyo-forge-vendor-'));
 const run = (cmd, args, cwd = temporary) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 const repository = process.argv[2] ? resolve(process.argv[2]) : join(temporary, 'source');

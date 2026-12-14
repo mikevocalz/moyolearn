@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = { 'bluetooth-v1': 'c213f1ca3f1d604a27ccf922362f0de3e4605831', 'pen-connect': 'c213f1ca3f1d604a27ccf922362f0de3e4605831' };
-const nitro = '1.0.0-alpha.nightly.100.g107f6fc66597';
+const nitro = '1.0.0-nightly.141.gd8c0fd3b1c0d';
 const temporary = mkdtempSync(join(tmpdir(), 'moyo-forge-vendor-'));
 const run = (cmd, args, cwd = temporary) => execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 const repository = process.argv[2] ? resolve(process.argv[2]) : join(temporary, 'source');

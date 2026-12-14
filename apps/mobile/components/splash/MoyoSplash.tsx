@@ -33,9 +33,9 @@
 // SOT-KEYWORDS: splash animated boot logomark wordmark cold start redraw
 
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, StyleSheet, View, useWindowDimensions, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Animated, { FadeOut, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeOut, useReducedMotion, type CSSAnimationKeyframes } from 'react-native-reanimated';
 import * as SplashScreen from 'expo-splash-screen';
 
 import { HEART_BOUNDS, HEART_PATH } from './heart-path';
@@ -77,27 +77,27 @@ const WORDMARK_MAX = 300;
   — which IS the spine — so each half opens outward from it. Both halves use
   the same keyframes and differ only in when they start.
 */
-const PAGE_LEFT_OPEN = {
+const PAGE_LEFT_OPEN: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ scaleX: 0.05 }] },
   '72%': { opacity: 1, transform: [{ scaleX: 1.04 }] },
   to: { opacity: 1, transform: [{ scaleX: 1 }] },
 };
 
-const PAGE_RIGHT_OPEN = {
+const PAGE_RIGHT_OPEN: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ scaleX: 0.05 }] },
   '72%': { opacity: 1, transform: [{ scaleX: 1.04 }] },
   to: { opacity: 1, transform: [{ scaleX: 1 }] },
 };
 
 /** The M rises into the open book, from under it, with a little overshoot. */
-const M_RISE = {
+const M_RISE: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ translateY: 46 }, { scale: 0.94 }] },
   '75%': { opacity: 1, transform: [{ translateY: -6 }, { scale: 1.01 }] },
   to: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
 };
 
 // A complete heart pulses twice inside the book, with a softer second beat.
-const HEARTBEAT = {
+const HEARTBEAT: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ scale: 0.7 }] },
   '18%': { opacity: 0.85, transform: [{ scale: 1 }] },
   '38%': { opacity: 0.28, transform: [{ scale: 0.95 }] },
@@ -111,13 +111,13 @@ const HEARTBEAT = {
   carries the same movement, so everything inside it — pages, M, ornaments —
   travels as one object rather than each re-animating.
 */
-const LIFT = {
+const LIFT: CSSAnimationKeyframes<ViewStyle> = {
   from: { transform: [{ scale: 1.24 }, { translateY: 34 }] },
   to: { transform: [{ scale: 1 }, { translateY: 0 }] },
 };
 
 /** MOYO's glyphs rise, each with a touch of rotation so it is not a slide. */
-const GLYPH_RISE = {
+const GLYPH_RISE: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ translateY: 34 }, { rotate: '-4deg' }, { scale: 0.9 }] },
   '72%': { opacity: 1, transform: [{ translateY: -4 }, { rotate: '1deg' }, { scale: 1.02 }] },
   to: { opacity: 1, transform: [{ translateY: 0 }, { rotate: '0deg' }, { scale: 1 }] },
@@ -129,7 +129,7 @@ const SETTLE = {
 };
 
 /** The rules under LEARN, growing outward from the word. */
-const DASHES = {
+const DASHES: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ scaleX: 0.08 }] },
   to: { opacity: 1, transform: [{ scaleX: 1 }] },
 };
@@ -140,7 +140,7 @@ const DASHES = {
   is a keyframe: past the target at 70%, settled at 100%. This is the beat that
   gives the mark its rhythm; without it the legs simply appear.
 */
-const POP = {
+const POP: CSSAnimationKeyframes<ViewStyle> = {
   from: { opacity: 0, transform: [{ scale: 0.35 }] },
   '70%': { opacity: 1, transform: [{ scale: 1.14 }] },
   to: { opacity: 1, transform: [{ scale: 1 }] },
@@ -307,7 +307,7 @@ export function MoyoSplash() {
 
   if (gone) return null;
 
-  const anim = (name: object, duration: number, delay = 0) =>
+  const anim = <Style extends object>(name: CSSAnimationKeyframes<Style>, duration: number, delay = 0) =>
     reduced
       ? undefined
       : {

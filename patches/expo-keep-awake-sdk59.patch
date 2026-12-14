@@ -1,0 +1,22 @@
+diff --git a/ios/KeepAwakeModule.swift b/ios/KeepAwakeModule.swift
+index 328113a..de29b32 100644
+--- a/ios/KeepAwakeModule.swift
++++ b/ios/KeepAwakeModule.swift
+@@ -30,7 +30,7 @@ public final class KeepAwakeModule: Module {
+   @JS
+   @MainActor
+   func isActivated() async -> Bool {
+-    #if os(iOS) || os(tvOS)
++    #if os(iOS) || os(tvOS) || os(visionOS)
+     return UIApplication.shared.isIdleTimerDisabled
+     #elseif os(macOS)
+     return false
+@@ -52,7 +52,7 @@ public final class KeepAwakeModule: Module {
+ 
+ @MainActor
+ private func setActivated(_ activated: Bool) {
+-  #if os(iOS) || os(tvOS)
++  #if os(iOS) || os(tvOS) || os(visionOS)
+   UIApplication.shared.isIdleTimerDisabled = activated
+   #endif
+ }

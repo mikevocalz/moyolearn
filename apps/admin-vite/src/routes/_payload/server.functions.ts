@@ -27,7 +27,6 @@
  * SOT-KEYWORDS: admin-vite payload admin server functions rsc loadAdminPage
  *               importMap super admin
  */
-import type { SerializableRecord } from '@payloadcms/tanstack-start/server';
 import type { ServerFunctionClientArgs } from 'payload';
 
 import { createServerFunctionClient } from '@payloadcms/tanstack-start/client';
@@ -68,23 +67,12 @@ const runPayloadServerFn = createServerFn({ method: 'POST' })
   .validator((args: ServerFunctionClientArgs): ServerFunctionClientArgs => args)
   .handler(async ({ data }) => {
     const { handleServerFunctions } = await import('@payloadcms/tanstack-start/server');
-    /*
-      Payload types every server function's result as `unknown` — one dispatcher
-      serves `getFormState`, document locks, folder queries and custom RSC
-      components, which share no shape. TanStack Start refuses `unknown` at a
-      server-fn boundary because it cannot prove it serializable, so the result
-      is asserted to the adapter's OWN transport brand rather than widened to
-      `any`. `SerializableRecord` is `Record<string, unknown>` intersected with
-      TanStack's `TsrSerializable` marker — the type the adapter's `toSerializable`
-      produces and the one `loadLayoutData` already returns through this same
-      boundary — so the assertion names the contract instead of erasing it.
-    */
-    return (await handleServerFunctions({
+    return handleServerFunctions({
       args: data.args,
       config: await getConfig(),
       importMap: await getImportMap(),
       name: data.name,
-    })) as SerializableRecord;
+    });
   });
 
 /*
