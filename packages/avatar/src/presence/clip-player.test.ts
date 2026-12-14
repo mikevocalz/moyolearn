@@ -176,7 +176,7 @@ describe('clip player on the shipped rig', { skip: !existsSync(CLIP_PATH) && 'ru
       for (const [start, end] of contacts[side]) {
         player.apply(start / clip!.fps);
         const entry = world(toe);
-        for (let f = start; f <= end; f += 1) {
+        for (let f: number = start; f <= end; f += 1) {
           player.apply(f / clip!.fps);
           const p = world(toe);
           const drift = Math.hypot(p.x - entry.x, p.z - entry.z);
