@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { View, Text } from '@acme/ui/tw';
 import { Section } from '@acme/ui/primitives';
-import { Button, Container, notify, useAppForm, useFormStore } from '@acme/ui';
+import { Button, Container, notify, SegmentedControl, useAppForm, useFormStore } from '@acme/ui';
 import { API_URL } from '../../core/api-url.ts';
 import { useScheduleDay, scheduleDayQueryKey } from './use-schedule-day.ts';
 import { slotsForResource } from './slots.ts';
@@ -51,13 +51,15 @@ export function BookingForm({ onDone }: BookingFormProps) {
       subject: string;
       scheduledAt: string;
       endsAt: string;
-      joinUrl: string;
+      mode: 'virtual' | 'in-person';
+      joinUrl?: string;
+      room?: string;
     }) => {
       const response = await fetch(`${API_URL}/api/ops/sessions`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...input, mode: 'virtual' }),
+        body: JSON.stringify(input),
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null) as { error?: string } | null;
@@ -76,11 +78,24 @@ export function BookingForm({ onDone }: BookingFormProps) {
       subject: '',
       resourceId: '',
       slot: '',
+      mode: 'virtual' as 'virtual' | 'in-person',
       joinUrl: '',
+      room: '',
     },
     onSubmit: async ({ value }) => {
       if (!day || !value.slot || !value.resourceId) {
         notify.error('Choose an instructor and available time before creating the booking.');
+        return;
+      }
+      if (value.mode === 'virtual') {
+        try {
+          if (new URL(value.joinUrl.trim()).protocol !== 'https:') throw new Error();
+        } catch {
+          notify.error('Enter a valid HTTPS meeting link.');
+          return;
+        }
+      } else if (!value.room.trim()) {
+        notify.error('Enter the room or location for this in-person session.');
         return;
       }
       const start = new Date(value.slot);
@@ -91,7 +106,8 @@ export function BookingForm({ onDone }: BookingFormProps) {
           subject: value.subject.trim(),
           scheduledAt: start.toISOString(),
           endsAt: new Date(start.getTime() + 30 * 60_000).toISOString(),
-          joinUrl: value.joinUrl.trim(),
+          mode: value.mode,
+          ...(value.mode === 'virtual' ? { joinUrl: value.joinUrl.trim() } : { room: value.room.trim() }),
         });
         notify.success('Booking created', {
           description: `${value.learner.trim()} · ${formatTime(start, day.timeZone)}`,
@@ -107,6 +123,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
 
   const resourceId = useFormStore(form.store, (state) => state.values.resourceId);
   const selectedSlot = useFormStore(form.store, (state) => state.values.slot);
+  const mode = useFormStore(form.store, (state) => state.values.mode);
 
   useEffect(() => {
     if (!day?.resources.length) return;
@@ -159,14 +176,24 @@ export function BookingForm({ onDone }: BookingFormProps) {
           {(field) => <field.TextField label="Subject" placeholder="Mathematics, reading…" />}
         </form.AppField>
 
-        <form.AppField name="joinUrl" validators={{
-          onChange: ({ value }) => {
-            try { return new URL(value).protocol === 'https:' ? undefined : 'Use a secure HTTPS meeting link'; }
-            catch { return 'Enter a valid HTTPS meeting link'; }
-          },
-        }}>
-          {(field) => <field.TextField label="Virtual meeting link" placeholder="https://…" autoCapitalize="none" />}
-        </form.AppField>
+        <Section className="gap-element">
+          <Text className="text-sm font-medium text-text">Session type</Text>
+          <SegmentedControl
+            options={[{ value: 'virtual', label: 'Virtual' }, { value: 'in-person', label: 'In person' }]}
+            value={mode}
+            onChange={(value) => form.setFieldValue('mode', value as 'virtual' | 'in-person')}
+          />
+        </Section>
+
+        {mode === 'virtual' ? (
+          <form.AppField name="joinUrl">
+            {(field) => <field.TextField label="Virtual meeting link" placeholder="https://…" autoCapitalize="none" />}
+          </form.AppField>
+        ) : (
+          <form.AppField name="room">
+            {(field) => <field.TextField label="Room or location" placeholder="Room 204" />}
+          </form.AppField>
+        )}
 
         <Section className="gap-element">
           <Text className="text-sm font-medium text-text">Instructor</Text>
