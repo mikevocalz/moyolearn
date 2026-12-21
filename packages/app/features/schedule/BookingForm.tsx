@@ -119,7 +119,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
     endHour: day.endHour,
     events: day.events,
     resourceId,
-  }).filter((slot) => slot.available) : [];
+  }).filter((slot) => slot.available && slot.start.getTime() > Date.now()) : [];
 
   if (!day) {
     return (
