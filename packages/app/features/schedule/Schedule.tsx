@@ -62,7 +62,7 @@ const VIEWS: { value: ScheduleView; label: string }[] = [
 ];
 
 /**
- * Today's Schedule.
+ * Schedule.
  *
  * Knows nothing about the split view it is rendered in — it reads the WINDOW
  * size class, exactly as it would if it were the only thing on screen. That is
@@ -182,8 +182,8 @@ export function Schedule({
         ) : day.resources.length === 0 ? (
           <EmptyState
             icon={<Calendar className="text-text-muted" />}
-            title="No one is scheduled today"
-            description="Add an instructor to this day to start booking lessons."
+            title="No one is scheduled for this date"
+            description="Choose another date or create a session to start filling the calendar."
           />
         ) : sizeClass === 'compact' && firstResource ? (
           <BookingSurface day={day} resource={firstResource} onBook={onBook} />
