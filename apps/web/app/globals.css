@@ -99,3 +99,14 @@ body {
     animation-delay: 0s !important;
   }
 }
+
+/* Keep form controls visibly bounded when Windows High Contrast removes fills. */
+@media (forced-colors: active) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    border: 1px solid FieldText !important;
+    outline: 1px solid transparent;
+    forced-color-adjust: auto;
+  }
+}
