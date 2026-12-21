@@ -21,7 +21,7 @@ function dateKeyInZone(date: Date, timeZone: string): string {
 }
 
 function isValidDateKey(key: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
   const [year, month, day] = key.split('-').map(Number);
   const value = new Date(Date.UTC(year, month - 1, day));
   return value.getUTCFullYear() === year &&
