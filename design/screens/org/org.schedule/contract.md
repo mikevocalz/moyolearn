@@ -25,7 +25,7 @@ state_owner: "Server Sessions collection is authoritative; Query caches date-win
 - Date windows are calculated in the requested IANA time zone, including daylight-saving day lengths.
 - The shared booking form uses real resources and server availability, supports virtual and in-person sessions, and creates persisted Sessions records.
 - Web drag and nudge actions call the organization-scoped reschedule API.
-- A Postgres trigger serializes writes per organization/tutor and rejects overlapping scheduled sessions, including concurrent booking attempts. The migration refuses to install over pre-existing conflicts.
+- A Postgres trigger serializes writes per organization/tutor and, when a learner identity is supplied, per organization/learner; it rejects overlapping scheduled sessions, including concurrent booking attempts. Learner references are verified against active organization enrollments. The migration refuses to install over pre-existing conflicts.
 - The mobile surface uses the detached native sheet; the web surface uses the shared dialog.
 - Booking and reschedule failures are surfaced to the user; optimistic moves roll back and the live query is refreshed.
 
