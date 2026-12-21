@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
           where: {
             and: [
               { orgId: { equals: ctx.orgId } },
-              { status: { equals: 'scheduled' } },
+              { status: { in: ['scheduled', 'completed', 'missed'] } },
               { scheduledAt: { greater_than_equal: start.toISOString() } },
               { scheduledAt: { less_than: end.toISOString() } },
             ],
@@ -110,6 +110,7 @@ export async function GET(request: NextRequest) {
             start: row.scheduledAt,
             end: row.endsAt,
             kind: 'lesson' as const,
+            status: row.status,
           }));
         return {
           dayStart: dayStart.toISOString(),
