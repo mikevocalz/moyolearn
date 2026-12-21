@@ -2,11 +2,9 @@
 // org.schedule's resource-major calendar — columns are tutors and rooms, never
 // clients (doc 36 §3.4's binding orientation, restated in the contract).
 //
-// The day it draws is STILL the fixture (`schedule/fixtures.ts` — the
-// contract's own Status: "real UI on DEMO_DAY fixtures"), so the surface says
-// so on itself rather than presenting five invented tutors as an org's roster.
-// The label is the ops-overview revenue idiom, and it leaves with the live
-// sessions read, not before.
+// The day is loaded from the authenticated organization's Sessions records.
+// `exampleData` remains available to Storybook and explicit demos, but the live
+// route never labels a fixture as an organization's actual roster.
 //
 // `onNewBooking` is OPTIONAL by type for the same reason: a host that can
 // open the booking sheet passes one, and a host that cannot gets a disabled
@@ -167,8 +165,7 @@ export function Schedule({
           // The disabled control's reason, on screen rather than in a tooltip:
           // an aria-disabled button with no stated cause reads as broken.
           <Text className="text-caption text-text-muted">
-            Booking isn&apos;t open on this surface yet — sessions are created from the mobile
-            schedule while the write path is being wired.
+            Booking isn&apos;t enabled on this surface yet.
           </Text>
         ) : null}
 
