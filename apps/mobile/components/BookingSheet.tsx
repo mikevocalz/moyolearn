@@ -4,7 +4,6 @@ import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useColorScheme } from 'react-native';
 import { palette } from '@acme/theme';
 import { View } from '@acme/ui/tw';
-import { useRouter } from 'expo-router';
 import { BookingForm, useScheduleStore } from '@acme/app';
 
 /**
@@ -30,9 +29,6 @@ import { BookingForm, useScheduleStore } from '@acme/app';
  * reach the grid while the sheet is closed; the sheet still gets its own.
  */
 export function BookingSheet() {
-  // expo-router's own router: solito's does not navigate on native here, which
-  // is why the toolbar takes a callback rather than an href.
-  const router = useRouter();
   const bookingOpen = useScheduleStore((state) => state.bookingOpen);
   const closeBooking = useScheduleStore((state) => state.closeBooking);
 
@@ -139,15 +135,7 @@ export function BookingSheet() {
           */
           contentContainerStyle={{ flexGrow: 1, paddingBottom: 96 }}
         >
-          <BookingForm
-            onDone={closeBooking}
-            onOpenEditorSettings={() => {
-              // Close first: the sheet overlays the whole screen, so pushing
-              // beneath it would land the user on a route they cannot see.
-              closeBooking();
-              router.push('/editor-settings');
-            }}
-          />
+          <BookingForm onDone={closeBooking} />
         </BottomSheetScrollView>
       </BottomSheet>
     </View>
