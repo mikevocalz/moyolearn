@@ -175,6 +175,11 @@ jobs:
     name: app (${{ matrix.app }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Synthetic runtime-only credentials for the unauthenticated route smoke test.
+      # No production secret or email provider is used by CI.
+      BETTER_AUTH_SECRET: 'moyo-ci-only-secret-not-for-production-2026-12-21'
+      BETTER_AUTH_URL: 'http://127.0.0.1:3101'
     strategy:
       fail-fast: false
       matrix:
@@ -340,6 +345,10 @@ jobs:
     # in software, and its shoot alone took 34 minutes on the first run
     # (run 41919727784), so the two apps in one job outran a 40-minute limit.
     timeout-minutes: 90
+    env:
+      # Synthetic runtime-only credentials for visual capture of the sign-in page.
+      BETTER_AUTH_SECRET: 'moyo-ci-only-secret-not-for-production-2026-12-21'
+      BETTER_AUTH_URL: 'http://127.0.0.1:3101'
     strategy:
       fail-fast: false
       matrix:
