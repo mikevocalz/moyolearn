@@ -29,8 +29,6 @@ function localDateKey(value: Date): string {
 }
 
 export interface BookingFormProps {
-  /** Opens editor settings. Retained for host compatibility; notes are not sent until their safe server field lands. */
-  onOpenEditorSettings?: () => void;
   /** Called after a successful persisted create, or when the user cancels. */
   onDone: () => void;
 }
