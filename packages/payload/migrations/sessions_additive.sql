@@ -156,7 +156,7 @@ $moyo$;
 DROP TRIGGER IF EXISTS "sessions_no_tutor_overlap" ON "payload"."sessions";
 DROP TRIGGER IF EXISTS "sessions_no_overlapping_participants" ON "payload"."sessions";
 CREATE TRIGGER "sessions_no_overlapping_participants"
-  BEFORE INSERT OR UPDATE OF "org_id", "tutor_auth_id", "scheduled_at", "ends_at", "status"
+  BEFORE INSERT OR UPDATE OF "org_id", "tutor_auth_id", "learner_ref", "scheduled_at", "ends_at", "status"
   ON "payload"."sessions"
   FOR EACH ROW
   EXECUTE FUNCTION "payload"."sessions_prevent_overlap"();
