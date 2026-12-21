@@ -94,7 +94,7 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
         const body = await response.json().catch(() => null) as { error?: string } | null;
         throw new Error(body?.error ?? `HTTP ${response.status}`);
       }
-      await queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone) });
+      await queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone, view) });
       clearMoves();
       notify.success('Session rescheduled');
     } catch (error) {
