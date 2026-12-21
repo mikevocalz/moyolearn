@@ -72,6 +72,23 @@ async function canAssignTutor(orgId: string, tutorAuthId: string): Promise<boole
   return Boolean(members[0] && STAFF_ROLES.has(members[0].role));
 }
 
+async function isActiveLearner(payload: Awaited<ReturnType<typeof getPayload>>, orgId: string, learnerAuthId: string): Promise<boolean> {
+  const { docs } = await payload.find({
+    collection: 'enrollments',
+    where: {
+      and: [
+        { orgId: { equals: orgId } },
+        { learnerAuthId: { equals: learnerAuthId } },
+        { status: { equals: 'active' } },
+      ],
+    },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  });
+  return docs.length > 0;
+}
+
 function isOverlapError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const candidate = error as { code?: unknown; constraint?: unknown; message?: unknown; cause?: unknown };
@@ -103,6 +120,7 @@ export async function POST(request: NextRequest) {
         if (!ctx.orgId) return null;
         if (!(await canAssignTutor(ctx.orgId, booking.tutorAuthId))) return null;
         const payload = await getPayload({ config });
+        if (booking.learnerRef && !(await isActiveLearner(payload, ctx.orgId, booking.learnerRef))) return null;
         return payload.create({
           collection: 'sessions',
           overrideAccess: true,
@@ -127,7 +145,7 @@ export async function POST(request: NextRequest) {
         telemetry: { op: 'ops.sessions.create', resource: 'sessions', action: 'write' },
       },
     );
-    if (!session) return NextResponse.json({ error: 'Tutor is not an active scheduling member of this organization.' }, { status: 403 });
+    if (!session) return NextResponse.json({ error: 'Tutor or learner is not active in this organization.' }, { status: 403 });
     return NextResponse.json({ session }, { status: 201 });
   } catch (error) {
     if (isOverlapError(error)) return NextResponse.json({ error: 'That tutor already has a session during this time.' }, { status: 409 });
@@ -156,6 +174,7 @@ export async function PATCH(request: NextRequest) {
       async (ctx) => {
         if (!ctx.orgId || !(await canAssignTutor(ctx.orgId, booking.tutorAuthId))) return null;
         const payload = await getPayload({ config });
+        if (booking.learnerRef && !(await isActiveLearner(payload, ctx.orgId, booking.learnerRef))) return null;
         return payload.update({
           collection: 'sessions',
           where: {
@@ -186,7 +205,7 @@ export async function PATCH(request: NextRequest) {
         telemetry: { op: 'ops.sessions.reschedule', resource: 'sessions', action: 'write' },
       },
     );
-    if (!result) return NextResponse.json({ error: 'Session or tutor not found in this organization.' }, { status: 404 });
+    if (!result) return NextResponse.json({ error: 'Session, tutor or learner not found in this organization.' }, { status: 404 });
     if (!result.docs?.length) return NextResponse.json({ error: 'Session not found in this organization.' }, { status: 404 });
     return NextResponse.json({ session: result.docs[0] });
   } catch (error) {
