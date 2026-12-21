@@ -19,7 +19,7 @@ export interface ScheduleScreenProps {
 }
 
 export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {}) {
-  const selectEvent = useScheduleStore((state) => state.selectEvent);
+  const setPendingSlot = useScheduleStore((state) => state.setPendingSlot);
   const now = useNow();
   const selectedDate = useScheduleStore((state) => state.selectedDate);
   const view = useScheduleStore((state) => state.view);
@@ -35,7 +35,8 @@ export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {})
   const { day, loading, error, retry } = useScheduleDay(dateKey, timeZone, view);
 
   const handleBook = (slot: Slot) => {
-    selectEvent(slot.start.toISOString());
+    setPendingSlot(slot.start.toISOString());
+    onNewBooking?.();
   };
 
   if (!day) {
