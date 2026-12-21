@@ -90,7 +90,7 @@ CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_sessions_id_idx"
   ON "payload"."payload_locked_documents_rels" USING btree ("sessions_id");
 
 -- Refuse to install the invariant over an already-conflicting schedule.
-DO $
+DO $moyo$
 BEGIN
   IF EXISTS (
     SELECT 1
@@ -110,7 +110,7 @@ BEGIN
     RAISE EXCEPTION 'Existing scheduled sessions overlap; reconcile them before enabling the booking guard.';
   END IF;
 END;
-$;
+$moyo$;
 
 -- Enforce zero double-booking at the database boundary. The advisory lock
 -- serializes writes for one (org, tutor) pair before checking the half-open
@@ -118,7 +118,7 @@ $;
 CREATE OR REPLACE FUNCTION "payload"."sessions_prevent_overlap"()
 RETURNS trigger
 LANGUAGE plpgsql
-AS $
+AS $moyo$
 BEGIN
   IF NEW.status = 'scheduled' THEN
     -- Acquire both participant locks in a stable order to avoid deadlocks.
@@ -151,7 +151,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$moyo$;
 
 DROP TRIGGER IF EXISTS "sessions_no_tutor_overlap" ON "payload"."sessions";
 DROP TRIGGER IF EXISTS "sessions_no_overlapping_participants" ON "payload"."sessions";
