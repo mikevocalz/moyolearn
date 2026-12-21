@@ -5,7 +5,7 @@ import { View, Text } from '@acme/ui/tw';
 import { Section } from '@acme/ui/primitives';
 import { Button, Container, notify, SegmentedControl, useAppForm, useFormStore } from '@acme/ui';
 import { API_URL } from '../../core/api-url.ts';
-import { useScheduleDay, scheduleDayQueryKey } from './use-schedule-day.ts';
+import { useScheduleDay } from './use-schedule-day.ts';
 import { slotsForResource } from './slots.ts';
 import { formatTime } from './format.ts';
 import { useScheduleStore } from './store.ts';
@@ -66,7 +66,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
       return response.json() as Promise<{ session: { id: string } }>;
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(dateKey, timeZone) });
+      void queryClient.invalidateQueries({ queryKey: ['org-schedule', dateKey, timeZone] });
     },
   });
 
