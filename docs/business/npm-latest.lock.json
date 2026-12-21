@@ -66,12 +66,12 @@
     },
     {
       "name": "react-native-webgpu",
-      "version": "0.28.0",
+      "version": "0.30.0",
       "tag": "latest",
-      "checkedAt": "2026-12-14T00:30:30.930Z",
+      "checkedAt": "2026-12-21T17:25:40.185Z",
       "registry": "https://registry.npmjs.org/react-native-webgpu/latest",
-      "integrity": "sha512-4y8gErM1eVaWAL7JeG5brhY2ysnpRTDgbRCH6GRlxRXyslfegrno4OKqWXr+4RldFwOc5Y4THQ8Yd9gG4BXn0A==",
-      "tarball": "https://registry.npmjs.org/react-native-webgpu/-/react-native-webgpu-0.28.0.tgz",
+      "integrity": "sha512-zwJXARWSVZYRwxdVmpw0m+YsHilnLPtGG8Lf/JQFJUchPLHZxtAhT4JTKr7WA/33x8b1ffSrwwhJ8NQ6o7nDvQ==",
+      "tarball": "https://registry.npmjs.org/react-native-webgpu/-/react-native-webgpu-0.30.0.tgz",
       "peerDependencies": {
         "react": "*",
         "react-native": ">=0.81.0",
@@ -155,7 +155,7 @@
     {
       "name": "react-native-webgpu",
       "previous": "0.28.0",
-      "latest": "0.28.0",
+      "latest": "0.30.0",
       "installed": true
     },
     {
