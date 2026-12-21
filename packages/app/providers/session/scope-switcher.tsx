@@ -9,9 +9,9 @@
 // SOT-KEYWORDS: scope switcher organization org district school business context menu
 
 import { useMemo } from 'react';
-import { Menu, Text } from '@acme/ui';
-import { View } from '@acme/ui/tw';
-import { ChevronDown } from '@acme/ui/icons';
+import { Menu } from '../../components';
+import { Text, View } from '@acme/ui/html';
+import { ChevronDown } from '@acme/app/components/icons';
 import { useSessionStore } from './store';
 import { setLastShellRole } from './last-shell';
 import type { ActiveContextKind, Membership } from './types';

@@ -3,8 +3,7 @@
 // SOT: docs/pack/09-screens-first-build-order.md
 // SOT-KEYWORDS: institution screen feature native
 
-import { View } from '@acme/ui/tw';
-import { Text } from '@acme/ui';
+import { View, Text } from '@acme/ui/html';
 
 export function InstitutionScreen() {
   return (

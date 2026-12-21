@@ -45,7 +45,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PixelRatio, View } from 'react-native';
 import { Canvas, type CanvasRef, type NativeCanvas } from 'react-native-webgpu';
 import * as THREE from 'three/webgpu';
-import { Button, SafeArea, Text } from '@acme/ui';
+import { Button, SafeArea } from '@acme/app/components';
+import { Text } from '@acme/ui/html';
 
 /** Which probe is mounted. Exactly one at a time — one surface, one owner. */
 type Probe = 'none' | 'triangle' | 'cube';

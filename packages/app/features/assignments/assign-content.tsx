@@ -31,17 +31,15 @@ import {
   Button,
   EmptyState,
   FilterBar,
-  Heading,
   List,
   ListItem,
   LoadingSkeleton,
   Menu,
   ReadFailure,
   SegmentedControl,
-  Text,
-} from '@acme/ui';
-import { GraduationCap, ListChecks } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { GraduationCap, ListChecks } from '@acme/app/components/icons';
 import { classesRootPath } from '../classes/classes-paths';
 import { useTeacherClasses } from '../classes/use-classes.ts';
 import { STATUS_BADGE, dueLabel } from './assign-copy.ts';

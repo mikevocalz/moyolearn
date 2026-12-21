@@ -4,8 +4,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S8
 // SOT-KEYWORDS: plan screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { PlanContent } from './plan-content';
 
 export function PlanScreen() {

@@ -9,9 +9,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, PressScale, Switch, FadeIn } from '@acme/ui';
-import { Check } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, PressScale, Switch, FadeIn } from '../../components';
+import { Check } from '@acme/app/components/icons';
 import { useSessionStore } from '../../providers/session/store';
 import { PERSONAS } from '../../fixtures/personas';
 import { onboardingPath } from './flow/flow';

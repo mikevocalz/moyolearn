@@ -30,17 +30,15 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   LoadingSkeleton,
   PressScale,
-  Text,
   isCollapsed,
   useAdaptivePaneSelection,
   useAppForm,
   useWindowSizeClass,
-} from '@acme/ui';
-import { GraduationCap } from '@acme/ui/icons';
-import { Pressable, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, Pressable, View } from '@acme/ui/html';
+import { GraduationCap } from '@acme/app/components/icons';
 import { GRADE_BANDS, type GradeBand } from '../onboarding/teacher/steps.ts';
 import { classDetailPath } from './classes-paths';
 import { useCreateClass, useTeacherClasses } from './use-classes.ts';

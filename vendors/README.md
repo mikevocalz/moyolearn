@@ -128,7 +128,8 @@ the port and the Swift edits are carried over).
 `react-native-nitro-image` is declared directly by `@acme/app` at
 `0.15.2-nitro-v1.0`. Without that, pnpm resolved vision-camera's dependency on
 it from the registry (stock 0.15.2, Nitro 0.37) and the override never applied.
-`@acme/secure` and `@acme/ui` declare `react-native-nitro-modules` and
+`@acme/secure` and `@acme/app` (whose `components/` took over the former
+`@acme/ui` kit) declare `react-native-nitro-modules` and
 `nitro-core` because they import `react-native-mmkv`; with the runtime
 undeclared, pnpm kept a stale 0.37.1 for mmkv's optional peer in those two
 workspaces.

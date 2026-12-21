@@ -24,13 +24,19 @@
  * footer verbs; rich block input (diagram labels, ordering) resolves
  * semantically in the hosted page, driven by the flow store, not by rays.
  *
- * SOT: packages/ui/xr/question-chrome-layout.ts · packages/ui/xr/question-commands.ts ·
+ * SOT: packages/app/components/xr/question-chrome-layout.ts · packages/app/components/xr/question-commands.ts ·
  *      ./question-chrome-bind.ts · ./rive-board-panel.tsx
  * SOT-KEYWORDS: xr rive question panel composition carrier content window learning question grip drag
  */
 
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { ViroMaterials, ViroNode, ViroQuad, ViroRivePanel, ViroText } from '@reactvision/react-viro';
+import {
+  ViroMaterials,
+  ViroNode,
+  ViroQuad,
+  ViroRivePanel,
+  ViroText,
+} from '@reactvision/react-viro';
 import { worldMatrix, type RivePanel, type RiveCanvasOptions } from 'nitro-canvas-in-Vision';
 import {
   QUESTION_CONTENT_BAND,
@@ -42,8 +48,12 @@ import {
   questionArtboardCenter,
   useCarrierDrag,
   type XrVector3,
-} from '@acme/ui/xr';
-import { bindQuestionChrome, type QuestionChromeHandlers, type QuestionChromePresentation } from './question-chrome-bind';
+} from '@acme/app/components/xr';
+import {
+  bindQuestionChrome,
+  type QuestionChromeHandlers,
+  type QuestionChromePresentation,
+} from './question-chrome-bind';
 
 const GRIP_W = 0.65;
 const GRIP_H = 0.09;

@@ -32,9 +32,9 @@
 // SOT: design/screens/learner/learner.stuff/contract.md · docs/pack/04-screen-briefs.md §S10
 // SOT-KEYWORDS: practice hub my stuff learner stuff sets finished band young child empty offline start
 
-import { Check, Play, Star } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Banner, Button, EmptyState, FadeIn, Heading, LoadingSkeleton, PressScale, Text } from '@acme/ui';
+import { Check, Play, Star } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Banner, Button, EmptyState, FadeIn, LoadingSkeleton, PressScale } from '../../components';
 import { useRouter } from 'solito/navigation';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { useIsOnline } from '../../core/use-is-online.ts';

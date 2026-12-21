@@ -46,8 +46,8 @@ import {
   useStore,
   useWindowSizeClass,
   isCollapsed,
-} from '@acme/ui';
-import { Pressable, View, Text as TWText } from '@acme/ui/tw';
+} from '../../components';
+import { Pressable, View, Span as TWText } from '@acme/ui/html';
 import type { ChildSummary } from '../family/family.store.ts';
 
 /** The guardian-shell capture route (apps/mobile/app/(guardian)/upload.tsx, apps/web/app/(guardian)/upload/page.tsx). */

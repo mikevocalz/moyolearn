@@ -5,7 +5,7 @@
  * SOT-KEYWORDS: route contact page email support content page web-vite
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { Link, Paragraph } from '@acme/ui/primitives';
+import { Link, Paragraph } from '@acme/ui/html';
 import { SitePage } from '@/components/site-page';
 import { PageSection } from '@/components/page-section';
 import { contact, EMAIL } from '@/copy/content-pages';

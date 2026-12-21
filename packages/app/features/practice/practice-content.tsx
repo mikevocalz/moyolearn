@@ -14,8 +14,8 @@
 // SOT: docs/pack/04-screen-briefs.md §S10 · design/screens/learner/learner.stuff/contract.md
 // SOT-KEYWORDS: practice player item ladder hint check answer progress mastery hub band my stuff
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Heading, PressScale, Text, FadeIn } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, PressScale, FadeIn } from '../../components';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { practiceHubCopyFor, practiceSetById } from './practice.data';

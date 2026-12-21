@@ -14,8 +14,17 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding teacher s25 class roster join code guardian assignment
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Badge, Button, Card, Dial, FadeIn, Heading, PressScale, Text, Textarea, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import {
+  Badge,
+  Button,
+  Card,
+  Dial,
+  FadeIn,
+  PressScale,
+  Textarea,
+  TextField,
+} from '../../../components';
 import { parseInvitees } from '../business/steps';
 import { useTeacherOnboarding } from './store';
 import {

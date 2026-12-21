@@ -3,8 +3,8 @@
 // controls live here; identity stays on the profile screen.
 import { useRouter } from 'solito/navigation';
 import { isBillingRole } from '@acme/auth';
-import { Section, View, Pressable } from '@acme/ui/tw';
-import { Button, Card, Heading, Switch, Text, FadeIn } from '@acme/ui';
+import { Section, View, Pressable, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Switch, FadeIn } from '../../components';
 import { PermissionChecklist } from '../permissions';
 import { authClient, useAppSession } from '../../providers/session';
 import { useProfile, type ThemePreference } from '../profile/profile.store';

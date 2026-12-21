@@ -64,8 +64,7 @@
  * SOT-KEYWORDS: site chapter 05 tutor room natalie cobalt flood ground product
  *               truths placeholder phase 2 roadmap tense voice guard web-vite
  */
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { List, ListItem, Paragraph, Section, View } from '@acme/ui/primitives';
+import { Container, Heading, Text, List, ListItem, Paragraph, Section, View } from '@acme/ui/html';
 import { useMotionScene } from '@/motion';
 import type { MotionSceneBuilder } from '@/motion';
 import { NatalieSurface } from './natalie-surface';

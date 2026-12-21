@@ -25,9 +25,9 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, EmptyState, Heading, PressScale, Switch, Text, FadeIn } from '@acme/ui';
-import { Users } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Dial, EmptyState, PressScale, Switch, FadeIn } from '../../components';
+import { Users } from '@acme/app/components/icons';
 // Child selection rides family.store (G-8 fix) — this screen no longer owns
 // "which child"; it reads the same seam home, reports, and calendar read.
 import { useActiveLearnerId, useFamilyStore } from '../family/family.store';

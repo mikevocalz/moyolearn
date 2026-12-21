@@ -2,77 +2,22 @@
   "name": "@acme/ui",
   "version": "0.0.0",
   "private": true,
-  "main": "./index.ts",
-  "types": "./index.ts",
   "exports": {
-    ".": "./index.ts",
-    "./tw": "./tw.tsx",
-    "./primitives": "./primitives/index.tsx",
-    "./typography": "./typography.ts",
-    "./brand": {
-      "react-native": "./brand.ts",
-      "default": "./brand.web.ts"
-    },
-    "./haptics": {
-      "react-native": "./haptics.native.ts",
-      "default": "./haptics.web.ts"
-    },
-    "./xr": {
-      "react-native": "./xr/index.native.ts",
-      "default": "./xr/index.web.ts"
-    },
-    "./icons": {
-      "react-native": "./icons.native.tsx",
-      "default": "./icons.web.ts"
-    },
-    "./email-canvas": "./email-canvas.tsx"
+    "./html": "./html/index.tsx"
   },
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'audio/**/*.test.ts' 'adaptive-navigation.test.ts' 'plan-card-guard.test.ts' 'tv.test.ts' 'whiteboard-history.test.ts' 'adaptive-panes/*.test.ts' 'xr/*.test.ts' 'stage-board/*.test.ts'"
+    "test": "node --test 'html/*.test.ts'"
   },
   "dependencies": {
     "@acme/theme": "workspace:*",
-    "@cortex-js/compute-engine": "0.230.4",
     "@expo/html-elements": "catalog:",
     "@expo/ui": "catalog:",
-    "@legendapp/list": "catalog:",
-    "@legendapp/motion": "catalog:",
-    "@nandorojo/galeria": "3.1.0",
-    "@quickdrawjs/core": "catalog:",
-    "@reactvision/react-viro": "3.0.0-moyo.4",
-    "@quickdrawjs/react": "catalog:",
-    "@quickdrawjs/react-native": "catalog:",
-    "@tanstack/react-form": "catalog:",
-    "@tanstack/react-pacer": "catalog:",
-    "@tanstack/react-table": "catalog:",
-    "@tanstack/react-virtual": "catalog:",
-    "expo-drag-drop-content-view": "catalog:",
-    "expo-paste-input": "catalog:",
-    "lucide-react": "catalog:",
-    "lucide-react-native": "catalog:",
-    "nitro-core": "catalog:",
-    "react-freeze": "catalog:",
     "react-native-css": "catalog:",
-    "react-native-gesture-handler": "catalog:",
-    "react-native-graph": "1.6.1",
-    "react-native-mmkv": "catalog:",
-    "react-native-nitro-modules": "catalog:",
-    "react-native-pulsar": "catalog:",
-    "react-native-reanimated": "catalog:",
-    "react-native-worklets": "catalog:",
-    "react-native-safe-area-context": "catalog:",
-    "react-native-svg": "catalog:",
-    "react-native-webview": "catalog:",
-    "solito": "catalog:",
-    "sonner": "catalog:",
-    "sonner-native": "catalog:",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
-    "uniwind": "catalog:",
-    "zustand": "catalog:",
-    "@nitro-forge/icons": "0.1.0-moyo.1"
+    "uniwind": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
@@ -83,17 +28,10 @@
     "expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
-    "typescript": "catalog:",
-    "expo-router": "catalog:"
+    "typescript": "catalog:"
   },
   "peerDependencies": {
-    "expo-router": "*",
     "react": "*",
     "react-native": "*"
-  },
-  "peerDependenciesMeta": {
-    "expo-router": {
-      "optional": true
-    }
   }
 }

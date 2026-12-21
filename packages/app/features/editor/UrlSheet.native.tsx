@@ -3,9 +3,9 @@ import { useRef } from 'react';
 import { Modal } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { createStore, useStore } from 'zustand';
-import { Button, TextField } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { Link as LinkIcon, Video, X } from '@acme/ui/icons';
+import { Button, TextField } from '../../components';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { Link as LinkIcon, Video, X } from '@acme/app/components/icons';
 import { YouTubeEmbed } from './YouTubeEmbed';
 import { youTubeVideoId } from './youtube.ts';
 import { useUrlStore } from './url.store.ts';
@@ -64,9 +64,9 @@ export function UrlSheet() {
             ) : (
               <LinkIcon size={20} className="text-accent" />
             )}
-            <Text className="flex-1 text-lg font-semibold text-text md:text-xl">
+            <Span className="flex-1 text-lg font-semibold text-text md:text-xl">
               {isYouTube ? 'YouTube video' : 'Add a link'}
-            </Text>
+            </Span>
             <Pressable
               aria-label="Close"
               onPress={() => close(null)}
@@ -92,9 +92,9 @@ export function UrlSheet() {
           {isYouTube && videoId !== null ? <YouTubeEmbed videoId={videoId} className="my-0 w-full self-stretch" /> : null}
 
           {isYouTube && value.trim().length > 0 && videoId === null ? (
-            <Text className="text-sm text-danger">
+            <Span className="text-sm text-danger">
               That does not look like a YouTube link. Paste a watch, share or Shorts URL.
-            </Text>
+            </Span>
           ) : null}
 
           <View className="flex-row justify-end gap-stack">

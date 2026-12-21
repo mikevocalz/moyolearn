@@ -19,18 +19,10 @@
 //   generated-document states listed plainly while pending). Structure only.
 // SOT: docs/pack/34-session-summary-reports.md §2 §3 §5 · docs/pack/29-bunny-media-spec.md §5
 // SOT-KEYWORDS: session report screen guardian eight blocks share teacher mint revoke crop media view door
-import {
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  LoadingSkeleton,
-  ReadFailure,
-  Text,
-} from '@acme/ui';
+import { Button, Card, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
 import { useRouter } from 'solito/navigation';
 import { Platform } from 'react-native';
-import { View } from '@acme/ui/primitives';
 import { ReportBody } from './report-blocks.tsx';
 import { useGuardianReport, useTeacherShare } from './use-reports.ts';
 import { API_URL } from '../../core/api-url.ts';

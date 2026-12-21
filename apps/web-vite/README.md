@@ -8,7 +8,7 @@ One surface, as
 | --- | --- | --- | --- |
 | Marketing | `/`, `/motion-lab`, `/globe-lab`, `/chapters-lab` | `www.moyolearn.com` | prerendered to static HTML at build time |
 
-Pages are built from the shared kit (`@acme/ui`) rather than a parallel set of
+Pages are built from the shared semantic layer (`@acme/ui/html`) and kit (`@acme/app/components`) rather than a parallel set of
 marketing components, and a crawler reads their copy without executing
 JavaScript.
 

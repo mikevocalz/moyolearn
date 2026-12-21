@@ -49,8 +49,9 @@ zone root, and `payload.delete()` cascading to Bunny.
 ## `expo-router@57.0.15` (removed)
 
 The patch for the `NavigationContainer` "state update on a component that
-hasn't mounted yet" race applied to a stray 57.x copy that `packages/ui`'s
-`expo-router: "*"` optional peer resolved to the root. `packages/ui` now lists
+hasn't mounted yet" race applied to a stray 57.x copy that the UI kit's
+`expo-router: "*"` optional peer resolved to the root. The kit (now
+`packages/app/components`, so `packages/app`) lists
 `expo-router` as a `catalog:` devDependency, so one 58.x copy is installed. The
 race itself is gone upstream: 58.1's container reads `getInitialState()` through
 a Suspense-retried promise and has no `lastUnhandledLink` state to set.

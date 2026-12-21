@@ -2,8 +2,8 @@ import { useCallback, useRef } from 'react';
 import { Modal } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button, Text, type WhiteboardHandle } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button, type WhiteboardHandle } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { saveForgeBoardPng } from './forge-board-export.native';
 
 /** Presents the actual selected-folder write result for a board PNG export. */

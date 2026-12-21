@@ -1,8 +1,8 @@
 'use client';
 import { useCallback, useRef } from 'react';
-import { View, Text, ScrollView } from '@acme/ui/tw';
+import { View, Span, ScrollView } from '@acme/ui/html';
 import { createStore, useStore } from 'zustand';
-import { Avatar } from '@acme/ui';
+import { Avatar } from '../../components';
 import { ACCENT_CLASSES } from './accent-classes.ts';
 import { EventBlock } from './EventBlock.tsx';
 import { formatHourLabel } from './format.ts';
@@ -19,7 +19,12 @@ import {
 } from './geometry.ts';
 import { assignLanes } from './lanes.ts';
 import { columnIdForEvent, columnsForView, eventsForView, type GridColumn } from './columns.ts';
-import { applyOverrides, rescheduleByMinutes, rescheduleByOffset, SNAP_MINUTES } from './reschedule.ts';
+import {
+  applyOverrides,
+  rescheduleByMinutes,
+  rescheduleByOffset,
+  SNAP_MINUTES,
+} from './reschedule.ts';
 import { EventDrag } from './event-drag';
 import { zonedMinutesOfDay, type ScheduleDay } from './model.ts';
 import { useScheduleStore } from './store.ts';
@@ -199,14 +204,14 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
               {/* Time gutter — labels sit ON the hour rule, not centred in the slot */}
               <View style={{ width: TIME_GUTTER_WIDTH }}>
                 {rules.map((hour, index) => (
-                  <Text
+                  <Span
                     key={hour}
                     // The first label would sit at -6 and be clipped by the sticky header.
                     style={{ top: Math.max(0, index * hourHeight - HOUR_LABEL_OFFSET) }}
                     className="absolute left-0 right-2 text-right text-xs font-normal text-text-muted md:text-sm"
                   >
                     {formatHourLabel(hour)}
-                  </Text>
+                  </Span>
                 ))}
               </View>
 
@@ -288,9 +293,9 @@ function ColumnHeader({ column, width }: { column: GridColumn; width: number }) 
       {column.resource ? (
         <Avatar size="sm" name={column.resource.name} imageUri={column.resource.avatarUrl} />
       ) : null}
-      <Text numberOfLines={1} className="flex-1 text-sm font-medium text-text md:text-base">
+      <Span numberOfLines={1} className="flex-1 text-sm font-medium text-text md:text-base">
         {column.label}
-      </Text>
+      </Span>
       <View className={`h-1.5 w-1.5 rounded-full ${ACCENT_CLASSES[column.accent].dot}`} />
     </View>
   );

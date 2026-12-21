@@ -11,7 +11,7 @@
  * none` tears the surface down and restarts it; moved aside it survives.
  * Deep-linked and nothing else.
  * SOT: apps/mobile/src/native-3d/xr-question-probe.tsx ·
- *      packages/ui/xr/question-chrome-layout.ts
+ *      packages/app/components/xr/question-chrome-layout.ts
  * SOT-KEYWORDS: xr question probe route deep link hosted content questionlive settled pose floor origin
  */
 import { xrVoiceSession } from '../src/native-3d/xr-voice-session';
@@ -37,8 +37,8 @@ import {
   questionSurfacePixels,
   resolveQuestionLayout,
   spatialSpacing,
-} from '@acme/ui/xr';
-import { WhiteboardBoard } from '@acme/ui';
+} from '@acme/app/components/xr';
+import { WhiteboardBoard } from '@acme/app/components';
 import { useXrQuestionFlow } from '@acme/app/features/tutor/xr-question.store.ts';
 import { XrQuestionProbe, xrQuestionProbe } from '../src/native-3d/xr-question-probe';
 import { xrLayoutEngine, xrLayoutProbe } from '../src/native-3d/xr-layout-probe';

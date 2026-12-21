@@ -23,7 +23,7 @@
 //      docs/decisions/adr-106-account-sheet-is-profile-you.md (2026-09-02 amendment)
 // SOT-KEYWORDS: switch profile sheet who's here fd-24 root mounted learner band header avatar
 
-import { BottomSheet } from '@acme/ui';
+import { BottomSheet } from '../../components';
 import { useAppSession } from '../../providers/session';
 import { ProfileSwitcher } from './profile-switcher';
 import { useSwitchProfileSheet } from './switch-profile-sheet.store';

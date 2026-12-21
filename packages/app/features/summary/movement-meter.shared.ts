@@ -38,7 +38,7 @@ export function meterGeometry(beforeP: number, afterP: number) {
   };
 }
 
-// Same track, fills and type as MasteryBar (packages/ui/MasteryBar.tsx), so the
+// Same track, fills and type as MasteryBar (packages/app/components/MasteryBar.tsx), so the
 // report reads as the kit; the base fill is the gain colour at half strength.
 export const METER_CLASS = {
   root: 'gap-element',

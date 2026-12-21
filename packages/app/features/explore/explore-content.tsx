@@ -1,9 +1,9 @@
 'use client';
 // Explore — mirrors the liquid-glass template (title, search, category pills,
 // featured rail, resource grid) on kit tokens with Legend Motion staggers.
-import { Heart, Eye } from '@acme/ui/icons';
-import { Section, View, Text as TWText, ScrollView, Pressable } from '@acme/ui/tw';
-import { Heading, PressScale, SearchBar, Text, FadeIn, ScaleIn } from '@acme/ui';
+import { Heart, Eye } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, ScrollView, Pressable, Heading, Text } from '@acme/ui/html';
+import { PressScale, SearchBar, FadeIn, ScaleIn } from '../../components';
 import { WELL, INK } from '../home/home.data';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';

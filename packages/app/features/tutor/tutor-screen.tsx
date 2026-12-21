@@ -14,7 +14,6 @@ import { useRouter } from 'solito/navigation';
 import {
   TutorStage,
   Button,
-  Text,
   WhiteboardSheet,
   XrBoardButton,
   hasWorkPane,
@@ -23,13 +22,21 @@ import {
   useWindowSizeClass,
   useReducedMotion,
   type ResolvedTutorPresence,
-} from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { useCaptureStore , useWorksheetStore, currentPrompt, isCurrentWorksheetQuestion, isLeftoverWorksheetProblem, outcomeForAdvance, questionIndexForPrompt } from '../capture';
+} from '../../components';
+import { Text, View } from '@acme/ui/html';
+import {
+  useCaptureStore ,
+  useWorksheetStore,
+  currentPrompt,
+  isCurrentWorksheetQuestion,
+  isLeftoverWorksheetProblem,
+  outcomeForAdvance,
+  questionIndexForPrompt,
+} from '../capture';
 import type { HomeworkSubmissionView } from '../homework/homework.types.ts';
 import { nextUndoneIndex } from '../homework/homework-prior-work.ts';
 import { buttonSizeForBand, type AgeBand } from '../capture';
-import { countImages, MAX_TUTOR_IMAGES } from '@acme/ui';
+import { countImages, MAX_TUTOR_IMAGES } from '../../components';
 import { useAppSession } from '../../providers/session';
 import { useTutorStore } from './tutor.store';
 import { isOnWorksheetCursor } from './resume-problem';
@@ -46,7 +53,11 @@ import { boardImageUri } from './board-image';
 import { pickFile } from '../editor/pick-file';
 import { useAudioStore } from '../editor/audio.store.ts';
 import { readAttachment } from '../capture/read-attachment';
-import { readyForEvaluation, readinessForTurn, type AssessmentReadiness } from '../capture/assessment-readiness';
+import {
+  readyForEvaluation,
+  readinessForTurn,
+  type AssessmentReadiness,
+} from '../capture/assessment-readiness';
 import { photographForModel } from '../capture/photograph-for-model';
 import { readDocumentAt } from '../capture/read-document-at';
 import { transcribe } from '../capture/transcribe';

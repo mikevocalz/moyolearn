@@ -40,9 +40,9 @@
 // SOT: docs/pack/31-grade-voice-safety-incidents.md §5.3 · docs/design/route-audit-36.md §1 · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: safety incident queue content org mobile triage sla breach unassigned s4 severity status list
 
-import { Section, View } from '@acme/ui/tw';
-import { Badge, Card, EmptyState, Heading, LoadingSkeleton, Text, VirtualList } from '@acme/ui';
-import { ShieldCheck } from '@acme/ui/icons';
+import { Section, View, Heading, Text } from '@acme/ui/html';
+import { Badge, Card, EmptyState, LoadingSkeleton, VirtualList } from '../../components';
+import { ShieldCheck } from '@acme/app/components/icons';
 import { incidentQueueItemsFrom, unassignedS4Line, type IncidentQueueItem } from './queue-view.ts';
 import { useIncidentQueue } from './use-incident-queue.ts';
 

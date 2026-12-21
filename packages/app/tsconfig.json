@@ -4,6 +4,7 @@
   "include": [
     "features/**/*",
     "core/**/*",
+    "components/**/*",
     "providers/**/*.test.ts",
     "index.ts",
     "**/*.d.ts",

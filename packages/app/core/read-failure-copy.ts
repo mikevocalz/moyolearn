@@ -1,6 +1,6 @@
 // What a screen SAYS when a read did not land, decided from the failure itself.
 //
-// `ReadFailure` (packages/ui) owns the shape; this owns the sentence, because
+// `ReadFailure` (packages/app/components) owns the shape; this owns the sentence, because
 // the sentence depends on the cause and every screen was guessing it. The one
 // that mattered: an expired session and a dropped connection both arrived as
 // "an error", so six surfaces told a signed-out reader to "try again" — an
@@ -16,7 +16,7 @@
 // what the screen is about — a parent who cannot load Alerts does not read
 // "error", they read "something happened to my child" — so every failure here
 // owes an explicit statement of what did NOT happen.
-// SOT: packages/app/core/api-fetch.ts · packages/ui/ReadFailure.tsx
+// SOT: packages/app/core/api-fetch.ts · packages/app/components/ReadFailure.tsx
 // SOT-KEYWORDS: read failure copy signed out session expired honest error retry family tone
 
 import { isUnauthenticated } from './api-fetch.ts';

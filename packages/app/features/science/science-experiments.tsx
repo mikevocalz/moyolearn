@@ -6,8 +6,8 @@
 // SOT-KEYWORDS: science experiments chemistry atoms balance biology genetics photosynthesis physics acceleration daylight
 
 import { useScienceValue } from './use-science-value';
-import { Button, Card, Heading, PressScale, Text } from '@acme/ui';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Button, Card, PressScale } from '../../components';
+import { Heading, Text, Section, View, Span as TWText } from '@acme/ui/html';
 import type { AgeBand } from '../capture/age-band';
 import { bandScaleFor } from '../capture/age-band';
 import {

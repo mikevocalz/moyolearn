@@ -21,8 +21,8 @@ import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '@acme/app';
-import { LoadingSkeleton } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { LoadingSkeleton } from '@acme/app/components';
+import { View } from '@acme/ui/html';
 import { HOT_NAV_LEARNER_BY_BAND } from './nav';
 import type { AgeBand } from './nav';
 

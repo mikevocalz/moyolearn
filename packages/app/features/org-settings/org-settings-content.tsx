@@ -22,8 +22,8 @@
 // SOT: design/screens/org/org.settings/contract.md · docs/38-front-door-and-flow.md §5B
 // SOT-KEYWORDS: org settings content identity plan seats status owner finance role wall pw-05
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, Badge, Button, Card, FadeIn, Heading, LoadingSkeleton, PlanCard, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Avatar, Badge, Button, Card, FadeIn, LoadingSkeleton, PlanCard } from '../../components';
 import { useAppSession } from '../../providers/session';
 import { useEntitlements } from '../../providers/entitlements';
 import { entitlementStateOf, isBusinessPlan, type SubscriptionState } from '@acme/auth';

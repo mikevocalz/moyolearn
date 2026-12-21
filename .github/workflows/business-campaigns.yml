@@ -4,7 +4,7 @@ on:
     paths:
       - 'apps/web/lib/campaigns/**'
       - 'apps/web/components/business/**'
-      - 'packages/ui/email-canvas.tsx'
+      - 'packages/app/components/email-canvas.tsx'
       - '.github/workflows/business-campaigns.yml'
   push:
     branches: [main]

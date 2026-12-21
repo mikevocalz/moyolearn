@@ -22,10 +22,9 @@ import {
   AdaptivePanes,
   DetailNavbar,
   EmptyState,
-  Text,
   useAdaptivePaneSelection,
-} from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Text, ScrollView, View } from '@acme/ui/html';
 import { ClassDetailScreen } from './class-detail-content.tsx';
 import { ClassesScreen } from './classes-content.tsx';
 import { StudentDetailScreen } from './student-detail-content.tsx';

@@ -1,7 +1,7 @@
 'use client';
 import { Link } from 'solito/link';
-import { MoyoLearnLogo } from '@acme/ui/brand';
-import { Footer, Nav, View, Text as TWText, P } from '@acme/ui/tw';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
+import { Footer, Nav, View, Span as TWText, P } from '@acme/ui/html';
 import { MARKETING_ITEMS, PROFILE } from './nav';
 
 // The footer is a system map of the consumer site, not a dumping ground for

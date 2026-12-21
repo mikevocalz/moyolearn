@@ -14,8 +14,8 @@
 // SOT-KEYWORDS: handoff code panel guardian mint display child device
 
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, useInstanceStore } from '@acme/ui';
+import { Section, View, Span as TWText } from '@acme/ui/html';
+import { Button, useInstanceStore } from '../../../components';
 import { mintHandoffCode, type HandoffIssueResponse } from './handoff.client';
 import { HandoffQr } from './handoff-qr';
 

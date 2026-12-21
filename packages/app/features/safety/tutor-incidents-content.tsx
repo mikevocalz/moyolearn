@@ -61,7 +61,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
+import { Section, View, Heading, Text, Pressable } from '@acme/ui/html';
 import {
   Badge,
   BottomSheet,
@@ -71,16 +71,13 @@ import {
   EmptyState,
   ErrorMessage,
   FilterBar,
-  Heading,
   LoadingSkeleton,
   ReadFailure,
   SegmentedControl,
-  Text,
   Textarea,
   notify,
-} from '@acme/ui';
-import { Pressable } from '@acme/ui/primitives';
-import { ShieldCheck } from '@acme/ui/icons';
+} from '../../components';
+import { ShieldCheck } from '@acme/app/components/icons';
 import type { TutorIncidentView } from './incidents.service.ts';
 import { CATEGORY_LABEL, STATUS_LABEL } from './queue-view.ts';
 import {

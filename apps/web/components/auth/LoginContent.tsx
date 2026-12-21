@@ -9,15 +9,13 @@
 import { useRouter } from 'next/navigation';
 import {
   Button,
-  Heading,
-  Text,
   TextField,
   TwoPaneShell,
   useInstanceStore,
   useStore,
   type TwoPaneBrand,
-} from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+} from '@acme/app/components';
+import { Heading, Text, View } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app/server';
 import { authClient } from '@/lib/auth-client';
 import { safeReturnPath } from '@/lib/return-path';

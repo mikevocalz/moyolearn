@@ -9,10 +9,10 @@ import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import type { OrgBranding } from '@acme/app';
 import { useIdentity } from '@acme/app';
-import { MoyoLearnLogo } from '@acme/ui/brand';
-import { Avatar } from '@acme/ui';
-import { Header, Nav, View, Pressable } from '@acme/ui/tw';
-import { Menu, X } from '@acme/ui/icons';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
+import { Avatar } from '@acme/app/components';
+import { Header, Nav, View, Pressable } from '@acme/ui/html';
+import { Menu, X } from '@acme/app/components/icons';
 import { MARKETING_ITEMS, PROFILE, useMobileMenu } from './nav';
 
 const isActive = (pathname: string, href: string) =>

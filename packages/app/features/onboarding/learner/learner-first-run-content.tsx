@@ -22,20 +22,18 @@
 // SOT-KEYWORDS: onboarding learner s22 first-run hello subjects tiny win screen
 
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Avatar,
   Button,
   Dial,
   FadeIn,
-  Heading,
   MessageBubble,
   PressScale,
   ScaleIn,
-  Text,
   AudioPlayer,
   useInstanceStore,
-} from '@acme/ui';
+} from '../../../components';
 import { useLearnerFirstRun } from './store';
 import {
   canAdvance,

@@ -25,9 +25,9 @@ import {
   RoleScope,
   type AvatarSheetRow,
   type AvatarSheetSection,
-} from '@acme/ui';
-import { Bell, CreditCard, LogOut, Settings } from '@acme/ui/icons';
-import { Text, View } from '@acme/ui/tw';
+} from '../../components';
+import { Span, View } from '@acme/ui/html';
+import { Bell, CreditCard, LogOut, Settings } from '@acme/app/components/icons';
 import {
   authClient,
   ContextSwitcher,
@@ -177,8 +177,8 @@ export function AccountSheet() {
             </View>
           </RoleScope>
           <View className="flex-1 gap-1">
-            <Text className="text-body-lg font-semibold text-text">{name}</Text>
-            <Text className="text-caption text-text-muted">{roleNoun(kind)}</Text>
+            <Span className="text-body-lg font-semibold text-text">{name}</Span>
+            <Span className="text-caption text-text-muted">{roleNoun(kind)}</Span>
           </View>
         </View>
       }

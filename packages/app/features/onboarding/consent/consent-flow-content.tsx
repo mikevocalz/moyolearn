@@ -18,8 +18,16 @@
 // SOT-KEYWORDS: consent flow screen notice method code kba guardian coppa
 
 import { useState } from 'react';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Badge, Button, Card, ErrorMessage, FadeIn, Heading, PressScale, Text, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import {
+  Badge,
+  Button,
+  Card,
+  ErrorMessage,
+  FadeIn,
+  PressScale,
+  TextField,
+} from '../../../components';
 import {
   availableMethods,
   isFallbackMethod,

@@ -10,10 +10,10 @@ import expo.modules.kotlin.modules.ModuleDefinition
  *
  * There is no JavaScript entry point in this module on purpose: the view is
  * reached with `requireNativeView('MoyoBoardTexture')` from
- * `packages/ui/xr/BoardTextureHost.native.tsx`, which is where the rest of the
+ * `packages/app/components/xr/BoardTextureHost.native.tsx`, which is where the rest of the
  * spatial board lives. A second copy of the wrapper inside `apps/mobile` would
  * be a second place to keep the prop names right.
- * SOT: packages/ui/xr/BoardTextureHost.native.tsx · apps/mobile/modules/board-texture/README.md
+ * SOT: packages/app/components/xr/BoardTextureHost.native.tsx · apps/mobile/modules/board-texture/README.md
  * SOT-KEYWORDS: board texture expo module view definition props live material page size bind
  */
 class BoardTextureModule : Module() {

@@ -5,8 +5,8 @@
 // SOT-KEYWORDS: profile switcher stories fd-24 who's here grown-ups locked verifying failed
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { SheetSurface } from '@acme/ui';
-import { Text, View } from '@acme/ui/tw';
+import { SheetSurface } from '../../components';
+import { Span, View } from '@acme/ui/html';
 import { CHILDREN } from '../home/parent-home.data';
 import { useFamilyStore, type ChildSummary } from '../family/family.store';
 import { ProfileSwitcher } from './profile-switcher';
@@ -46,7 +46,7 @@ function Seeded({
   const liveGate = useProfileSwitcherStore((s) => s.gate);
   return (
     <View className="max-w-md gap-stack bg-surface p-inset">
-      <Text className="font-mono text-caption text-text-muted">gate: {liveGate.kind}</Text>
+      <Span className="font-mono text-caption text-text-muted">gate: {liveGate.kind}</Span>
       {/* The header is chrome, so the bare render borrows the same surface the
           sheet uses rather than growing a second copy of the title. */}
       <SheetSurface title="Who's here?">

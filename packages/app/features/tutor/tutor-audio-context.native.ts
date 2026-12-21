@@ -4,7 +4,7 @@
 // Delegates to the Web Audio-shaped implementation so the shared queue can use
 // the same pattern across platforms. iOS session category setup is the app
 // shell's responsibility at startup, not here.
-// SOT: docs/pack/32-tutor-voice-tone.md §3 · packages/ui/audio/AudioPlayer.native.tsx
+// SOT: docs/pack/32-tutor-voice-tone.md §3 · packages/app/components/audio/AudioPlayer.native.tsx
 // SOT-KEYWORDS: tutor audio native react native audio api decode buffer source
 
 import { AudioContext, decodeAudioData } from 'react-native-audio-api';

@@ -20,6 +20,6 @@ Retain all existing product contracts and specialist skills. No runtime rewrite,
 
 ## Repository-specific motion and composition
 
-The installed product motion layer is `@legendapp/motion` behind `packages/ui/motion.tsx` and the existing adaptive-pane transitions. Marketing motion follows `docs/site/motion-matrix.md` and `apps/web-vite/src/motion/` (GSAP with Lenis). The tailored skill's Kinetrell guidance is not a claim that Kinetrell is installed here and does not authorize replacing these layers or adding a dependency. Preserve reduced-motion behavior and report any requested migration separately.
+The installed product motion layer is `@legendapp/motion` behind `packages/app/components/motion.tsx` and the existing adaptive-pane transitions. Marketing motion follows `docs/site/motion-matrix.md` and `apps/web-vite/src/motion/` (GSAP with Lenis). The tailored skill's Kinetrell guidance is not a claim that Kinetrell is installed here and does not authorize replacing these layers or adding a dependency. Preserve reduced-motion behavior and report any requested migration separately.
 
 The skill's restriction on adding a Bento UI dependency does not prohibit the established ink-bento composition in `docs/pack/02-adaptive-screens-design-spec.md` or existing `SchoolBentoCard` components. Reuse the semantic components and product layouts already in this repository.

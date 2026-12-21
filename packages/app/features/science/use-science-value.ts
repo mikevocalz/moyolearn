@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 
 /** Transient values belong to each mounted experiment, never a shared session. */
 export function useScienceValue<T>(initial: T) {

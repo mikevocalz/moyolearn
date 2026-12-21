@@ -19,19 +19,9 @@
 // SOT-KEYWORDS: student detail screen teacher enrollment basics facts folded no safety no mastery
 import type { ReactNode } from 'react';
 import { useRouter } from 'solito/navigation';
-import {
-  Avatar,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  LoadingSkeleton,
-  Text,
-} from '@acme/ui';
-import { User } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+import { Avatar, Badge, Banner, Button, Card, EmptyState, LoadingSkeleton } from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { User } from '@acme/app/components/icons';
 import { bandLabel } from './classes-content.tsx';
 import { classDetailPath } from './classes-paths';
 import { useClassRoster } from './use-classes.ts';

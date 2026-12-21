@@ -4,8 +4,8 @@
 // SOT-KEYWORDS: crop preview original page rotate reset source preservation
 import { useEffect, useRef, useState } from 'react';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Button, Image, Text } from '@acme/ui';
-import { ScrollView } from '@acme/ui/primitives';
+import { Button, Image } from '../../components';
+import { Text, ScrollView } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
 export interface CropPreviewProps {

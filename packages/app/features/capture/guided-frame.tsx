@@ -12,8 +12,8 @@
 // SOT: docs/pack/24-homework-capture-spec.md §2
 // SOT-KEYWORDS: guidedframe camera capture web fallback age band upload exit
 
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 import type { CapturePhoto } from './types';
 

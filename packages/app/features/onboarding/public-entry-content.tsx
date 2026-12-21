@@ -8,8 +8,8 @@
 
 import type { ComponentType } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, MoyoLearnLogo, PressScale } from '@acme/ui';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, MoyoLearnLogo, PressScale } from '../../components';
 import { getAuthMode } from '../../providers/session/auth-mode';
 import { onboardingPath } from './flow/flow';
 

@@ -3,8 +3,7 @@
 // SOT: docs/38-front-door-and-flow.md §5A FD-26
 // SOT-KEYWORDS: account deletion screen fd-26 native
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { DeleteAccountContent } from './delete-account-content';
 
 export function DeleteAccountScreen() {

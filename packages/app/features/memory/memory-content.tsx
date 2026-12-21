@@ -60,8 +60,8 @@
 //      docs/design/reset/04-guardian-fixture-audit.md §P0
 // SOT-KEYWORDS: memory s27 transparency erasure guardian delete forget-all p0 fixture
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, Dialog, FadeIn, Heading, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Dial, Dialog, FadeIn } from '../../components';
 import { useMemoryStore } from './memory.store';
 
 export function MemoryContent() {

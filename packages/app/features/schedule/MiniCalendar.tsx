@@ -1,7 +1,7 @@
 'use client';
-import { View, Text, Pressable } from '@acme/ui/tw';
-import { IconButton } from '@acme/ui';
-import { ChevronLeft, ChevronRight } from '@acme/ui/icons';
+import { View, Span, Pressable } from '@acme/ui/html';
+import { IconButton } from '../../components';
+import { ChevronLeft, ChevronRight } from '@acme/app/components/icons';
 import {
   WEEKDAY_INITIALS,
   addMonths,
@@ -60,7 +60,7 @@ export function MiniCalendar({
           icon={<ChevronLeft className="text-text-muted" />}
           onPress={() => onMonthChange(addMonths(month, -1))}
         />
-        <Text className="font-display text-sm text-text">{formatMonthTitle(month)}</Text>
+        <Span className="font-display text-sm text-text">{formatMonthTitle(month)}</Span>
         <IconButton
           variant="ghost"
           size="sm"
@@ -74,7 +74,7 @@ export function MiniCalendar({
         <View role="row" className="flex-row">
           {WEEKDAY_INITIALS.map((initial) => (
             <View key={initial} role="columnheader" className="flex-1 items-center py-1">
-              <Text className="text-xs font-semibold uppercase text-text-muted">{initial}</Text>
+              <Span className="text-xs font-semibold uppercase text-text-muted">{initial}</Span>
             </View>
           ))}
         </View>
@@ -102,7 +102,7 @@ export function MiniCalendar({
                         : ''
                   }`}
                 >
-                  <Text
+                  <Span
                     className={`text-xs ${
                       isSelected
                         ? 'font-semibold text-on-primary'
@@ -112,7 +112,7 @@ export function MiniCalendar({
                     }`}
                   >
                     {date.getDate()}
-                  </Text>
+                  </Span>
                 </View>
               </Pressable>
               </View>

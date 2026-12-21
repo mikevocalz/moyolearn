@@ -31,9 +31,9 @@
 //      docs/design/reset/03-dispositions.md §4 · docs/design/mobbin/tutor-today.md
 // SOT-KEYWORDS: tutor today next session prep run list empty exits strike scoped read
 
-import { CalendarDays } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, EmptyState, Heading, Text, FadeIn } from '@acme/ui';
+import { CalendarDays } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, EmptyState, FadeIn } from '../../components';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { reviewDraftsPath } from './tutor-paths';

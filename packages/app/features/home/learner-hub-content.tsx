@@ -10,9 +10,9 @@
 // SOT: docs/pack/36-role-navigation-flows.md §3.1 · docs/pack/08-visual-hierarchy-spacing-spec.md §5
 // SOT-KEYWORDS: learner hub k-2 young band today tiles natalie voice-first hub-and-spoke
 
-import { Camera, MessageCircle, Star } from '@acme/ui/icons';
-import { Section, View } from '@acme/ui/tw';
-import { Avatar, FadeIn, Heading, MessageBubble, PressScale, Text } from '@acme/ui';
+import { Camera, MessageCircle, Star } from '@acme/app/components/icons';
+import { Section, View, Heading, Text } from '@acme/ui/html';
+import { Avatar, FadeIn, MessageBubble, PressScale } from '../../components';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor } from '../capture/age-band';

@@ -10,8 +10,11 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@acme/app": "workspace:*",
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
+    "@nyc-tron/core": "catalog:",
+    "@nyc-tron/ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native-web": "catalog:"

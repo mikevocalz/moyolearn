@@ -34,17 +34,15 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
-  Text,
   notify,
   useAppForm,
   useFormStore,
-} from '@acme/ui';
-import { GraduationCap, ListChecks } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { GraduationCap, ListChecks } from '@acme/app/components/icons';
 import { isNotFound } from '../../core/api-fetch.ts';
 import { classesRootPath } from '../classes/classes-paths';
 import { useTeacherClasses } from '../classes/use-classes.ts';

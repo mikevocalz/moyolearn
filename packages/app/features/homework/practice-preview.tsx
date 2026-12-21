@@ -15,8 +15,8 @@
 // SOT-KEYWORDS: practice preview guardian approve print sheet key draft items answers
 import { useMutation } from '@tanstack/react-query';
 import { PRACTICE_SKILL_LABELS, isPracticeSkillTag } from '@acme/student-model/pure';
-import { Badge, Button, Card, Container, Heading, Text } from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/tw';
+import { Badge, Button, Card } from '../../components';
+import { Container, Heading, Text, ScrollView, View } from '@acme/ui/html';
 import { API_URL } from '../../core/api-url.ts';
 import { ApiError } from '../../core/api-fetch.ts';
 import type { PracticeSetView } from './homework.types.ts';

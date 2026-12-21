@@ -28,7 +28,7 @@ export const MIGRATED = Object.freeze([
   'apps/mobile/components/splash/MoyoSplash.tsx',
   'packages/app/features/onboarding/public-entry-content.tsx',
   'packages/app/features/paywall/paywall-content.tsx',
-  'packages/ui/PlanCard.tsx',
+  'packages/app/components/PlanCard.tsx',
 ]);
 
 // Each rule names the literal it catches. Keys are matched only as object keys

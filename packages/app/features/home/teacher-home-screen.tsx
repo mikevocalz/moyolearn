@@ -11,22 +11,19 @@
 // SOT-KEYWORDS: teacher home screen classroom shell landing overview classes due soon conference
 
 import { useRouter } from 'solito/navigation';
-import { ScrollView, View, Text as TWText } from '@acme/ui/tw';
+import { ScrollView, View, Span as TWText, Container, Heading, Text } from '@acme/ui/html';
 import {
   Badge,
   Banner,
   Button,
-  Container,
   EmptyState,
-  Heading,
   List,
   ListItem,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
-  Text,
-} from '@acme/ui';
-import { ArrowRight, GraduationCap, Video } from '@acme/ui/icons';
+} from '../../components';
+import { ArrowRight, GraduationCap, Video } from '@acme/app/components/icons';
 import { STATUS_BADGE, dueLabel } from '../assignments/assign-copy.ts';
 import { assignmentDetailPath } from '../assignments/assign-paths';
 import { useTeacherAssignments } from '../assignments/use-assignments.ts';

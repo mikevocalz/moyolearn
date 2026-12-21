@@ -6,7 +6,7 @@ on:
       - '.github/workflows/visionos.yml'
       - 'apps/mobile/**'
       - 'packages/app/features/tutor/**'
-      - 'packages/ui/xr/**'
+      - 'packages/app/components/xr/**'
       - 'patches/**'
       - 'vendors/**'
       - 'tooling/*visionos*'

@@ -35,9 +35,8 @@
  *               live region role status caption focus visible keyboard wcag
  */
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { View } from '@acme/ui/primitives';
-import { Text } from '@acme/ui/typography';
-import { Button } from '@acme/ui';
+import { View, Text } from '@acme/ui/html';
+import { Button } from '@acme/app/components';
 import { usePerfStore, resolveTier } from '@/stores/perf-store';
 import { PRESENCE_ACTIONS, type BakedAlignment } from './natalie-scene';
 

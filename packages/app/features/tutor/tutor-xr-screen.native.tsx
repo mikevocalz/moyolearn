@@ -33,15 +33,14 @@ import {
   Button,
   countImages,
   MAX_TUTOR_IMAGES,
-  Text,
   WhiteboardBoard,
   type WhiteboardCalibration,
   type WhiteboardHistory,
   type WhiteboardDiff,
   type WhiteboardDiffSource,
   type WhiteboardHandle,
-} from '@acme/ui';
-import { View as UiView } from '@acme/ui/primitives';
+} from '../../components';
+import { Text, View as UiView } from '@acme/ui/html';
 import { MusePenInput, QuickDrawSpatialSurface } from '@viro-external/ui';
 import { useForgePenConnection } from './forge-pen-connection.native';
 import { useForgeBoardExport } from './forge-board-export-ui.native';
@@ -81,7 +80,7 @@ import {
   type XrHeadPose,
   type XrVector3,
   type XrSurfaceInput,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 import { buttonSizeForBand } from '../capture';
 import {
   acquireBoardSession,
@@ -99,7 +98,11 @@ import { useBoardRaster } from './board-raster.native.ts';
 import { XrNatalie } from './XrNatalie.native.tsx';
 import { useTutorStore } from './tutor.store.ts';
 import type { ComponentType } from 'react';
-import type { TutorXrQuestionPanelProps, TutorXrBoardPanelProps, TutorXrScreenProps } from './tutor-xr-screen.types.ts';
+import type {
+  TutorXrQuestionPanelProps,
+  TutorXrBoardPanelProps,
+  TutorXrScreenProps,
+} from './tutor-xr-screen.types.ts';
 import { SPATIAL_PERMISSIONS, spatialPermissionsGranted } from './xr-capability.ts';
 /* Bare specifier, so the `.native` fork is what a native bundle resolves and
    nothing on a web resolver's path ever names the renderer. */

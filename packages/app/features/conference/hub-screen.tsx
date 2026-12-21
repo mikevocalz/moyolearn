@@ -30,9 +30,9 @@
 // SOT-KEYWORDS: conference hub screen schedule list demo example fixture next policy cap recording exits
 
 import { useRouter } from 'solito/navigation';
-import { ScrollView, View, Text as TWText } from '@acme/ui/tw';
-import { Banner, Button, Card, Container, Heading, Text } from '@acme/ui';
-import { Video } from '@acme/ui/icons';
+import { ScrollView, View, Span as TWText, Container, Heading, Text } from '@acme/ui/html';
+import { Banner, Button, Card } from '../../components';
+import { Video } from '@acme/app/components/icons';
 import { classesRootPath } from '../classes/classes-paths';
 import { DEMO_DAY, formatTimeRange } from '../schedule/index.ts';
 import type { ScheduleEvent } from '../schedule/model.ts';

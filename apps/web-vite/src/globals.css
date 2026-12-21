@@ -20,6 +20,8 @@
 @import '@acme/theme/theme.css';
 @import './fonts.css';
 @source '../../../packages/ui';
+@source '../../../node_modules/@nyc-tron/ui/dist';
+@source '../../../packages/app/components';
 
 /*
  * Lenis's required rules, transcribed from node_modules/lenis/dist/lenis.css

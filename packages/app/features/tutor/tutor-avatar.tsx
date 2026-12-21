@@ -21,9 +21,9 @@
 // SOT-KEYWORDS: tutor avatar presence 2d 3d handoff face bus speech driver viseme webgpu flag
 
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, MotionView, Text, isTutorRevealed, usePaneOpen } from '@acme/ui';
-import { View } from '@acme/ui/tw';
-import type { ResolvedTutorPresence } from '@acme/ui';
+import { Avatar, MotionView, isTutorRevealed, usePaneOpen } from '../../components';
+import { Text, View } from '@acme/ui/html';
+import type { ResolvedTutorPresence } from '../../components';
 import type { AgeBand } from '../capture/age-band.ts';
 import { sampleCues } from './tutor-cues';
 import {

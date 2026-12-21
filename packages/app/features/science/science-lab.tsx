@@ -7,12 +7,17 @@
 
 import { useScienceValue } from './use-science-value';
 import { useRouter } from 'solito/navigation';
-import { Button, Card, Container, FadeIn, Heading, PressScale, Text } from '@acme/ui';
-import { View, ScrollView, Section, Text as TWText } from '@acme/ui/tw';
+import { Button, Card, FadeIn, PressScale } from '../../components';
+import { Container, Heading, Text, View, ScrollView, Section, Span as TWText } from '@acme/ui/html';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { SCIENCE_SUBJECTS, type ScienceSubject } from './science.models';
-import { ChemistryExperiment, BiologyExperiment, PhysicsExperiment, EarthExperiment } from './science-experiments';
+import {
+  ChemistryExperiment,
+  BiologyExperiment,
+  PhysicsExperiment,
+  EarthExperiment,
+} from './science-experiments';
 
 export function ScienceLabScreen() {
   const { activeContext, status } = useAppSession();

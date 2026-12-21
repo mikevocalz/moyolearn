@@ -31,12 +31,10 @@ import {
   CoachMark,
   DetailNavbar,
   EmptyState,
-  Heading,
-  Text,
   notify,
   useAdaptivePaneSelection,
-} from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, ScrollView, View } from '@acme/ui/html';
 import { SummaryQueueScreen, approvedNote } from './draft-queue-content.tsx';
 import { useSummaryQueue } from './use-reports.ts';
 

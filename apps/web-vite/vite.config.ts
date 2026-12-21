@@ -206,6 +206,7 @@ export default defineConfig({
      * the CJS build and lose the named exports.
      */
     noExternal: [
+      '@acme/app',
       '@acme/auth',
       '@acme/theme',
       '@acme/ui',

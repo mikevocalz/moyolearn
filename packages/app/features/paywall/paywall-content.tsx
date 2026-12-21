@@ -16,8 +16,8 @@
 // SOT-KEYWORDS: paywall s16 trial start plan family early bird terms cancel guardian
 
 import { useState } from 'react';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, Heading, PressScale, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Dial, PressScale } from '../../components';
 import { trialSchedule, TRIAL_REMINDER_DAYS_BEFORE, type ConsumerPlanName } from '@acme/auth';
 import { formatTrialDate, PAYWALL_OFFERS } from './paywall.data';
 

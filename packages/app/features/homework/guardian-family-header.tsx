@@ -15,8 +15,8 @@
 // SOT-KEYWORDS: guardian family header wards switcher upload entry read failure sign in
 
 import { useRouter } from 'solito/navigation';
-import { Button, LoadingSkeleton, ReadFailure } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { Button, LoadingSkeleton, ReadFailure } from '../../components';
+import { View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { ChildSwitcher } from '../family/child-switcher.tsx';
 import type { ChildSummary } from '../family/family.store.ts';

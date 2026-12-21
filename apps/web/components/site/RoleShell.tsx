@@ -27,10 +27,18 @@ import {
 } from '@acme/app';
 import type { ActiveContextKind, Membership, AppUser, OrgBranding } from '@acme/app';
 import { isBillingRole } from '@acme/auth';
-import { DashboardShell, LoadingSkeleton, Menu, MoyoLearnLogo, NavDrawerButton, RoleScope, TenantScope } from '@acme/ui';
-import type { MenuAction, NavGroup } from '@acme/ui';
-import { Header, Main, Nav, Pressable, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar } from '@acme/ui';
+import {
+  DashboardShell,
+  LoadingSkeleton,
+  Menu,
+  MoyoLearnLogo,
+  NavDrawerButton,
+  RoleScope,
+  TenantScope,
+} from '@acme/app/components';
+import { Header, Main, Nav, Pressable, View, Span as TWText } from '@acme/ui/html';
+import type { MenuAction, NavGroup } from '@acme/app/components';
+import { Avatar } from '@acme/app/components';
 import {
   Home,
   Compass,
@@ -48,8 +56,14 @@ import {
   Settings,
   Shield,
   Star,
-} from '@acme/ui/icons';
-import { HOT_NAV_BY_ROLE, HOT_NAV_LEARNER_BY_BAND, RAIL_BY_ROLE, PROFILE, useMobileMenu } from './nav';
+} from '@acme/app/components/icons';
+import {
+  HOT_NAV_BY_ROLE,
+  HOT_NAV_LEARNER_BY_BAND,
+  RAIL_BY_ROLE,
+  PROFILE,
+  useMobileMenu,
+} from './nav';
 import type { HotNavKind, NavItem as NavItemSpec, NavGroup as NavGroupSpec } from './nav';
 
 const isActive = (pathname: string, href: string) =>
@@ -341,7 +355,7 @@ function HotShell({
 
           {/*
             The SAME control the Cool shell's top bar carries (`NavDrawerButton`
-            in @acme/ui), where this was a 40px `rounded-full` tinted circle
+            in @acme/app/components), where this was a 40px `rounded-full` tinted circle
             against that shell's 44px `rounded-control` square — two shapes for
             one job, and the circle was the kit's only pill-shaped chrome.
 

@@ -8,12 +8,11 @@ import {
   Button,
   ErrorMessage,
   KeyboardAwareScroll,
-  Text,
   Textarea,
   useInstanceStore,
   useStore,
-} from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
 export interface DigitizedTextReviewProps {

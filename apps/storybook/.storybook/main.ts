@@ -12,23 +12,21 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   addons: ['@storybook/addon-a11y'],
   stories: [
-    '../../../packages/ui/*.stories.@(ts|tsx)',
-    '../../../packages/ui/primitives/*.stories.@(ts|tsx)',
-    // Sub-barrels need their own pattern — the root glob is not recursive, which
-    // is why the audio components were invisible in Storybook despite shipping.
-    '../../../packages/ui/audio/*.stories.@(ts|tsx)',
+    // The semantic html layer: elements, the styled Text/Heading/Container and
+    // the type/foundation specimens.
     '../../../packages/ui/html/*.stories.@(ts|tsx)',
-    // Same non-recursive-glob bug class as audio above: layout/ shipped with
-    // Container.stories.tsx and no pattern here, so it never loaded.
-    '../../../packages/ui/layout/*.stories.@(ts|tsx)',
+    // The product components (moved out of packages/ui). The root glob is not
+    // recursive, so each sub-barrel needs its own pattern — that is why the
+    // audio, layout and adaptive-panes stories were once invisible.
+    '../../../packages/app/components/*.stories.@(ts|tsx)',
+    '../../../packages/app/components/audio/*.stories.@(ts|tsx)',
     // PR-146 moved the split-view module into the kit as adaptive-panes; its
     // stories (the AdaptivePanes host + pane chrome + SwipeableRow) moved with
     // it, so the old mobile-src glob is gone.
-    '../../../packages/ui/adaptive-panes/*.stories.@(ts|tsx)',
-    // Same non-recursive-glob bug class as audio/layout/adaptive-panes above:
+    '../../../packages/app/components/adaptive-panes/*.stories.@(ts|tsx)',
     // stage-board/ ships its stories with the directory (J §4 makes the glob
     // part of the build, not a follow-up).
-    '../../../packages/ui/stage-board/*.stories.@(ts|tsx)',
+    '../../../packages/app/components/stage-board/*.stories.@(ts|tsx)',
     // Features live at packages/app/features/<name>/, so the glob needs the
     // feature-name level (the old `app/*/components/*` pattern resolved to
     // packages/app/features/components/ and never matched).

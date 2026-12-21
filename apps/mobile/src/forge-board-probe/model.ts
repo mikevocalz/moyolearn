@@ -1,4 +1,4 @@
-import type { WhiteboardHandle, WhiteboardSnapshot } from '@acme/ui';
+import type { WhiteboardHandle, WhiteboardSnapshot } from '@acme/app/components';
 import type { ProblemStorage } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { createBoardDoc } from '@acme/app/features/tutor/board-doc.ts';
 import { readSavedForgeBoard } from '@acme/app/features/tutor/forge-board-storage.ts';

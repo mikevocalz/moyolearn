@@ -1,5 +1,5 @@
 'use client';
-import { SafeArea } from '@acme/ui';
+import { SafeArea } from '@acme/app/components';
 import { EditorSettingsScreen } from '@acme/app';
 
 // Editor settings live on their own route so a toolbar can link to them from

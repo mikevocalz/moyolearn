@@ -54,18 +54,9 @@
 
 import { useMemo } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Avatar,
-  Button,
-  Card,
-  EmptyState,
-  FadeIn,
-  Heading,
-  PressScale,
-  Text,
-} from '@acme/ui';
-import { ArrowRight, CalendarDays } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Avatar, Button, Card, EmptyState, FadeIn, PressScale } from '../../components';
+import { ArrowRight, CalendarDays } from '@acme/app/components/icons';
 import { useFamilyStore } from '../family/family.store';
 import { weekOf, type FamilyEvent } from './family-calendar.data';
 import { useFamilyCalendarStore } from './family-calendar.store';

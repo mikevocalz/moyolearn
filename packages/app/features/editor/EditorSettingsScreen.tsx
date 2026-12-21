@@ -1,13 +1,13 @@
 'use client';
 import { useMemo, useRef } from 'react';
-import { Container, Switch, Text as KitText } from '@acme/ui';
+import { Switch } from '../../components';
+import { Container, Text as KitText, Pressable, Span, View } from '@acme/ui/html';
 // Extension-forked scroller. On native it is Gesture Handler's ScrollView, not
 // React Native's: `blocksExternalGesture` can only block a handler RNGH knows
 // about, and a plain RN scroller has none — which is why the drag lost every
 // vertical gesture to it. RNGH has no web build, so the web fork substitutes
 // the kit's scroller and ignores the props only the gesture race needs.
 import { SettingsScroller } from './settings-scroller';
-import { Pressable, Text, View } from '@acme/ui/tw';
 import {
   CAPABILITY_BY_ID,
   GROUP_LABEL,
@@ -64,15 +64,15 @@ export function EditorSettingsScreen() {
     <Container width="detail" className="flex-1 gap-section py-6">
       <View className="gap-1">
         <KitText variant="title">Editor</KitText>
-        <Text className="text-sm text-text-muted md:text-base">
+        <Span className="text-sm text-text-muted md:text-base">
           Drag to arrange the toolbar. Switch on the extras you want.
-        </Text>
+        </Span>
       </View>
 
       <View className="gap-stack">
-        <Text className="text-xs font-semibold uppercase text-text-muted md:text-sm">
+        <Span className="text-xs font-semibold uppercase text-text-muted md:text-sm">
           Toolbar order
-        </Text>
+        </Span>
         <View style={{ height: visible.length * ROW_HEIGHT }}>
           {visible.map((id, index) => {
             const capability = CAPABILITY_BY_ID[id];
@@ -90,8 +90,8 @@ export function EditorSettingsScreen() {
                 scrollRef={scrollRef}
               >
                 <Icon size={18} className="text-text" />
-                <Text className="flex-1 text-base text-text">{capability.label}</Text>
-                <Text className="text-xs text-text-muted">{index + 1}</Text>
+                <Span className="flex-1 text-base text-text">{capability.label}</Span>
+                <Span className="text-xs text-text-muted">{index + 1}</Span>
               </ReorderRow>
             );
           })}
@@ -100,9 +100,9 @@ export function EditorSettingsScreen() {
 
       {grouped.map(([group, capabilities]) => (
         <View key={group} className="gap-stack">
-          <Text className="text-xs font-semibold uppercase text-text-muted md:text-sm">
+          <Span className="text-xs font-semibold uppercase text-text-muted md:text-sm">
             {GROUP_LABEL[group]}
-          </Text>
+          </Span>
           <View className="gap-stack rounded-card border-2 border-border bg-surface-raised p-4 shadow-card">
             {capabilities.map((capability) => (
               <Switch
@@ -122,7 +122,7 @@ export function EditorSettingsScreen() {
         onPress={reset}
         className="min-h-11 items-center justify-center rounded-md border-2 border-border bg-surface-raised px-4 py-2.5 transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken motion-reduce:transition-none"
       >
-        <Text className="text-base font-medium text-text">Reset to defaults</Text>
+        <Span className="text-base font-medium text-text">Reset to defaults</Span>
       </Pressable>
     </Container>
     </SettingsScroller>

@@ -7,8 +7,8 @@
 // SOT-KEYWORDS: onboarding sign-in email password native moyo verification notice zustand
 
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, TextField, useInstanceStore, useStore } from '@acme/ui';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, TextField, useInstanceStore, useStore } from '../../components';
 import { authClient } from '../../providers/session';
 
 /**

@@ -23,14 +23,15 @@
  * `enforce: 'post'` plugin: nothing here redefines `global`, so
  * `@payloadcms/ui`'s `global._payload_clientConfigs` reads what it means to.
  *
- * THE RULE IS "NO RNW", NOT "NO `@acme/ui`". The two Moyo components the panel
- * renders (`packages/payload/src/components/{Logo,Icon}.tsx`) import
- * `@acme/ui/brand`, whose export map resolves to the `.web` fork under every
+ * THE RULE IS "NO RNW", NOT "NO MOYO COMPONENTS". The two Moyo components the
+ * panel renders (`packages/payload/src/components/{Logo,Icon}.tsx`) import
+ * `@acme/app/components/brand`, whose export map resolves to the `.web` fork under every
  * condition this build sets: plain `<svg>` and React, importing nothing but
  * `@acme/theme`'s palette. They were hand-written `<span>`s precisely to avoid
  * that import, and the spans hung on `.moyo-lockup*` classes no stylesheet in
  * the repo defines, so the admin's brand rendered as the raw letters "M" and
- * "Moyo". Anything reaching deeper into `@acme/ui` than `/brand` does drag RNW
+ * "Moyo". Anything reaching further into `@acme/app/components` than `/brand`
+ * (or into `@acme/ui/html` at all) does drag RNW
  * in and must stay out.
  *
  * SOT: node_modules/@payloadcms/tanstack-start/dist/withPayload/index.d.ts:withPayload,

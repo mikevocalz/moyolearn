@@ -38,7 +38,6 @@ import {
   Banner,
   Button,
   Card,
-  Heading,
   Menu,
   DataTable,
   EmptyState,
@@ -50,8 +49,8 @@ import {
   useAppForm,
   type ColumnDef,
   type Suppressible,
-} from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Pressable, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { EXAMPLE_LEADS, MIN_COHORT, STAGE_TONE, type Lead } from './ops.data';
 import { useCreateLead, useLeads } from './use-leads';
@@ -103,12 +102,12 @@ const buildColumns = (
         className="rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <View className="gap-0">
-          <Text className="text-body font-semibold text-text underline decoration-border-strong underline-offset-2">
+          <HtmlText className="text-body font-semibold text-text underline decoration-border-strong underline-offset-2">
             {row.original.family}
-          </Text>
-          <Text className="text-caption text-text-muted">
+          </HtmlText>
+          <HtmlText className="text-caption text-text-muted">
             {row.original.learner} · {row.original.subject}
-          </Text>
+          </HtmlText>
         </View>
       </Pressable>
     ),
@@ -151,9 +150,9 @@ const buildColumns = (
           <View className="shrink-0">
             <Badge label={row.original.stage} tone={STAGE_TONE[row.original.stage]} />
           </View>
-          <Text aria-hidden className="shrink-0 text-caption text-text-muted">
+          <HtmlText aria-hidden className="shrink-0 text-caption text-text-muted">
             ▾
-          </Text>
+          </HtmlText>
         </View>
       </Menu>
     ),
@@ -187,18 +186,18 @@ export function LeadCard({ lead }: { lead: Lead }) {
     <View className="gap-stack rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
       <View className="flex-row items-start justify-between gap-element">
         <View className="min-w-0 flex-1 gap-0">
-          <Text className="text-body font-semibold text-text">{lead.family}</Text>
-          <Text className="text-caption text-text-muted">
+          <HtmlText className="text-body font-semibold text-text">{lead.family}</HtmlText>
+          <HtmlText className="text-caption text-text-muted">
             {lead.learner} · {lead.subject}
-          </Text>
+          </HtmlText>
         </View>
         <Badge label={lead.stage} tone={STAGE_TONE[lead.stage]} />
       </View>
       <View className="flex-row flex-wrap gap-group">
         {facts.map(([label, value]) => (
           <View key={label} className="gap-0">
-            <Text className="text-caption text-text-muted">{label}</Text>
-            <Text className="font-mono text-data text-text">{value}</Text>
+            <HtmlText className="text-caption text-text-muted">{label}</HtmlText>
+            <HtmlText className="font-mono text-data text-text">{value}</HtmlText>
           </View>
         ))}
       </View>
@@ -217,10 +216,10 @@ export function LeadCard({ lead }: { lead: Lead }) {
 function ExampleLeads() {
   return (
     <View className="gap-stack p-inset">
-      <Text className="text-body text-text">
+      <HtmlText className="text-body text-text">
         No families yet — here&apos;s what your pipeline will look like. Add your first lead below
         and these examples disappear.
-      </Text>
+      </HtmlText>
       {EXAMPLE_LEADS.map((lead) => (
         <View key={lead.id} className="gap-element">
           <View className="self-start">
@@ -237,7 +236,7 @@ function ExampleLeads() {
 function FilterChip({ label, onRemove }: { label: string; onRemove?: () => void }) {
   return (
     <View className="min-h-target-adult flex-row items-center gap-element self-start rounded-control border-2 border-border bg-surface-raised px-inset-tight">
-      <Text className="text-caption text-text">{label}</Text>
+      <HtmlText className="text-caption text-text">{label}</HtmlText>
       {onRemove ? (
         /*
           The × is the chip's one job — it was an aria-hidden glyph with the
@@ -250,7 +249,7 @@ function FilterChip({ label, onRemove }: { label: string; onRemove?: () => void 
           aria-label={`Remove filter: ${label}`}
           className="min-h-target-adult items-center justify-center px-element rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
-          <Text className="text-caption text-text-muted">×</Text>
+          <HtmlText className="text-caption text-text-muted">×</HtmlText>
         </Pressable>
       ) : null}
     </View>
@@ -273,18 +272,18 @@ export function SectionHeader({
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-stack">
       <View className="flex-row items-center gap-element">
-        <Text className="text-title text-text">{title}</Text>
+        <HtmlText className="text-title text-text">{title}</HtmlText>
         {count ? (
           <View
             /* rounded-control, never a pill — the kit has no circular chrome,
                and Avatar/Badge/nav counts all already follow that. */
             className={`rounded-control border-2 border-border px-element py-0.5 ${accent ? 'bg-highlighter' : 'bg-surface-sunken'}`}
           >
-            <Text
+            <HtmlText
               className={`font-mono text-caption font-semibold ${accent ? 'text-on-highlighter' : 'text-text-muted'}`}
             >
               {count}
-            </Text>
+            </HtmlText>
           </View>
         ) : null}
       </View>
@@ -478,7 +477,7 @@ export function LeadsScreen() {
       <ExampleLeads />
     ) : (
       <EmptyState
-        icon={<Text className="text-title">＋</Text>}
+        icon={<HtmlText className="text-title">＋</HtmlText>}
         title="Nothing needs attention"
         description="Every family in the pipeline has a next step booked."
         action={
@@ -530,7 +529,7 @@ export function LeadsScreen() {
   */
   const pagerFooter = (
     <>
-      <Text className="text-caption text-text-muted">
+      <HtmlText className="text-caption text-text-muted">
         {/*
           The threshold is INTERPOLATED, not typed. This line read
           "under 5" while the rule was 10, so the interface was
@@ -548,7 +547,7 @@ export function LeadsScreen() {
           ? `${rows.length} of ${total} shown · ${totalUnfiltered} families total · `
           : 'Counts unavailable while the pipeline is unread · '}
         attendance hidden for groups under {MIN_COHORT}
-      </Text>
+      </HtmlText>
       <View className="flex-row items-center gap-element">
         <Button
           title="First"
@@ -574,9 +573,9 @@ export function LeadsScreen() {
         <Heading level={1} size="display-sm" className="text-text">
           Leads
         </Heading>
-        <Text className="text-body-lg text-text-muted">
+        <HtmlText className="text-body-lg text-text-muted">
           Every family in the funnel, from first inquiry to enrolled.
-        </Text>
+        </HtmlText>
       </View>
 
       <View className="gap-stack">
@@ -647,10 +646,10 @@ export function LeadsScreen() {
                   clothes, summary semantics — the ▾ says it opens something.
                 */}
                 <View className="min-h-target-adult flex-row items-center gap-element rounded-control border-2 border-border-strong bg-surface-raised px-4 shadow-card">
-                  <Text className="text-sm font-semibold text-text">Display</Text>
-                  <Text aria-hidden className="text-caption text-text-muted">
+                  <HtmlText className="text-sm font-semibold text-text">Display</HtmlText>
+                  <HtmlText aria-hidden className="text-caption text-text-muted">
                     ▾
-                  </Text>
+                  </HtmlText>
                 </View>
               </Menu>
             </View>
@@ -663,7 +662,7 @@ export function LeadsScreen() {
         */}
         {writeError ? (
           <View className="flex-row items-center gap-element rounded-control border-2 border-redpen px-inset-tight py-element">
-            <Text className="text-body text-redpen">{writeError}</Text>
+            <HtmlText className="text-body text-redpen">{writeError}</HtmlText>
           </View>
         ) : null}
 
@@ -695,7 +694,7 @@ export function LeadsScreen() {
             removal affordances that could disagree.
           */}
           {!view.onlyAttention && !view.stage && !view.q ? (
-            <Text className="text-caption text-text-muted">No filters — showing every family.</Text>
+            <HtmlText className="text-caption text-text-muted">No filters — showing every family.</HtmlText>
           ) : null}
         </View>
 

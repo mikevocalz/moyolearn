@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FlatList and its family are banned. LegendList is the list primitive, wrapped
-// by `VirtualList` in packages/ui.
+// by `VirtualList` in packages/app/components.
 //
 // This is a gate rather than a convention because the rule was already being
 // followed perfectly and nothing enforced it — the count has been zero for the
@@ -10,7 +10,7 @@
 //
 // SectionList and VirtualizedList are the same import with a different name,
 // and FlashList is the same decision made twice; all four fail here.
-// SOT: CONTRIBUTING.md §Patterns are law · packages/ui/VirtualList.tsx
+// SOT: CONTRIBUTING.md §Patterns are law · packages/app/components/VirtualList.tsx
 // SOT-KEYWORDS: flatlist legendlist virtual list gate banned sectionlist flashlist
 import { execSync } from 'node:child_process';
 
@@ -51,7 +51,7 @@ for (const name of BANNED) {
 
 if (failures) {
   console.error(
-    `\n${failures} banned list usage(s). Use \`VirtualList\` from @acme/ui — it is ` +
+    `\n${failures} banned list usage(s). Use \`VirtualList\` from @acme/app/components — it is ` +
       'LegendList on native and @tanstack/react-virtual on web. Do not import ' +
       'a list from react-native.',
   );

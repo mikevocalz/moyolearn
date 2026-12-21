@@ -37,23 +37,21 @@
 // SOT-KEYWORDS: profile you learner identity switch profile fd-24 band settings gate account states
 
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
+import { Section, View, Heading, Text } from '@acme/ui/html';
 import {
   Avatar,
   BottomSheet,
   Button,
   Card,
   FadeIn,
-  Heading,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
   ScaleIn,
-  Text,
   useInstanceStore,
   useStore,
-} from '@acme/ui';
-import { Settings as SettingsIcon, ChevronRight } from '@acme/ui/icons';
+} from '../../components';
+import { Settings as SettingsIcon, ChevronRight } from '@acme/app/components/icons';
 import { authClient, ContextSwitcher, useAppSession } from '../../providers/session';
 import type { ActiveContextKind } from '../../providers/session';
 import { ProfileSwitcher } from '../switch-profile/profile-switcher';

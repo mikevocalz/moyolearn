@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Modal, Platform } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { getForgeBluetooth } from '@nitro-forge/bluetooth-v1';
 import {
   createAndroidBlePenPort, createPenConnectionController, PenConnectionDialog,

@@ -12,8 +12,8 @@
 //   https://mobbin.com/screens/7a7a2fc9-9663-430d-86d3-47660ceceebf (Apple Photos
 //   — corner marks, not a full grid, carry the crop affordance)
 
-import { Button, Image, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button, Image } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
 export interface CropPreviewProps {

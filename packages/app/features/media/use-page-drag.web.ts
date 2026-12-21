@@ -10,7 +10,7 @@
 // SOT: docs/pack/30-upload-surfaces-spec.md §5
 // SOT-KEYWORDS: page drag state window listener dropzone acknowledge web
 import { useEffect } from 'react';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 
 export function usePageDrag(): boolean {
   const store = useInstanceStore<{ depth: number }>(() => ({ depth: 0 }));

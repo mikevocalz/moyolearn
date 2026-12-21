@@ -4,7 +4,7 @@
 // browser should do for grading anyway.
 // SOT: xr-local-tutor.native.ts
 // SOT-KEYWORDS: xr local tutor web stub no on-device llm escalate
-import type { XrLearningQuestion, XrQuestionOutcome } from '@acme/ui/xr';
+import type { XrLearningQuestion, XrQuestionOutcome } from '@acme/app/components/xr';
 
 export interface XrLocalVerdict {
   readonly outcome: Extract<XrQuestionOutcome, 'correct' | 'incorrect'>;

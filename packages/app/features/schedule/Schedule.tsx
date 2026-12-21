@@ -24,9 +24,18 @@
 //   https://mobbin.com/screens/dcc6b94e-b619-4d43-9149-4e712eca95a3 (Deputy —
 //   a standing status strip sits above the grid, in flow, not floating over it).
 //   Structure only.
-import { View, Text, Pressable } from '@acme/ui/tw';
-import { Badge, Button, Card, Container, Dial, EmptyState, Heading, LoadingSkeleton, SegmentedControl, useSizeClass } from '@acme/ui';
-import { Calendar } from '@acme/ui/icons';
+import { View, Span, Pressable, Container, Heading } from '@acme/ui/html';
+import {
+  Badge,
+  Button,
+  Card,
+  Dial,
+  EmptyState,
+  LoadingSkeleton,
+  SegmentedControl,
+  useSizeClass,
+} from '../../components';
+import { Calendar } from '@acme/app/components/icons';
 import { BookingSurface } from './BookingSurface.tsx';
 import { ScheduleGrid } from './ScheduleGrid.tsx';
 import type { ScheduleDay } from './model.ts';
@@ -151,20 +160,20 @@ export function Schedule({
         {exampleData ? (
           <View className="flex-row flex-wrap items-center gap-element">
             <Badge label="Example data" />
-            <Text className="text-caption text-text-muted">
+            <Span className="text-caption text-text-muted">
               These tutors and lessons are a sample day. Your org&apos;s real calendar appears here
               once sessions are wired to this view.
-            </Text>
+            </Span>
           </View>
         ) : null}
 
         {onNewBooking === undefined ? (
           // The disabled control's reason, on screen rather than in a tooltip:
           // an aria-disabled button with no stated cause reads as broken.
-          <Text className="text-caption text-text-muted">
+          <Span className="text-caption text-text-muted">
             Booking isn&apos;t open on this surface yet — sessions are created from the mobile
             schedule while the write path is being wired.
-          </Text>
+          </Span>
         ) : null}
 
         {loading ? (
@@ -188,11 +197,11 @@ export function Schedule({
                   `format()` renders in the host's zone, so a schedule authored
                   in New York and read in London showed the wrong hour — the
                   same bug `zonedMinutesOfDay` exists to avoid on the grid. */}
-              <Text className="text-base font-semibold text-text">
+              <Span className="text-base font-semibold text-text">
                 {selectedEvent.title} · {formatTimeRange(selectedEvent, day.timeZone)}
-              </Text>
+              </Span>
               <Pressable onPress={() => selectEvent(null)}>
-                <Text className="text-sm text-text-muted">Close</Text>
+                <Span className="text-sm text-text-muted">Close</Span>
               </Pressable>
             </View>
             <View className="flex-row gap-element">

@@ -39,20 +39,18 @@
 // SOT-KEYWORDS: student plan week strip agenda timeline join practice due states error offline empty band
 
 import { useMemo } from 'react';
-import { Check, CalendarDays } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Check, CalendarDays } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Avatar,
   Banner,
   Button,
   EmptyState,
   FadeIn,
-  Heading,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
-  Text,
-} from '@acme/ui';
+} from '../../components';
 import { useRouter } from 'solito/navigation';
 import { usePlanStore } from './plan.store';
 import {

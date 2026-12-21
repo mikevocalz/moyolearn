@@ -33,9 +33,9 @@
 //   option, all left of a wide empty field). Structure only.
 
 import { useRouter } from 'solito/navigation';
-import { Button, Container, EmptyState, Heading, SafeArea } from '@acme/ui';
-import { Compass } from '@acme/ui/icons';
-import { View, Text as TWText } from '@acme/ui/tw';
+import { Button, EmptyState, SafeArea } from '../../components';
+import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
+import { Compass } from '@acme/app/components/icons';
 import type { OrgBranding } from '../org/org.service.ts';
 import type { InstitutionRead } from './institution.types.ts';
 

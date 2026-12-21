@@ -10,9 +10,9 @@ import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { create } from 'zustand';
-import { Header, Nav, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, MotionView, useHydrated } from '@acme/ui';
-import { MoyoLearnLogo } from '@acme/ui/brand';
+import { Header, Nav, View, Span as TWText } from '@acme/ui/html';
+import { Avatar, MotionView, useHydrated } from '@acme/app/components';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
 import { useIdentity } from '@acme/app';
 import { MARKETING_ITEMS, PROFILE, useMobileMenu } from './nav';
 

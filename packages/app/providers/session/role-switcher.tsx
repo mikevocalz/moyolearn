@@ -2,8 +2,8 @@
 // SOT: docs/pack/09-screens-first-build-order.md §2
 // SOT-KEYWORDS: role switcher dev persona mock session release bundle require
 
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import type { Persona } from '../../fixtures/personas';
 import { getAuthMode } from './auth-mode';
 import { useSessionStore } from './store';

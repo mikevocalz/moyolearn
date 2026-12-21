@@ -18,9 +18,9 @@
 // SOT-KEYWORDS: video note sheet recorder upload modal root editor capability
 import { Modal } from 'react-native';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
-import { Button, Text } from '@acme/ui';
-import { Pressable, View } from '@acme/ui/tw';
-import { Video, X } from '@acme/ui/icons';
+import { Button } from '../../components';
+import { Text, Pressable, View } from '@acme/ui/html';
+import { Video, X } from '@acme/app/components/icons';
 import {
   useVideoRecorder,
   useVideoUpload,

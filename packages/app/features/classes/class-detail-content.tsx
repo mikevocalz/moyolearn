@@ -27,17 +27,15 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   List,
   ListItem,
   LoadingSkeleton,
-  Text,
   isCollapsed,
   useAdaptivePaneSelection,
   useWindowSizeClass,
-} from '@acme/ui';
-import { Users } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { Users } from '@acme/app/components/icons';
 import { newAssignmentPath } from '../assignments/assign-paths';
 import { joinOptions } from '../onboarding/teacher/steps.ts';
 import { bandLabel } from './classes-content.tsx';

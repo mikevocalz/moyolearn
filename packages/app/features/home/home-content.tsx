@@ -2,9 +2,9 @@
 // Dashboard home — mirrors the liquid-glass template's structure (greeting,
 // hero, stats grid, quick actions, projects) on the kit's tokens, with
 // Legend Motion in place of Reanimated.
-import { ArrowUp, ImagePlus } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Card, Heading, PressScale, Text, FadeIn, ScaleIn } from '@acme/ui';
+import { ArrowUp, ImagePlus } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Card, PressScale, FadeIn, ScaleIn } from '../../components';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { LearnerTodayContent } from './learner-today-screen';

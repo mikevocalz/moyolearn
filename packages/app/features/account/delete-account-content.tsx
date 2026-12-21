@@ -35,15 +35,19 @@
 // SOT-KEYWORDS: account deletion screen fd-26 delete account confirm consequence list learner guardian withdraw consent apple 5.1.1
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dialog, FadeIn, Heading, Text, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Dialog, FadeIn, TextField } from '../../components';
 import { authClient, useAppSession } from '../../providers/session';
 import {
   ACCOUNT_DELETION_COPY as COPY,
   DELETE_CONFIRM_WORD,
   LEARNER_DELETION_COPY,
 } from './account-deletion.copy.ts';
-import { confirmArmed, useAccountDeletionStore, type LearnerRow } from './account-deletion.store.ts';
+import {
+  confirmArmed,
+  useAccountDeletionStore,
+  type LearnerRow,
+} from './account-deletion.store.ts';
 
 function Bullets({ lines }: { lines: readonly string[] }) {
   return (

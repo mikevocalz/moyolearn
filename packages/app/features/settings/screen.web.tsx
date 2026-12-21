@@ -1,6 +1,5 @@
 'use client';
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { SettingsContent } from './settings-content';
 
 export function SettingsScreen() {

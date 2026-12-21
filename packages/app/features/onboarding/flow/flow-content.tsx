@@ -10,8 +10,8 @@
 // SOT-KEYWORDS: onboarding flow content router guardian learner tutor owner teacher staff school district
 
 import { useRouter } from 'solito/navigation';
-import { Button, EmptyState } from '@acme/ui';
-import { Compass } from '@acme/ui/icons';
+import { Button, EmptyState } from '../../../components';
+import { Compass } from '@acme/app/components/icons';
 import { GuardianOnboardingContent } from '../guardian/guardian-onboarding-content';
 import { LearnerFirstRunContent } from '../learner/learner-first-run-content';
 import { TutorOnboardingContent } from '../tutor/tutor-onboarding-content';

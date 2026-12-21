@@ -115,6 +115,10 @@ const PAIRS = [
   ['border-soft', 'surface', 3],
   ['focus', 'surface', 3],
   ['danger', 'surface', 3],
+  ['success', 'surface', 3],
+  ['info', 'surface', 3],
+  ['success', 'surface-raised', 3],
+  ['info', 'surface-raised', 3],
 ];
 
 /**

@@ -18,19 +18,17 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding tutor s23 profile subjects credentials availability connect preview
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Badge,
   Button,
   Card,
   Dial,
   FadeIn,
-  Heading,
   MasteryBar,
   PressScale,
-  Text,
   TextField,
-} from '@acme/ui';
+} from '../../../components';
 // The universal document picker already exists in the editor feature; a second
 // one here is exactly the duplicate the pattern rule forbids.
 import { pickFile } from '../../editor/pick-file';

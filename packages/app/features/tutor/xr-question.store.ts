@@ -18,8 +18,8 @@
  * carrying no evidence can only ever resolve `ungraded` — there is no
  * path from this store to invented correctness.
  *
- * SOT: spec §12 state machine · packages/ui/xr/question-contract.ts ·
- *      packages/ui/xr/question-commands.ts · xr-session.store.ts
+ * SOT: spec §12 state machine · packages/app/components/xr/question-contract.ts ·
+ *      packages/app/components/xr/question-commands.ts · xr-session.store.ts
  * SOT-KEYWORDS: xr question flow store zustand two buffer transition token answer draft feedback sequencing evidence
  */
 
@@ -30,7 +30,7 @@ import type {
   XrQuestionFeedback,
   XrQuestionOutcome,
   XrQuestionPhase,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 
 /** `phase` values the `QuestionFlow` state machine is authored around —
     feedback states resolve to 5/6/7 via `rivePhase`, not stored. */

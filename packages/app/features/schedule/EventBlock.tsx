@@ -1,6 +1,6 @@
 'use client';
 import { memo } from 'react';
-import { View, Text, Pressable } from '@acme/ui/tw';
+import { View, Span, Pressable } from '@acme/ui/html';
 import { ACCENT_CLASSES } from './accent-classes.ts';
 import { formatTimeRange } from './format.ts';
 import type { EventRect } from './geometry.ts';
@@ -59,21 +59,21 @@ function EventBlockImpl({
       {selected ? null : <View className={`absolute bottom-0 left-0 top-0 w-1 ${classes.bar}`} />}
 
       <View className="flex-1 justify-center gap-0.5 py-1 pl-3 pr-2">
-        <Text
+        <Span
           numberOfLines={1}
           className={`text-sm font-semibold ${selected ? classes.selectedTitle : classes.title}`}
         >
           {event.title}
-        </Text>
+        </Span>
         {rect.height > 40 ? (
-          <Text
+          <Span
             numberOfLines={1}
             className={`text-xs font-normal ${
               selected ? classes.selectedTitle : 'text-text-muted'
             }`}
           >
             {formatTimeRange(event, timeZone)}
-          </Text>
+          </Span>
         ) : null}
       </View>
     </Pressable>

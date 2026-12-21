@@ -15,9 +15,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, PressScale } from '@acme/ui';
-import { Check } from '@acme/ui/icons';
+import { View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, PressScale } from '../../components';
+import { Check } from '@acme/app/components/icons';
 import { getAuthMode, isDevBuild } from '../../providers/session/auth-mode';
 import { useSessionStore } from '../../providers/session/store';
 import { PERSONAS } from '../../fixtures/personas';

@@ -25,9 +25,9 @@
 //   Structure only.
 import { formatDistanceToNow, isToday } from 'date-fns';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText, Pressable } from '@acme/ui/tw';
-import { Badge, Heading, Text, FadeIn, EmptyState } from '@acme/ui';
-import { Bell } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Pressable, Heading, Text } from '@acme/ui/html';
+import { Badge, FadeIn, EmptyState } from '../../components';
+import { Bell } from '@acme/app/components/icons';
 import { WELL, INK } from '../home/home.data';
 import { useNotifications, type Notification } from './notifications.store';
 

@@ -31,9 +31,9 @@
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import type { OrgBranding } from '@acme/app';
-import { Button, Container, EmptyState, Heading, ReadFailure, SafeArea } from '@acme/ui';
-import { GraduationCap } from '@acme/ui/icons';
-import { View, Text as TWText } from '@acme/ui/tw';
+import { Button, EmptyState, ReadFailure, SafeArea } from '../../components';
+import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
+import { GraduationCap } from '@acme/app/components/icons';
 import type { InstitutionRead } from './institution.types.ts';
 
 export interface SchoolListScreenProps {
@@ -70,7 +70,7 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
           {schools.state === 'unavailable' ? (
             /*
               The kit's read-failure block — the one place the "answered zero"
-              vs "could not check" split is drawn (packages/ui/ReadFailure.tsx).
+              vs "could not check" split is drawn (packages/app/components/ReadFailure.tsx).
               No `readFailureCopy` here: that reads a CLIENT `ApiError`, and
               this read ran on the server, where the cause was already collapsed
               to `unavailable` so no refusal detail crosses the boundary.

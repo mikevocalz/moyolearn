@@ -56,7 +56,7 @@ describe('recording capabilities are gated by their handler', () => {
       `IconName` now catches that at compile time; this asserts the same thing at
       runtime so the guard cannot be quietly widened back to `string`.
     */
-    const icons = await import('@acme/ui/icons');
+    const icons = await import('@acme/app/components/icons');
     for (const c of CAPABILITIES) {
       assert.ok(c.icon in icons, `capability "${c.id}" names a missing icon "${c.icon}"`);
     }

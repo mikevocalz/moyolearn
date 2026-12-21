@@ -15,8 +15,8 @@ import {
   usePhotoOutput,
 } from 'react-native-vision-camera';
 import type { CameraRef } from 'react-native-vision-camera';
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 import type { CapturePhoto } from './types';
 

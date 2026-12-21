@@ -29,16 +29,14 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   List,
   ListItem,
   LoadingSkeleton,
-  Text,
   notify,
   useAppForm,
-} from '@acme/ui';
-import { ListChecks } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { ListChecks } from '@acme/app/components/icons';
 import { useTeacherClasses } from '../classes/use-classes.ts';
 import { STATUS_BADGE, dueLabel } from './assign-copy.ts';
 import { assignRootPath, editAssignmentPath } from './assign-paths';

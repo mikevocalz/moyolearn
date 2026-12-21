@@ -12,8 +12,8 @@
 // SOT: ./tutor-incidents-content.tsx · design/screens/tutor/tutor.incidents/contract.md
 // SOT-KEYWORDS: tutor incidents screen native fork no route web first
 
-import { ScrollView } from '@acme/ui/tw';
-import { Container, SafeArea } from '@acme/ui';
+import { ScrollView, Container } from '@acme/ui/html';
+import { SafeArea } from '../../components';
 import { TutorIncidentsContent } from './tutor-incidents-content';
 
 export function TutorIncidentsScreen() {

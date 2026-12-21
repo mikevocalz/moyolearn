@@ -7,9 +7,9 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { View } from '@acme/ui/tw';
-import { GripVertical } from '@acme/ui/icons';
-import { haptics } from '@acme/ui/haptics';
+import { View } from '@acme/ui/html';
+import { GripVertical } from '@acme/app/components/icons';
+import { haptics } from '@acme/app/components/haptics';
 import type { ReorderRowProps } from './reorder-row.types.ts';
 
 /**

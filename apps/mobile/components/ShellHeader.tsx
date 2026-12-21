@@ -64,11 +64,10 @@ import {
   PaneToggle,
   usePaneControlsStore,
   usePaneEdges,
-} from '@acme/ui';
-import { ChevronLeft } from '@acme/ui/icons';
-import { Header } from '@acme/ui/primitives';
+} from '@acme/app/components';
+import { Header, Pressable, Span, View } from '@acme/ui/html';
+import { ChevronLeft } from '@acme/app/components/icons';
 import { useHardwareEdgeColumn } from './ShellTabBar';
-import { Pressable, Text, View } from '@acme/ui/tw';
 import {
   shellForRole,
   useAccountSheet,
@@ -249,9 +248,9 @@ export function ShellHeader({ titles, fallback, canGoBack = false, onBack }: She
         {/* Left-aligned beside the mark, not centred: the logo now anchors the
             bar's left edge, and a centred title between it and the avatar reads
             as a third, competing element. */}
-        <Text className="flex-1 text-title-lg font-bold text-on-surface-header" numberOfLines={1}>
+        <Span className="flex-1 text-title-lg font-bold text-on-surface-header" numberOfLines={1}>
           {titles[pathname] ?? fallback}
-        </Text>
+        </Span>
         {/*
           The registered host's toggles — the same controls the in-pane row
           drew, moved to the bar. Icon-only: they stand beside the avatar, and

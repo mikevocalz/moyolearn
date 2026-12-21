@@ -20,11 +20,21 @@
 //   https://mobbin.com/screens/5ee90a6f-5d97-495c-ad2a-d3dd74ab8b7d (Rocket Money
 //   — phone card: identity left, headline figure right, labelled facts beneath)
 import { useRouter } from 'solito/navigation';
-import { Badge, Banner, Button, EmptyState, Heading, LoadingSkeleton, ReadFailure, ScheduleCard, StatCard, TrendLine } from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+import {
+  Badge,
+  Banner,
+  Button,
+  EmptyState,
+  LoadingSkeleton,
+  ReadFailure,
+  ScheduleCard,
+  StatCard,
+  TrendLine,
+} from '../../components';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { Session } from './ops.data';
-import type { TrendPoint } from '@acme/ui';
+import type { TrendPoint } from '../../components';
 import { useLeads } from './use-leads';
 import { leadsRootPath } from './ops-paths';
 import { GUTTER, SectionHeader } from './leads-content';
@@ -123,9 +133,9 @@ export function OpsDashboardContent({
         the Leads page's job now, and Import had no backend to be honest about.
       */}
       <View className="gap-stack">
-        <Text className="font-mono text-caption uppercase tracking-wide text-text-muted">
+        <HtmlText className="font-mono text-caption uppercase tracking-wide text-text-muted">
           {today}
-        </Text>
+        </HtmlText>
         {/*
           A real <h1>, not display type on a <span>. The greeting was styled
           like a page title and announced like body copy, so this screen had no
@@ -137,7 +147,7 @@ export function OpsDashboardContent({
         <Heading level={1} size="display-sm" className="text-text">
           {greeting}, {operatorName}
         </Heading>
-        <Text className="text-body-lg text-text-muted">
+        <HtmlText className="text-body-lg text-text-muted">
           {/*
             "before 5pm" was typed, and the last session in the seed starts at
             16:30 — so on any day the schedule ran late the sentence was simply
@@ -152,7 +162,7 @@ export function OpsDashboardContent({
           {/* The session clause only speaks when the read succeeded — a loading
               or failed read must not narrate a schedule it does not have. */}
           {sessionsStatus === 'ready' && sessions.length > 0 ? `, and ${sessions.length} ${sessions.length === 1 ? 'session runs' : 'sessions run'} before ${lastSessionEnds}.` : '.'}
-        </Text>
+        </HtmlText>
       </View>
 
       {/*
@@ -212,7 +222,7 @@ export function OpsDashboardContent({
                you", with live exits to the schedule and the pipeline — a calm
                state, not a dead end. */
             <EmptyState
-              icon={<Text className="text-title">✓</Text>}
+              icon={<HtmlText className="text-title">✓</HtmlText>}
               title="Nothing needs you"
               description="No sessions run today and nothing is waiting on a decision here."
               action={
@@ -313,10 +323,10 @@ export function OpsDashboardContent({
               <View className="self-start">
                 <Badge label="Not loaded" tone="attention" />
               </View>
-              <Text className="text-body text-text">
+              <HtmlText className="text-body text-text">
                 Sessions delivered and trial conversion are unknown until the pipeline read
                 succeeds — the dashes below are not zeroes.
-              </Text>
+              </HtmlText>
               <View className="self-start">
                 <Button
                   title="Try again"

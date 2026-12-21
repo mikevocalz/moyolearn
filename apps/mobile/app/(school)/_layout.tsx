@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router';
 import { useAppSession } from '@acme/app';
-import { RoleScope } from '@acme/ui';
+import { RoleScope } from '@acme/app/components';
 import { ShellHeader } from '../../components/ShellHeader';
 
 /**

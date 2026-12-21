@@ -4,8 +4,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S12
 // SOT-KEYWORDS: ai-activity screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { AiActivityContent } from './ai-activity-content';
 
 export function AiActivityScreen() {

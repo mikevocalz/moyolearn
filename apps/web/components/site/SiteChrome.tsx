@@ -7,8 +7,8 @@
 
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { View } from '@acme/ui/tw';
-import { LoadingSkeleton, TenantScope } from '@acme/ui';
+import { View } from '@acme/ui/html';
+import { LoadingSkeleton, TenantScope } from '@acme/app/components';
 import { resolveTenantTheme, tenantCssVariables, useAppSession } from '@acme/app';
 import type { OrgBranding } from '@acme/app';
 import { RoleShell } from './RoleShell';

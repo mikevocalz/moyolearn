@@ -20,16 +20,14 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   LoadingSkeleton,
   MasteryBar,
   ReadFailure,
-  Text,
   isCollapsed,
   useAdaptivePaneSelection,
   useWindowSizeClass,
-} from '@acme/ui';
-import { Pressable, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, Pressable, View } from '@acme/ui/html';
 import { LEVEL_LABEL } from './report-blocks.tsx';
 import { useGuardianReports } from './use-reports.ts';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';

@@ -21,7 +21,8 @@
  */
 import { Suspense, lazy, useState } from 'react';
 import { View } from 'react-native';
-import { Button, SafeArea, Text } from '@acme/ui';
+import { Button, SafeArea } from '@acme/app/components';
+import { Text } from '@acme/ui/html';
 
 /*
   The `.native` file by name, not by platform resolution. This route only ever

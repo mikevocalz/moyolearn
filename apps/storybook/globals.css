@@ -5,7 +5,9 @@
 @import '@acme/theme/theme.css';
 
 @source '../../packages/ui';
+@source '../../node_modules/@nyc-tron/ui/dist';
 @source '../../packages/app/features';
+@source '../../packages/app/components';
 
 /* Retro brand fonts — the web app loads these via next/font; storybook (vite)
    needs plain @font-face pointing at the shared assets package. */

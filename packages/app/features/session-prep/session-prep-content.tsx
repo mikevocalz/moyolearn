@@ -3,8 +3,8 @@
 // SOT: docs/pack/04-screen-briefs.md §S5
 // SOT-KEYWORDS: session prep mastery misconception provenance example learner
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Card, Heading, Text, FadeIn } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Card, FadeIn } from '../../components';
 import { SESSION_PREP } from './session-prep.data';
 
 export function SessionPrepContent() {

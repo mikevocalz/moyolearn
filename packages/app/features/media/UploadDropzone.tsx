@@ -24,12 +24,11 @@ import {
   FileTrigger,
   IconButton,
   PasteWrapper,
-  Text,
   useInstanceStore,
   useStore,
-} from '@acme/ui';
-import { View } from '@acme/ui/tw';
-import { CloudUpload, X } from '@acme/ui/icons';
+} from '../../components';
+import { Text, View } from '@acme/ui/html';
+import { CloudUpload, X } from '@acme/app/components/icons';
 import type { MediaKind } from './media.types.ts';
 import {
   acceptForKinds,

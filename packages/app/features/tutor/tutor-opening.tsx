@@ -47,9 +47,9 @@
 //      docs/pack/08-visual-hierarchy-spacing-spec.md §2.4
 // SOT-KEYWORDS: tutor opening empty loading error state band snap exit dead end no problem selected
 
-import { Button, Dial, Heading, LoadingSkeleton, SessionToolbar, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { Camera, WifiOff } from '@acme/ui/icons';
+import { Button, Dial, LoadingSkeleton, SessionToolbar } from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import { Camera, WifiOff } from '@acme/app/components/icons';
 import { buttonSizeForBand, type AgeBand } from '../capture';
 
 interface OpeningCopy {

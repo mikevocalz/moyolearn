@@ -96,7 +96,13 @@ import {
   useNavigation,
 } from 'expo-router/react-navigation';
 import { type ComponentType, type ReactNode } from 'react';
-import { I18nManager, Platform, useColorScheme, useWindowDimensions, type ColorValue } from 'react-native';
+import {
+  I18nManager,
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+  type ColorValue,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { navChrome, semantic } from '@acme/theme';
 import {
@@ -111,10 +117,10 @@ import {
   type AdaptiveNavigationPlacement,
   type HardwareEdgeColumn,
   type PaneEdges,
-} from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { haptics } from '@acme/ui/haptics';
-import { Menu as MenuIcon, X as XIcon } from '@acme/ui/icons';
+} from '@acme/app/components';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { haptics } from '@acme/app/components/haptics';
+import { Menu as MenuIcon, X as XIcon } from '@acme/app/components/icons';
 import { getAuthMode, RoleSwitcher, shellForRole, useAppSession } from '@acme/app';
 // The module path, not the package root: ViroPlatform is Platform constants
 // plus one NativeModules lookup, so phones don't pull the renderer in.
@@ -360,7 +366,7 @@ function ShellTabBarView({
   const minTarget = targetClass ?? 'min-h-target-adult';
   const raisedTarget = raisedTargetClass ?? '';
   /*
-    The kit's OWN reduce-motion reader (packages/ui/motion.tsx, already consumed
+    The kit's OWN reduce-motion reader (packages/app/components/motion.tsx, already consumed
     by CoachMark and StageBoard) — not a second subscription, and not a per-press
     `AccessibilityInfo` call, which is async and would land after the press it
     was meant to gate.
@@ -400,7 +406,7 @@ function ShellTabBarView({
       `haptics.selection` (react-native-pulsar's `Presets.System.selection`, via
       the kit's semantic vocabulary — components never call Pulsar directly) and
       not `tap`: it is the lightest tick we have, which is what a navigation
-      change gets. `@acme/ui/haptics` already no-ops when the native TurboModule
+      change gets. `@acme/app/components/haptics` already no-ops when the native TurboModule
       is missing from the binary, so a JS-only reload cannot crash the bar here.
     */
     /*
@@ -478,7 +484,7 @@ function ShellTabBarView({
             <View
               /*
                 ROUNDED SQUARE, not a circle. The kit's own emphasis slot
-                (packages/ui/TabBar.tsx) is `rounded-md`, and doc 02 §A.5's
+                (packages/app/components/TabBar.tsx) is `rounded-md`, and doc 02 §A.5's
                 do/never table bans "pill-ifying the language" — this component
                 had diverged into `rounded-full` and was the one circle in the
                 chrome.
@@ -512,9 +518,9 @@ function ShellTabBarView({
               <item.Icon size={30} className="text-on-nav-cta" />
             </View>
             {railExpanded ? (
-              <Text className="text-label font-bold text-on-surface-footer">
+              <Span className="text-label font-bold text-on-surface-footer">
                 {item.label}
-              </Text>
+              </Span>
             ) : null}
             {/*
               NO visible label under this one slot, deliberately. Every other item
@@ -648,12 +654,12 @@ function ShellTabBarView({
             exactly the scheme where they were hardest to read. Weight is the cue
             that survives the contrast floor.
           */}
-          <Text
+          <Span
             numberOfLines={1}
             className={`text-label ${focused ? 'font-bold' : 'font-semibold'} text-on-surface-footer`}
           >
             {item.label}
-          </Text>
+          </Span>
         </View>
       </Pressable>
     );
@@ -882,12 +888,12 @@ function ShellTabBarView({
                 ? item.raised && !railExpanded
                   ? () => null
                   : ({ focused }: { focused: boolean }) => (
-                      <Text
+                      <Span
                         numberOfLines={1}
                         className={`text-label mt-0.5 ${item.raised || focused ? 'font-bold' : 'font-semibold'} text-on-surface-footer`}
                       >
                         {item.label}
-                      </Text>
+                      </Span>
                     )
                 : descriptor.options.tabBarLabel,
             },
@@ -1139,7 +1145,7 @@ export function ShellDrawerContent({
       style={{ paddingTop: insets.top }}
     >
       <View className="h-14 flex-row items-center justify-between gap-element border-b-2 border-on-surface-footer px-inset-tight">
-        <Text className="text-label font-bold text-on-surface-footer">More</Text>
+        <Span className="text-label font-bold text-on-surface-footer">More</Span>
         <Pressable
           role="button"
           aria-label="Close menu"
@@ -1161,9 +1167,9 @@ export function ShellDrawerContent({
           className="min-h-target-adult flex-row items-center gap-element px-inset-tight active:bg-nav-selected"
         >
           <item.Icon size={20} className="text-on-surface-footer" />
-          <Text className="text-label font-semibold text-on-surface-footer">
+          <Span className="text-label font-semibold text-on-surface-footer">
             {item.label}
-          </Text>
+          </Span>
         </Pressable>
       ))}
       {/*

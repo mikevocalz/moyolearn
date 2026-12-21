@@ -66,10 +66,12 @@ const nextConfig: NextConfig = {
 
     // Barrel-file tree shaking. `lucide-react` is already in Next's built-in
     // list (node_modules/next/dist/server/config.js) and the user list is
-    // merged with it, so only the workspace barrels are named here — both
-    // re-export their whole surface from a single index.
+    // merged with it, so only the workspace barrels are named here — each
+    // re-exports its whole surface from a single index. The product-component
+    // barrel is a subpath (`@acme/app/components`, formerly the `@acme/ui`
+    // root), and the match is on the import specifier, so it is named itself.
     optimizePackageImports: [
-      '@acme/ui',
+      '@acme/app/components',
       '@acme/app',
       'react-native-gesture-handler',
       '@tanstack/react-table',

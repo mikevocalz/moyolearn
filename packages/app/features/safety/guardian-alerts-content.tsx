@@ -36,7 +36,7 @@
 
 import { format } from 'date-fns';
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
+import { Section, View, Heading, Text } from '@acme/ui/html';
 import {
   Badge,
   Button,
@@ -44,12 +44,10 @@ import {
   EmptyState,
   ErrorMessage,
   FadeIn,
-  Heading,
   LoadingSkeleton,
   ReadFailure,
-  Text,
-} from '@acme/ui';
-import { ShieldCheck } from '@acme/ui/icons';
+} from '../../components';
+import { ShieldCheck } from '@acme/app/components/icons';
 import type { GuardianIncidentView } from './incidents.service.ts';
 import { CATEGORY_LABEL } from './queue-view.ts';
 import { useAcknowledgeIncident, useGuardianIncidents } from './use-guardian-incidents.ts';

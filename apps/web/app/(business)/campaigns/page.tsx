@@ -3,8 +3,8 @@
 // SOT-KEYWORDS: business campaign studio page newsletter
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
-import { LoadingSkeleton, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { LoadingSkeleton } from '@acme/app/components';
+import { Text, View } from '@acme/ui/html';
 import { auth } from '@/lib/auth';
 import { loadCampaignSettings } from '@/lib/campaigns/campaigns.service';
 import { CampaignStudio } from '@/components/business/CampaignStudio';

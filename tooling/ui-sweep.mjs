@@ -51,7 +51,10 @@ const TSX = `packages apps --include=*.tsx ${EXCLUDE}`;
 
 /* ---- 1. What the kit exports, and who outside the kit uses it -------------- */
 
-const barrels = lines(sh('ls packages/ui/index.ts packages/ui/*/index.ts 2>/dev/null'));
+// The kit is two barrels since the split: the product components
+// (`@acme/app/components` + its sub-barrels) and the semantic html layer
+// (`@acme/ui/html`, which owns the styled Text/Heading/Container).
+const barrels = lines(sh('ls packages/app/components/index.ts packages/app/components/*/index.ts packages/ui/html/index.tsx 2>/dev/null'));
 const exports = new Map();
 for (const file of barrels) {
   const src = readFileSync(`${ROOT}/${file}`, 'utf8');
@@ -75,7 +78,7 @@ const inventory = [...exports].map(([name, meta]) => ({
   name,
   ...meta,
   // Consumers OUTSIDE the kit. Zero does NOT mean dead — it usually means the
-  // component is composed inside packages/ui and should not be public.
+  // component is composed inside the kit and should not be public.
   /*
     Counts IMPORT EDGES, not identifier matches.
 
@@ -93,7 +96,7 @@ const inventory = [...exports].map(([name, meta]) => ({
     const candidates = lines(
       // `.` for the quote — an escaped double quote inside this double-quoted
       // shell argument terminates it and breaks the whole pattern.
-      sh(`grep -rlE "from .@acme/ui" packages apps --include=*.ts --include=*.tsx ${EXCLUDE} | grep -v '^packages/ui/'`),
+      sh(`grep -rlE "from .(@acme/ui/html|@acme/app/components|(\\.\\./)+components)" packages apps --include=*.ts --include=*.tsx ${EXCLUDE} | grep -vE '^packages/(ui|app/components)/'`),
     );
     return candidates.filter((f) => {
       let src = '';
@@ -102,8 +105,8 @@ const inventory = [...exports].map(([name, meta]) => ({
       } catch {
         return false;
       }
-      // Each `import { ... } from '@acme/ui...'` block, braces included.
-      for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"]@acme\/ui[^'"]*['"]/g)) {
+      // Each `import { ... } from <kit barrel>` block, braces included.
+      for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"](?:@acme\/ui\/html|@acme\/app\/components[^'"]*|(?:\.\.\/)+components[^'"]*)['"]/g)) {
         const names = m[1].split(',').map((t) => t.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim());
         if (names.includes(name)) return true;
       }
@@ -146,8 +149,9 @@ for (const [label, cmd] of Object.entries(probes)) {
 /* ---- 3. Are the overrides one missing variant, or a real long tail? -------- */
 
 /*
-  Call sites using the KIT component, not the `@acme/ui/tw` primitive of the
-  same name. The primitive has no variants, so styling it with a className is
+  Call sites using the styled component (`Text`/`Heading` from `@acme/ui/html`),
+  not the raw element (`Span`/`HtmlText`/`HtmlHeading`). The raw element has no
+  variants, so styling it with a className is
   what a primitive is for — counting those as drift is what made `Text` look
   like a 113-string long tail when the kit component accounts for 48 of them.
 */
@@ -155,7 +159,7 @@ const kitOverrides = (tag) =>
   lines(sh(`grep -rlE "<${tag}[^>]*className=" ${TSX}`))
     .filter((f) => {
       try {
-        return new RegExp(`import\\s*\\{[^}]*\\b${tag}\\b[^}]*\\}\\s*from\\s*'@acme/ui'`).test(
+        return new RegExp(`import\\s*\\{[^}]*(?<![\\w$])${tag}\\b[^}]*\\}\\s*from\\s*'@acme/ui/html'`).test(
           readFileSync(`${ROOT}/${f}`, 'utf8'),
         );
       } catch {
@@ -201,7 +205,7 @@ for (const tag of ['Heading', 'Text']) {
 */
 const redundant = {};
 for (const tag of ['Heading', 'Text']) {
-  const src = sh(`cat packages/ui/${tag}.tsx 2>/dev/null`);
+  const src = sh(`cat packages/ui/html/${tag}.tsx 2>/dev/null`);
   if (!src) continue;
 
   const classesOf = (group) => {
@@ -257,7 +261,7 @@ if (process.argv.includes('--json')) {
 }
 
 console.log(`exports        ${result.exports.total} (${result.exports.value} value, ${result.exports.type} type)`);
-console.log(`no external use ${result.noExternalConsumer.length}  ← narrow the barrel, do NOT delete: these are used inside packages/ui`);
+console.log(`no external use ${result.noExternalConsumer.length}  ← narrow the barrel, do NOT delete: these are used inside the kit`);
 console.log(`single consumer ${result.singleConsumer.length}\n`);
 for (const [label, d] of Object.entries(drift)) {
   console.log(`${String(d.hits).padStart(4)} hits  ${String(d.files).padStart(3)} files  ${String(d.product).padStart(4)} in product code   ${label}`);

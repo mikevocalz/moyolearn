@@ -15,8 +15,8 @@
 // SOT: docs/pack/05-monetization-access-spec.md §6 S17 · §2.3
 // SOT-KEYWORDS: trial convert s17 ops stats tiers upgrade grace export chip
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, FadeIn, Heading, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card, Dial, FadeIn } from '../../components';
 import { isBusinessPlan, PLANS, plansFor, type BusinessPlanName } from '@acme/auth';
 import { businessMonthlyPriceLine, BUSINESS_PLAN_DISPLAY } from '../billing/business-plan-display';
 import { MILESTONES, milestoneProgress, type ActivationState } from './milestones';

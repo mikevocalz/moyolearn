@@ -14,7 +14,7 @@
 // mechanism instead of two.
 // SOT: docs/decisions/bunny-storage-presign-spike.md
 // SOT-KEYWORDS: upload hook bunny presign progress zustand media state machine
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 import { uploadTransport } from './transport';
 import { MAX_BYTES, type MediaKind, type PresignResult } from './media.types.ts';
 import { API_URL } from '../../core/api-url.ts';

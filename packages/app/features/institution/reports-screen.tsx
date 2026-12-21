@@ -7,8 +7,8 @@
 // SOT: packages/app/features/institution/reports.service.ts · packages/app/features/institution/reports.types.ts
 // SOT-KEYWORDS: reports screen enrollment summary unavailable metrics institution
 
-import { Card, Container, Heading, SafeArea, StatCard } from '@acme/ui';
-import { View, Text } from '@acme/ui/tw';
+import { Card, SafeArea, StatCard } from '../../components';
+import { Container, Heading, View, Span } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app';
 import type { EnrollmentReport } from './reports.types.ts';
 
@@ -55,7 +55,7 @@ export function InstitutionReportsScreen({ title, org, report }: InstitutionRepo
                 {report.bySchool.map((school) => (
                   <Card key={school.slug} padded elevation="flat">
                     <View className="gap-element">
-                      <Text className="text-heading font-semibold">{school.name}</Text>
+                      <Span className="text-heading font-semibold">{school.name}</Span>
                       <View className="flex-row gap-element">
                         <StatCard value={String(school.total)} label="Total" size="md" />
                         <StatCard value={String(school.active)} label="Active" size="md" trendDirection="up" />
@@ -75,8 +75,8 @@ export function InstitutionReportsScreen({ title, org, report }: InstitutionRepo
             {UNAVAILABLE_METRICS.map((metric) => (
               <Card key={metric.label} padded elevation="flat">
                 <View className="gap-element">
-                  <Text className="text-body font-semibold">{metric.label}</Text>
-                  <Text className="text-caption text-text-muted">{metric.reason}</Text>
+                  <Span className="text-body font-semibold">{metric.label}</Span>
+                  <Span className="text-caption text-text-muted">{metric.reason}</Span>
                 </View>
               </Card>
             ))}

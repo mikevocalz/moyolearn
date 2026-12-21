@@ -13,8 +13,8 @@
 // SOT-KEYWORDS: tutor xr entry lazy loader native viro suspense route boundary
 
 import { Component, Suspense, lazy, type ReactNode } from 'react';
-import { View } from '@acme/ui/primitives';
-import { Button, Text } from '@acme/ui';
+import { View, Text } from '@acme/ui/html';
+import { Button } from '../../components';
 import type { TutorXrScreenProps } from './tutor-xr-screen.types.ts';
 
 const TutorXrScreen = lazy(async () => ({

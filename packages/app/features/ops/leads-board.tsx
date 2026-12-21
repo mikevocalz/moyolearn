@@ -9,7 +9,7 @@
 // accessible door for keyboard and screen-reader users, and the only door on
 // platforms where drag is not wired. 'At risk' renders as a lane (the scorer's
 // verdicts must be readable in the pipeline) but accepts no drops.
-// SOT: design/screens/org/org.crm/contract.md · docs/pack/28-crm-spec.md §3 · packages/ui/stage-board
+// SOT: design/screens/org/org.crm/contract.md · docs/pack/28-crm-spec.md §3 · packages/app/components/stage-board
 // SOT-KEYWORDS: leads board kanban view stage columns drag drop crm pipeline optimistic
 // Mobbin: https://mobbin.com/screens/582464c2-f4b2-4ad1-b267-804451ee22d4 (Lightfield —
 //   Table/Board is one toggle in the toolbar; both faces share the filters above) ·
@@ -28,8 +28,8 @@ import {
   StageBoard,
   type StageBoardCard,
   type StageBoardColumn,
-} from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Pressable, HtmlText, View } from '@acme/ui/html';
 import { STAGES, STAGE_TONE, type Lead } from './ops.data';
 import { MANUAL_STAGES, boardStageChange, type StageChange } from './stage-change';
 import type { OpsDensity } from './ops.prefs';
@@ -123,15 +123,15 @@ export function LeadsBoard({
         aria-label={`Open lead: ${card.lead.family}`}
         className="min-w-0 flex-1 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <Text className="text-label font-semibold text-text underline decoration-border-strong underline-offset-2">
+        <HtmlText className="text-label font-semibold text-text underline decoration-border-strong underline-offset-2">
           {card.lead.family}
-        </Text>
-        <Text className="text-caption text-text-muted">
+        </HtmlText>
+        <HtmlText className="text-caption text-text-muted">
           {card.lead.learner} · {card.lead.subject}
-        </Text>
-        <Text className="font-mono text-caption text-text-muted">
+        </HtmlText>
+        <HtmlText className="font-mono text-caption text-text-muted">
           {card.lead.value} · next {card.lead.nextSession}
-        </Text>
+        </HtmlText>
       </Pressable>
       <Menu
         title="Move to"
@@ -149,10 +149,10 @@ export function LeadsBoard({
             details/summary and a real <button> inside <summary> eats the click
             (the Display menu's lesson). */}
         <View className="min-h-target-adult flex-row items-center gap-element rounded-control border-2 border-border bg-surface-raised px-element">
-          <Text className="text-caption font-semibold text-text">Move</Text>
-          <Text aria-hidden className="text-caption text-text-muted">
+          <HtmlText className="text-caption font-semibold text-text">Move</HtmlText>
+          <HtmlText aria-hidden className="text-caption text-text-muted">
             ▾
-          </Text>
+          </HtmlText>
         </View>
       </Menu>
     </View>

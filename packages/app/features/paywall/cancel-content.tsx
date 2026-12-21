@@ -16,8 +16,8 @@
 // SOT: docs/pack/05-monetization-access-spec.md §1.2 · §6
 // SOT-KEYWORDS: cancel subscription arl in-app one-tap retention confirm guardian
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Heading, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Button, Card } from '../../components';
 import { cancellationOutcome, cancellationSummary, type SubscriptionState } from '@acme/auth';
 import { formatTrialDate } from './paywall.data';
 

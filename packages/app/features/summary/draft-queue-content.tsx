@@ -30,16 +30,14 @@ import {
   Button,
   DataTable,
   EmptyState,
-  Heading,
-  Text,
   dataTableFeatures,
   isCollapsed,
   notify,
   useAdaptivePaneSelection,
   useWindowSizeClass,
   type ColumnDef,
-} from '@acme/ui';
-import { Pressable, TextInput, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, Text, Pressable, TextInput, View } from '@acme/ui/html';
 import type { SummaryQueueRow } from './summary.service.ts';
 import { useSummaryQueue } from './use-reports.ts';
 

@@ -26,19 +26,17 @@
 // SOT-KEYWORDS: student home learner next skill due work band child teen states hero seeded
 
 import { useMemo } from 'react';
-import { ArrowRight, FileUp } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { ArrowRight, FileUp } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Banner,
   Button,
   EmptyState,
   FadeIn,
-  Heading,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
-  Text,
-} from '@acme/ui';
+} from '../../components';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { useLearnerAssignments } from '../assignments/use-learner-assignments';

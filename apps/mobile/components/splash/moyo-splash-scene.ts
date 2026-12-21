@@ -2,7 +2,7 @@
 // file is the half of the scene that a designer changes.
 //
 // The paths file names its inks ('plum', 'coral', …) instead of carrying the
-// traced hexes, for the same reason packages/ui/logo-fill.ts maps them: the
+// traced hexes, for the same reason packages/app/components/logo-fill.ts maps them: the
 // brand hues live in the token palette, and a second copy of #3C2357 in a
 // generated file is a copy that will not follow the palette when it moves.
 // SOT: packages/theme/tokens.ts (colour) · this file (order and timing)

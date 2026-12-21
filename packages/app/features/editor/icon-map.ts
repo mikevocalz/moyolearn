@@ -1,4 +1,4 @@
-import * as Icons from '@acme/ui/icons';
+import * as Icons from '@acme/app/components/icons';
 
 /**
  * Registry icon names resolved to components.

@@ -26,7 +26,7 @@ const WCAG_AA_FLOOR = 24;
  * Components whose size variants must each declare a target min-height.
  * `interactive` names the tv() variant group that produces tappable sizes.
  */
-const COMPONENTS = [{ file: 'packages/ui/Button.tsx', variant: 'size' }];
+const COMPONENTS = [{ file: 'packages/app/components/Button.tsx', variant: 'size' }];
 
 /**
  * Platform minima for a PRIMARY control, to catch a band being set to a number

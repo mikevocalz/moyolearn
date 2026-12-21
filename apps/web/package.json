@@ -40,6 +40,8 @@
     "@acme/theme": "workspace:*",
     "@acme/ui": "workspace:*",
     "@acme/voice": "workspace:*",
+    "@nyc-tron/core": "catalog:",
+    "@nyc-tron/ui": "catalog:",
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/next": "catalog:",
     "@payloadcms/ui": "catalog:",

@@ -7,8 +7,8 @@
 // SOT-KEYWORDS: chemistry lab quantum qdk molecule hydrogen scf electron bond prediction
 
 import { useEffect, useRef } from 'react';
-import { Button, Card, Container, FadeIn, Heading, PressScale, Text, useInstanceStore, useStore } from '@acme/ui';
-import { ScrollView, Section, View, Text as TWText } from '@acme/ui/tw';
+import { Button, Card, FadeIn, PressScale, useInstanceStore, useStore } from '../../components';
+import { Container, Heading, Text, ScrollView, Section, View, Span as TWText } from '@acme/ui/html';
 import { useAppSession } from '../../providers/session';
 import { API_URL } from '../../core/api-url';
 import { useIsOnline } from '../../core/use-is-online';

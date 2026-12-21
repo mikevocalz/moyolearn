@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { WhiteboardPointerSample } from '@acme/ui';
+import type { WhiteboardPointerSample } from '@acme/app/components';
 import type { ProblemStorage } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { BOARD_KEY } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { writeSavedForgeBoard } from '@acme/app/features/tutor/forge-board-storage.ts';
-import { FORGE_PROBE_STORAGE_ID, injectProbeStroke, probeMarkCount, restoreProbeDocument } from './model.ts';
+import {
+  FORGE_PROBE_STORAGE_ID,
+  injectProbeStroke,
+  probeMarkCount,
+  restoreProbeDocument,
+} from './model.ts';
 
 function memoryStorage() {
   const values = new Map<string, string>();

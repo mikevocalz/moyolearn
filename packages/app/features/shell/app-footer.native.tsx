@@ -6,7 +6,7 @@
 // SOT-KEYWORDS: app footer mobile shell chrome theme semantic footer
 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { CHROME_CLASSES } from './chrome-classes';
 import type { AppFooterProps } from './app-footer.web';
 

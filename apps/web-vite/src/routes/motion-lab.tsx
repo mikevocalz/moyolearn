@@ -23,7 +23,7 @@
  * the thing being audited is not the thing that ships.
  *
  * `motion-*` classes are behaviour hooks, not styles. They are how a scene
- * addresses its elements, because `@acme/ui` components are typed
+ * addresses its elements, because `@acme/ui/html` elements are typed
  * `ComponentType<ViewProps>` and take neither a ref nor a `data-*` attribute —
  * className is the only channel through to the DOM (see use-motion-scene.ts).
  *
@@ -31,8 +31,19 @@
  * SOT-KEYWORDS: web-vite motion lab demo route primitives audit reduced-motion
  *               noindex thunk peel draw snap compress page-turn pulse parallax
  */
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { Button, List, ListItem, Main, Paragraph, Section, View, useHydrated } from '@acme/ui/primitives';
+import {
+  Container,
+  Heading,
+  Text,
+  Button,
+  List,
+  ListItem,
+  Main,
+  Paragraph,
+  Section,
+  View,
+  useHydrated,
+} from '@acme/ui/html';
 import { createFileRoute } from '@tanstack/react-router';
 import { create } from 'zustand';
 import { usePerfStore } from '@/stores/perf-store';

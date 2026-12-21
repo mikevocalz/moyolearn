@@ -21,7 +21,7 @@
  * foot of this file with the reason, rather than left as dead buttons.
  */
 import type { EnrichedTextInputInstance } from 'react-native-enriched-html';
-import type { VoiceRecording } from '@acme/ui';
+import type { VoiceRecording } from '../../components';
 import type { UploadedVideo } from './video.store.ts';
 import type { IconName } from './icon-map.ts';
 import {
@@ -120,8 +120,8 @@ export interface CapabilityContext {
 export interface Capability {
   id: string;
   label: string;
-  /** Lucide icon name, resolved by the toolbar against `@acme/ui/icons`. */
-  /** Must name a real export of `@acme/ui/icons` — checked at compile time. */
+  /** Lucide icon name, resolved by the toolbar against `@acme/app/components/icons`. */
+  /** Must name a real export of `@acme/app/components/icons` — checked at compile time. */
   icon: IconName;
   role: CapabilityRole;
   group: CapabilityGroup;

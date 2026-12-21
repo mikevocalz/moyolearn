@@ -19,10 +19,9 @@ import {
   AdaptivePanes,
   DetailNavbar,
   EmptyState,
-  Text,
   useAdaptivePaneSelection,
-} from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Text, ScrollView, View } from '@acme/ui/html';
 import { ReportsScreen } from './reports-content.tsx';
 import { SessionReportScreen } from './report-content.tsx';
 import { useGuardianReports } from './use-reports.ts';

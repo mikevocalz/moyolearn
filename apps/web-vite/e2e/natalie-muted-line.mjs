@@ -20,7 +20,7 @@
  * the controls instead.
  *
  * The controls report unavailability with `aria-disabled`, not the `disabled`
- * attribute (packages/ui/Button.tsx sets the ARIA state and drops the press
+ * attribute (packages/app/components/Button.tsx sets the ARIA state and drops the press
  * handler), so both are read back rather than trusting one of them.
  *
  * SOT: apps/web-vite/e2e/natalie-harness.mjs

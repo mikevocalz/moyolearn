@@ -23,7 +23,7 @@ import { withUniwind } from "uniwind";
 import { AppQueryProvider, SafeAreaProvider, SessionProvider , useAskPermissionsOnLaunch, AccountSheet, AttachSheet, AudioRecorderSheet, CameraSheet, SwitchProfileSheet, UrlSheet, VideoNoteSheet, UploadQueueProvider } from "@acme/app";
 import { BookingSheet } from "../components/BookingSheet";
 import { ShellHeader } from "../components/ShellHeader";
-import { Toaster } from "@acme/ui";
+import { Toaster } from "@acme/app/components";
 import { presets } from "@acme/motion";
 import { MoyoSplash } from "../components/splash/MoyoSplash";
 import { metaWindows } from "../src/spatial/metaWindows";

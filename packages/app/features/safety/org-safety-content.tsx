@@ -56,7 +56,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
+import { Section, View, Heading, Text, Pressable } from '@acme/ui/html';
 import {
   Badge,
   Button,
@@ -64,16 +64,13 @@ import {
   EmptyState,
   ErrorMessage,
   FilterBar,
-  Heading,
   LoadingSkeleton,
   ReadFailure,
   SegmentedControl,
-  Text,
   Textarea,
-} from '@acme/ui';
+} from '../../components';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
-import { Pressable } from '@acme/ui/primitives';
-import { ShieldCheck } from '@acme/ui/icons';
+import { ShieldCheck } from '@acme/app/components/icons';
 import type { StaffTimelineActor, TriageRow } from './incidents.service.ts';
 import {
   incidentQueueItemsFrom,

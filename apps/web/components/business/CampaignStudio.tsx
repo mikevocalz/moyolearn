@@ -4,10 +4,30 @@
 // SOT: docs/business/creative-studio.md
 // SOT-KEYWORDS: business campaign studio newsletter blocks preview zustand
 import { useEffect, useMemo, useRef } from 'react';
-import { Button, Heading, Text, TextField, useInstanceStore, useStore } from '@acme/ui';
-import { Textarea, View, Link } from '@acme/ui/primitives';
-import { DownloadEmailDocument, EmailBlockFrame, EmailCanvas, EmailReorderGroup, reorderEmailItems } from '@acme/ui/email-canvas';
-import { BLOCK_KINDS, MAX_BLOCKS, draftReceipt, jsonObject, moveBlock, newBlock, newDocument, parseDocument, parseEditableDocument, readJson, serializeEditableDocument, type CampaignBlock, type CampaignDocument } from '@/lib/campaigns/document';
+import { Button, TextField, useInstanceStore, useStore } from '@acme/app/components';
+import { Heading, Text, Textarea, View, Link } from '@acme/ui/html';
+import {
+  DownloadEmailDocument,
+  EmailBlockFrame,
+  EmailCanvas,
+  EmailReorderGroup,
+  reorderEmailItems,
+} from '@acme/app/components/email-canvas';
+import {
+  BLOCK_KINDS,
+  MAX_BLOCKS,
+  draftReceipt,
+  jsonObject,
+  moveBlock,
+  newBlock,
+  newDocument,
+  parseDocument,
+  parseEditableDocument,
+  readJson,
+  serializeEditableDocument,
+  type CampaignBlock,
+  type CampaignDocument,
+} from '@/lib/campaigns/document';
 import { renderCampaign } from '@/lib/campaigns/render';
 import { emailTheme } from '@/lib/campaigns/theme';
 import type { CampaignSettings } from '@/lib/campaigns/campaigns.service';

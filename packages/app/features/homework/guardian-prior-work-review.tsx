@@ -7,8 +7,8 @@
 // SOT: docs/design/homework-prior-work-handoff.md
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Text, useInstanceStore, useStore } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { Button, useInstanceStore, useStore } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { homeworkClient } from './homework.client.ts';
 import type { HomeworkSubmissionView, PriorWork } from './homework.types.ts';
 import { PriorWorkMark } from './prior-work-mark';

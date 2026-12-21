@@ -26,9 +26,15 @@
 // SOT-KEYWORDS: guardian family children child management hub permissions calendar primary action
 
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, Button, Card, FadeIn, Heading, PressScale, Text } from '@acme/ui';
-import { ArrowRight, Calendar, FileText, ShieldCheck, SquareCode } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Avatar, Button, Card, FadeIn, PressScale } from '../../components';
+import {
+  ArrowRight,
+  Calendar,
+  FileText,
+  ShieldCheck,
+  SquareCode,
+} from '@acme/app/components/icons';
 import { useAppSession } from '../../providers/session';
 // Children come from family.store, not the fixture directly — guardian.family's
 // contract makes this screen a writer of the shared activeChild seam (G-8 fix),

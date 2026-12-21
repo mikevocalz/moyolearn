@@ -5,8 +5,7 @@
 // SOT: docs/pack/36-role-navigation-flows.md §3.5 · docs/decisions/adr-104-district-mobile-retirement.md
 // SOT-KEYWORDS: district home screen admin shell landing empty
 
-import { ScrollView, View, Text as TWText } from '@acme/ui/tw';
-import { Container, Heading } from '@acme/ui';
+import { ScrollView, View, Span as TWText, Container, Heading } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app';
 
 export function DistrictHomeScreen({ org }: { org?: OrgBranding | null }) {

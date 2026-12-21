@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { draftAnswerText, evaluateXrAnswer } from './xr-question-evaluator.ts';
-import type { XrLearningQuestion } from '@acme/ui/xr';
+import type { XrLearningQuestion } from '@acme/app/components/xr';
 
 const question: XrLearningQuestion = {
   id: 'q1',

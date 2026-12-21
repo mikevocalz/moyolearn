@@ -6,7 +6,7 @@
 // Doc 08 §2: a control's shape is structure, and structure is consistent or it
 // is noise.
 //
-// The rule: any file under packages/ui that renders a control may set a corner
+// The rule: any kit file (packages/app/components) that renders a control may set a corner
 // radius only via `rounded-control` (or `rounded-full`, which is a deliberate
 // pill and a different shape decision). Containers — cards, sheets, panels —
 // are unaffected and keep their own radii.
@@ -18,7 +18,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const uiDir = join(root, 'packages/ui');
+// The kit's controls live in packages/app/components (they moved out of
+// packages/ui, which now holds only the semantic html layer).
+const KIT = 'packages/app/components';
+const uiDir = join(root, KIT);
 
 /** Files whose whole job is an interactive control. */
 /*
@@ -81,7 +84,7 @@ for (const file of CONTROLS) {
     // Exempting one is a design decision, so it has to be stated in the line.
     if (raw[i]?.includes('radius-exempt:')) return;
     for (const hit of line.match(RADIUS) ?? []) {
-      problems.push(`  packages/ui/${file}:${i + 1}  ${hit}`);
+      problems.push(`  ${KIT}/${file}:${i + 1}  ${hit}`);
     }
   });
 }

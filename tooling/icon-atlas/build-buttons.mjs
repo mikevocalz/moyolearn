@@ -16,7 +16,7 @@
 // a face is one image and one hit target.
 //
 // Run from the repo root:  node tooling/icon-atlas/build-buttons.mjs
-// SOT: tooling/icon-atlas/build.mjs · packages/ui/xr/premium/PremiumXRMediaPanel.tsx
+// SOT: tooling/icon-atlas/build.mjs · packages/app/components/xr/premium/PremiumXRMediaPanel.tsx
 // SOT-KEYWORDS: viro button face png label baked icon atlas spatial tool panel
 
 import sharp from 'sharp';
@@ -26,7 +26,7 @@ import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const LUCIDE = join(ROOT, 'node_modules/lucide-react-native/dist/cjs/icons');
-const OUT_DIR = join(ROOT, 'packages/ui/xr/premium/button-faces');
+const OUT_DIR = join(ROOT, 'packages/app/components/xr/premium/button-faces');
 const PNG_DIR = join(OUT_DIR, 'png');
 
 /** id → [lucide icon, label]. The id is what the panel names the button by. */

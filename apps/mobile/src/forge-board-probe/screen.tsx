@@ -5,12 +5,23 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createMMKV } from 'react-native-mmkv';
 import { Image } from 'expo-image';
-import { Button, Text, Whiteboard, type WhiteboardDiff, type WhiteboardDiffSource, type WhiteboardHandle } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import {
+  Button,
+  Whiteboard,
+  type WhiteboardDiff,
+  type WhiteboardDiffSource,
+  type WhiteboardHandle,
+} from '@acme/app/components';
+import { Text, View } from '@acme/ui/html';
 import type { ProblemStorage } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { BOARD_KEY } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { writeSavedForgeBoard } from '@acme/app/features/tutor/forge-board-storage.ts';
-import { FORGE_PROBE_STORAGE_ID, injectProbeStroke, probeMarkCount, restoreProbeDocument } from './model';
+import {
+  FORGE_PROBE_STORAGE_ID,
+  injectProbeStroke,
+  probeMarkCount,
+  restoreProbeDocument,
+} from './model';
 import { useForgePenConnection } from '@acme/app/features/tutor/forge-pen-connection.native.tsx';
 import { useForgeBoardExport } from '@acme/app/features/tutor/forge-board-export-ui.native.tsx';
 import { useForgePenDiagnostics } from '@acme/app/features/tutor/forge-pen-diagnostics.native.tsx';
@@ -18,7 +29,11 @@ import { createMuseTelemetryController, type MuseTelemetryController } from './m
 import { MuseTelemetryView } from './muse-telemetry-view';
 import { createMuseMotionController } from './muse-motion';
 import { MuseMotionCursor, MuseMotionStatus } from './muse-motion-view';
-import { createCalibratedMotionSurface, resolveCalibratedMotionSurface, type CalibratedMotionSurface } from './muse-motion-surface';
+import {
+  createCalibratedMotionSurface,
+  resolveCalibratedMotionSurface,
+  type CalibratedMotionSurface,
+} from './muse-motion-surface';
 
 interface ProbeState {
   generation: number;

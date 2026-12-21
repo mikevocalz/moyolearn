@@ -23,8 +23,8 @@
 // SOT-KEYWORDS: guardian home screen family feed shell landing children cards whats next switcher wards homework upload
 
 import { useRouter } from 'solito/navigation';
-import { ScrollView, Section, Text as TWText, View } from '@acme/ui/tw';
-import { Button, Card, Container, FadeIn, Text } from '@acme/ui';
+import { ScrollView, Section, Span as TWText, View, Container, Text } from '@acme/ui/html';
+import { Button, Card, FadeIn } from '../../components';
 import { useGuardianWhatsNext } from '../onboarding/guardian/whats-next.store';
 import { useActiveChild } from '../family/family.store';
 import { GUARDIAN_UPLOAD_PATH } from '../homework/guardian-assign-sheet';

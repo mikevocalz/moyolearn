@@ -13,8 +13,16 @@
 // SOT-KEYWORDS: handoff redeem screen learner code entry sign-in child device
 
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, Button, Dial, FadeIn, MessageBubble, TextField, useInstanceStore } from '@acme/ui';
+import { Section, View, Span as TWText } from '@acme/ui/html';
+import {
+  Avatar,
+  Button,
+  Dial,
+  FadeIn,
+  MessageBubble,
+  TextField,
+  useInstanceStore,
+} from '../../../components';
 import { HANDOFF_CODE_LENGTH, isWellFormedHandoffCode, normalizeHandoffCode } from '@acme/auth';
 import { redeemHandoffCode } from './handoff.client';
 

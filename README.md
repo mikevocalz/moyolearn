@@ -20,10 +20,11 @@ Universal monorepo: **Expo (iOS/Android) + Next.js (web + Payload CMS)** sharing
 apps/
   mobile      Expo app (expo-router) — renders screens from packages/app
   web         Next.js app — (site) route group + (payload) Payload admin/API
-  storybook   Storybook (react-vite + react-native-web) for packages/ui
+  storybook   Storybook (react-vite + react-native-web) for packages/ui/html + packages/app/components
 packages/
-  app         Shared screens (Solito pattern: screen.tsx / .native.tsx / .web.tsx) + providers
-  ui          Universal UI kit — @expo/html-elements + @expo/ui + Uniwind, SolitoImage-based Image
+  app         Shared screens (Solito pattern: screen.tsx / .native.tsx / .web.tsx) + providers,
+              and components/ — Moyo's product components (@acme/app/components)
+  ui          The semantic HTML layer only (@acme/ui/html) — @expo/html-elements + Uniwind
   theme       Design tokens + theme.css (light/dark via data-theme)
   assets      Shared fonts (see Type below) and brand images, all OFL
   payload     Payload config (Users + Media collections, postgres adapter)
@@ -87,8 +88,9 @@ bun run --filter @acme/storybook dev
 
 - One version per dependency — everything resolves through the catalog in the root `package.json` (`workspaces.catalog`); the reasoning behind each pin is in `docs/dependency-catalog.md`.
 - Screens live in `packages/app/features/*`; route files in apps are thin wrappers.
-- `packages/ui` is pure presentation: it depends only on `@acme/theme` (lint-enforced boundaries).
-- Web forks use `@expo/html-elements` semantic wrappers from `@acme/ui/tw` — no raw HTML in shared code.
+- `packages/ui` is the semantic HTML layer and exports only `@acme/ui/html`: it depends only on `@acme/theme` (lint-enforced boundaries).
+- `packages/app/components` (`@acme/app/components`) holds the product components; it must not import `packages/app/features` (lint-enforced).
+- Web forks use `@expo/html-elements` semantic wrappers from `@acme/ui/html` — no raw HTML in shared code.
 - Scaffold new work with `bun run gen domain <name>` / `bun run gen feature <name>` / `bun run gen component <Name>`.
 - Every server operation goes through `protectedOperation()`; only repositories touch `@acme/payload`.
   Identity comes from `ctx`, never from input. These are lint errors, not review comments.

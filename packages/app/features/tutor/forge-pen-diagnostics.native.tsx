@@ -2,9 +2,13 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Modal, ScrollView } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { parseForgePenDiagnostics, type ForgePenDiagnostics, type ForgePenDiagnosticsPort } from './forge-pen-diagnostics';
+import { Button } from '../../components';
+import { Text, View } from '@acme/ui/html';
+import {
+  parseForgePenDiagnostics,
+  type ForgePenDiagnostics,
+  type ForgePenDiagnosticsPort,
+} from './forge-pen-diagnostics';
 
 interface DiagnosticState {
   visible: boolean;

@@ -33,7 +33,7 @@
 // SOT-KEYWORDS: xr local tutor on-device llm executorch qwen grade answer hint generate escalation
 
 import type { LLMChatSession } from 'react-native-executorch';
-import type { XrLearningQuestion, XrQuestionOutcome } from '@acme/ui/xr';
+import type { XrLearningQuestion, XrQuestionOutcome } from '@acme/app/components/xr';
 import { loadExecutorch } from '../capture/executorch-runtime.native.ts';
 import { coachOutputSafe } from './coach-safety-patterns.ts';
 

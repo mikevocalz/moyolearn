@@ -20,8 +20,8 @@
 // SOT-KEYWORDS: reset password token new password better auth native zustand
 
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, TextField, useInstanceStore, useStore } from '@acme/ui';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, TextField, useInstanceStore, useStore } from '../../components';
 import { authClient } from '../../providers/session';
 import { GUARDIAN_PASSWORD_MIN_LENGTH } from './guardian/account';
 

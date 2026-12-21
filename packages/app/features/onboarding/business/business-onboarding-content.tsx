@@ -18,20 +18,18 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding business s24 org roster csv import invite payments milestones
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Badge,
   Button,
   Card,
   Dial,
   FadeIn,
-  Heading,
   PressScale,
   Select,
-  Text,
   Textarea,
   TextField,
-} from '@acme/ui';
+} from '../../../components';
 // The universal document picker already exists in the editor feature; a second
 // one here is exactly the duplicate the pattern rule forbids.
 import { pickFile } from '../../editor/pick-file';

@@ -19,8 +19,8 @@
 //   Structure only.
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
-import { Badge, Button, EmptyState, Heading, LoadingSkeleton, ReadFailure } from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+import { Badge, Button, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { STAGE_TONE } from './ops.data';
 import type { FamilyGroup } from './family-groups';
@@ -34,12 +34,12 @@ function FamilyRow({ group }: { group: FamilyGroup }) {
       <View className="gap-stack rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
         <View className="flex-row flex-wrap items-start justify-between gap-element">
           <View className="min-w-0 flex-1 gap-0">
-            <Text className="text-body font-semibold text-text">{group.family}</Text>
-            <Text className="text-caption text-text-muted">
+            <HtmlText className="text-body font-semibold text-text">{group.family}</HtmlText>
+            <HtmlText className="text-caption text-text-muted">
               {group.leads} {group.leads === 1 ? 'lead' : 'leads'} in the pipeline
-            </Text>
+            </HtmlText>
           </View>
-          <Text className="font-mono text-data text-text">{group.totalValue}</Text>
+          <HtmlText className="font-mono text-data text-text">{group.totalValue}</HtmlText>
         </View>
         <View className="flex-row flex-wrap items-center gap-element">
           {group.stages.map((stage) => (
@@ -72,9 +72,9 @@ export function FamiliesScreen() {
         <Heading level={1} size="display-sm" className="text-text">
           Families
         </Heading>
-        <Text className="text-body-lg text-text-muted">
+        <HtmlText className="text-body-lg text-text-muted">
           Every household in the funnel, with where its leads stand.
-        </Text>
+        </HtmlText>
       </View>
 
       <View className="gap-stack">
@@ -107,7 +107,7 @@ export function FamiliesScreen() {
           />
         ) : families.length === 0 ? (
           <EmptyState
-            icon={<Text className="text-title">＋</Text>}
+            icon={<HtmlText className="text-title">＋</HtmlText>}
             title="No families yet"
             description="Families appear here as leads join the pipeline — add your first lead on the Leads page."
             /* The copy's "add your first lead" is a live door now, not a

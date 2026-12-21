@@ -1,14 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, type ReactElement, type ReactNode } from 'react';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 import { createNativeBoardSceneBridge, type SceneResult } from '@nitro-forge/board/skia';
 import { createInkOutlineEncoder } from '@nitro-forge/board';
 import { ViroMaterials, ViroQuad } from '@reactvision/react-viro';
 import { NitroModules } from 'react-native-nitro-modules';
 import { getInkOutline } from '@viro-external/ui';
 import { useWhiteboardRenderer } from '@nitro-forge/board/native';
-import { boardSurfacePixels } from '@acme/ui/xr';
+import { boardSurfacePixels } from '@acme/app/components/xr';
 import { deviceValidationFlags } from './device-validation-flags.ts';
 import { createForgeBoardSource } from './forge-board-source.ts';
 import type { BoardDoc } from './board-doc.ts';

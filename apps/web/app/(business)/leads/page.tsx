@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { LeadsScreen } from '@acme/app';
-import { LoadingSkeleton } from '@acme/ui';
+import { LoadingSkeleton } from '@acme/app/components';
 
 /*
   SUSPENSE, not `force-dynamic` — the boundary the pipeline carried on the old

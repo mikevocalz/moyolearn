@@ -20,7 +20,7 @@ generated file as its cause.
 
 The prebuild ran against committed `6e5707b`. Every JS finding was read from the **working tree**,
 which at audit time carried uncommitted XR changes in
-`packages/app/features/tutor/xr-*`, `packages/ui/xr/*` and `apps/mobile/app/(learner)/*`. Re-check
+`packages/app/features/tutor/xr-*`, `packages/app/components/xr/*` and `apps/mobile/app/(learner)/*`. Re-check
 the XR findings (RISK FLAG 10) once those land.
 
 Toolchain on this machine: Xcode 26.4.1, iOS 26.4 SDK. That clears the April 28, 2026 minimum
@@ -204,7 +204,7 @@ at all. Either answer is defensible; the hybrid means nobody can tell which file
 - `apps/mobile/app.config.ts:21-31` — the `ios` block sets `bundleIdentifier`, `supportsTablet` and `usesNonExemptEncryption`. There is no `infoPlist` key, so the repo authors no purpose string except Face ID (`app.config.ts:164`).
 - The prebuild output carries `NSCameraUsageDescription = "Allow $(PRODUCT_NAME) to access your camera"`, `NSMicrophoneUsageDescription = "Allow $(PRODUCT_NAME) to access your microphone"`, `NSPhotoLibraryUsageDescription = "Allow $(PRODUCT_NAME) to access your photos"`. Those exact strings come from `expo-image-picker`'s auto-applied config plugin (`node_modules/expo-image-picker/plugin/src/withImagePicker.ts`), which `packages/app/package.json:41` pulls in. They are defaults nobody chose.
 - The camera is used for two distinct things and names neither: homework capture through `react-native-vision-camera` at `packages/app/features/capture/guided-frame.native.tsx:11`, and — on this branch — ARKit world sensing to place the board in the room, through `packages/app/features/tutor/tutor-xr-screen.native.tsx`.
-- The microphone records a child's voice note (`packages/ui/audio/VoiceRecorder.native.tsx:5`, `react-native-audio-api`'s `AudioRecorder`).
+- The microphone records a child's voice note (`packages/app/components/audio/VoiceRecorder.native.tsx:5`, `react-native-audio-api`'s `AudioRecorder`).
 - **One authored string exists and is silently discarded. Found in the re-audit at `0075ee7`, cause
   traced.** The Viro plugin is now registered and `app.config.ts:75-77` passes it
   `cameraUsagePermission: 'Moyo uses the camera so you can photograph your homework, and to place
@@ -311,7 +311,7 @@ two remain — the walkthrough, and confirming `UIRequiredDeviceCapabilities` st
 
 The rule for this branch is that the spatial whiteboard ships only when the device acceptance test is green, and until then the capability check removes the button — a switch that reveals a half-working mode is a 2.3.1 hidden feature. Both halves currently hold, for reasons worth writing down.
 
-The gate works. `packages/app/features/tutor/xr-capability.ts:26-32` returns true only when `NativeModules.VRTSceneNavigatorModule` exists, fails closed on unknown, and `packages/ui/XrBoardButton.tsx:60` returns `null` when `available` is false. `packages/app/features/tutor/tutor-screen.tsx:946` passes `available={canOpenSpatialBoard()}`. No button, no route.
+The gate works. `packages/app/features/tutor/xr-capability.ts:26-32` returns true only when `NativeModules.VRTSceneNavigatorModule` exists, fails closed on unknown, and `packages/app/components/XrBoardButton.tsx:60` returns `null` when `available` is false. `packages/app/features/tutor/tutor-screen.tsx:946` passes `available={canOpenSpatialBoard()}`. No button, no route.
 
 The acceptance test is not green — it does not exist. `qa/walkthroughs/` holds `DEMO-SMOKE`, `NATALIE-HUMAN` and `NATIVE-3D-SMOKE`, all dated 2026-09-03, and nothing for the spatial board.
 
@@ -368,7 +368,7 @@ The one adjacent surface is Conference Room (`packages/app/features/conference/`
 
 ### 17. 4.7 — the whiteboard WebView is self-contained
 
-`packages/ui/whiteboard-board.native.tsx:77` uses `react-native-webview`, and the header (`:3`) states the page is inlined HTML. `NSAllowsArbitraryLoads` is `false` in the generated ATS block. It loads no remote code and executes nothing downloaded, so the 4.7 mini-app rules and the 2.5.2 executable-code rules are both satisfied. The static scan's 4.7 flag was triggered by the presence of a JS runtime, not by dynamic loading. Keep it that way — if the board ever loads its page over the network, re-open this.
+`packages/app/components/whiteboard-board.native.tsx:77` uses `react-native-webview`, and the header (`:3`) states the page is inlined HTML. `NSAllowsArbitraryLoads` is `false` in the generated ATS block. It loads no remote code and executes nothing downloaded, so the 4.7 mini-app rules and the 2.5.2 executable-code rules are both satisfied. The static scan's 4.7 flag was triggered by the presence of a JS runtime, not by dynamic loading. Keep it that way — if the board ever loads its page over the network, re-open this.
 
 ---
 

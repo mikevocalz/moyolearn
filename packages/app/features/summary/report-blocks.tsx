@@ -22,8 +22,8 @@
 //   headline block sits above collapsible detail sections). Structure only.
 // SOT: docs/pack/34-session-summary-reports.md §2 §5 · docs/pack/08-visual-hierarchy-spacing-spec.md
 // SOT-KEYWORDS: report body eight blocks fixed order accordion problems mastery movement position axes facts strip redpen underline
-import { Badge, Heading, Image, InspectorSection, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Badge, Image, InspectorSection } from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
 import type {
   GuardianSummaryView,
   ResolvedProblemRow,

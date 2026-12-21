@@ -17,7 +17,8 @@
  * SOT-KEYWORDS: native-3d smoke route deep-link webgpu adr-111 lazy
  */
 import { Suspense, lazy } from 'react';
-import { SafeArea, Text } from '@acme/ui';
+import { SafeArea } from '@acme/app/components';
+import { Text } from '@acme/ui/html';
 
 const WebGpuSmoke = lazy(async () => ({
   default: (await import('../src/native-3d/webgpu-smoke')).WebGpuSmoke,

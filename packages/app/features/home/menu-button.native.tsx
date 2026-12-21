@@ -3,8 +3,8 @@
 // and dispatches OPEN_DRAWER. No direct @react-navigation import (banned in
 // SDK 57); the action object is dispatched by shape.
 import { useNavigation } from 'expo-router';
-import { PressScale } from '@acme/ui';
-import { Menu } from '@acme/ui/icons';
+import { PressScale } from '../../components';
+import { Menu } from '@acme/app/components/icons';
 
 export interface MenuButtonProps {
   /** Override the button box — the rail needs a larger, centred target. */

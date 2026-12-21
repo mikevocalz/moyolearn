@@ -4,8 +4,8 @@
 // SOT-KEYWORDS: ocr review cancellation manual source lifecycle shared
 // Mobbin: https://mobbin.com/flows/22a448fc-fb46-47d5-b1d9-b0c39d233a0d (page-first preview) · https://mobbin.com/flows/208579eb-8a5a-4c99-93a1-f81beadc76e8 (source with editable text) · https://mobbin.com/flows/575c875e-96ed-4b25-8927-c92bb2d22d64 (retain source during recognition)
 import { useEffect, useRef } from 'react';
-import { Button, Image, Text, useInstanceStore, useStore } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Button, Image, useInstanceStore, useStore } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { DigitizedTextReview } from './digitized-text-review';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 import type { DocumentReading } from './read-document';

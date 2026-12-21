@@ -166,7 +166,7 @@ if (kind === 'domain') {
       sot: 'docs/pack/09-screens-first-build-order.md',
       keywords: `${name} screen feature ${fork.toLowerCase()}`,
     }) +
-    `\nimport { View } from 'react-native';\nimport { Text } from '@acme/ui';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
+    `\nimport { View } from 'react-native';\nimport { Text } from '@acme/ui/html';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
   write(join(dir, 'screen.native.tsx'), impl('Native'));
   write(join(dir, 'screen.web.tsx'), impl('Web'));
   write(
@@ -185,12 +185,14 @@ if (kind === 'domain') {
     console.error('component name must be PascalCase');
     process.exit(1);
   }
-  const dir = 'packages/ui';
+  // Product components live in packages/app/components (`@acme/app/components`);
+  // packages/ui holds only the semantic html layer.
+  const dir = 'packages/app/components';
   write(
     join(dir, `${name}.tsx`),
     header({
       what: `${name} — presentational component.`,
-      why: 'Pure presentation: depends only on @acme/theme, never on a domain.',
+      why: 'Pure presentation: data arrives as props; never imports packages/app/features.',
       sot: 'docs/pack/10-types-components-spec.md',
       keywords: `${name.toLowerCase()} component ui presentational`,
     }) +
@@ -200,7 +202,7 @@ if (kind === 'domain') {
     join(dir, `${name}.stories.tsx`),
     `import type { Meta, StoryObj } from '@storybook/react-vite';\nimport { ${name} } from './${name}';\n\nconst meta = {\n  title: 'UI/${name}',\n  component: ${name},\n} satisfies Meta<typeof ${name}>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\nexport const Default: Story = {};\n`,
   );
-  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/ui/index.ts — 'bun run check:barrels' fails until you do.`);
+  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/app/components/index.ts — 'bun run check:barrels' fails until you do.`);
 } else {
   console.error(`unknown generator '${kind}' — use 'domain', 'feature' or 'component'`);
   process.exit(1);

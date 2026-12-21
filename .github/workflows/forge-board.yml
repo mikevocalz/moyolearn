@@ -5,9 +5,9 @@ on:
       - 'packages/app/features/tutor/*board*'
       - 'packages/app/features/tutor/forge-pen*'
       - 'packages/app/features/tutor/tutor-xr-screen.native.tsx'
-      - 'packages/ui/ForgeBoardIcon.tsx'
-      - 'packages/ui/Whiteboard.tsx'
-      - 'packages/ui/whiteboard-*'
+      - 'packages/app/components/ForgeBoardIcon.tsx'
+      - 'packages/app/components/Whiteboard.tsx'
+      - 'packages/app/components/whiteboard-*'
       - 'apps/mobile/app/forge-board-probe.tsx'
       - 'apps/mobile/src/forge-board-probe/**'
       - 'apps/mobile/src/spatial/MainContentFrame.tsx'
@@ -47,7 +47,7 @@ jobs:
       - name: System pen selection and cancellation
         run: node --test tooling/forge-pen-connect/portable/tests/system-chooser.test.ts
       - name: Keyboard history uses the same document
-        run: node --test packages/ui/whiteboard-history.test.ts
+        run: node --test packages/app/components/whiteboard-history.test.ts
       - name: Isolated fixture persistence
         run: node --test apps/mobile/src/forge-board-probe/model.test.ts
       - name: App and toolbar types

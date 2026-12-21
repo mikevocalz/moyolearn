@@ -37,8 +37,8 @@
 // SOT: design/screens/guardian/guardian.home/contract.md · docs/pack/04-screen-briefs.md §S11
 // SOT-KEYWORDS: parent home guardian feed child switcher newest report upcoming exits calendar alerts
 
-import { ArrowRight } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { ArrowRight } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
 import {
   Avatar,
   Banner,
@@ -46,12 +46,10 @@ import {
   Card,
   Dial,
   FadeIn,
-  Heading,
   LoadingSkeleton,
   PressScale,
   ReadFailure,
-  Text,
-} from '@acme/ui';
+} from '../../components';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { useGuardianReports } from '../summary/use-reports';

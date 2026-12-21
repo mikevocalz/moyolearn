@@ -35,8 +35,8 @@
 // SOT: docs/pack/04-screen-briefs.md §S12 · docs/pack/07-security-child-ai-safety-spec.md §S26 · docs/pack/12-systems-design-prompt.md §5
 // SOT-KEYWORDS: safety section guardian status paused alerts crisis boundary ai activity screen
 
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Badge, Button, Card, LoadingSkeleton, ReadFailure, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Text } from '@acme/ui/html';
+import { Badge, Button, Card, LoadingSkeleton, ReadFailure } from '../../components';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { SafetyAlertSummary } from './safety-status.service';
 import type { SafetyStatusState } from './ai-activity.store';

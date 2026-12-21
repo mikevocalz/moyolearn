@@ -21,7 +21,8 @@
 // SOT-KEYWORDS: capture screen choose capture review verify context upload success age band
 
 import { useEffect, useMemo } from 'react';
-import { KeyboardAwareScroll } from '@acme/ui';
+import { KeyboardAwareScroll } from '../../components';
+import { Container, Heading, Text, ScrollView, View } from '@acme/ui/html';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { useWorksheetStore } from './worksheet.store';
@@ -38,19 +39,15 @@ import {
   Button,
   useInstanceStore,
   useStore,
-  Container,
-  Heading,
   IconButton,
   Image,
   SafeArea,
-  Text,
   Textarea,
   TextField,
   VoiceRecorder,
   type VoiceRecording,
-} from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/tw';
-import { ChevronDown, ChevronUp, X } from '@acme/ui/icons';
+} from '../../components';
+import { ChevronDown, ChevronUp, X } from '@acme/app/components/icons';
 import { useTransferTray } from '../media/transfer-tray.store';
 import { useUploadQueue } from '../media/upload-queue.store';
 import { drainNow } from '../media/upload-queue';

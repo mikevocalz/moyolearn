@@ -23,8 +23,8 @@
 // SOT: docs/design/overhaul-v2/J-component-plan.md §2 row 10 · docs/pack/36-role-navigation-flows.md §3.2 · design/screens/guardian/guardian.home/contract.md
 // SOT-KEYWORDS: child switcher chips guardian family store active child g-8 avatar press scale radio group
 
-import { Avatar, PressScale } from '@acme/ui';
-import { ScrollView, Text as TWText } from '@acme/ui/tw';
+import { Avatar, PressScale } from '../../components';
+import { ScrollView, Span as TWText } from '@acme/ui/html';
 import { useFamilyStore } from './family.store';
 
 export function ChildSwitcher() {

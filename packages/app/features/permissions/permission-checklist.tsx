@@ -26,9 +26,9 @@
 //         https://mobbin.com/flows/2f0a2068-c929-428a-b0f9-9a4d26b17482 (a row with nothing left to do keeps its slot and goes inert with a check rather than disappearing, and the ask sits beside the reason it is being asked for)
 
 import { useState } from 'react';
-import { Button, Card, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { Camera, Check, Image, Mic } from '@acme/ui/icons';
+import { Button, Card } from '../../components';
+import { Text, View } from '@acme/ui/html';
+import { Camera, Check, Image, Mic } from '@acme/app/components/icons';
 import { usePermissions } from './permissions.store.ts';
 import { usePermissionRequester } from './permission-request';
 import {

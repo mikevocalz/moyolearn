@@ -5,7 +5,8 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 ## Finding things (do this first)
 - **Grep before you read.** `grep -rl "SOT-KEYWORDS:.*<term>" packages apps` to narrow files, then open only the match. Never read a directory to "get oriented."
 - Source-of-truth keywords are in the header block of every significant file. Add them when you create one.
-- `packages/ui/index.ts` is the component index. Check it before building any UI.
+- `packages/app/components/index.ts` (`@acme/app/components`) is the component index. Check it before building any UI.
+- The semantic HTML elements and the styled `Text`/`Heading`/`Container` are `@acme/ui/html` (`packages/ui/html/index.tsx`) — `@acme/ui` has no other entry point.
 
 ## Patterns are law
 - This codebase runs on established patterns. **Verify the pattern exists before using it; never invent a second way to do something that already has a way.**
@@ -31,6 +32,7 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 ## UI
 - Tokens only. No raw values — no `p-[13px]`, no hex colors, no hardcoded `text-white`. If a token doesn't exist, add it to `packages/theme/tokens.ts`.
 - Check for an existing component before creating one. Extend or compose; never duplicate a near-identical component.
+- Layers: `@acme/ui/html` (elements, depends only on `@acme/theme`) → `@acme/app/components` (product components, never import `packages/app/features`) → `packages/app/features` (screens). Both boundaries are lint-enforced.
 - Spacing uses the named tiers (`gap-stack`, `gap-group`, …). Touch targets come from the age-band token, never a hardcoded size.
 - Hierarchy comes from size, weight, and space. Borders are structure, never emphasis. One display moment and one highlighter accent per screen.
 

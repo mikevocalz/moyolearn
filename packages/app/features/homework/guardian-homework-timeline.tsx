@@ -22,15 +22,8 @@
 // SOT-KEYWORDS: guardian homework timeline dated list outcomes words subject title question count
 
 import { useRouter } from 'solito/navigation';
-import {
-  Button,
-  Card,
-  EmptyState,
-  LoadingSkeleton,
-  ReadFailure,
-  Text,
-} from '@acme/ui';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { Button, Card, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { Text, Section, View, Span as TWText } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { HomeworkSubmissionSummary } from './homework.types.ts';
 import {

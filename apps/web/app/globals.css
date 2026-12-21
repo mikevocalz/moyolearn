@@ -6,7 +6,9 @@
 
 @source '../components';
 @source '../../../packages/ui';
+@source '../../../node_modules/@nyc-tron/ui/dist';
 @source '../../../packages/app/features';
+@source '../../../packages/app/components';
 
 /* Token-driven scrollbar — token-driven, no plugin */
 html {

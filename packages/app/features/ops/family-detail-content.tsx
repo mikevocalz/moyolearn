@@ -39,11 +39,10 @@ import {
   Button,
   Card,
   EmptyState,
-  Heading,
   LoadingSkeleton,
   useAppForm,
-} from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+} from '../../components';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { STAGE_TONE, type Lead } from './ops.data';
 import type { FamilyContact, FamilyRecord } from './family-record';
 import { useFamily, useUpdateFamilyContacts } from './use-families';
@@ -64,13 +63,13 @@ function ContactRow({
     <View className="flex-row flex-wrap items-center justify-between gap-element rounded-card border-2 border-border bg-surface-raised p-inset">
       <View className="min-w-0 flex-1 gap-0">
         <View className="flex-row flex-wrap items-center gap-element">
-          <Text className="text-body font-semibold text-text">{contact.name}</Text>
+          <HtmlText className="text-body font-semibold text-text">{contact.name}</HtmlText>
           <Badge label={contact.relationship} tone="neutral" />
         </View>
         {contact.email || contact.phone ? (
-          <Text className="text-caption text-text-muted">
+          <HtmlText className="text-caption text-text-muted">
             {[contact.email, contact.phone].filter(Boolean).join(' · ')}
-          </Text>
+          </HtmlText>
         ) : null}
       </View>
       <Button title="Remove" variant="outline" disabled={pending} onPress={onRemove} />
@@ -156,15 +155,15 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
       <View className="gap-stack">
         {/* The explicit way back — deep links arrive with no history to pop. */}
         <Link href={familiesRootPath()} aria-label="Back to families">
-          <Text className="text-caption font-semibold text-text-muted">← Families</Text>
+          <HtmlText className="text-caption font-semibold text-text-muted">← Families</HtmlText>
         </Link>
         <View className="min-w-0 gap-0">
           <Heading level={1} size="display-sm" className="text-text">
             {family.name}
           </Heading>
-          <Text className="text-body-lg text-text-muted">
+          <HtmlText className="text-body-lg text-text-muted">
             {leads.length} {leads.length === 1 ? 'lead' : 'leads'} in the pipeline
-          </Text>
+          </HtmlText>
         </View>
       </View>
 
@@ -184,7 +183,7 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
 
         {family.contacts.length === 0 ? (
           <EmptyState
-            icon={<Text className="text-title">＋</Text>}
+            icon={<HtmlText className="text-title">＋</HtmlText>}
             title="No contacts yet"
             description="Add who to reach about this household — scheduling and billing talk to these people."
           />
@@ -215,7 +214,7 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
         <SectionHeader title="Pipeline" count={String(leads.length)} />
         {leads.length === 0 ? (
           <EmptyState
-            icon={<Text className="text-title">＋</Text>}
+            icon={<HtmlText className="text-title">＋</HtmlText>}
             title="No leads for this family"
             description="This household has no pipeline rows — add one on the Leads page."
           />
@@ -228,12 +227,12 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
               <Link key={lead.id} href={leadDetailPath(lead.id)} aria-label={`Open lead: ${lead.learner || lead.family}`}>
                 <View className="flex-row flex-wrap items-center justify-between gap-element rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
                   <View className="min-w-0 flex-1 gap-0">
-                    <Text className="text-body font-semibold text-text">
+                    <HtmlText className="text-body font-semibold text-text">
                       {lead.learner || lead.family}
-                    </Text>
-                    <Text className="text-caption text-text-muted">
+                    </HtmlText>
+                    <HtmlText className="text-caption text-text-muted">
                       {lead.subject || '—'} · {lead.value}
-                    </Text>
+                    </HtmlText>
                   </View>
                   <View className="flex-row items-center gap-element">
                     {lead.needsAttention ? <Badge label="Needs attention" tone="attention" /> : null}
@@ -257,13 +256,13 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
           */}
           <View className="gap-element rounded-card border-2 border-border bg-surface-sunken p-inset">
             {family.learnerRefs.map((ref) => (
-              <Text key={ref} className="font-mono text-data text-text">
+              <HtmlText key={ref} className="font-mono text-data text-text">
                 {ref}
-              </Text>
+              </HtmlText>
             ))}
-            <Text className="text-caption text-text-muted">
+            <HtmlText className="text-caption text-text-muted">
               References only — learning data never appears on a CRM record.
-            </Text>
+            </HtmlText>
           </View>
         </View>
       ) : null}
@@ -287,7 +286,7 @@ export function FamilyDetailScreen({ familyId }: { familyId: string }) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<Text className="text-title">!</Text>}
+          icon={<HtmlText className="text-title">!</HtmlText>}
           title="Family not available"
           description="This record was removed, or the link may be out of date."
           action={
@@ -304,7 +303,7 @@ export function FamilyDetailScreen({ familyId }: { familyId: string }) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<Text className="text-title">!</Text>}
+          icon={<HtmlText className="text-title">!</HtmlText>}
           title="Could not load this family"
           description="The record is stale, not gone. Try again in a moment."
           action={

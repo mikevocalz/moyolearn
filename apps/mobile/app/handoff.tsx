@@ -3,7 +3,7 @@
 // here, or the child types the code. Success re-enters the dispatcher, which
 // opens the learner shell.
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { SafeArea } from '@acme/ui';
+import { SafeArea } from '@acme/app/components';
 import { HandoffRedeemContent, useAppSession } from '@acme/app';
 
 export default function HandoffRoute() {

@@ -22,8 +22,8 @@
 // SOT-KEYWORDS: onboarding guardian s21 consent children grants screen
 
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, FadeIn, Heading, ScaleIn, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { Button, FadeIn, ScaleIn, TextField } from '../../../components';
 import { authClient, getAuthMode, useAppSession } from '../../../providers/session';
 import { useGuardianWhatsNext } from './whats-next.store';
 import { ConsentFlowContent } from '../consent/consent-flow-content';

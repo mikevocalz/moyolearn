@@ -31,10 +31,10 @@
 //      docs/design/tutor-session-responsive-spec.md §2 (Tablet)
 // SOT-KEYWORDS: tutor work canvas second pane split view equation problem photo tablet foldable
 
-import { ImageViewer, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { ImageViewer } from '../../components';
+import { Text, View } from '@acme/ui/html';
 import { SolitoImage } from 'solito/image';
-import type { TutorAttachment, TutorMessage } from '@acme/ui';
+import type { TutorAttachment, TutorMessage } from '../../components';
 
 export interface TutorWorkCanvasProps {
   /** The problem the session is about — typed, pasted, or read off a photo. */

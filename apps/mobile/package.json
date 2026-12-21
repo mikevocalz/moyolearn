@@ -27,6 +27,10 @@
     "@gorhom/bottom-sheet": "catalog:",
     "@metavr/layout-compat": "catalog:",
     "@metavr/layout-window-compat": "catalog:",
+    "@nitro-forge/bluetooth-v1": "file:../../vendors/nitro-forge-bluetooth-v1-0.1.0-moyo.15.tgz",
+    "@nitro-forge/pen-connect": "file:../../vendors/nitro-forge-pen-connect-0.1.0-moyo.10.tgz",
+    "@nyc-tron/core": "catalog:",
+    "@nyc-tron/ui": "catalog:",
     "@react-native-masked-view/masked-view": "catalog:",
     "@react-navigation/native": "catalog:",
     "@reactvision/react-viro": "3.0.1-moyo.1",
@@ -87,9 +91,7 @@
     "three": "catalog:",
     "typegpu": "catalog:",
     "uniwind": "catalog:",
-    "zustand": "catalog:",
-    "@nitro-forge/bluetooth-v1": "file:../../vendors/nitro-forge-bluetooth-v1-0.1.0-moyo.15.tgz",
-    "@nitro-forge/pen-connect": "file:../../vendors/nitro-forge-pen-connect-0.1.0-moyo.10.tgz"
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

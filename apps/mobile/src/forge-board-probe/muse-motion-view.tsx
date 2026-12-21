@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
 import { AppState } from 'react-native';
-import { Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Text, View } from '@acme/ui/html';
 import type { MuseMotionController } from './muse-motion';
 
 export function MuseMotionStatus({controller}:{controller:MuseMotionController}) {
