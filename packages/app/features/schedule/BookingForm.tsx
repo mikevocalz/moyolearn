@@ -36,6 +36,8 @@ export interface BookingFormProps {
 /** Server-backed appointment creation. The database trigger is the final overlap guard. */
 export function BookingForm({ onDone }: BookingFormProps) {
   const selectedDate = useScheduleStore((state) => state.selectedDate);
+  const pendingSlot = useScheduleStore((state) => state.pendingSlot);
+  const clearPendingSlot = useScheduleStore((state) => state.clearPendingSlot);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
   const date = selectedDate ? new Date(selectedDate) : new Date();
   const dateKey = localDateKey(date);
@@ -75,7 +77,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
       learner: '',
       subject: '',
       resourceId: '',
-      slot: '',
+      slot: pendingSlot ?? '',
       mode: 'virtual' as 'virtual' | 'in-person',
       joinUrl: '',
       room: '',
@@ -107,6 +109,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
           mode: value.mode,
           ...(value.mode === 'virtual' ? { joinUrl: value.joinUrl.trim() } : { room: value.room.trim() }),
         });
+        clearPendingSlot();
         notify.success('Booking created', {
           description: `${value.learner.trim()} · ${formatTime(start, day.timeZone)}`,
         });
@@ -131,6 +134,10 @@ export function BookingForm({ onDone }: BookingFormProps) {
     }
   }, [day, form, resourceId]);
 
+  useEffect(() => {
+    if (pendingSlot) form.setFieldValue('slot', pendingSlot);
+  }, [pendingSlot, form]);
+
   const slots = day ? slotsForResource({
     dayStart: day.dayStart,
     startHour: day.startHour,
@@ -148,7 +155,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
             {loading ? 'Loading your organization calendar…' : 'The calendar could not be loaded.'}
           </Text>
           {error ? <Button title="Try again" variant="outline" onPress={retry} /> : null}
-          <Button title="Cancel" variant="outline" onPress={onDone} />
+          <Button title="Cancel" variant="outline" onPress={() => { clearPendingSlot(); onDone(); }} />
         </View>
       </Container>
     );
@@ -258,7 +265,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
         </Section>
 
         <View className="flex-row gap-stack border-t-2 border-border/20 pt-5">
-          <Button variant="outline" title="Cancel" onPress={onDone} className="flex-1" />
+          <Button variant="outline" title="Cancel" onPress={() => { clearPendingSlot(); onDone(); }} className="flex-1" />
           <form.AppForm>
             <form.SubmitButton title={createBooking.isPending ? 'Creating…' : 'Create booking'} className="flex-[2]" />
           </form.AppForm>
