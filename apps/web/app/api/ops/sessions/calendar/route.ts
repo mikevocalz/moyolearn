@@ -13,9 +13,20 @@ import { reportRouteError } from '@/lib/report-error';
 const STAFF_ROLES = new Set(['owner', 'manager', 'scheduler']);
 
 function dateKeyInZone(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(date);
+  }).formatToParts(date);
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${value('year')}-${value('month')}-${value('day')}`;
+}
+
+function isValidDateKey(key: string): boolean {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(key)) return false;
+  const [year, month, day] = key.split('-').map(Number);
+  const value = new Date(Date.UTC(year, month - 1, day));
+  return value.getUTCFullYear() === year &&
+    value.getUTCMonth() + 1 === month &&
+    value.getUTCDate() === day;
 }
 
 function addDateKey(key: string, delta: number): string {
@@ -45,9 +56,10 @@ export async function GET(request: NextRequest) {
     // reaching the SQL boundary calculation.
     new Intl.DateTimeFormat('en-US', { timeZone: requestedZone });
     const requestedDate = params.get('date');
-    const date = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
-      ? requestedDate
-      : dateKeyInZone(new Date(), requestedZone);
+    if (requestedDate && !isValidDateKey(requestedDate)) {
+      return NextResponse.json({ error: 'Invalid calendar date.' }, { status: 400 });
+    }
+    const date = requestedDate ?? dateKeyInZone(new Date(), requestedZone);
     const view = params.get('view') === 'week' ? 'week' : 'day';
     const [year, month, dayOfMonth] = date.split('-').map(Number);
     const weekday = new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay();
