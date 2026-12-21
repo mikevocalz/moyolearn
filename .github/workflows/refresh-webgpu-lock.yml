@@ -1,0 +1,32 @@
+name: Refresh WebGPU lockfile
+
+on:
+  push:
+    branches:
+      - upgrade/moyo-sdk59-nitro-v1
+    paths:
+      - pnpm-workspace.yaml
+      - .github/workflows/refresh-webgpu-lock.yml
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Resolve the pinned workspace catalog
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: refreshed-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error
