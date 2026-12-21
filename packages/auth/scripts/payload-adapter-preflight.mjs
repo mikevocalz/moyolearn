@@ -54,8 +54,9 @@ export function assessInventory(columns, counts) {
   const accountIssuer = present.get('better_auth.account')?.get('issuer');
   if (accountIssuer?.is_nullable === 'NO') {
     blockers.push(
-      'better_auth.account.issuer is NOT NULL (1.7.2-era schema); do not upgrade Better Auth ' +
-      'until its issuer index/constraint migration is generated, reviewed, and rehearsed.',
+      'better_auth.account.issuer is NOT NULL (1.7.2-era schema); Better Auth 1.7.31 never writes it, ' +
+      'so every account insert fails. Apply PHASE 1 of ' +
+      'packages/payload/migrations/better_auth_account_issuer.sql before deploying.',
     );
   }
 

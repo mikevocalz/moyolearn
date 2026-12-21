@@ -24,11 +24,7 @@
 // SOT-KEYWORDS: summary queue screen drafts approve suppress reason cool datatable trail viewed rate
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import {
-  useReactTable,
-  getCoreRowModel,
-  type ColumnDef,
-} from '@tanstack/react-table';
+import { useTable } from '@tanstack/react-table';
 import {
   Badge,
   Button,
@@ -36,10 +32,12 @@ import {
   EmptyState,
   Heading,
   Text,
+  dataTableFeatures,
   isCollapsed,
   notify,
   useAdaptivePaneSelection,
   useWindowSizeClass,
+  type ColumnDef,
 } from '@acme/ui';
 import { Pressable, TextInput, View } from '@acme/ui/primitives';
 import type { SummaryQueueRow } from './summary.service.ts';
@@ -200,10 +198,10 @@ export function SummaryQueueScreen() {
     },
   ];
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: rows as SummaryQueueRow[],
     columns,
-    getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.sessionId,
     // Controlled, display-only selection: the pane's selectedId drives the
     // DataTable's selected-row treatment (doc 08 §4.6 underlay + edge), so the

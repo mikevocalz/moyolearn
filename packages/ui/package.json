@@ -34,7 +34,7 @@
   },
   "dependencies": {
     "@acme/theme": "workspace:*",
-    "@cortex-js/compute-engine": "0.201.3",
+    "@cortex-js/compute-engine": "0.230.4",
     "@expo/html-elements": "catalog:",
     "@expo/ui": "catalog:",
     "@legendapp/list": "catalog:",
@@ -56,7 +56,7 @@
     "react-freeze": "catalog:",
     "react-native-css": "catalog:",
     "react-native-gesture-handler": "catalog:",
-    "react-native-graph": "1.4.0",
+    "react-native-graph": "1.6.1",
     "react-native-mmkv": "catalog:",
     "react-native-nitro-modules": "catalog:",
     "react-native-pulsar": "catalog:",
@@ -83,7 +83,8 @@
     "expo": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "expo-router": "catalog:"
   },
   "peerDependencies": {
     "expo-router": "*",

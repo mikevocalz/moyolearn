@@ -137,14 +137,14 @@ export function VoiceRecorder({ onComplete, onCancel, maxSeconds, className }: V
       return;
     }
 
-    // Mic -> adapter -> analyser, and stop there. Connecting the analyser to
-    // the destination would play the microphone back through the speakers.
+    // Mic -> analyser, and stop there. Connecting the analyser to the
+    // destination would play the microphone back through the speakers.
+    // audio-api 1.0 owns the recorder adapter node: `connect(context, node)`
+    // creates it inside the context and wires it to the analyser.
     const audioContext = new AudioContext();
-    const adapter = audioContext.createRecorderAdapter();
     const node = audioContext.createAnalyser();
     node.fftSize = FFT_SIZE;
-    adapter.connect(node);
-    instance.connect(adapter);
+    instance.connect(audioContext, node);
 
     recorder.current = instance;
     context.current = audioContext;

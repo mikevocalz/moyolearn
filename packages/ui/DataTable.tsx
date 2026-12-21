@@ -28,7 +28,17 @@
 //   "All / Needs attention" segmented above the table, not a filter dropdown)
 import type { ReactNode } from 'react';
 import { tv } from './tv';
-import { flexRender, type Row, type RowData, type Table } from '@tanstack/react-table';
+import {
+  columnVisibilityFeature,
+  flexRender,
+  rowSelectionFeature,
+  rowSortingFeature,
+  tableFeatures,
+  type ColumnDef as TanstackColumnDef,
+  type Row as TanstackRow,
+  type RowData,
+  type Table as TanstackTable,
+} from '@tanstack/react-table';
 import {
   Pressable,
   Table as TableEl,
@@ -46,24 +56,46 @@ import {
  * value: a postcode is a number and must stay left-aligned, a count is a number
  * and must not.
  */
-declare module '@tanstack/react-table' {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- both params are required by the interface being augmented.
-  interface ColumnMeta<TData extends RowData, TValue> {
-    /** Right-aligned, mono, tabular figures — so the column reads as a column. */
-    numeric?: boolean;
-    /**
-     * Reserve a fixed width for this column, e.g. `w-44`. Omit to share space.
-     *
-     * The cell slot is `flex-1`, which sets `flex-basis: 0%` — and a basis of 0
-     * beats a `width`, so a width class on its own silently does nothing. The
-     * table pairs this with `flex-none` for you rather than making every caller
-     * remember, which is what the first attempt at a fixed Stage column got
-     * wrong: the class was there, the column stayed 114px, and the badge printed
-     * over the next column.
-     */
-    widthClass?: string;
-  }
+export interface DataTableColumnMeta {
+  /** Right-aligned, mono, tabular figures — so the column reads as a column. */
+  numeric?: boolean;
+  /**
+   * Reserve a fixed width for this column, e.g. `w-44`. Omit to share space.
+   *
+   * The cell slot is `flex-1`, which sets `flex-basis: 0%` — and a basis of 0
+   * beats a `width`, so a width class on its own silently does nothing. The
+   * table pairs this with `flex-none` for you rather than making every caller
+   * remember, which is what the first attempt at a fixed Stage column got
+   * wrong: the class was there, the column stayed 114px, and the badge printed
+   * over the next column.
+   */
+  widthClass?: string;
 }
+
+/**
+ * The features every DataTable is built with (TanStack Table v9 registers
+ * features per table instead of shipping all of them). Sorting state drives the
+ * header affordance, selection the highlighter row, visibility the column
+ * picker. No sorted row model: every caller sorts on the server
+ * (`manualSorting`), so the table only reports the requested order.
+ *
+ * `columnMeta` is v9's typed replacement for augmenting `ColumnMeta` globally:
+ * the value is a phantom, only its type is read.
+ */
+export const dataTableFeatures = tableFeatures({
+  rowSortingFeature,
+  rowSelectionFeature,
+  columnVisibilityFeature,
+  columnMeta: {} as DataTableColumnMeta,
+});
+export type DataTableFeatures = typeof dataTableFeatures;
+
+/** A column of a DataTable, bound to its feature set. */
+export type ColumnDef<T extends RowData, TValue = unknown> = TanstackColumnDef<DataTableFeatures, T, TValue>;
+/** A row of a DataTable. */
+export type Row<T extends RowData> = TanstackRow<DataTableFeatures, T>;
+/** The headless instance a caller builds with `useTable({ features: dataTableFeatures, … })`. */
+export type Table<T extends RowData> = TanstackTable<DataTableFeatures, T>;
 
 /**
  * A value that k-anonymity suppression may have removed (doc 27 §4). Rendering a
@@ -144,7 +176,7 @@ const dataTable = tv({
   },
 });
 
-export interface DataTableProps<T> {
+export interface DataTableProps<T extends RowData> {
   /** A headless instance the caller owns — see the hook that builds it. */
   table: Table<T>;
   /** Column count for the state rows to span; derived if omitted. */
@@ -177,7 +209,7 @@ export interface DataTableProps<T> {
 const ariaSort = (dir: false | 'asc' | 'desc') =>
   dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none';
 
-export function DataTable<T>({
+export function DataTable<T extends RowData>({
   table,
   status = 'success',
   empty,
@@ -347,4 +379,3 @@ export function SuppressibleValue<T>({
   return <>{format ? format(cell.value) : String(cell.value)}</>;
 }
 
-export type { ColumnDef, Row, Table } from '@tanstack/react-table';

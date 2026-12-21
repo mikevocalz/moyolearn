@@ -17,10 +17,11 @@
   "dependencies": {
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/plugin-mcp": "catalog:",
+    "@payloadcms/transformer-sharp": "catalog:",
     "payload": "catalog:",
     "pg": "catalog:",
     "sharp": "catalog:",
-    "@seshuk/payload-storage-bunny": "3.0.0",
+    "@seshuk/payload-storage-bunny": "3.1.2",
     "zod": "catalog:",
     "zustand": "catalog:",
     "@tanstack/react-start": "catalog:",

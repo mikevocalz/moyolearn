@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next'
 import { withPayload } from '@payloadcms/next/withPayload'
-import { withSentryConfig } from '@sentry/nextjs'
+// Sentry 11 moved the build wrapper off the runtime entry onto `@sentry/nextjs/config`.
+import { withSentryConfig } from '@sentry/nextjs/config'
 
 // Turbopack (Next 16 default). webpack is unusable in this workspace — its
 // FileSystemInfo snapshot walker dies with RangeError on the pnpm symlink

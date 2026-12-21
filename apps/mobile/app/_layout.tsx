@@ -2,12 +2,10 @@
 // is a side-effect import because the SDK has to be initialised, not rendered —
 // see src/telemetry.ts for what is and is not enabled, and why.
 import "../src/telemetry";
-// Registers the ExecuTorch resource-fetcher adapter. Side-effect import, and it
-// has to sit up here with telemetry rather than inside the capture feature: the
-// adapter is module-level state in react-native-executorch and `useOCR` /
-// `useSpeechToText` start fetching in their mount effect, so anything that runs
-// during the capture screen's render is already too late. See
-// src/executorch.native.ts for the failure this fixes (error code 186).
+// ExecuTorch bootstrap: opts out of the package's download analytics before
+// anything can fetch a model. Side-effect import, and it sits up here with
+// telemetry rather than inside the capture feature because the package's hooks
+// start downloading in their mount effect. See src/executorch.native.ts.
 import "../src/executorch";
 
 import { Stack } from "expo-router";

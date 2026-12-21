@@ -1,8 +1,8 @@
 diff --git a/dist/index.js b/dist/index.js
-index 0f5d9a4d9dd4fb0e85ca0d8148c7c6a4e0a3e9c5..8e52ac25ac4ab8b47354f4ae855b226822ef2477 100644
+index e43250c..0242186 100644
 --- a/dist/index.js
 +++ b/dist/index.js
-@@ -22,7 +22,51 @@ import { translations } from "./shared/translations/index.js";
+@@ -23,7 +23,51 @@ import { translations } from "./shared/translations/index.js";
  import path from "node:path";
  import { fileURLToPath } from "node:url";
  import { cloudStoragePlugin } from "@payloadcms/plugin-cloud-storage";
@@ -55,3 +55,25 @@ index 0f5d9a4d9dd4fb0e85ca0d8148c7c6a4e0a3e9c5..8e52ac25ac4ab8b47354f4ae855b2268
  //#region src/index.ts
  const bunnyStorage = (pluginConfig) => (incomingConfig) => {
  	if (pluginConfig.enabled === false) return incomingConfig;
+diff --git a/dist/server/payload/storage/clientUploads/endpoint.js b/dist/server/payload/storage/clientUploads/endpoint.js
+index 56ea1a0..ed44a6d 100644
+--- a/dist/server/payload/storage/clientUploads/endpoint.js
++++ b/dist/server/payload/storage/clientUploads/endpoint.js
+@@ -6,7 +6,16 @@ import { getSafeFileName } from "../../../files.js";
+ import { mintEdgeUploadUrl } from "./mint.js";
+ import { buildUploadStoragePathData } from "@payloadcms/plugin-cloud-storage/utilities";
+ import { APIError } from "payload";
+-import { assertClientUploadAccess, assertClientUploadAllowed, assertClientUploadFileSize, createClientUploadReceipt } from "payload/internal";
++import { assertClientUploadAccess, assertClientUploadAllowed, createClientUploadReceipt } from "payload/internal";
++// PATCH (moyolearn): adapter 3.1.x imports `assertClientUploadFileSize` from
++// `payload/internal`, which payload 3.97 exports and the Payload 4 canaries do
++// not. Vendored verbatim from payload@3.97.0 dist/uploads/assertClientUploadAllowed.js;
++// it only validates the client-reported size and throws Payload's own APIError.
++const assertClientUploadFileSize = (filesize) => {
++	if (typeof filesize !== "number" || !Number.isSafeInteger(filesize) || filesize < 0) {
++		throw new APIError("A valid file size is required for client uploads.", 400);
++	}
++};
+ import sanitize from "sanitize-filename";
+ //#region src/server/payload/storage/clientUploads/endpoint.ts
+ const assertClientUploadFile = ({ collection, filename, filesize, mimeType, req }) => {

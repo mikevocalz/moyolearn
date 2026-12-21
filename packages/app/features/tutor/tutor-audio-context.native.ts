@@ -92,7 +92,8 @@ export function createTutorBufferSource(decoded: TutorAudioBuffer): TutorAudioSo
       }
     },
     set onEnded(handler: (() => void) | null) {
-      (source as { onEnded?: (() => void) | null }).onEnded = handler;
+      // audio-api 1.0 renamed `onEnded` to the Web Audio spelling, `onended`.
+      (source as { onended?: (() => void) | null }).onended = handler;
     },
   } as unknown as TutorAudioSource;
 }

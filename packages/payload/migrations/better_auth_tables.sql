@@ -4,6 +4,12 @@
 -- creates the schema and the default privileges these tables inherit. Apply in
 -- that order or the tables arrive granted.
 --
+-- REGENERATED FOR better-auth 1.7.31 (auth@1.7.31). Against 1.7.2 the only
+-- change is that `account` lost its `"issuer"` column and the unique index on
+-- ("issuer", "accountId"). A database built from the earlier version of this
+-- file is brought level by `better_auth_account_issuer.sql`, not by re-running
+-- this one.
+--
 -- READ THIS BEFORE APPLYING ANYTHING: this file is a RECORD, not an applier.
 -- The DDL between the two rules below is the VERBATIM output of the Better Auth
 -- CLI, which owns the shape of its own tables exactly as pg-boss owns the shape
@@ -58,7 +64,7 @@ create table "user" ("id" text not null primary key, "name" text not null, "emai
 
 create table "session" ("id" text not null primary key, "expiresAt" timestamptz not null, "token" text not null unique, "createdAt" timestamptz default CURRENT_TIMESTAMP not null, "updatedAt" timestamptz not null, "ipAddress" text, "userAgent" text, "userId" text not null references "user" ("id") on delete cascade, "activeOrganizationId" text);
 
-create table "account" ("id" text not null primary key, "issuer" text not null, "accountId" text not null, "providerId" text not null, "userId" text not null references "user" ("id") on delete cascade, "accessToken" text, "refreshToken" text, "idToken" text, "accessTokenExpiresAt" timestamptz, "refreshTokenExpiresAt" timestamptz, "scope" text, "password" text, "createdAt" timestamptz default CURRENT_TIMESTAMP not null, "updatedAt" timestamptz not null);
+create table "account" ("id" text not null primary key, "accountId" text not null, "providerId" text not null, "userId" text not null references "user" ("id") on delete cascade, "accessToken" text, "refreshToken" text, "idToken" text, "accessTokenExpiresAt" timestamptz, "refreshTokenExpiresAt" timestamptz, "scope" text, "password" text, "createdAt" timestamptz default CURRENT_TIMESTAMP not null, "updatedAt" timestamptz not null);
 
 create table "verification" ("id" text not null primary key, "identifier" text not null, "value" text not null, "expiresAt" timestamptz not null, "createdAt" timestamptz default CURRENT_TIMESTAMP not null, "updatedAt" timestamptz default CURRENT_TIMESTAMP not null);
 
@@ -84,7 +90,6 @@ create index "invitation_organizationId_idx" on "invitation" ("organizationId");
 
 create index "invitation_email_idx" on "invitation" ("email");
 
-create unique index "account_issuer_accountId_uidx" on "account" ("issuer", "accountId");
 -- ---------------------------------------------------------------------------
 -- END verbatim `better-auth generate` output
 -- ---------------------------------------------------------------------------

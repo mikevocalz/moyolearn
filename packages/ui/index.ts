@@ -104,7 +104,9 @@ export { VirtualList, type VirtualListProps } from './VirtualList';
 export { TrendLine, type TrendLineProps, type TrendPoint } from './TrendLine';
 export {
   DataTable, SuppressibleValue, isSuppressed,
-  type DataTableProps, type DataTableDensity, type ColumnDef, type Row, type Table, type Suppressible,
+  dataTableFeatures,
+  type DataTableProps, type DataTableDensity, type DataTableColumnMeta, type DataTableFeatures,
+  type ColumnDef, type Row, type Table, type Suppressible,
 } from './DataTable';
 export {
   DashboardShell,

@@ -27,12 +27,10 @@
 //   the create affordance rides the list itself, present whether the list is
 //   empty or full). Structure only.
 import {
-  useReactTable,
-  getCoreRowModel,
-  type ColumnDef,
+  useTable,
+  type ColumnVisibilityState,
   type SortingState,
   type Updater,
-  type VisibilityState,
 } from '@tanstack/react-table';
 import { useRouter } from 'solito/navigation';
 import {
@@ -48,7 +46,9 @@ import {
   SearchBar,
   SegmentedControl,
   SuppressibleValue,
+  dataTableFeatures,
   useAppForm,
+  type ColumnDef,
   type Suppressible,
 } from '@acme/ui';
 import { Pressable, Text, View } from '@acme/ui/primitives';
@@ -414,9 +414,11 @@ export function LeadsScreen() {
   const setViewMode = useOpsTablePrefs((s) => s.setViewMode);
 
   /*
-    `manualSorting` + `manualPagination`: the server already sorted and paged, so
-    letting the table re-sort would reorder ONE page and present it as the whole
-    ordering. Never pull a CRM table client-side to sort it.
+    `manualSorting`: the server already sorted and paged, so letting the table
+    re-sort would reorder ONE page and present it as the whole ordering. Never
+    pull a CRM table client-side to sort it. (Filtering and pagination need no
+    flag since TanStack Table v9: `dataTableFeatures` registers neither feature,
+    so the table cannot filter or page the rows it is given.)
   */
   const sorting: SortingState = view.sortField
     ? [{ id: view.sortField, desc: view.sortDesc }]
@@ -424,7 +426,8 @@ export function LeadsScreen() {
 
   const openLead = (id: string) => router.push(leadDetailPath(id));
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: rows,
     columns: buildColumns(moveStage, pending, openLead),
     // Stable identity, or selection re-binds to whatever now sits at that index
@@ -432,15 +435,13 @@ export function LeadsScreen() {
     getRowId: (row) => row.id,
     state: { sorting, columnVisibility: columnVisibilityFor(prefs) },
     manualSorting: true,
-    manualFiltering: true,
-    manualPagination: true,
     /*
       Visibility is CONTROLLED by the prefs store: the table reports what it
       wants and the store — filtering through the hideable registry — decides
       what persists. Letting the table own this state would give the durable
       preference two owners, one of which forgets on unmount.
     */
-    onColumnVisibilityChange: (updater: Updater<VisibilityState>) => {
+    onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
       const current = columnVisibilityFor(prefs);
       adoptVisibility(typeof updater === 'function' ? updater(current) : updater);
     },
@@ -452,7 +453,6 @@ export function LeadsScreen() {
         sortDesc: first?.desc ?? false,
       });
     },
-    getCoreRowModel: getCoreRowModel(),
     /*
       DECISION — no `enableRowSelection`: it was switched on with no selection
       column, no bulk action, and state that silently died on a Table⇄Board

@@ -1,4 +1,4 @@
-// Web half of the ExecuTorch bootstrap — deliberately empty.
+// Web half of the ExecuTorch bootstrap (telemetry opt-out) — deliberately empty.
 //
 // This app also builds for web (`app.config.ts` -> web.bundler: metro), and the
 // capture feature already forks away from ExecuTorch there: `ocr-web.ts` uses
@@ -13,5 +13,5 @@
 // WITHOUT a file extension, or resolution is literal and never forks.
 //
 // SOT: apps/mobile/src/executorch.native.ts
-// SOT-KEYWORDS: executorch initExecutorch web fork no-op resource fetcher
+// SOT-KEYWORDS: executorch bootstrap web fork no-op telemetry
 export {};

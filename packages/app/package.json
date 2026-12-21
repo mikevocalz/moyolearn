@@ -51,12 +51,12 @@
     "@xmldom/xmldom": "0.9.12",
     "date-fns": "catalog:",
     "expo-document-picker": "catalog:",
-    "expo-file-system": "58.0.14",
+    "expo-file-system": "58.0.18",
     "expo-image-manipulator": "catalog:",
     "expo-image-picker": "catalog:",
     "expo-print": "catalog:",
     "expo-sharing": "catalog:",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "gsap": "catalog:",
     "lenis": "catalog:",
     "lucide-react": "catalog:",
@@ -100,7 +100,7 @@
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
     "typescript": "catalog:",
-    "tsx": "4.23.15",
+    "tsx": "4.23.16",
     "@types/pg": "catalog:"
   },
   "peerDependencies": {

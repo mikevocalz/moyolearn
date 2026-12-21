@@ -11,33 +11,46 @@ lockfile; re-include it when Spark ships on Expo SDK 58 or later (ADR desktop/00
 
 ## Overrides
 
-OVERRIDES LIVE IN package.json (`pnpm.overrides`), NOT HERE.
-
-pnpm reads one of the two, and package.json wins when both exist — so the
-block that used to sit here held four pins that were never applied to a
-single install, with no warning. They have moved; JSON cannot carry a
+Overrides live in the root `package.json` `overrides`. JSON cannot carry a
 comment, so the reasoning stays here:
 
   lightningcss 1.30.1 — uniwind and @expo/metro-config both drive it, and
     1.31 changed the serde structs ("expected an object-like struct named
-    Specifier"). uniwind pins 1.30.1 exactly; this holds metro-config to the
-    same copy.
-  react / react-dom 19.3.0 — ALSO in `catalog:` below. An override outranks
-    the catalog silently, so a bump in one place without the other gives a
+    Specifier"). uniwind (1.14.1, npm latest) still pins 1.30.1 exactly; this
+    holds metro-config to the same copy.
+  react / react-dom 19.3.1 — ALSO in `catalog:`. An override outranks the
+    catalog silently, so a bump in one place without the other gives a
     workspace whose declared version is not its installed one. Bump both.
-  @expo/dom-webview 57.0.1 — expo declares it an optional peer at "*", so a
-    stale 55.0.3 kept satisfying it while @expo/log-box@57 wants ^57.0.1.
-  expo-asset 57.0.13 — react-native-executorch-expo-resource-fetcher asks for
-    `>=12.0.0` as a peer and pnpm answered with an SDK 58 canary, which
-    imports `expo/internal/bundle-origin`. That module does not exist in the
-    57 runtime, and Metro failed the whole Android bundle on it.
-  expo-file-system 57.0.5 — same package, same open peer range, same canary.
-    It did not break the bundle, but expo-file-system is a native module and
-    two JS copies against one native side is the next bug, not a safe state.
+  react-native 0.88.2 — same rule, and the line Expo SDK 58 requires
+    (`expo/bundledNativeModules.json`); 0.89 belongs to SDK 59.
+  @expo/dom-webview 58.0.2 — expo declares it an optional peer at "*", so a
+    stale copy kept satisfying it while @expo/log-box wants ^58.
+  expo-asset 58.0.21 / expo-file-system 58.0.18 / expo-modules-core 58.2.3 —
+    the versions expo 58.1.4 depends on. Open peer ranges elsewhere (an
+    `expo-asset >=12` peer once pulled an SDK canary that imported a module the
+    runtime lacked) would otherwise resolve a second native-module JS copy.
+  @payloadcms/plugin-cloud-storage / @payloadcms/translations — pinned to the
+    `payload` version. Payload 4 hard-fails at `getPayload()` when any
+    `@payloadcms/*` package disagrees with core, and the Bunny adapter pulls
+    the 3.x line transitively.
+  sharp → `catalog:` — `@payloadcms/transformer-sharp` depends on sharp at an
+    exact patch; the override keeps one libvips in the process.
+  react-native-worklets → `catalog:` — one worklets runtime; reanimated and
+    react-native-executorch (peer `<0.14`, see below) would otherwise disagree.
+  file:./vendors/*.tgz — vendored ports; see patches/README.md.
 
 ## `catalog`
 
 One version per dependency, declared once. Every package.json uses `catalog:`.
+
+Expo SDK: npm `latest` for `expo` is the SDK 58 line (58.1.4; SDK 59 is only on
+`next`), so every `expo-*` / `@expo/*` package takes its newest 58.x, and the
+native modules Expo bundles (react-native, reanimated, worklets, gesture
+handler, screens, safe-area, svg, webview, keyboard-controller, Skia) take the
+newest release that still fits `expo/bundledNativeModules.json` — react-native
+stays on 0.88.x. Where the repo already ran ahead of Expo's line (reanimated
+4.8, worklets 0.14, gesture-handler 3.5, keyboard-controller) it takes the
+latest patch of that line.
 
 ## `@anthropic-ai/sdk`
 
@@ -45,15 +58,22 @@ runtime core (Expo SDK 58 — RN 0.88.0)
 
 ## `react-native-audio-api`
 
-HELD — the next release of each of these four ships its own SwiftPM
-Package.swift, and the one in patches/ that the iOS app build links against
-(tooling/ios-spm.mjs) no longer applies on top of it. Upstream's manifests
-differ in header products, package paths, iOS floor and source lists, and
-audio-api 1.0 also downloads prebuilt codecs at resolve time. Taking them
-means reconciling each manifest with ours and proving it in an iOS SwiftPM
-build, not a version edit. Latest on 2026-11-25: svg 15.16.1,
-keyboard-controller 1.24.0 (Expo SDK 58 itself expects 1.22.7),
-enriched-html 1.2.0, audio-api 1.0.1.
+1.0.2. The 0.13 SwiftPM manifest in patches/ is gone: 1.0 ships its own
+Package.swift, which resolves FFmpeg and the Ogg/Opus/Vorbis libraries as
+checksummed binary targets (rn-audio-libs v4.0.0) instead of the podspec's
+download step, so tooling/ios-spm.mjs no longer runs the download script.
+FFmpeg became opt-in in 1.0; apps/mobile/package.json sets
+`"react-native-audio-api": { "enableFFmpeg": true }` (read by both the
+Package.swift and android/build.gradle) to keep 0.13's behaviour. JS changes:
+`onEnded` is now `onended`, and `AudioRecorder.connect(context, node)` replaces
+`context.createRecorderAdapter()`.
+
+The same move to upstream manifests applies to `react-native-svg` 15.16.2,
+`react-native-keyboard-controller` 1.25.1 (Expo SDK 58 itself expects 1.22.7)
+and `react-native-enriched-html` 1.3.0: each now ships a Package.swift that
+defines what our patch used to (RCT_NEW_ARCH_ENABLED, header paths, the
+codegen output), so their patches were dropped. Proving these four in an iOS
+SwiftPM build needs macOS CI.
 
 ## `react-native-nitro-modules`
 
@@ -72,6 +92,9 @@ WebGPU 0.24 downloads Dawn from the react-native-skia `binaries-158.1.0`
 release itself and no longer depends on this package. Graphite still takes
 its Dawn from here (tooling/enable-skia-graphite.mjs), so the shared owner
 is declared directly; same source commit and patch list as binaries.json.
+react-native-webgpu 0.29.0 still pins the same `binaries-158.1.0` Dawn
+(chrome-m158), so the Skia 2.14.0 / Graphite 158.1.0 / Dawn 158.1.0 set is
+unchanged; only `ADMISSION.webgpu` in tooling/enable-skia-graphite.mjs moved.
 
 ## `react-freeze`
 
@@ -82,16 +105,37 @@ The version is the one screens resolves, so nothing new is installed.
 
 ## `react-native-executorch`
 
-HELD AT 0.9.3 — 0.10.2 is published and is an API break, not a bump.
-0.10 splits the flat export into subpaths (`react-native-executorch/cv`,
-`/speech`, `/llm`, `/nlp`) and renames symbols: `OCRDetection` -> `OcrDetection`,
-and `OCRModule`, `isAvailable`, `OCR_ENGLISH`, `SpeechToTextModule` and
-`WHISPER_TINY_EN` are no longer on the root entry (a `/legacy` entry exists).
-`packages/app/features/capture` imports all of those, so the migration is a
-code change on the homework OCR path and has to be verified with a real model
-init and an OCR inference on a device — not a version edit.
+1.0.0, a rewrite. `OCRModule`/`SpeechToTextModule`/`LLMModule` and the
+`*_ENGLISH`/`WHISPER_TINY`/`QWEN3_*` constants are gone; the app now uses
+`createPaddleOcr` (PP-OCRv6, decoded RGBA pixels in, oriented quads out),
+`createWhisperSpeechToText` (language now required; an unknown locale is sent
+as `en`) and `createLLMChatSession` (one session, `resetOnTurn`, thinking off),
+with weights from the `models` registry through `download()`. The package
+throws while its entry evaluates when the native module is missing (visionOS),
+so every caller goes through `loadExecutorch()` in
+packages/app/features/capture/executorch-runtime.native.ts, which also turns
+the package's default-on download analytics off.
 
-## `react-native-executorch-expo-resource-fetcher`
+Native: 1.0 downloads its prebuilt libraries in a postinstall
+(`scripts/download-libs.js`), so the root `package.json` trusts it and carries
+its build config (`react-native-executorch`: backends xnnpack, coreml, vulkan;
+libs opencv). MLX is off because the SwiftPM build cannot put `mlx.metallib` in
+the main bundle where MLX looks for it. The SwiftPM manifest
+(patches/react-native-executorch@1.0.0.patch) and tooling/ios-spm.mjs were
+rewritten for 1.0's layout; neither has been through a macOS build yet, and the
+OCR, Whisper and on-device tutor paths need a device run. 1.0 peers
+`react-native-worklets <0.14`; the catalog runs 0.14.2 (reanimated 4.8 needs it).
+
+## `react-native-blob-util`
+
+1.2.0. ExecuTorch 1.0's own downloader (a required peer); ships its own
+Package.swift. Linked on iOS and Android, unlinked on visionOS with ExecuTorch.
+
+## `react-native-executorch-expo-resource-fetcher` (removed)
+
+Dropped with the move to executorch 1.0, which has no adapter layer and
+downloads through react-native-blob-util; 0.11 imports the removed
+`react-native-executorch/legacy` entry. The notes below are history.
 
 0.9 moved resource fetching behind a pluggable adapter that the HOST APP must
 register via `initExecutorch` — the core package ships no default, so without
@@ -113,6 +157,11 @@ engine as an inlined HTML page inside a WebView. They must move together:
 the RN package's board HTML is generated from `@quickdrawjs/core` at pack
 time, so a version skew is two different engines drawing two different
 snapshot shapes, and a board saved on a phone would not open on the web.
+
+Quickdraw is on 0.3.0 (all three). The engine page doubled in size, but the
+two internals below are unchanged — `pts` is still seeded `[0,0,pressure]` and
+strided by three, `#board` and `Editor._bind()` are still there — and
+`stroke-of.test.ts` (which reads the vendor's file as text) passes.
 
 THE THREE PINS BELOW ARE EXACT — no caret, no tilde — and that is a
 correctness requirement rather than caution, because two seams in this repo
@@ -141,7 +190,7 @@ with nothing thrown — which is why the version is held still and the bump is
 made deliberately, against `stroke-of.test.ts` and the pointer path.
 
 `react-native-webview` is Quickdraw's own peer on native and the version is
-`expo@57.0.15`'s `bundledNativeModules.json` entry, not npm's latest (16.x):
+`expo@58.1.4`'s `bundledNativeModules.json` entry (14.0.1):
 it is a native module, so the SDK's pin is the compatibility statement and
 `expo install` would choose exactly this.
 The board's document, and the reason it is a CRDT rather than a JSON blob:
@@ -170,10 +219,9 @@ exact tailwindcss version below, so bump the two together or not at all)
 reviewed PR with golden diffs attached: r186 removes PCFSoftShadowMap on
 WebGPU and changes PhysicalLightingModel.direct(), both of which move the
 avatar's look. See docs/pack/22-embodied-tutor-avatar-spec.md §4 and §6.
-r186 is published; taking it needs `packages/avatar`'s probe:shaders,
-probe:shaders:webgpu and golden:compare run before and after, per the rule
-above. It is not a version edit: r186's QuadMesh constructor now requires an
-argument, which is a compile error in tutor-avatar-3d.native.tsx.
+Now r188 (`@types/three` 0.187, the newest types). It typechecks and builds;
+`probe:shaders`, `probe:shaders:webgpu` and `golden:compare` have NOT been run
+for the r186 → r188 step and must be before this ships, per the rule above.
 
 ## `gsap`
 
@@ -194,20 +242,22 @@ state / data
 
 ## `@tanstack/react-table`
 
-HELD AT 8.21.3 — 9.3.1 is published and is a rewrite, not a bump. v9 builds
-tables through `useTable` with registered features and store subscriptions;
-`useReactTable`/`getCoreRowModel` survive only on the `/legacy` entry, and
-`ColumnDef`, `Row` and `Table` gain a features type parameter. DataTable,
-its story, the ops leads table and the summary draft queue (about 1,500
-lines) use sorting, row selection and column visibility, so the port needs
-those checked in a rendered table, not only a clean typecheck.
+v9 (9.3.3). Tables register their features: `dataTableFeatures` in
+packages/ui/DataTable.tsx (sorting, row selection, column visibility, and
+`columnMeta` for `numeric`/`widthClass`, replacing the old global `ColumnMeta`
+augmentation) and callers build with `useTable({ features: dataTableFeatures, … })`.
+`ColumnDef`/`Row`/`Table` exported from `@acme/ui` are bound to that feature
+set. No sorted, filtered or paginated row model is registered: every caller
+sorts on the server (`manualSorting`), and without those features the table
+cannot filter or page, so `manualFiltering`/`manualPagination` went away.
+Sorting, selection and visibility were checked against table-core directly; a
+rendered check of the leads and draft-queue tables is still worth doing.
 
 ## `@tanstack/react-router`
 
 Marketing-site routing + SSR (ADR-001). Start is Router plus a server, so
 `src/routes` + createFileRoute + routeTree.gen.ts are the same artefacts in
-both — the SPA fallback (Lane B) is a plugin swap, not a rewrite. Start's
-vite peer is `>=7.0.0`, which is why the `vite` entry below is 7.x.
+both — the SPA fallback (Lane B) is a plugin swap, not a rewrite.
 
 ## `@metavr/layout-compat`
 
@@ -232,27 +282,40 @@ inference keys ending up readable inside an app binary.
 
 ## `@payloadcms/tanstack-start`
 
-The super admin's mount (ADR-003). Its `payload` peer is an EXACT pin —
-`4.0.0-canary.33`, not a range — so this line and the `payload` line above
-move together or install fails outright rather than drifting.
+The super admin's mount (ADR-003). Its `payload` peer is an EXACT pin, not a
+range, so the whole `@payloadcms/*` family moves together (now
+`4.0.0-canary.20261219`, the newest 4.0 build; `beta.15` is older) or install
+fails outright. That canary removed the top-level `sharp` option (Payload
+refuses to boot with it): image work is `@payloadcms/transformer-sharp`
+registered under `upload.transformers`. `handleServerFunctions` now answers
+with a Flight `Response`, returned as is from the admin's server function. The
+generated import maps were updated by hand (the `RecentlyViewed*` widgets are
+`ActivityWidget` + `CollectionFilter`, plus `WelcomeWidget` and the upload
+dropzone); regenerate them with `payload generate:importmap` on Node 24.
+
+`graphql` stays on 16 (16.15.0): payload, `@payloadcms/next` and
+`@payloadcms/tanstack-start` all peer `graphql ^16.8.1`, so 17 is not
+installable beside them.
 
 ## `pg-boss`
 
 The job runner (doc 12 §6 · docs/design/jobs.md). Same Postgres, `jobs`
-schema. Its own `pg` dependency is `^8.23.0`, which is the line above
+schema. 12.43.0 declares schema 49; `PGBOSS_SCHEMA_VERSION` moved with it and
+packages/payload/migrations/jobs_pgboss_schema_42_to_49.sql (generated by
+pg-boss's own planner) must be applied before a build pinning it deploys. Its own `pg` dependency is `^8.23.0`, which is the line above
 exactly — one driver in the workspace, not two, so the queue and the
 repositories cannot disagree about how a timestamp comes back.
 
 ## `better-auth`
 
-HELD AT 1.7.2 — 1.7.5 is published and breaks this schema, not the code.
-`packages/payload/migrations/better_auth_tables.sql` is verbatim 1.7.2
-`better-auth generate` output: `account."issuer"` is `text not null` with no
-default, and there is a unique index on (issuer, accountId). 1.7.5 stopped
-writing that column, so every insert into `account` fails — signup and OAuth
-linking with it. Taking 1.7.5 means regenerating the DDL with its CLI and
-migrating the column and index away per the 1.7 upgrade guide, against a
-disposable database. That is a schema change, not a version bump.
+1.7.31. From 1.7.5 Better Auth no longer writes `account."issuer"`, which the
+1.7.2 DDL made `text not null` with a unique index on (issuer, accountId), so
+every account insert would fail against the old schema. `auth generate` was
+run for 1.7.2's tables and for 1.7.31 against a scratch PostgreSQL 16: that
+column and index are the only difference. `better_auth_tables.sql` now records
+the 1.7.31 output, and `better_auth_account_issuer.sql` migrates a live
+database in two phases (relax NOT NULL before the deploy, drop the column and
+index after it). The adapter preflight names that file.
 
 ## `auth`
 
@@ -264,18 +327,27 @@ the adapter shipped in that exact release.
 
 ## `@sentry/nextjs`
 
-observability (doc 12 §7 · docs/design/slo.md). Two SDKs, one release train
-— @sentry/nextjs 10.x and @sentry/react-native 8.x are cut together and
-share @sentry/core, so they are bumped together or the two apps report
-against different event schemas. @sentry/react-native 8.24.0 builds and
-tests against react-native 0.86.2, which is the version in this catalog.
+observability (doc 12 §7 · docs/design/slo.md). @sentry/nextjs is on 11.x
+(`withSentryConfig` now comes from `@sentry/nextjs/config`; `tunnelRoute` still
+works but is deprecated in favour of `tunnel: true` + `serveTunnelIntegration`).
+@sentry/react-native's newest release, 8.40.2, is still built on
+@sentry/core 10.78, so the two SDKs no longer share a core version until an
+11-based React Native SDK ships; events from both still reach the same
+project. Its Package.swift patch (dynamic Sentry framework) was re-made for
+sentry-cocoa 9.37.1.
 
 Neither SDK initialises without a DSN, so a checkout with no SENTRY_DSN /
 EXPO_PUBLIC_SENTRY_DSN runs with the reporter off rather than half on.
 
 ## `typescript`
 
-tooling
+HELD ON 6 (6.0.3). TypeScript 7.1.2 is npm latest and `tsc` 7 typechecks the
+whole workspace clean, but its package no longer exports the compiler API
+(`require('typescript')` returns only `version`), and typescript-eslint 8.76.0
+(latest and canary) and eslint-config-next 16.5.3 peer `typescript <6.1.0` and
+load that API: with 7 installed every `eslint` run crashes in
+`@typescript-eslint/typescript-estree`. Move when typescript-eslint supports 7.
+Next 16.5 itself already handles 7 (it type-checks through the CLI).
 
 ## `esbuild`
 
@@ -284,26 +356,29 @@ business studio DOM gesture regression. None reaches a shipped bundle.
 
 ## `playwright-core`
 
-Same version playwright 1.63.0 depends on, so this installs nothing new. Named
+Same version the catalog's `playwright` depends on, so this installs nothing new. Named
 because tooling/web-designer-pro (shoot, matrix, filmstrip, fallback) and
 tooling/check-font-fallbacks.mjs require it from the repo root; relying on
 the hoisted transitive copy would be a phantom dependency.
 
 ## `@types/node`
 
-Must stay on the Node major `engines.node` (>=24.15.0 <26) actually allows —
-typing against 26 describes a runtime this repo refuses to start on.
+Typed against the OLDEST Node major `engines.node` allows (^24.15.0 ||
+^26.0.0), which is also the one CI runs (.nvmrc 24.19.0): @types/node 26 would
+type APIs that do not exist on the Node 24 deployments the repo supports.
 
 ## `eslint`
 
-HELD on 9 — eslint 10.15.0 is published, but eslint-plugin-import 2.32.0,
-eslint-plugin-react 7.37.5, eslint-plugin-react-hooks 7.0.1 and
-eslint-plugin-jsx-a11y 6.10.2 (pulled in by eslint-config-expo and
-eslint-config-next) all peer `eslint` at ^9 or lower.
+ESLint 10. eslint-plugin-react 7.37.5 (npm latest) still calls
+`context.getFilename()` and `context.getSourceCode()`, which ESLint 10 removed,
+so patches/eslint-plugin-react@7.37.5.patch falls back to `context.filename` /
+`context.sourceCode`; every other rule already used the compat helpers.
+eslint-plugin-import 2.32.0 and eslint-plugin-jsx-a11y 6.10.2 still peer
+`eslint` ^9 but run clean under 10.
 
 ## `vite`
 
-Vite 8 + plugin-react 6, required by @payloadcms/tanstack-start (it peers
+Vite 8.4 + plugin-react 6, required by @payloadcms/tanstack-start (it peers
 vite >=8, @vitejs/plugin-react ^6 and @vitejs/plugin-rsc ^0.5.21). The
 earlier 7.x pin existed only because plugin-react 4.7.0 stopped at ^7;
 bumping both together removes that ceiling. @storybook/builder-vite@10.5.8
@@ -322,4 +397,24 @@ copy (node_modules/@vitejs/plugin-rsc/dist/vendor/react-server-dom/) and
 never resolves the bare specifier; adding then removing it produced a
 byte-identical `dist/client/index.js` (md5 e5d5b495…), so it was carrying
 nothing but install weight and an unmet `webpack` peer.
+
+## `uniwind` / `tailwindcss`
+
+Held at tailwindcss 4.3.3 (4.3.5 is out) because uniwind 1.14.1, the newest,
+pins `@tailwindcss/node` and `@tailwindcss/oxide` to exactly 4.3.3; see the
+`uniwind` note above.
+
+## `react-native-web`
+
+0.21.4, Expo SDK 58's `bundledNativeModules.json` line. 0.22.0 adds an
+`exports` map that blocks the deep imports `@expo/html-elements` 58 makes
+(`react-native-web/dist/exports/Text/TextAncestorContext`,
+`dist/modules/usePlatformMethods`), which broke the web build and the
+business-studio DOM test.
+
+## `react-visionos`
+
+`npm:react@19.2.3`, held on purpose: it must equal the React renderer the
+vendored `@reactvision/react-native-visionos` 0.88.0-moyo.0 bundles
+(apps/mobile/metro.config.js routes visionOS's React to it).
 

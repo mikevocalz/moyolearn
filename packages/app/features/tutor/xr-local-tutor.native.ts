@@ -1,5 +1,5 @@
 'use client';
-// The on-device tutor — ExecuTorch `LLMModule` running Qwen3-0.6B quantized,
+// The on-device tutor — an ExecuTorch chat session running Qwen3-0.6B quantized,
 // the smallest model in the registry that can still follow a marking rubric.
 //
 // WHY LOCAL FIRST. A wrong answer used to land on "your tutor will look at
@@ -15,18 +15,26 @@
 // classifier applies — before it can reach a panel. A model that trips the
 // floor is withheld, not retried.
 //
-// ONE INSTANCE, LAZILY. `fromModelName` downloads weights through the
-// registered `ExpoResourceFetcher` (see `apps/mobile/src/executorch.ts`) and
-// loads them once per process; a per-request load would make every hint wait
-// on ~600 MB of cold mmap. A call that races the first download simply waits
-// on the same promise — the panel shows "thinking" meanwhile.
+// ONE INSTANCE, LAZILY. The registry's `QWEN3_0_6B.DEFAULT` (XNNPACK 8da4w) is
+// downloaded once and loaded into one `createLLMChatSession` per process; a
+// per-request load would make every hint wait on ~600 MB of cold mmap. A call
+// that races the first download simply waits on the same promise — the panel
+// shows "thinking" meanwhile.
+//
+// executorch 1.0 has no stateless `generate(messages)`: a session keeps history
+// and its system prompt is fixed when it is created. Grading and hinting use
+// different instructions, so the session starts empty, rewinds after every turn
+// (`resetOnTurn`) and each ask sends its instructions and question as one user
+// turn. One model in memory, no history carried from one child's answer to the
+// next. Thinking is off: the rubric wants one word, not a reasoning trace.
 //
 // SOT: xr-question-evaluator.ts · coach-safety-patterns.ts ·
 //      docs/pack/07-security-child-ai-safety-spec.md §3
 // SOT-KEYWORDS: xr local tutor on-device llm executorch qwen grade answer hint generate escalation
 
-import { LLMModule, QWEN3_0_6B_QUANTIZED } from 'react-native-executorch';
+import type { LLMChatSession } from 'react-native-executorch';
 import type { XrLearningQuestion, XrQuestionOutcome } from '@acme/ui/xr';
+import { loadExecutorch } from '../capture/executorch-runtime.native.ts';
 import { coachOutputSafe } from './coach-safety-patterns.ts';
 
 export interface XrLocalVerdict {
@@ -38,11 +46,36 @@ export interface XrLocalVerdict {
    the flow escalates instead of hanging a panel on a busy NPU. */
 const GENERATE_TIMEOUT_MS = 30_000;
 
-let llmPromise: Promise<LLMModule> | null = null;
+let llmPromise: Promise<LLMChatSession> | null = null;
 
-function localLlm(): Promise<LLMModule> {
-  llmPromise ??= LLMModule.fromModelName(QWEN3_0_6B_QUANTIZED);
-  return llmPromise;
+function localLlm(): Promise<LLMChatSession> {
+  const executorch = loadExecutorch();
+  if (!executorch) return Promise.reject(new Error('ExecuTorch unavailable'));
+  llmPromise ??= executorch
+    .download(executorch.models.llm.QWEN3_0_6B.DEFAULT)
+    .then((model) =>
+      executorch.createLLMChatSession(model, {
+        resetOnTurn: true,
+        generationConfig: { enableThinking: false },
+      }),
+    );
+  return llmPromise.catch((error: unknown) => {
+    llmPromise = null; // A failed download or load may succeed on the next ask.
+    throw error;
+  });
+}
+
+/* One turn at a time: the session owns a single KV cache. */
+let turns: Promise<unknown> = Promise.resolve();
+
+async function generate(
+  llm: LLMChatSession,
+  messages: { role: 'system' | 'user'; content: string }[],
+): Promise<string> {
+  const prompt = messages.map((message) => message.content).join('\n\n');
+  const result = await llm.sendMessage(prompt);
+  const last = result.messages.at(-1);
+  return last?.role === 'assistant' && typeof last.content === 'string' ? last.content : '';
 }
 
 /** The question reduced to what a text-only marker can see. */
@@ -61,11 +94,16 @@ function questionText(question: XrLearningQuestion): string {
 async function ask(messages: { role: 'system' | 'user'; content: string }[]): Promise<string | null> {
   try {
     const llm = await localLlm();
+    const turn = turns.then(() => generate(llm, messages));
+    turns = turn.catch(() => {});
     const reply = await Promise.race([
-      llm.generate(messages),
+      turn,
       new Promise<null>((resolve) => setTimeout(() => resolve(null), GENERATE_TIMEOUT_MS)),
     ]);
-    if (reply === null) return null;
+    if (reply === null) {
+      llm.stop(); // Free the cache for the next ask; the late reply is discarded.
+      return null;
+    }
     /* The safety floor is the last thing text crosses, not the first — a
        prompt-shaped model can still produce a screened pattern. */
     return coachOutputSafe(reply) ? reply : null;

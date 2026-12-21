@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useReactTable, getCoreRowModel, type ColumnDef } from '@tanstack/react-table';
-import { DataTable, SuppressibleValue, type Suppressible } from './DataTable';
+import { useTable } from '@tanstack/react-table';
+import { DataTable, SuppressibleValue, dataTableFeatures, type ColumnDef, type Suppressible } from './DataTable';
 import { Badge } from './Badge';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
@@ -58,11 +58,11 @@ const COLUMNS: ColumnDef<Lead>[] = [
 /** The stories build the headless instance the same way a real screen does —
  *  if this got a `data` prop instead, the story would stop proving anything. */
 function Demo({ rows, selectedId }: { rows: Lead[]; selectedId?: string }) {
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: rows,
     columns: COLUMNS,
     getRowId: (row) => row.id,
-    getCoreRowModel: getCoreRowModel(),
     state: selectedId ? { rowSelection: { [selectedId]: true } } : undefined,
     enableRowSelection: true,
   });
