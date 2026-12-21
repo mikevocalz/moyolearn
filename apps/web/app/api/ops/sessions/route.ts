@@ -122,6 +122,7 @@ export async function POST(request: NextRequest) {
         });
       },
       {
+        requires: 'write',
         requiresMembership: ['owner', 'manager', 'scheduler'],
         telemetry: { op: 'ops.sessions.create', resource: 'sessions', action: 'write' },
       },
@@ -180,6 +181,7 @@ export async function PATCH(request: NextRequest) {
         });
       },
       {
+        requires: 'write',
         requiresMembership: ['owner', 'manager', 'scheduler'],
         telemetry: { op: 'ops.sessions.reschedule', resource: 'sessions', action: 'write' },
       },
