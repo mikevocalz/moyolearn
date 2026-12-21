@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { View, Text } from '@acme/ui/tw';
 import { Section } from '@acme/ui/primitives';
-import { Avatar, Button, Container, notify, useAppForm, useFormStore } from '@acme/ui';
+import { Button, Container, notify, useAppForm, useFormStore } from '@acme/ui';
 import { API_URL } from '../../core/api-url.ts';
 import { useScheduleDay, scheduleDayQueryKey } from './use-schedule-day.ts';
 import { slotsForResource } from './slots.ts';
