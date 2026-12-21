@@ -52,6 +52,7 @@ export interface ScheduleEvent {
   joinUrl?: string;
   room?: string;
   learnerRef?: string;
+  status?: 'scheduled' | 'completed' | 'canceled' | 'missed';
 }
 
 export interface ScheduleDay {
