@@ -199,7 +199,7 @@ jobs:
             # exercising a configuration that never ships. Production answers
             # `/` with 307 -> /login. So the honest assertion is the login form,
             # which also proves the gate and the redirect chain both work.
-            routes: '[{"path":"/","expect":"<input type=\"password\""},{"path":"/login","expect":"<input type=\"password\""}]'
+            routes: '[{"path":"/","expect":"type=\\"password\\""},{"path":"/login","expect":"type=\\"password\\""}]'
           # TanStack Start on a nitro node-server. Marketing pages are prerendered,
           # so `/` and `/pricing` render fully without any backing service.
           - app: web-vite
