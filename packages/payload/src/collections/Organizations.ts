@@ -102,7 +102,7 @@ export const Organizations: CollectionConfig = {
     {
       /*
         A TOKEN NAME, not a colour. Doc 08's palette is the accessible surface —
-        contrast pairs are checked per token by `pnpm check:contrast` — so letting
+        contrast pairs are checked per token by `bun run check:contrast` — so letting
         a district paste a hex would let it ship unreadable text under its own
         brand. Co-branding picks from the palette; it does not extend it.
       */

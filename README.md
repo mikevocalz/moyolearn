@@ -29,7 +29,7 @@ packages/
   payload     Payload config (Users + Media collections, postgres adapter)
   config      Shared tsconfig/eslint presets, boundary rules, and the local lint rules
 tooling/
-  generators  pnpm gen domain <name> | feature <name> | component <Name>
+  generators  bun run gen domain <name> | feature <name> | component <Name>
   check-barrels.mjs  fails the build on a module no entry point reaches
 ```
 
@@ -66,29 +66,29 @@ is expressed through schoolhouse semantic aliases:
 
 ## Quick start
 
-Node is pinned (`.nvmrc`, `engine-strict`) — `nvm use` first, or pnpm will refuse to run.
+Node is pinned in `.nvmrc` and the package manager is Bun (`packageManager` in `package.json`; install it from https://bun.sh). Run `nvm use` first.
 
 ```sh
 nvm use
-pnpm install
+bun install
 
 # Web (Next + Payload admin at /admin — needs DATABASE_URL + PAYLOAD_SECRET in .env)
 cp .env.example .env
-pnpm --filter web dev
+bun run --filter web dev
 
 # Mobile (Expo)
-pnpm --filter mobile ios      # or: android / dev
+bun run --filter mobile ios      # or: android / dev
 
 # Storybook — browse the whole UI kit
-pnpm --filter storybook dev
+bun run --filter @acme/storybook dev
 ```
 
 ## Conventions
 
-- One version per dependency — everything resolves through the pnpm catalog in `pnpm-workspace.yaml`.
+- One version per dependency — everything resolves through the catalog in the root `package.json` (`workspaces.catalog`); the reasoning behind each pin is in `docs/dependency-catalog.md`.
 - Screens live in `packages/app/features/*`; route files in apps are thin wrappers.
 - `packages/ui` is pure presentation: it depends only on `@acme/theme` (lint-enforced boundaries).
 - Web forks use `@expo/html-elements` semantic wrappers from `@acme/ui/tw` — no raw HTML in shared code.
-- Scaffold new work with `pnpm gen domain <name>` / `pnpm gen feature <name>` / `pnpm gen component <Name>`.
+- Scaffold new work with `bun run gen domain <name>` / `bun run gen feature <name>` / `bun run gen component <Name>`.
 - Every server operation goes through `protectedOperation()`; only repositories touch `@acme/payload`.
   Identity comes from `ctx`, never from input. These are lint errors, not review comments.

@@ -8,7 +8,7 @@ import * as Icons from '@acme/ui/icons';
  * pulling in the icon set.
  *
  * `IconName` is derived from the icon module rather than written down, so a
- * capability naming an icon that does not exist fails `pnpm typecheck` instead
+ * capability naming an icon that does not exist fails `bun run typecheck` instead
  * of throwing when the toolbar renders. This used to be `Record<string, …>`
  * behind an `as unknown` cast — which made every name compile and moved the
  * whole class of error to runtime, where it crashes the toolbar rather than the

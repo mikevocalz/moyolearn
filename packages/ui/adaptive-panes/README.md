@@ -346,7 +346,7 @@ State is Zustand. There is no `useState` in this module.
 
 ## Verification status
 
-The policy modules are `node --test`ed (`pnpm --filter @acme/ui test`).
+The policy modules are `node --test`ed (`bun run --filter @acme/ui test`).
 Physical Android foldable behavior was verified on a **Surface Duo** on
 2026-10-05 — hinge-snapped panes in book posture, fold/unfold state
 continuity, the Material edge rail, and pushed-route back affordances.
@@ -414,7 +414,7 @@ the shell correctly.
 TypeScript natively, so `.test.ts` runs directly.
 
 ```
-pnpm --filter @acme/ui test   # size classes, visibility, back policy, overrides, search, swipe, selection
+bun run --filter @acme/ui test   # size classes, visibility, back policy, overrides, search, swipe, selection
 ```
 
 Testable logic is kept in modules with no `react-native` import so it stays

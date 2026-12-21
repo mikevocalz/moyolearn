@@ -13,7 +13,7 @@
 // Deliberately TEXTUAL rather than a module-graph walk. The rule being enforced
 // is "these files may not name those things", which is a property of the source,
 // and a graph walk would miss the case that actually matters: a service that
-// writes `edu.*` SQL and hands it to some other client. `pnpm lint`.
+// writes `edu.*` SQL and hands it to some other client. `bun run lint`.
 // SOT: docs/pack/12-systems-design-prompt.md §3 §4 · docs/pack/07-security-child-ai-safety-spec.md §4 · apps/web/lib/edu.repository.ts
 // SOT-KEYWORDS: store separation educational store edu schema repository no read path build check gate three stores
 import { existsSync, readdirSync, readFileSync, lstatSync } from 'node:fs';

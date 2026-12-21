@@ -13,7 +13,7 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 - New shared logic gets globalized into the registry or a service — never copied into a second feature.
 
 ## Scaffolding
-- Scaffold with `pnpm gen domain|feature|component` — never hand-roll the folder shape. The generator is the pattern.
+- Scaffold with `bun run gen domain|feature|component` — never hand-roll the folder shape. The generator is the pattern.
 
 ## The block
 - Every server operation goes through `protectedOperation()` in `packages/app/core`. No exceptions, no direct handlers.
@@ -26,7 +26,7 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 - `strict` everywhere. `any` and `unknown` are banned. No `@ts-expect-error` without a linked issue.
 - Types are **derived, never hand-written**: Payload generated types and Better Auth generated types are the source of truth; registry types come from `as const satisfies` maps.
 - Invalid prop/state combinations must be unrepresentable — discriminated unions, not optional-prop soup.
-- Run `pnpm typecheck` before handing anything back. Green from a cold cache or it isn't done.
+- Run `bun run typecheck` before handing anything back. Green from a cold cache or it isn't done.
 
 ## UI
 - Tokens only. No raw values — no `p-[13px]`, no hex colors, no hardcoded `text-white`. If a token doesn't exist, add it to `packages/theme/tokens.ts`.

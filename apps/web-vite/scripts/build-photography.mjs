@@ -186,7 +186,7 @@ async function main() {
   } catch {
     console.error(
       'photography: `sharp` is not resolvable from this workspace. It is a hoisted\n' +
-        'transitive dependency, not a declared one — re-run `pnpm install`, or add it\n' +
+        'transitive dependency, not a declared one — re-run `bun install`, or add it\n' +
         'deliberately before regenerating the artefacts.',
     );
     process.exit(1);

@@ -11,7 +11,7 @@
 // application code — the first run of this analysis claimed 30 FlatList
 // violations that way, when the true count is 0.
 //
-// Usage: pnpm ui:sweep [--json]
+// Usage: bun run ui:sweep [--json]
 // SOT: docs/design/ui-drift-report.md · docs/design/ui-inventory.md
 // SOT-KEYWORDS: ui sweep drift inventory tokens overrides design system audit
 import { execSync } from 'node:child_process';

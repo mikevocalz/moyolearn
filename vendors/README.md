@@ -7,7 +7,7 @@ artefact (redraw.dev/docs/installation).
 ## `@reactvision/react-viro` 3.0.0-moyo.3 (the spatial whiteboard + avatar bones)
 
 `reactvision-react-viro-3.0.0-moyo.3.tgz` is our fork of ReactVision's Viro,
-pinned through `pnpm.overrides` in the root `package.json` and registered as a
+pinned through `overrides` in the root `package.json` and registered as a
 config plugin in `apps/mobile/app.config.ts`. It carries the visionOS podspec
 work and the AR path the spatial board needs.
 
@@ -62,7 +62,7 @@ TO FINISH IT, drop both tarballs here and run one command:
 
 ```
 cp ~/Downloads/redraw-<ver>.tgz ~/Downloads/react-native-redraw-<ver>.tgz vendors/
-pnpm add -w "redraw@file:./vendors/redraw-<ver>.tgz" \
+bun add -w "redraw@file:./vendors/redraw-<ver>.tgz" \
              "react-native-redraw@file:./vendors/react-native-redraw-<ver>.tgz"
 ```
 
@@ -75,7 +75,7 @@ binary, so it is a JS-only change from there.
 The seven `viro-external-*-4dc2775.tgz` files are `pnpm pack` output of
 mikevocalz/viro-external branch `feat/native-whiteboard-rive-panels` at
 `4dc2775d3a07a3f9267b9e8db201fe3edda51287` (clean tree), packed 2026-10-25.
-`pnpm.overrides` in the root `package.json` points every `@viro-external/*`
+`overrides` in the root `package.json` points every `@viro-external/*`
 name at them. The older unsuffixed tarballs are what `main` used before.
 
 | Tarball | sha256 |
@@ -106,7 +106,7 @@ The app runs Nitro Modules 1.0 alpha (`react-native-nitro-modules`,
 `nitro-core` and `nitrogen` at `1.0.0-alpha.nightly.100.g107f6fc66597`, set in
 the `pnpm-workspace.yaml` catalog). No Nitro library on npm targets V1 yet, so
 each one below is our port, packed from the `nitro-v1` branch of a private
-repo (`~/nitro-v1-ports/<repo>` locally). `pnpm.overrides` in the root `package.json` points
+repo (`~/nitro-v1-ports/<repo>` locally). `overrides` in the root `package.json` points
 each package name at its tarball. Every tarball is newer than the commit it was
 packed from.
 
@@ -160,4 +160,4 @@ No Moyo patches. Why a tarball and not the git tag:
 
 | Tarball | sha256 | npm integrity |
 | --- | --- | --- |
-| `kinetrell-0.1.0-alpha.2.tgz` | `799a7df7b2e2f83c2fd5ea7d4252417a32d7c46b2a58382490eb80fa3ce6517a` | `sha512-f/l+xcD/VUOHU…wlxPyY0gC3fnw==` (full value in `pnpm-lock.yaml`) |
+| `kinetrell-0.1.0-alpha.2.tgz` | `799a7df7b2e2f83c2fd5ea7d4252417a32d7c46b2a58382490eb80fa3ce6517a` | `sha512-f/l+xcD/VUOHU…wlxPyY0gC3fnw==` (full value in `bun.lock`) |

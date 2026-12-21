@@ -2,7 +2,7 @@
  * Read-only inventory for the Moyo Learn Better Auth -> Payload adapter move.
  *
  * Run from @acme/auth with DATABASE_URL set:
- *   pnpm --filter @acme/auth auth:adapter:preflight
+ *   bun run --filter @acme/auth auth:adapter:preflight
  *
  * No schema changes, no credentials, no email addresses or user IDs are logged.
  * A green result is ONLY an inventory result, never permission to cut over.

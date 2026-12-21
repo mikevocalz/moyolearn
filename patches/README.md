@@ -1,5 +1,7 @@
 # Patches
 
+Patches are applied by Bun from the root `package.json` `patchedDependencies`. Bun matches each key by exact `name@version`, so a version bump must rename the key in the same change, or the patch stops applying (Bun prints `no longer applies`). `tooling/business-studio-npm.mjs` renames keys for the pins it bumps.
+
 ## `@seshuk/payload-storage-bunny@3.0.0`
 
 **Why:** the adapter targets Payload 3 and imports `initClientUploads` from
@@ -18,10 +20,10 @@ so it runs unmodified.
 **Also required, in the root `package.json`:**
 
 ```json
-"pnpm": { "overrides": {
+"overrides": {
   "@payloadcms/plugin-cloud-storage": "4.0.0-canary.29",
   "@payloadcms/translations": "4.0.0-canary.29"
-} }
+}
 ```
 
 Payload 4 hard-fails at `getPayload()` if any `@payloadcms/*` package disagrees
@@ -56,6 +58,8 @@ which is exactly the intermittency that made it look fixed. Nothing reads
 that promise resolves), so deep-link handling is unchanged.
 
 ## `@reactvision/react-viro@3.0.1-moyo.1`: appcompat on the two Android shims
+
+> **Applied in the tarball, not at install.** Bun's `patchedDependencies` only patches registry packages, and this one comes from a local `file:` tarball. The patch below is therefore baked into `vendors/reactvision-react-viro-3.0.1-moyo.1-patched.tgz` (the original archive with this file applied, same package version), which the root `overrides` points at. The `.patch` stays here as the record of what changed; regenerate the tarball from it when the base archive changes.
 
 The `react_viro` and `viro_renderer` Gradle modules are thin wrappers around
 prebuilt AARs whose resources use appcompat theme attributes (`colorPrimary`,

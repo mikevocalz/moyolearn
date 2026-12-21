@@ -89,12 +89,12 @@ for (const name of Object.keys(pins).filter((name) =>
     writeFileSync(join(directory, 'react-native.config.js'), `module.exports = { dependency: { platforms: { android: { sourceDir: './android', packageImportPath: 'import com.margelo.nitro.forgebluetooth.ForgeBluetoothPackage;', packageInstance: 'new ForgeBluetoothPackage()', libraryName: null, cmakeListsPath: null }, ios: null } } };\n`);
     writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
     symlinkSync(join(root, 'node_modules'), join(directory, 'node_modules'), 'dir');
-    run('pnpm', [`--package=nitrogen@${nitro}`, 'dlx', 'nitrogen'], directory);
+    run('bunx', [`nitrogen@${nitro}`], directory);
   }
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
   delete manifest.devDependencies;
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
-  run('pnpm', ['pack', '--pack-destination', join(root, 'vendors')], directory);
+  run('bun', ['pm', 'pack', '--destination', join(root, 'vendors')], directory);
   const file = `nitro-forge-${name}-${manifest.version}.tgz`;
   provenance[name] = { ...manifest.moyoSource, file, sha256: createHash('sha256').update(readFileSync(join(root, 'vendors', file))).digest('hex'), ...(name === 'bluetooth-v1' ? { nitrogen: nitro, runtime: nitro, android: 'BLE GATT diagnostics with explicit documented ASA host negotiation; Muse input unverified' } : {}) };
 }

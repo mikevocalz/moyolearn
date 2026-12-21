@@ -19,7 +19,7 @@
 // whose GLTF textures are 3D material inputs rather than surface artwork; and
 // Storybook static assets.
 //
-// Usage: pnpm check:art
+// Usage: bun run check:art
 // SOT: packages/art/registry.ts · docs/design/art-direction.md ·
 //      docs/design/moyo-design-reset-v2-brief.md §12
 // SOT-KEYWORDS: art registry gate image uri require alt licence band artwork

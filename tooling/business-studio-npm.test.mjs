@@ -8,7 +8,11 @@ const sample = (name, version = '1.2.3') => ({ name, version, dist: {
   integrity: `sha512-${createHash('sha512').update('registry metadata fixture').digest('base64')}`, tarball: `https://registry.npmjs.org/${name}/-/package.tgz`,
 } });
 const receipts = TARGETS.map((name) => packageReceipt(name, sample(name), '2026-10-11T00:00:00Z'));
-const yaml = `packages:\n  - apps/*\ncatalog:\n  react-native-reanimated: 1.0.0 # retain this\n  "react-native-gesture-handler": 1.0.0\n  'react-native-worklets': 1.0.0\n  react: 19.0.0\n  expo: 58.0.0-preview.8\nother:\n  typegpu: 0.0.1\n`;
+// Root package.json shape: the default Bun catalog lives in workspaces.catalog.
+const rootManifest = (catalog, extra = {}) => JSON.stringify({ name: 'root', workspaces: { packages: ['apps/*'], catalog }, ...extra }, null, 2) + '\n';
+const yaml = rootManifest({
+  'react-native-reanimated': '1.0.0', 'react-native-gesture-handler': '1.0.0', 'react-native-worklets': '1.0.0', react: '19.0.0', expo: '58.0.0-preview.8',
+}, { overrides: { typegpu: '0.0.1' }, patchedDependencies: { 'react-native-worklets@1.0.0': 'patches/react-native-worklets.patch', 'expo@58.0.0-preview.8': 'patches/expo.patch' } });
 for (const version of ['latest', '^1.2.3', '1.2.3-beta.1', '01.2.3', '1.2']) {
   test(`rejects nonstable ${version}`, () => assert.throws(() => packageReceipt('x', sample('x', version), 'now')));
 }
@@ -19,18 +23,27 @@ test('rejects off-registry distribution', () => {
   const data = sample('x'); data.dist.tarball = 'https://other.invalid/x.tgz';
   assert.throws(() => packageReceipt('x', data, 'now'));
 });
-test('rewrites only installed targets; preserves SDK pins, quoting and comments', () => {
+test('rewrites only installed targets; preserves SDK pins, formatting and other sections', () => {
   const result = updateCatalog(yaml, receipts);
-  assert.match(result.source, /react-native-reanimated: 1.2.3 # retain this/);
-  assert.match(result.source, /"react-native-gesture-handler": 1.2.3/);
-  assert.match(result.source, /'react-native-worklets': 1.2.3/);
-  assert.match(result.source, /expo: 58.0.0-preview.8/);
-  assert.match(result.source, /other:\n  typegpu: 0.0.1/);
+  assert.match(result.source, /\n      "react-native-reanimated": "1.2.3",\n/);
+  assert.match(result.source, /"react-native-gesture-handler": "1.2.3"/);
+  assert.match(result.source, /"react-native-worklets": "1.2.3"/);
+  assert.match(result.source, /"expo": "58.0.0-preview.8"/);
+  assert.match(result.source, /"overrides": \{\n    "typegpu": "0.0.1"\n/);
   assert.equal(result.changes.find((entry) => entry.name === 'typegpu').installed, false);
+  assert.equal(result.source.split('\n').length, yaml.split('\n').length);
+  assert.deepEqual(JSON.parse(result.source).workspaces.packages, ['apps/*']);
 });
-test('requires default catalog', () => assert.throws(() => updateCatalog('packages: []', receipts)));
-test('rejects missing required package', () => assert.throws(() => updateCatalog('catalog:\n  foo: 1.0.0', receipts)));
-test('rejects duplicate catalog keys', () => assert.throws(() => updateCatalog(yaml.replace('  react: 19.0.0', '  react-native-reanimated: 0.1.0'), receipts)));
+test('exact-version patch keys follow a bumped pin; unrelated patches stay', () => {
+  const { patchedDependencies } = JSON.parse(updateCatalog(yaml, receipts).source);
+  assert.deepEqual(patchedDependencies, { 'react-native-worklets@1.2.3': 'patches/react-native-worklets.patch', 'expo@58.0.0-preview.8': 'patches/expo.patch' });
+});
+test('requires default catalog', () => {
+  assert.throws(() => updateCatalog('{"workspaces":{"packages":[]}}', receipts), /catalog/);
+  assert.throws(() => updateCatalog('packages: []', receipts), /not valid JSON/);
+});
+test('rejects missing required package', () => assert.throws(() => updateCatalog(rootManifest({ foo: '1.0.0' }), receipts), /required/));
+test('rejects duplicate catalog keys', () => assert.throws(() => updateCatalog(yaml.replace('"react": "19.0.0"', '"react-native-reanimated": "0.1.0"'), receipts), /duplicate/));
 test('is idempotent at a fixed registry snapshot', () => {
   const next = updateCatalog(yaml, receipts).source;
   assert.equal(updateCatalog(next, receipts).source, next);
@@ -82,7 +95,12 @@ test('catalog references need a resolved default catalog entry', () => {
 });
 test('overrides cannot silently replace an audited target', () => {
   for (const selector of ['react-native-webgpu', 'react-native-webgpu@0.13.1', 'other>react-native-webgpu', 'other@1>react-native-webgpu@0.13.1']) {
+    assert.throws(() => validateManifestTargets(manifest({}, { overrides: { [selector]: '0.10.2' } }), targetCatalog), /bypasses/);
     assert.throws(() => validateManifestTargets(manifest({}, { pnpm: { overrides: { [selector]: '0.10.2' } } }), targetCatalog), /bypasses/);
+  }
+  assert.throws(() => validateManifestTargets(manifest({}, { overrides: { other: { 'react-native-webgpu': '0.10.2' } } }), targetCatalog), /bypasses/);
+  for (const path of ['react-native-webgpu', '**/react-native-webgpu', 'other/react-native-webgpu', '@scope/other/react-native-webgpu']) {
+    assert.throws(() => validateManifestTargets(manifest({}, { resolutions: { [path]: '0.10.2' } }), targetCatalog), /bypasses/);
   }
 });
 test('unrelated dependencies and noninstalling peer ranges are allowed', () => {
@@ -90,18 +108,24 @@ test('unrelated dependencies and noninstalling peer ranges are allowed', () => {
 });
 
 test('root catalog overrides preserve single-version admission', () => {
-  assert.doesNotThrow(() => validateManifestTargets([{ path: 'package.json', manifest: { pnpm: { overrides: { 'react-native-webgpu': 'catalog:' } } } }], targetCatalog));
-  assert.throws(() => validateManifestTargets(manifest({}, { pnpm: { overrides: { 'react-native-webgpu': 'catalog:' } } }), targetCatalog));
+  assert.doesNotThrow(() => validateManifestTargets([{ path: 'package.json', manifest: { overrides: { 'react-native-webgpu': 'catalog:' } } }], targetCatalog));
+  assert.throws(() => validateManifestTargets(manifest({}, { overrides: { 'react-native-webgpu': 'catalog:' } }), targetCatalog));
+  assert.throws(() => validateManifestTargets([{ path: 'package.json', manifest: { overrides: { 'react-native-webgpu': '0.10.2' } } }], targetCatalog));
 });
+const bunLock = (packages) => `{\n  "lockfileVersion": 2,\n  "workspaces": {\n    "": { "name": "root", },\n  },\n  "packages": {\n${Object.entries(packages).map(([key, spec]) => `    ${JSON.stringify(key)}: [${JSON.stringify(spec)}, "", {}, "sha512-x"],\n`).join('')}  }\n}\n`;
 test('resolved older optional peers cannot bypass latest admission', () => {
   const receipts = [{ name: 'react-native-worklets', version: '0.13.0' }];
-  const lock = "lockfileVersion: '9.0'\npackages:\n  react-native-worklets@0.13.0:\n    resolution: {}\n  react-native-worklets@0.10.2:\n    resolution: {}\nsnapshots:\n";
-  assert.throws(() => validateLockedTargets(lock, receipts), /nonlatest installed copy/);
-  assert.doesNotThrow(() => validateLockedTargets(lock.replace('  react-native-worklets@0.10.2:\n    resolution: {}\n', ''), receipts));
+  assert.throws(() => validateLockedTargets(bunLock({ 'react-native-worklets': 'react-native-worklets@0.13.0', 'react-native-webgpu/react-native-worklets': 'react-native-worklets@0.10.2' }), receipts), /nonlatest installed copy/);
+  assert.doesNotThrow(() => validateLockedTargets(bunLock({ 'react-native-worklets': 'react-native-worklets@0.13.0', 'react-native-worklets-core': 'react-native-worklets-core@1.0.0' }), receipts));
 });
-test('lock admission handles scoped quoted package names and invalid envelopes', () => {
+test('lock admission handles scoped package names, aliases and invalid envelopes', () => {
   assert.throws(() => validateLockedTargets('not a lockfile', []), /package section/);
-  assert.throws(() => validateLockedTargets("\npackages:\n  '@shopify/react-native-skia@2.12.0':\n    resolution: {}\nsnapshots:\n", [{ name: '@shopify/react-native-skia', version: '2.14.0' }]), /nonlatest/);
+  assert.throws(() => validateLockedTargets('{ "lockfileVersion": 2, }', []), /package section/);
+  assert.throws(() => validateLockedTargets(bunLock({ '@shopify/react-native-skia': '@shopify/react-native-skia@2.12.0' }), [{ name: '@shopify/react-native-skia', version: '2.14.0' }]), /nonlatest/);
+  assert.throws(() => validateLockedTargets(bunLock({ 'skia-alias': '@shopify/react-native-skia@2.12.0' }), [{ name: '@shopify/react-native-skia', version: '2.14.0' }]), /nonlatest/);
+});
+test('the committed bun.lock parses as a Bun lockfile', () => {
+  assert.doesNotThrow(() => validateLockedTargets(readFileSync(new URL('../bun.lock', import.meta.url), 'utf8'), []));
 });
 
 for (const integrity of [
@@ -144,17 +168,18 @@ test('committed receipt rejects missing, duplicate and wrongly admitted packages
 test('dependency refresh uses immutable official action references', () => {
   const workflow = readFileSync(new URL('../.github/workflows/business-studio-npm.yml', import.meta.url), 'utf8');
   const actions = [...workflow.matchAll(/uses: ([^\n]+)/g)].map((match) => match[1]);
-  assert.equal(actions.length, 7);
-  for (const action of actions) assert.match(action, /^actions\/(?:checkout|setup-node|upload-artifact)@[a-f0-9]{40} # v4/);
+  assert.equal(actions.length, 8);
+  for (const action of actions) assert.match(action, /^(?:actions\/(?:checkout|setup-node|upload-artifact)@[a-f0-9]{40} # v4|oven-sh\/setup-bun@[a-f0-9]{40} # v2)/);
 });
 
 test('a rejected regenerated candidate stops before commit or push', () => {
   const workflow = readFileSync(new URL('../.github/workflows/business-studio-npm.yml', import.meta.url), 'utf8');
   const refresh = workflow.split('  refresh:\n')[1].split('  verify:\n')[0];
-  const regenerate = refresh.indexOf('run: corepack pnpm install --lockfile-only');
+  const regenerate = refresh.indexOf('run: bun install --lockfile-only --ignore-scripts');
   const check = refresh.indexOf('run: node tooling/business-studio-npm.mjs --check');
   const commit = refresh.indexOf('name: Commit the exact catalog');
   assert.ok(regenerate >= 0 && regenerate < check && check < commit);
+  assert.match(refresh.slice(commit), /git add package\.json bun\.lock docs\/business\/npm-latest\.lock\.json\n/);
   assert.doesNotMatch(refresh.slice(regenerate, commit), /checkout|working-directory|continue-on-error/);
   const checkRun = refresh.slice(check).split('\n')[0].slice('run: '.length);
   const commitRun = refresh.slice(commit).match(/run: \|\n((?: {10}.+\n)+)/)[1].replace(/^ {10}/gm, '');

@@ -1,6 +1,6 @@
 // Dev seed. Writes the mock cast's ORG-side rows into Payload.
 //
-// Run: `pnpm --filter web seed`
+// Run: `bun run --filter web seed`
 //
 // It is a script rather than a migration on purpose. Migrations describe schema;
 // this describes demo content, and a migration that inserts rows fires again on

@@ -2,7 +2,7 @@
 // actually represent (overhaul §17.4, filtered by E-matrix §2 and its §5 gap
 // ledger). These are the accounts Argent walkthroughs sign in as.
 //
-// Run: `pnpm --filter web seed:walkthrough` (append `-- --dry-run` to print the
+// Run: `bun run --filter web seed:walkthrough` (append `-- --dry-run` to print the
 // plan without touching anything).
 //
 // It is a SIBLING of `seed.mts`, not a replacement: that script writes the mock

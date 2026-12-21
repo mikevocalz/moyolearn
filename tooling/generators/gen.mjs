@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// §13 generators: `pnpm gen domain <name>` / `pnpm gen feature <name>` / `pnpm gen component <Name>`
+// §13 generators: `bun run gen domain <name>` / `bun run gen feature <name>` / `bun run gen component <Name>`
 // The generator IS the pattern (doc 11 §1): a shape that is emitted can't be
 // mistyped, which is stronger than any rule written down and hoped for.
 // SOT: docs/pack/11-architectural-guardrails.md §1, §3, §6 · CONTRIBUTING.md
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const [kind, rawName] = process.argv.slice(2);
 if (!kind || !rawName) {
-  console.error('Usage: pnpm gen domain <kebab-name> | pnpm gen feature <kebab-name> | pnpm gen component <PascalName>');
+  console.error('Usage: bun run gen domain <kebab-name> | bun run gen feature <kebab-name> | bun run gen component <PascalName>');
   process.exit(1);
 }
 
@@ -200,7 +200,7 @@ if (kind === 'domain') {
     join(dir, `${name}.stories.tsx`),
     `import type { Meta, StoryObj } from '@storybook/react-vite';\nimport { ${name} } from './${name}';\n\nconst meta = {\n  title: 'UI/${name}',\n  component: ${name},\n} satisfies Meta<typeof ${name}>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\nexport const Default: Story = {};\n`,
   );
-  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/ui/index.ts — 'pnpm check:barrels' fails until you do.`);
+  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/ui/index.ts — 'bun run check:barrels' fails until you do.`);
 } else {
   console.error(`unknown generator '${kind}' — use 'domain', 'feature' or 'component'`);
   process.exit(1);

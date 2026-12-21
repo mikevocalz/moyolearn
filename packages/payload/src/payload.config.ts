@@ -64,7 +64,7 @@ export default buildConfig({
     // The login screen is the first Moyo surface a staff member sees, and
     // Payload's own wordmark there reads as "you have left the product".
     // Paths are resolved against `importMap.baseDir`, then compiled into
-    // importMap.js by `pnpm --filter web payload:importmap`.
+    // importMap.js by `bun run --filter web payload:importmap`.
     components: {
       afterNavLinks: ['./components/MarketingInquiriesView#MarketingInquiriesNav'],
       views: {

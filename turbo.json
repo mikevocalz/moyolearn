@@ -93,7 +93,7 @@
         "public/pdfjs/**"
       ]
     },
-    "storybook#build": {
+    "@acme/storybook#build": {
       "dependsOn": [
         "^build",
         "transit"

@@ -17,7 +17,8 @@ on:
       - 'tooling/forge-pen-connect/**'
       - 'tooling/vendor-forge-pen-connect.mjs'
       - 'vendors/*forge*'
-      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'bun.lock'
       - '.github/workflows/forge-board.yml'
 permissions:
   contents: read
@@ -26,16 +27,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Existing document, history, storage and read-only source
         run: node --test packages/app/features/tutor/board-doc.test.ts packages/app/features/tutor/board-session.test.ts packages/app/features/tutor/forge-board-source.test.ts packages/app/features/tutor/forge-board-session.test.ts packages/app/features/tutor/forge-board-storage.test.ts packages/app/features/tutor/forge-board-history.test.ts packages/app/features/tutor/forge-board-gesture-history.test.ts packages/app/features/tutor/forge-board-gesture-lifecycle.test.ts
       - name: Actual pinned Forge encoder, binding and scene compiler
-        run: pnpm --filter @acme/app test:forge
+        run: bun run --filter @acme/app test:forge
       - name: Pen input verification
         run: node --test packages/app/features/tutor/forge-pen-verification.test.ts packages/app/features/tutor/forge-pen-diagnostics.test.ts
       - name: Device PNG write, cancellation and verification
@@ -49,7 +51,7 @@ jobs:
       - name: Isolated fixture persistence
         run: node --test apps/mobile/src/forge-board-probe/model.test.ts
       - name: App and toolbar types
-        run: pnpm --filter @acme/app --filter @acme/ui --filter mobile typecheck
+        run: bun run --filter @acme/app --filter @acme/ui --filter mobile typecheck
       - name: Preserve headset window contract
         run: node --test apps/mobile/plugins/__tests__/spatial-window-contract.test.cjs apps/mobile/plugins/__tests__/quest-immersive-activity.test.cjs apps/mobile/plugins/__tests__/renderer-pin.test.cjs
       - name: Quest middle content fits resized hosts

@@ -476,7 +476,7 @@ async function main() {
     runUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
     runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
     tool: AGENT_DEVICE, appId: APP_ID, flowBudget: RUNTIME_TEST_BUDGET,
-    pnpmLockSha256: await hashFile(join(ROOT, 'pnpm-lock.yaml')),
+    lockfile: 'bun.lock', lockSha256: await hashFile(join(ROOT, 'bun.lock')),
     flowSha256: await hashFile(FLOW),
     limitations: [
       'Virtual-device execution only; not physical hardware, touch latency, thermal or frame-budget acceptance.',
@@ -526,8 +526,10 @@ async function main() {
     }
     await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     server = await startAnonymousApi(apiLog);
-    metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
-      cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+    // `bun run <bin>` resolves the workspace's installed expo (no download) and
+    // honours its node shebang, matching the former `bun run --filter mobile exec`.
+    metro = spawn('bun', ['run', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
+      cwd: join(ROOT, 'apps/mobile'), env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
     metro.on('error', (error) => { log.write(`Metro process error: ${error.message}\n`); });

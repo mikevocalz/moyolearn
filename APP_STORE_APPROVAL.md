@@ -343,7 +343,7 @@ The app makes no external link from any surface: zero `Linking.openURL`, zero `W
 
 `qa/walkthroughs/ACCOUNTS.md` documents a full tenant × role × band roster: `walkthrough+family-guardian@moyolearn.test`, `walkthrough+teacher-1@…`, learner usernames `wt_bo_k2`, `wt_zuri_35`, and so on. Passwords live in `apps/web/scripts/seed-walkthrough.mts` only.
 
-Two things to settle before submitting. The roster is created by `pnpm --filter web seed:walkthrough` — App Review needs accounts that work against the backend the *shipped binary* points at, not a local seed. And `packages/auth/src/server.ts:168` sets `requireEmailVerification: process.env.NODE_ENV !== 'development'`, so a reviewer signing up fresh hits a verification wall on an undeliverable `.test` address; the demo accounts must be pre-verified in production.
+Two things to settle before submitting. The roster is created by `bun run --filter web seed:walkthrough` — App Review needs accounts that work against the backend the *shipped binary* points at, not a local seed. And `packages/auth/src/server.ts:168` sets `requireEmailVerification: process.env.NODE_ENV !== 'development'`, so a reviewer signing up fresh hits a verification wall on an undeliverable `.test` address; the demo accounts must be pre-verified in production.
 
 App Review currently tests on an iPad Air 11-inch (M3) and an iPhone 17 Pro Max. Provide one account per role — guardian, learner, teacher, tutor, school admin — with the learner reachable from the guardian's device via the handoff code path (`apps/mobile/app/handoff.tsx`), because a reviewer will not otherwise be able to log in as a child.
 

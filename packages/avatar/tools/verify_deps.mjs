@@ -1,14 +1,15 @@
 /**
- * Dependency declaration checks for a pnpm-catalog workspace.
+ * Dependency declaration checks for a Bun-catalog workspace.
  *
  * ── WHY THIS EXISTS ─────────────────────────────────────────────────────────
  *
  * I shipped the bug this catches. Adding the shader probe meant adding
  * `"esbuild": "catalog:"` and `"playwright": "catalog:"` to
  * `packages/avatar/package.json` — and never adding the matching entries to
- * `pnpm-workspace.yaml`. Nothing local complains: the package typechecks, the
- * tests pass, the probe runs. `pnpm install --frozen-lockfile` fails, on CI, on
- * the next person's branch.
+ * the workspace catalog (then `pnpm-workspace.yaml`, now the root
+ * `package.json`'s `workspaces.catalog`). Nothing local complains: the package
+ * typechecks, the tests pass, the probe runs. `bun install --frozen-lockfile`
+ * fails, on CI, on the next person's branch.
  *
  * That is the whole shape of the problem. A catalog protocol makes "one version
  * per dependency" enforceable, and in exchange it introduces a reference that
@@ -18,8 +19,9 @@
  * ── THE TWO CHECKS ──────────────────────────────────────────────────────────
  *
  * 1. **Every `catalog:` reference resolves.** A dependency declared
- *    `catalog:` or `catalog:<name>` must exist in the workspace's `catalog:` /
- *    `catalogs:` block. This is the one that bit.
+ *    `catalog:` or `catalog:<name>` must exist in the root package.json's
+ *    `workspaces.catalog` / `workspaces.catalogs` (Bun also accepts top-level
+ *    `catalog` / `catalogs`). This is the one that bit.
  *
  * 2. **Every bare import is declared.** Every non-relative import in a
  *    package's sources must appear in its own `dependencies`,
@@ -34,7 +36,7 @@
  * Usage: node tools/verify_deps.mjs [repoRoot]        (default: ../..)
  *
  * SOT: docs/pack/20-build-optimization-spec.md, docs/pack/11-architectural-guardrails.md
- * SOT-KEYWORDS: dependencies catalog pnpm workspace install undeclared imports monorepo guardrail
+ * SOT-KEYWORDS: dependencies catalog bun workspace install undeclared imports monorepo guardrail
  */
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { builtinModules } from 'node:module';
@@ -44,59 +46,50 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(process.argv[2] ?? join(here, '../../..'));
 
-const workspacePath = join(repoRoot, 'pnpm-workspace.yaml');
-if (!existsSync(workspacePath)) {
-  process.stderr.write(`no pnpm-workspace.yaml at ${repoRoot}\n`);
+const manifestPath = join(repoRoot, 'package.json');
+if (!existsSync(manifestPath)) {
+  process.stderr.write(`no package.json at ${repoRoot}\n`);
+  process.exit(2);
+}
+const rootManifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const workspaces = Array.isArray(rootManifest.workspaces) ? { packages: rootManifest.workspaces } : rootManifest.workspaces;
+if (!workspaces || !Array.isArray(workspaces.packages)) {
+  process.stderr.write(`no workspaces.packages in ${manifestPath}\n`);
   process.exit(2);
 }
 
 /**
- * A deliberately small YAML reader: the catalog blocks are flat `name: version`
- * maps and nothing here needs a parser dependency. It reads `catalog:` and each
- * block under `catalogs:`, and stops at the first line that is not indented,
- * which is what ends a block in this file.
+ * Bun reads the default catalog from `workspaces.catalog` and named ones from
+ * `workspaces.catalogs.<name>`; it also accepts both at the top level of the
+ * root package.json. Names from either place count, as they do for Bun.
  */
-function readCatalogs(text) {
-  const lines = text.split('\n');
+function readCatalogs(manifest, ws) {
   const named = new Map();
-  const readBlock = (start, indent) => {
-    const names = new Set();
-    for (let i = start; i < lines.length; ++i) {
-      const line = lines[i];
-      if (!line.trim() || line.trimStart().startsWith('#')) continue;
-      const lead = line.length - line.trimStart().length;
-      if (lead < indent) break;
-      if (lead > indent) continue;
-      const match = line.trim().match(/^"?([A-Za-z0-9@/._-]+)"?\s*:/);
-      if (match) names.add(match[1]);
-    }
-    return names;
+  const add = (name, block) => {
+    if (!block || typeof block !== 'object' || Array.isArray(block)) return;
+    const names = named.get(name) ?? new Set();
+    for (const key of Object.keys(block)) names.add(key);
+    named.set(name, names);
   };
-
-  for (let i = 0; i < lines.length; ++i) {
-    if (lines[i].trimStart().startsWith('#')) continue;
-    if (lines[i].trimEnd() === 'catalog:') named.set('default', readBlock(i + 1, 2));
-    if (lines[i].trimEnd() === 'catalogs:') {
-      for (let j = i + 1; j < lines.length; ++j) {
-        if (!lines[j].trim() || lines[j].trimStart().startsWith('#')) continue;
-        const lead = lines[j].length - lines[j].trimStart().length;
-        if (lead === 0) break;
-        if (lead === 2) {
-          const name = lines[j].trim().replace(/:$/, '');
-          named.set(name, readBlock(j + 1, 4));
-        }
-      }
-    }
+  add('default', ws.catalog);
+  add('default', manifest.catalog);
+  for (const source of [ws.catalogs, manifest.catalogs]) {
+    for (const [name, block] of Object.entries(source ?? {})) add(name, block);
   }
   return named;
 }
 
-const catalogs = readCatalogs(readFileSync(workspacePath, 'utf8'));
+const catalogs = readCatalogs(rootManifest, workspaces);
 
+// Directories the workspace globs exclude (e.g. "!apps/desktop", which keeps
+// its own npm graph) are not Bun workspace members and cannot use catalog:.
+const excluded = new Set(
+  workspaces.packages.filter((p) => p.startsWith('!')).map((p) => resolve(repoRoot, p.slice(1)))
+);
 const packageFiles = [
   ...globSync(join(repoRoot, 'packages/*/package.json')),
   ...globSync(join(repoRoot, 'apps/*/package.json')),
-];
+].filter((file) => !excluded.has(dirname(resolve(file))));
 if (!packageFiles.length) {
   process.stderr.write(`no workspace packages found under ${repoRoot}\n`);
   process.exit(2);
@@ -158,12 +151,12 @@ for (const file of packageFiles) {
     const which = range.slice('catalog:'.length) || 'default';
     const catalog = catalogs.get(which);
     if (!catalog) {
-      problems.push(`${label}: "${name}": "${range}" — no catalog named '${which}' in pnpm-workspace.yaml`);
+      problems.push(`${label}: "${name}": "${range}" — no catalog named '${which}' in package.json workspaces`);
     } else if (!catalog.has(name)) {
       problems.push(
         `${label}: "${name}": "${range}" — '${name}' is not in the ` +
-          `${which === 'default' ? 'catalog:' : `catalogs.${which}`} block. ` +
-          'pnpm install --frozen-lockfile will fail.'
+          `${which === 'default' ? 'workspaces.catalog' : `workspaces.catalogs.${which}`} block. ` +
+          'bun install --frozen-lockfile will fail.'
       );
     }
   }

@@ -1,7 +1,7 @@
 # Moyo Learn desktop (Legend Spark 0.0.2) checks.
-# apps/desktop has its own npm lockfile and is excluded from the root pnpm
+# apps/desktop has its own npm lockfile and is excluded from the root bun
 # workspace (docs/desktop/adr/0001-spark-isolated-workspace.md), so the macOS job
-# installs inside apps/desktop only and never runs the root pnpm install.
+# installs inside apps/desktop only and never runs the root bun install.
 # Actions are pinned to commit SHAs; the comment names the release tag.
 # SOT-KEYWORDS: desktop ci spark macos workflow isolation
 name: Desktop
@@ -12,8 +12,9 @@ on:
       - "apps/desktop/**"
       - "packages/desktop-native/**"
       - "packages/theme/tokens.ts"
-      - "pnpm-workspace.yaml"
-      - "pnpm-lock.yaml"
+      - "package.json"
+      - "bun.lock"
+      - "tooling/bun-lock.mjs"
       - ".nvmrc"
       - "docs/desktop/**"
       - ".github/workflows/desktop.yml"
@@ -23,8 +24,8 @@ on:
       - "apps/desktop/**"
       - "packages/desktop-native/**"
       - "packages/theme/tokens.ts"
-      - "pnpm-workspace.yaml"
-      - "pnpm-lock.yaml"
+      - "package.json"
+      - "bun.lock"
       - ".nvmrc"
       - ".github/workflows/desktop.yml"
   workflow_dispatch:

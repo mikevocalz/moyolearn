@@ -8,7 +8,7 @@ require File.join(File.dirname(`node --print "require.resolve('expo/package.json
 # Upstream Expo and most RN libraries do not list visionos in their podspec
 # `platforms`, and Expo's autolinking manager drops any package whose podspec
 # does not support the target platform (`supports_platform?`). Rather than one
-# pnpm patch per podspec, inject the platform once at the single choke point
+# package patch per podspec, inject the platform once at the single choke point
 # every linker funnels through — `Specification.from_file` serves Expo
 # autolinking, RN autolinking, and explicit `pod` declarations alike.
 # Deployment target matches `platform :visionos, '26.0'` below.

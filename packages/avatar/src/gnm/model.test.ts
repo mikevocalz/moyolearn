@@ -163,7 +163,7 @@ describe('locked joints are body-owned (doc 22 §2 — the single neck writer)',
 
 // The shipped container is a CDN asset, never a repo asset. Point this at a
 // local cache to run the real-data case:
-//   MOYO_GNM_HEAD_BIN=~/.cache/moyo/gnm_head_web.bin pnpm --filter @acme/avatar test
+//   MOYO_GNM_HEAD_BIN=~/.cache/moyo/gnm_head_web.bin bun run --filter @acme/avatar test
 const headBinPath = process.env.MOYO_GNM_HEAD_BIN;
 
 describe('the shipped GNM head container', { skip: !headBinPath }, () => {

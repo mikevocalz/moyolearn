@@ -4,7 +4,7 @@ Native code for Moyo Learn for macOS. Every module here is a Nitro HybridObject
 on Nitro v1 (`1.0.0-alpha.nightly.100.g107f6fc66597`, the version mobile pins),
 installed as Moyo's Legend Spark macOS port
 (`apps/desktop/vendors/react-native-nitro-modules-…-spark-macos.tgz`), never a
-TurboModule or hand-written JSI. These packages sit outside the root pnpm
+TurboModule or hand-written JSI. These packages sit outside the root Bun
 workspace (the `packages/*` glob matches only `packages/desktop-native`, which
 has no `package.json`) and outside `apps/desktop`'s graph until the app
 installs them.

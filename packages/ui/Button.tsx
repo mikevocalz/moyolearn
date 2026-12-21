@@ -38,7 +38,7 @@ const button = tv({
       Every size carries a min-height from an age-band target token (doc 08
       §2.4), never a bare padding sum: padding plus a line-height happens to
       clear 44 today, and would quietly stop clearing it the first time someone
-      tightened the type ramp. `pnpm check:targets` fails the build if a size
+      tightened the type ramp. `bun run check:targets` fails the build if a size
       ever ships without one. xl exists for Hot child bands; K–2 primary actions
       go further to `min-h-target-young` (72) at the call site, because the band
       comes from the signed-in learner, not from the component.

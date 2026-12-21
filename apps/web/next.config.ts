@@ -150,7 +150,7 @@ const nextConfig: NextConfig = {
   fetch is left for the extension to block.
 
   Source maps upload only when `SENTRY_AUTH_TOKEN` exists (CI), so a local
-  `pnpm --filter web build` neither fails nor phones home. `SENTRY_ORG` and
+  `bun run --filter web build` neither fails nor phones home. `SENTRY_ORG` and
   `SENTRY_PROJECT` come from env — never inlined.
 */
 export default withSentryConfig(withPayload(nextConfig, { devBundleServerPackages: false }), {
