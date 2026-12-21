@@ -31,10 +31,13 @@
 // Structure only. Type ramp, targets, dial and spacing are docs 02/08.
 // SOT: design/screens/learner/learner.stuff/contract.md · docs/pack/04-screen-briefs.md §S10
 // SOT-KEYWORDS: practice hub my stuff learner stuff sets finished band young child empty offline start
-
-import { Check, Play, Star } from '@acme/app/components/icons';
+import { Check, Play, Star, WifiOff } from '@acme/app/components/icons';
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import { Banner, Button, EmptyState, FadeIn, LoadingSkeleton, PressScale } from '../../components';
+import { FadeIn, PressScale, skeletonPulse, emptyStateIconTile, buttonLook, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { useRouter } from 'solito/navigation';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { useIsOnline } from '../../core/use-is-online.ts';
@@ -83,7 +86,8 @@ export function PracticeHub({ ageBand, loading }: PracticeHubProps) {
       {!online ? (
         <FadeIn>
           <Banner
-            tone="offline"
+            tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
             title="No connection"
             description="Practice still works. New practice arrives when you are back online."
           />
@@ -98,18 +102,18 @@ export function PracticeHub({ ageBand, loading }: PracticeHubProps) {
       */}
       {loading ? (
         <Section className="gap-stack">
-          <LoadingSkeleton variant="card" />
-          <LoadingSkeleton variant="card" count={2} className="h-20" />
+          <LoadingSkeleton className={skeletonPulse} variant="card" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'h-20'}`} variant="card" count={2} />
         </Section>
       ) : lead === undefined ? (
         /* An ANSWERED zero: the band has no sets, which is a real state and not
            a failed read. It names where practice comes from and hands over the
            one live exit rather than leaving the child on a shrug. */
         <EmptyState
-          icon={<Star size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Star size={28} className="text-text-muted" />}</View>}
           title={copy.emptyTitle}
           description={copy.emptyBody}
-          action={<Button variant="primary" title={copy.snap} onPress={() => router.push('/capture')} />}
+          action={<Button {...buttonLook({ variant: 'primary' })} title={copy.snap} onPress={() => router.push('/capture')} />}
         />
       ) : (
         <>
@@ -175,7 +179,7 @@ export function PracticeHub({ ageBand, loading }: PracticeHubProps) {
               two filled actions is two primaries. */}
           <FadeIn delay={260}>
             <Button
-              variant="outline"
+              {...buttonLook({ variant: 'outline' })}
               title={copy.snap}
               onPress={() => router.push('/capture')}
             />

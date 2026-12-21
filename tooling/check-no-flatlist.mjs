@@ -24,6 +24,14 @@ const EXCLUDE = '--exclude-dir=node_modules --exclude-dir=.next --exclude-dir=di
 */
 const SELF = 'tooling/check-no-flatlist.mjs';
 
+/*
+  The NYC-Tron web host IS react-native for @nyc-tron's own files on web, so it
+  has to re-export a className-aware FlatList for the kit's DataTable and
+  VirtualList. That is a host shim, not a list anyone renders — app code still
+  never sees it (the bundlers redirect only importers inside @nyc-tron).
+*/
+const HOST = 'packages/ui/html/tron-host.web.tsx';
+
 let failures = 0;
 for (const name of BANNED) {
   let out = '';
@@ -41,7 +49,7 @@ for (const name of BANNED) {
   const hits = out
     .split('\n')
     .filter(Boolean)
-    .filter((line) => !line.startsWith(SELF));
+    .filter((line) => !line.startsWith(SELF) && !line.startsWith(HOST));
 
   for (const hit of hits) {
     failures++;

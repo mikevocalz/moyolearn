@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Modal, ScrollView } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button } from '../../components';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import {
   parseForgePenDiagnostics,
@@ -130,12 +131,12 @@ export function useForgePenDiagnostics(readPort: () => ForgePenDiagnosticsPort |
         <Text variant="heading">Pen Bluetooth diagnostics</Text>
         <Text>Raw Bluetooth observations only. Packet bytes are not decoded as buttons, pressure or spatial tracking.</Text>
         <View className="flex-row flex-wrap gap-element">
-          <Button title="Close diagnostics" onPress={close} />
-          {view.snapshot?.bondState === 10 ? <Button title="Pair with Quest" disabled={view.busy || !view.snapshot.connected} onPress={() => run('bond')} /> : null}
-          <Button title="Discover services" disabled={view.busy || !view.snapshot?.connected} onPress={() => run('discover')} />
-          <Button title="Initialize spatial session" disabled={view.busy || !view.snapshot?.connected || view.snapshot.blocked === true} onPress={() => run('initialize')} />
-          <Button title="Capture Muse tip for 120 seconds" disabled={view.capturing || !view.snapshot?.connected} onPress={capture} />
-          <Button title="Stop capture" disabled={!view.capturing} onPress={() => { stopCapture(); stopNative(); releaseNotifications(); }} />
+          <Button {...buttonLook()} title="Close diagnostics" onPress={close} />
+          {view.snapshot?.bondState === 10 ? <Button {...buttonLook({ disabled: view.busy || !view.snapshot.connected })} title="Pair with Quest" disabled={view.busy || !view.snapshot.connected} onPress={() => run('bond')} /> : null}
+          <Button {...buttonLook({ disabled: view.busy || !view.snapshot?.connected })} title="Discover services" disabled={view.busy || !view.snapshot?.connected} onPress={() => run('discover')} />
+          <Button {...buttonLook({ disabled: view.busy || !view.snapshot?.connected || view.snapshot.blocked === true })} title="Initialize spatial session" disabled={view.busy || !view.snapshot?.connected || view.snapshot.blocked === true} onPress={() => run('initialize')} />
+          <Button {...buttonLook({ disabled: view.capturing || !view.snapshot?.connected })} title="Capture Muse tip for 120 seconds" disabled={view.capturing || !view.snapshot?.connected} onPress={capture} />
+          <Button {...buttonLook({ disabled: !view.capturing })} title="Stop capture" disabled={!view.capturing} onPress={() => { stopCapture(); stopNative(); releaseNotifications(); }} />
         </View>
         <Text>Pair with Quest opens Android&apos;s own pairing prompt for this connected device. Bluetooth bonding alone does not verify pen input.</Text>
         <Text>Initialize spatial session writes the documented host version after you read the accessory version on this connection. Optional features remain off. This does not verify Muse input or tracking.</Text>
@@ -149,16 +150,16 @@ export function useForgePenDiagnostics(readPort: () => ForgePenDiagnosticsPort |
             <Text selectable>{characteristic.uuid} · properties 0x{characteristic.properties.toString(16)}</Text>
             <Text variant="caption" selectable>{characteristic.key}</Text>
             <View className="flex-row flex-wrap gap-element">
-              {(characteristic.properties & 0x02) !== 0 ? <Button title="Read characteristic" size="sm" disabled={view.busy} onPress={() => run('read', characteristic.key)} /> : null}
+              {(characteristic.properties & 0x02) !== 0 ? <Button {...buttonLook({ size: 'sm', disabled: view.busy })} title="Read characteristic" disabled={view.busy} onPress={() => run('read', characteristic.key)} /> : null}
               {(characteristic.properties & 0x30) !== 0 ? <>
-                <Button title="Enable notifications" size="sm" disabled={view.busy || view.enabled.includes(characteristic.key)} onPress={() => run('enable', characteristic.key)} />
-                <Button title="Disable notifications" size="sm" disabled={view.busy || !view.enabled.includes(characteristic.key)} onPress={() => run('disable', characteristic.key)} />
+                <Button {...buttonLook({ size: 'sm', disabled: view.busy || view.enabled.includes(characteristic.key) })} title="Enable notifications" disabled={view.busy || view.enabled.includes(characteristic.key)} onPress={() => run('enable', characteristic.key)} />
+                <Button {...buttonLook({ size: 'sm', disabled: view.busy || !view.enabled.includes(characteristic.key) })} title="Disable notifications" disabled={view.busy || !view.enabled.includes(characteristic.key)} onPress={() => run('disable', characteristic.key)} />
               </> : null}
             </View>
             {characteristic.descriptors.map((descriptor) => (
               <View key={descriptor.key} className="gap-element">
                 <Text variant="caption" selectable>Descriptor {descriptor.uuid}</Text>
-                <Button title="Read descriptor" size="sm" variant="outline" disabled={view.busy} onPress={() => run('descriptor', descriptor.key)} />
+                <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: view.busy })} title="Read descriptor" disabled={view.busy} onPress={() => run('descriptor', descriptor.key)} />
               </View>
             ))}
           </View>

@@ -17,15 +17,9 @@
 //      docs/design/overhaul-v2/G-navigation-maps.md §2
 // SOT-KEYWORDS: account sheet avatar sheet profile you content rows sign-out
 //               context switcher plan billing role noun band gate
-
 import { useRouter } from 'solito/navigation';
-import {
-  Avatar,
-  AvatarSheet,
-  RoleScope,
-  type AvatarSheetRow,
-  type AvatarSheetSection,
-} from '../../components';
+import { AvatarSheet, RoleScope, type AvatarSheetRow, type AvatarSheetSection, avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { Span, View } from '@acme/ui/html';
 import { Bell, CreditCard, LogOut, Settings } from '@acme/app/components/icons';
 import {
@@ -173,7 +167,7 @@ export function AccountSheet() {
             {/* The ring is a FILL behind the avatar, never a border colour —
                 the role-accent gate's text/border ban applies everywhere. */}
             <View className="rounded-md bg-role-accent p-0.5">
-              <Avatar name={name} size="lg" />
+              <Avatar rounded={false} className={avatarFrame} name={name} size="lg" />
             </View>
           </RoleScope>
           <View className="flex-1 gap-1">

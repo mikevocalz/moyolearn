@@ -8,9 +8,11 @@
 // teacher-, staff-, school- and district-onboarding-content).
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding flow content router guardian learner tutor owner teacher staff school district
-
 import { useRouter } from 'solito/navigation';
-import { Button, EmptyState } from '../../../components';
+import { emptyStateIconTile, buttonLook } from '../../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { View as HtmlView } from '@acme/ui/html';
 import { Compass } from '@acme/app/components/icons';
 import { GuardianOnboardingContent } from '../guardian/guardian-onboarding-content';
 import { LearnerFirstRunContent } from '../learner/learner-first-run-content';
@@ -74,10 +76,10 @@ export function OnboardingFlowContent({ flow }: { flow: string }) {
   if (!isOnboardingFlow(flow)) {
     return (
       <EmptyState
-        icon={<Compass className="text-text-muted" />}
+        illustration={<HtmlView aria-hidden className={emptyStateIconTile}>{<Compass className="text-text-muted" />}</HtmlView>}
         title="We don’t have a setup for that"
         description="Pick who you are and we’ll start the right one."
-        action={<Button title="Start over" onPress={() => router.replace('/onboarding')} />}
+        action={<Button {...buttonLook()} title="Start over" onPress={() => router.replace('/onboarding')} />}
       />
     );
   }

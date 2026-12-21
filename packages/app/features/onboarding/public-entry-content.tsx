@@ -5,11 +5,11 @@
 // three-box promise language and adds a dev-only QA hatch that never ships.
 // SOT: docs/pack/04-screen-briefs.md §S14 · docs/pack/06-auth-onboarding-spec.md §2
 // SOT-KEYWORDS: onboarding public entry sign-in handoff guardian tutor owner teacher
-
 import type { ComponentType } from 'react';
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
-import { Button, MoyoLearnLogo, PressScale } from '../../components';
+import { MoyoLearnLogo, PressScale, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { getAuthMode } from '../../providers/session/auth-mode';
 import { onboardingPath } from './flow/flow';
 
@@ -65,10 +65,9 @@ export function PublicEntryContent() {
 
       <View className="gap-stack">
         <Button
+          {...buttonLook({ size: 'lg', fullWidth: true })}
           title="Sign in to Moyo"
           onPress={() => router.push('/onboarding/sign-in')}
-          fullWidth
-          size="lg"
         />
       </View>
 

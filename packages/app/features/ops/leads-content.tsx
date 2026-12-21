@@ -26,30 +26,21 @@
 //   https://mobbin.com/screens/5488a273-c380-4a73-adbb-d138fd9e64b8 (Instacart —
 //   the create affordance rides the list itself, present whether the list is
 //   empty or full). Structure only.
-import {
-  useTable,
-  type ColumnVisibilityState,
-  type SortingState,
-  type Updater,
-} from '@tanstack/react-table';
+import { type SortingState, type Updater } from '@tanstack/react-table';
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  Menu,
-  DataTable,
-  EmptyState,
-  ReadFailure,
-  SearchBar,
-  SegmentedControl,
-  SuppressibleValue,
-  dataTableFeatures,
-  useAppForm,
-  type ColumnDef,
-  type Suppressible,
-} from '../../components';
+import { ReadFailure, SuppressibleValue, type Suppressible, badgeLook, skeletonPulse, cardLook, buttonLook, emptyStateIconTile, statusTile, statusGlyph } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { useAppForm } from '@nyc-tron/ui/components/forms/app-form';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { TriangleAlert } from '@acme/app/components/icons';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { SearchBar } from '@nyc-tron/ui/components/forms/SearchBar';
+import { DataTable, type TronColumnDef } from '@nyc-tron/ui/components/data/DataTable';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { Heading, Pressable, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { EXAMPLE_LEADS, MIN_COHORT, STAGE_TONE, type Lead } from './ops.data';
@@ -58,7 +49,7 @@ import { useViewParams } from './use-view-params';
 import type { LeadSortField } from './ops.service';
 import { MANUAL_STAGES } from './stage-change';
 import { useStageAction } from './use-stage-action';
-import { HIDEABLE_COLUMNS, columnVisibilityFor, type OpsViewMode } from './ops.prefs';
+import { HIDEABLE_COLUMNS, type OpsViewMode } from './ops.prefs';
 import { useOpsTablePrefs } from './ops.prefs.store';
 import { LeadsBoard } from './leads-board';
 import { leadDetailPath } from './ops-paths';
@@ -82,17 +73,15 @@ const buildColumns = (
   moveStage: (change: { leadId: string; to: Lead['stage'] }) => void,
   pending: boolean,
   openLead: (id: string) => void,
-): ColumnDef<Lead>[] => [
+): TronColumnDef<Lead>[] => [
   {
     accessorKey: 'family',
     header: 'Family',
     // Never hideable: the family is what a row IS. Twenty pins its Name field
     // for the same reason — a table of values with no identities is unreadable.
-    enableHiding: false,
     /*
       The identity cell is the door to the record (Twenty and folk both open the
-      row from its name). DataTable's `onRowPress` never fires — the prop only
-      styles — and a whole-row press would fight the Stage cell's menu anyway,
+      row from its name). A whole-row press would fight the Stage cell's menu,
       so the name is the one deliberate target.
     */
     cell: ({ row }) => (
@@ -117,7 +106,6 @@ const buildColumns = (
     header: 'Stage',
     // Never hideable: the badge is the write control, and hiding the one way to
     // act on a row leaves a pipeline you can read but not run.
-    enableHiding: false,
     /*
       A RESERVED width, because this column's content is a badge whose width
       follows its label. Sharing space with `flex-1` sizes every column to the
@@ -126,46 +114,44 @@ const buildColumns = (
       column is sized for the longest value it can ever hold; the stage list is a
       closed enum, so that width is knowable rather than guessed.
     */
-    meta: { widthClass: 'w-48' },
     /*
       The badge IS the control (folk / Coda / Juicebox all do this). A separate
       row-action menu would put the most common edit in this table two clicks
       away behind a "…" that says nothing about what it opens.
     */
     cell: ({ row }) => (
-      <Menu
-        title="Move to"
-        actions={MANUAL_STAGES.map((stage) => ({
+      <MenuButton
+        label="Move to"
+        items={MANUAL_STAGES.map((stage) => ({
           id: stage,
-          title: stage,
+          label: stage,
           // The current stage stays listed but inert: removing it would shuffle
           // the list under the cursor every time the value changed.
           disabled: pending || stage === row.original.stage,
         }))}
-        onAction={(id) => moveStage({ leadId: row.original.id, to: id as Lead['stage'] })}
+        onSelect={(id) => moveStage({ leadId: row.original.id, to: id as Lead['stage'] })}
       >
         <View className="min-h-target-adult flex-row items-center gap-element">
           {/* `shrink-0`: the badge is the thing being read, so it keeps its size
               and the cell gives way — not the other way round. */}
           <View className="shrink-0">
-            <Badge label={row.original.stage} tone={STAGE_TONE[row.original.stage]} />
+            <Badge {...badgeLook(STAGE_TONE[row.original.stage])} label={row.original.stage} />
           </View>
           <HtmlText aria-hidden className="shrink-0 text-caption text-text-muted">
             ▾
           </HtmlText>
         </View>
-      </Menu>
+      </MenuButton>
     ),
   },
   { accessorKey: 'owner', header: 'Owner' },
-  { accessorKey: 'nextSession', header: 'Next', meta: { numeric: true } },
-  { accessorKey: 'sessions', header: 'Sessions', meta: { numeric: true } },
-  { accessorKey: 'value', header: 'Value', meta: { numeric: true } },
+  { accessorKey: 'nextSession', header: 'Next' },
+  { accessorKey: 'sessions', header: 'Sessions' },
+  { accessorKey: 'value', header: 'Value' },
   {
     accessorKey: 'attendance',
     header: 'Attendance',
     enableSorting: false,
-    meta: { numeric: true },
     cell: ({ getValue }) => <SuppressibleValue cell={getValue<Suppressible<string>>()} />,
   },
 ];
@@ -191,7 +177,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
             {lead.learner} · {lead.subject}
           </HtmlText>
         </View>
-        <Badge label={lead.stage} tone={STAGE_TONE[lead.stage]} />
+        <Badge {...badgeLook(STAGE_TONE[lead.stage])} label={lead.stage} />
       </View>
       <View className="flex-row flex-wrap gap-group">
         {facts.map(([label, value]) => (
@@ -223,7 +209,7 @@ function ExampleLeads() {
       {EXAMPLE_LEADS.map((lead) => (
         <View key={lead.id} className="gap-element">
           <View className="self-start">
-            <Badge label="Example" />
+            <Badge {...badgeLook()} label="Example" />
           </View>
           <LeadCard lead={lead} />
         </View>
@@ -325,14 +311,19 @@ function AddLeadCard() {
   });
 
   return (
-    <Card className="gap-group">
+    <Card {...cardLook({ className: 'gap-group' })}>
       <Heading level={2} size="title" className="text-text">
         Add a lead
       </Heading>
 
       {createLead.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="Couldn't add the lead"
           description="Nothing was saved. Check your connection and try again."
         />
@@ -346,16 +337,16 @@ function AddLeadCard() {
         }}
       >
         {(field) => (
-          <field.TextField label="Family" hint="The household this lead is about." />
+          <field.TextField id="leads-content-family" label="Family" helperText="The household this lead is about." />
         )}
       </form.AppField>
 
       <form.AppField name="learner">
-        {(field) => <field.TextField label="Learner" hint="Optional." />}
+        {(field) => <field.TextField id="leads-content-learner" label="Learner" helperText="Optional." />}
       </form.AppField>
 
       <form.AppField name="subject">
-        {(field) => <field.TextField label="Subject" hint="Optional." />}
+        {(field) => <field.TextField id="leads-content-subject" label="Subject" helperText="Optional." />}
       </form.AppField>
 
       <form.AppField
@@ -371,12 +362,12 @@ function AddLeadCard() {
         }}
       >
         {(field) => (
-          <field.TextField label="Value" hint="Optional — expected monthly value in dollars." />
+          <field.TextField id="leads-content-value" label="Value" helperText="Optional — expected monthly value in dollars." />
         )}
       </form.AppField>
 
       <form.AppForm>
-        <form.SubmitButton title="Add lead" variant="primary" />
+        <form.SubmitButton {...buttonLook({ variant: 'primary' })} title="Add lead" />
       </form.AppForm>
     </Card>
   );
@@ -409,7 +400,6 @@ export function LeadsScreen() {
   const prefs = useOpsTablePrefs((s) => s.prefs);
   const toggleColumn = useOpsTablePrefs((s) => s.toggleColumn);
   const toggleDensity = useOpsTablePrefs((s) => s.toggleDensity);
-  const adoptVisibility = useOpsTablePrefs((s) => s.adoptVisibility);
   const setViewMode = useOpsTablePrefs((s) => s.setViewMode);
 
   /*
@@ -425,41 +415,31 @@ export function LeadsScreen() {
 
   const openLead = (id: string) => router.push(leadDetailPath(id));
 
-  const table = useTable({
-    features: dataTableFeatures,
-    data: rows,
-    columns: buildColumns(moveStage, pending, openLead),
-    // Stable identity, or selection re-binds to whatever now sits at that index
-    // after a refetch — and someone acts on the wrong family.
-    getRowId: (row) => row.id,
-    state: { sorting, columnVisibility: columnVisibilityFor(prefs) },
-    manualSorting: true,
-    /*
-      Visibility is CONTROLLED by the prefs store: the table reports what it
-      wants and the store — filtering through the hideable registry — decides
-      what persists. Letting the table own this state would give the durable
-      preference two owners, one of which forgets on unmount.
-    */
-    onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
-      const current = columnVisibilityFor(prefs);
-      adoptVisibility(typeof updater === 'function' ? updater(current) : updater);
-    },
-    onSortingChange: (updater: Updater<SortingState>) => {
-      const next = typeof updater === 'function' ? updater(sorting) : updater;
-      const first = next[0];
-      setView({
-        sortField: first ? (first.id as LeadSortField) : undefined,
-        sortDesc: first?.desc ?? false,
-      });
-    },
-    /*
-      DECISION — no `enableRowSelection`: it was switched on with no selection
-      column, no bulk action, and state that silently died on a Table⇄Board
-      switch. Selection isn't a feature yet; a half-open door to one is worse
-      than none. It returns with the first bulk action, alongside a checkbox
-      column and a selection model that survives the view toggle.
-    */
-  });
+  /*
+    Column visibility is the prefs store's (doc 28 §2): hidden columns are
+    simply not handed to the table, so the durable preference has one owner.
+    Sorting is SERVER-side (`serverSorting`): Tron's table reports the
+    requested order and never re-sorts the page it was given.
+  */
+  const columnId = (column: TronColumnDef<Lead>) =>
+    'accessorKey' in column && column.accessorKey !== undefined ? String(column.accessorKey) : String(column.id);
+  const columns = buildColumns(moveStage, pending, openLead).filter(
+    (column) => !prefs.hiddenColumns.includes(columnId(column)),
+  );
+  const onSortingChange = (updater: Updater<SortingState>) => {
+    const next = typeof updater === 'function' ? updater(sorting) : updater;
+    const first = next[0];
+    setView({
+      sortField: first ? (first.id as LeadSortField) : undefined,
+      sortDesc: first?.desc ?? false,
+    });
+  };
+  /*
+    DECISION — no row selection: it was once switched on with no selection
+    column, no bulk action, and state that silently died on a Table⇄Board
+    switch. It returns with the first bulk action (Tron's `selection` prop),
+    alongside a selection model that survives the view toggle.
+  */
 
   const total = page?.total ?? 0;
   const totalUnfiltered = page?.totalUnfiltered ?? 0;
@@ -477,13 +457,13 @@ export function LeadsScreen() {
       <ExampleLeads />
     ) : (
       <EmptyState
-        icon={<HtmlText className="text-title">＋</HtmlText>}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
         title="Nothing needs attention"
         description="Every family in the pipeline has a next step booked."
         action={
           <Button
+            {...buttonLook({ variant: 'outline' })}
             title="Show all leads"
-            variant="outline"
             onPress={() => setView({ onlyAttention: false })}
           />
         }
@@ -512,7 +492,7 @@ export function LeadsScreen() {
       }}
       action={
         failure.signedOut ? (
-          <Button title="Sign in" onPress={() => router.push('/login')} />
+          <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
         ) : null
       }
     />
@@ -550,16 +530,14 @@ export function LeadsScreen() {
       </HtmlText>
       <View className="flex-row items-center gap-element">
         <Button
+          {...buttonLook({ variant: 'outline', size: 'sm', disabled: !view.cursor })}
           title="First"
-          variant="outline"
-          size="sm"
           disabled={!view.cursor}
           onPress={() => setView({ cursor: undefined })}
         />
         <Button
+          {...buttonLook({ variant: 'outline', size: 'sm', disabled: !page?.nextCursor })}
           title="Next"
-          variant="outline"
-          size="sm"
           disabled={!page?.nextCursor}
           onPress={() => setView({ cursor: page?.nextCursor })}
         />
@@ -612,9 +590,8 @@ export function LeadsScreen() {
                 onChange={setViewMode}
               />
               <Button
+                {...buttonLook({ variant: 'outline', size: 'sm' })}
                 title={view.onlyAttention ? 'Show all' : 'Needs attention'}
-                variant="outline"
-                size="sm"
                 onPress={() => setView({ onlyAttention: !view.onlyAttention })}
               />
               {/*
@@ -624,19 +601,19 @@ export function LeadsScreen() {
                 "Roomy rows" — because the kit Menu has no checkmark state, so
                 the label must say what pressing it DOES, not what is.
               */}
-              <Menu
-                title="Display"
-                actions={[
+              <MenuButton
+                label="Display"
+                items={[
                   {
                     id: 'density',
-                    title: prefs.density === 'cool' ? 'Roomy rows' : 'Cool rows',
+                    label: prefs.density === 'cool' ? 'Roomy rows' : 'Cool rows',
                   },
                   ...HIDEABLE_COLUMNS.map((column) => ({
                     id: column.id,
-                    title: `${prefs.hiddenColumns.includes(column.id) ? 'Show' : 'Hide'} ${column.label}`,
+                    label: `${prefs.hiddenColumns.includes(column.id) ? 'Show' : 'Hide'} ${column.label}`,
                   })),
                 ]}
-                onAction={(id) => (id === 'density' ? toggleDensity() : toggleColumn(id))}
+                onSelect={(id) => (id === 'density' ? toggleDensity() : toggleColumn(id))}
               >
                 {/*
                   A styled View, NOT the kit Button: Menu's web fork is a
@@ -651,7 +628,7 @@ export function LeadsScreen() {
                     ▾
                   </HtmlText>
                 </View>
-              </Menu>
+              </MenuButton>
             </View>
           }
         />
@@ -679,7 +656,7 @@ export function LeadsScreen() {
             value={view.q}
             onChangeText={(q) => setView({ q })}
             placeholder="Search families…"
-            aria-label="Search the pipeline"
+            label="Search the pipeline"
             className="w-64"
           />
           {view.onlyAttention ? (
@@ -721,22 +698,33 @@ export function LeadsScreen() {
             footer={pagerFooter}
           />
         ) : (
-          <DataTable
-            table={table}
-            density={prefs.density}
-            status={status}
-            renderCard={(row) => (
-              <Pressable
-                onPress={() => openLead(row.original.id)}
-                aria-label={`Open lead: ${row.original.family}`}
-              >
-                <LeadCard lead={row.original} />
-              </Pressable>
+          <View className="gap-stack">
+            {status === 'error' ? (
+              <View className="items-center justify-center gap-stack p-section">{errorNode}</View>
+            ) : status === 'pending' && rows.length === 0 ? (
+              <LoadingSkeleton className={skeletonPulse} variant="line" count={6} />
+            ) : rows.length === 0 ? (
+              <View className="items-center justify-center gap-stack p-section">{emptyNode}</View>
+            ) : (
+              <DataTable
+                data={rows}
+                columns={columns}
+                getRowId={(row) => row.id}
+                serverSorting={{ value: sorting, onChange: onSortingChange }}
+                rowHeight={prefs.density === 'cool' ? 44 : 64}
+                accessibilityLabel="Leads"
+                renderCard={(row) => (
+                  <Pressable
+                    onPress={() => openLead(row.original.id)}
+                    aria-label={`Open lead: ${row.original.family}`}
+                  >
+                    <LeadCard lead={row.original} />
+                  </Pressable>
+                )}
+              />
             )}
-            empty={emptyNode}
-            error={errorNode}
-            footer={pagerFooter}
-          />
+            {pagerFooter}
+          </View>
         )}
       </View>
 

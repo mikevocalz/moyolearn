@@ -16,7 +16,8 @@
 //   https://mobbin.com/screens/a7b3ff5b-38e8-4d00-8b50-0900ee10f423 (Coinbase — a
 //   404 inside app chrome keeps its navigation)
 import { View, H1, Span, Container } from '@acme/ui/html';
-import { Button, FadeIn, ScaleIn } from '../../components';
+import { FadeIn, ScaleIn, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 
 export interface ErrorScreenProps {
   /** 404 vs generic failure. */
@@ -128,14 +129,14 @@ export function ErrorScreen({
             <View className="flex-row flex-wrap items-center gap-element pt-element">
               {kind === 'error' && onRetry ? (
                 <>
-                  <Button title="Try again" onPress={onRetry} />
-                  <Button title="Back to home" variant="outline" onPress={onGoHome} />
+                  <Button {...buttonLook()} title="Try again" onPress={onRetry} />
+                  <Button {...buttonLook({ variant: 'outline' })} title="Back to home" onPress={onGoHome} />
                 </>
               ) : (
                 <>
-                  <Button title="Back to home" onPress={onGoHome} />
+                  <Button {...buttonLook()} title="Back to home" onPress={onGoHome} />
                   {onGoBack ? (
-                    <Button title="Go back" variant="outline" onPress={onGoBack} />
+                    <Button {...buttonLook({ variant: 'outline' })} title="Go back" onPress={onGoBack} />
                   ) : null}
                 </>
               )}

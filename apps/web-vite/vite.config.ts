@@ -30,6 +30,7 @@ import { defineConfig } from 'vite';
 import reactNativeWeb from 'vite-plugin-react-native-web';
 import tailwindcss from '@tailwindcss/vite';
 import { nitro } from 'nitro/vite';
+import { tronHost } from '../../tooling/tron-host/vite.mjs';
 
 const src = fileURLToPath(new URL('./src', import.meta.url));
 
@@ -130,6 +131,12 @@ export default defineConfig({
       spans the version we came from and the one in the catalog now.
     */
     tailwindcss(),
+    /*
+      NYC-Tron UI's `react-native` imports resolve to the semantic web host
+      (@acme/ui/html/tron-host) — real <button>/<span>, className honoured —
+      and ONLY for files inside node_modules/@nyc-tron. See docs/ui/nyc-tron.md.
+    */
+    tronHost(),
     reactNativeWeb(),
     tanstackStart({
       // One marketing route today; `crawlLinks` means every route reachable by
@@ -210,6 +217,8 @@ export default defineConfig({
       '@acme/auth',
       '@acme/theme',
       '@acme/ui',
+      '@nyc-tron/ui',
+      '@nyc-tron/core',
       'react-native-web',
       /^@expo\//,
       /^expo(-|$)/,

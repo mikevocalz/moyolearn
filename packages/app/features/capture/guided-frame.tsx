@@ -11,8 +11,8 @@
 // row to drift out of step.
 // SOT: docs/pack/24-homework-capture-spec.md §2
 // SOT-KEYWORDS: guidedframe camera capture web fallback age band upload exit
-
-import { Button } from '../../components';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 import type { CapturePhoto } from './types';
@@ -37,20 +37,16 @@ export function GuidedFrame({ ageBand = 'teen', onPickPhoto, onBack }: GuidedFra
       <Text className="font-sans text-body text-text text-center">{copy}</Text>
       {onPickPhoto ? (
         <Button
+          {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true })}
           title={ageBand === 'young' ? 'Upload a photo' : 'Upload a photo instead'}
-          variant="highlighter"
-          size={size}
-          fullWidth
           onPress={onPickPhoto}
           aria-label="Upload a photo of your work"
         />
       ) : null}
       {onBack ? (
         <Button
+          {...buttonLook({ variant: 'outline', size: size, fullWidth: true })}
           title="Go back"
-          variant="outline"
-          size={size}
-          fullWidth
           onPress={onBack}
           aria-label="Go back and choose another way"
         />

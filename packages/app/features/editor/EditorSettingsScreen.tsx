@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useRef } from 'react';
-import { Switch } from '../../components';
+import { Switch } from '@nyc-tron/ui/components/forms/Switch';
 import { Container, Text as KitText, Pressable, Span, View } from '@acme/ui/html';
 // Extension-forked scroller. On native it is Gesture Handler's ScrollView, not
 // React Native's: `blocksExternalGesture` can only block a handler RNGH knows
@@ -109,7 +109,7 @@ export function EditorSettingsScreen() {
                 key={capability.id}
                 label={capability.label}
                 value={preferences.enabled.includes(capability.id)}
-                onChange={() => toggle(capability.id)}
+                onValueChange={() => toggle(capability.id)}
               />
             ))}
           </View>

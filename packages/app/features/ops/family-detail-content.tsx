@@ -33,15 +33,15 @@
 //   related rows at the record's foot each carrying a status chip).
 //   Structure only.
 import { Link } from 'solito/link';
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  LoadingSkeleton,
-  useAppForm,
-} from '../../components';
+import { badgeLook, buttonLook, cardLook, emptyStateIconTile, skeletonPulse, statusTile, statusGlyph } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { useAppForm } from '@nyc-tron/ui/components/forms/app-form';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { TriangleAlert } from '@acme/app/components/icons';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { Heading, HtmlText, View } from '@acme/ui/html';
 import { STAGE_TONE, type Lead } from './ops.data';
 import type { FamilyContact, FamilyRecord } from './family-record';
@@ -64,7 +64,7 @@ function ContactRow({
       <View className="min-w-0 flex-1 gap-0">
         <View className="flex-row flex-wrap items-center gap-element">
           <HtmlText className="text-body font-semibold text-text">{contact.name}</HtmlText>
-          <Badge label={contact.relationship} tone="neutral" />
+          <Badge {...badgeLook('neutral')} label={contact.relationship} />
         </View>
         {contact.email || contact.phone ? (
           <HtmlText className="text-caption text-text-muted">
@@ -72,7 +72,7 @@ function ContactRow({
           </HtmlText>
         ) : null}
       </View>
-      <Button title="Remove" variant="outline" disabled={pending} onPress={onRemove} />
+      <Button {...buttonLook({ variant: 'outline', disabled: pending })} title="Remove" disabled={pending} onPress={onRemove} />
     </View>
   );
 }
@@ -105,7 +105,7 @@ function AddContactCard({
   });
 
   return (
-    <Card className="gap-group">
+    <Card {...cardLook({ className: 'gap-group' })}>
       <Heading level={3} size="title" className="text-text">
         Add a contact
       </Heading>
@@ -117,7 +117,7 @@ function AddContactCard({
             value.trim().length === 0 ? 'A contact needs a name' : undefined,
         }}
       >
-        {(field) => <field.TextField label="Name" />}
+        {(field) => <field.TextField id="family-detail-content-name" label="Name" />}
       </form.AppField>
 
       <form.AppField
@@ -128,20 +128,20 @@ function AddContactCard({
         }}
       >
         {(field) => (
-          <field.TextField label="Relationship" hint="Mother, Father, Guardian, Grandparent…" />
+          <field.TextField id="family-detail-content-relationship" label="Relationship" helperText="Mother, Father, Guardian, Grandparent…" />
         )}
       </form.AppField>
 
       <form.AppField name="email">
-        {(field) => <field.TextField label="Email" hint="Optional." />}
+        {(field) => <field.TextField id="family-detail-content-email" label="Email" helperText="Optional." />}
       </form.AppField>
 
       <form.AppField name="phone">
-        {(field) => <field.TextField label="Phone" hint="Optional." />}
+        {(field) => <field.TextField id="family-detail-content-phone" label="Phone" helperText="Optional." />}
       </form.AppField>
 
       <form.AppForm>
-        <form.SubmitButton title={pending ? 'Saving…' : 'Add contact'} variant="primary" />
+        <form.SubmitButton {...buttonLook({ variant: 'primary' })} title={pending ? 'Saving…' : 'Add contact'} />
       </form.AppForm>
     </Card>
   );
@@ -175,7 +175,12 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
             to have saved, and the form keeps the values for retry. */}
         {save.isError ? (
           <Banner
-            tone="warning"
+            tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
             title="Couldn't save contacts"
             description="Nothing was saved. Check your connection and try again."
           />
@@ -183,7 +188,7 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
 
         {family.contacts.length === 0 ? (
           <EmptyState
-            icon={<HtmlText className="text-title">＋</HtmlText>}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
             title="No contacts yet"
             description="Add who to reach about this household — scheduling and billing talk to these people."
           />
@@ -214,7 +219,7 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
         <SectionHeader title="Pipeline" count={String(leads.length)} />
         {leads.length === 0 ? (
           <EmptyState
-            icon={<HtmlText className="text-title">＋</HtmlText>}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
             title="No leads for this family"
             description="This household has no pipeline rows — add one on the Leads page."
           />
@@ -235,8 +240,8 @@ function FamilyRecordView({ family, leads }: { family: FamilyRecord; leads: Lead
                     </HtmlText>
                   </View>
                   <View className="flex-row items-center gap-element">
-                    {lead.needsAttention ? <Badge label="Needs attention" tone="attention" /> : null}
-                    <Badge label={lead.stage} tone={STAGE_TONE[lead.stage]} />
+                    {lead.needsAttention ? <Badge {...badgeLook('attention')} label="Needs attention" /> : null}
+                    <Badge {...badgeLook(STAGE_TONE[lead.stage])} label={lead.stage} />
                   </View>
                 </View>
               </Link>
@@ -274,7 +279,7 @@ export function FamilyDetailScreen({ familyId }: { familyId: string }) {
   const { detail, status } = useFamily(familyId);
 
   if (status === 'pending') {
-    return <LoadingSkeleton count={4} className="m-inset" />;
+    return <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={4} />;
   }
 
   if (detail === null && status !== 'error') {
@@ -286,12 +291,12 @@ export function FamilyDetailScreen({ familyId }: { familyId: string }) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<HtmlText className="text-title">!</HtmlText>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">!</HtmlText>}</View>}
           title="Family not available"
           description="This record was removed, or the link may be out of date."
           action={
             <Link href={familiesRootPath()}>
-              <Button title="Back to families" variant="outline" />
+              <Button {...buttonLook({ variant: 'outline' })} title="Back to families" />
             </Link>
           }
         />
@@ -303,12 +308,12 @@ export function FamilyDetailScreen({ familyId }: { familyId: string }) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<HtmlText className="text-title">!</HtmlText>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">!</HtmlText>}</View>}
           title="Could not load this family"
           description="The record is stale, not gone. Try again in a moment."
           action={
             <Link href={familiesRootPath()}>
-              <Button title="Back to families" variant="outline" />
+              <Button {...buttonLook({ variant: 'outline' })} title="Back to families" />
             </Link>
           }
         />

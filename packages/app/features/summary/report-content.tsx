@@ -19,7 +19,12 @@
 //   generated-document states listed plainly while pending). Structure only.
 // SOT: docs/pack/34-session-summary-reports.md §2 §3 §5 · docs/pack/29-bunny-media-spec.md §5
 // SOT-KEYWORDS: session report screen guardian eight blocks share teacher mint revoke crop media view door
-import { Button, Card, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { ReadFailure, skeletonPulse, buttonLook, emptyStateIconTile, cardLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { Heading, Text, View } from '@acme/ui/html';
 import { useRouter } from 'solito/navigation';
 import { Platform } from 'react-native';
@@ -39,7 +44,7 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
   if (loading) {
     return (
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
-        <LoadingSkeleton count={4} />
+        <LoadingSkeleton className={skeletonPulse} count={4} />
       </View>
     );
   }
@@ -65,6 +70,7 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
           action={
             copy.signedOut ? (
               <Button
+                {...buttonLook()}
                 title="Sign in"
                 onPress={() => {
                   router.push('/login');
@@ -81,7 +87,7 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<Text className="text-title">✎</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
           title="Report not available"
           description="It may still be generating, or the link may be out of date."
         />
@@ -105,7 +111,7 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
       />
 
       {Platform.OS === 'web' ? (
-        <Card className="gap-group">
+        <Card {...cardLook({ className: 'gap-group' })}>
           <Heading level={2} size="title">Print or save your report</Heading>
           <Text variant="body" tone="muted">
             Keep a printable record of the session, or make a follow-up practice
@@ -115,9 +121,8 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
           </Text>
           <View className="flex-row flex-wrap gap-element">
             <Button
+              {...buttonLook({ variant: 'outline', size: 'sm' })}
               title="Print report / Save PDF"
-              variant="outline"
-              size="sm"
               onPress={() => {
                 if (typeof window !== 'undefined') {
                   window.open(
@@ -129,9 +134,8 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
               }}
             />
             <Button
+              {...buttonLook({ variant: 'outline', size: 'sm' })}
               title="Print follow-up worksheet"
-              variant="outline"
-              size="sm"
               onPress={() => {
                 if (typeof window !== 'undefined') {
                   window.open(
@@ -148,7 +152,7 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
 
       {/* §3 — guardian-initiated teacher share. Below the report: consent is a
           decision about the content, made after reading it. */}
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <Heading level={2} size="title" className="text-text">
           Share with a teacher
         </Heading>
@@ -169,22 +173,22 @@ export function SessionReportScreen({ sessionId }: { sessionId: string }) {
         ) : null}
         <View className="flex-row gap-group">
           <Button
+            {...buttonLook({ variant: 'primary', size: 'sm', disabled: share.isPending })}
+            icon={share.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
             title={share.data !== undefined ? 'Make a new link' : 'Create share link'}
             onPress={() => {
               share.mutate();
             }}
             loading={share.isPending}
-            variant="primary"
-            size="sm"
           />
           <Button
+            {...buttonLook({ variant: 'outline', size: 'sm', disabled: revoke.isPending })}
+            icon={revoke.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
             title="Stop sharing"
             onPress={() => {
               revoke.mutate();
             }}
             loading={revoke.isPending}
-            variant="outline"
-            size="sm"
           />
         </View>
       </Card>

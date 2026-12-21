@@ -33,14 +33,16 @@
 // https://mobbin.com/screens/f7e56d77-8f37-4741-8f7b-9fa1b2c0ddf4
 // (Skiff — a second route out stacked under the primary recovery action).
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
-// SOT: docs/pack/08-visual-hierarchy-spacing-spec.md §4.8 · packages/app/components/EmptyState.tsx
+// SOT: docs/pack/08-visual-hierarchy-spacing-spec.md §4.8 · @nyc-tron/ui/components/feedback/EmptyState (docs/ui/nyc-tron.md)
 // SOT-KEYWORDS: read failure error state retry not loaded honest failed read empty state split
-
 import type { ReactNode } from 'react';
 import { View } from '@acme/ui/html';
-import { Badge } from './Badge';
-import { Button } from './Button';
-import { EmptyState } from './EmptyState';
+
+
+import { emptyStateIconTile, badgeLook, buttonLook } from './tron-styles';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { TriangleAlert } from './icons';
 
 export interface ReadFailureProps {
@@ -69,16 +71,16 @@ export function ReadFailure({
   return (
     <EmptyState
       className={className}
-      icon={<TriangleAlert size={28} className="text-text-muted" />}
+      illustration={<View aria-hidden className={emptyStateIconTile}>{<TriangleAlert size={28} className="text-text-muted" />}</View>}
       title={title}
       description={description}
       action={
         <View className="items-center gap-stack">
           {/* The marker reads before the copy does — the one thing that tells a
               scanning eye this region is broken rather than empty. */}
-          <Badge label="Not loaded" tone="attention" />
+          <Badge {...badgeLook('attention')} label="Not loaded" />
           <View className="flex-row flex-wrap items-center justify-center gap-stack">
-            <Button title="Try again" variant="outline" onPress={onRetry} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Try again" onPress={onRetry} />
             {action}
           </View>
         </View>

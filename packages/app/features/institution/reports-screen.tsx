@@ -6,8 +6,9 @@
 // exist. No mock production numbers are ever shown.
 // SOT: packages/app/features/institution/reports.service.ts · packages/app/features/institution/reports.types.ts
 // SOT-KEYWORDS: reports screen enrollment summary unavailable metrics institution
-
-import { Card, SafeArea, StatCard } from '../../components';
+import { SafeArea, cardLook } from '../../components';
+import { StatCard } from '@nyc-tron/ui/components/data/StatCard';
+import { Card } from '@nyc-tron/ui/components/Card';
 import { Container, Heading, View, Span } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app';
 import type { EnrollmentReport } from './reports.types.ts';
@@ -41,8 +42,8 @@ export function InstitutionReportsScreen({ title, org, report }: InstitutionRepo
             </Heading>
             <View className="flex-row gap-group">
               <StatCard value={String(report.total)} label="Total learners" className="flex-1" />
-              <StatCard value={String(report.active)} label="Active" className="flex-1" trendDirection="up" />
-              <StatCard value={String(report.inactive)} label="Inactive" className="flex-1" trendDirection="flat" />
+              <StatCard value={String(report.active)} label="Active" className="flex-1" trend="up" />
+              <StatCard value={String(report.inactive)} label="Inactive" className="flex-1" trend="neutral" />
             </View>
           </View>
 
@@ -53,13 +54,13 @@ export function InstitutionReportsScreen({ title, org, report }: InstitutionRepo
               </Heading>
               <View className="gap-group">
                 {report.bySchool.map((school) => (
-                  <Card key={school.slug} padded elevation="flat">
+                  <Card {...cardLook({ elevation: 'flat', padded: true })} key={school.slug}>
                     <View className="gap-element">
                       <Span className="text-heading font-semibold">{school.name}</Span>
                       <View className="flex-row gap-element">
-                        <StatCard value={String(school.total)} label="Total" size="md" />
-                        <StatCard value={String(school.active)} label="Active" size="md" trendDirection="up" />
-                        <StatCard value={String(school.inactive)} label="Inactive" size="md" trendDirection="flat" />
+                        <StatCard value={String(school.total)} label="Total" />
+                        <StatCard value={String(school.active)} label="Active" trend="up" />
+                        <StatCard value={String(school.inactive)} label="Inactive" trend="neutral" />
                       </View>
                     </View>
                   </Card>
@@ -73,7 +74,7 @@ export function InstitutionReportsScreen({ title, org, report }: InstitutionRepo
               Other reports
             </Heading>
             {UNAVAILABLE_METRICS.map((metric) => (
-              <Card key={metric.label} padded elevation="flat">
+              <Card {...cardLook({ elevation: 'flat', padded: true })} key={metric.label}>
                 <View className="gap-element">
                   <Span className="text-body font-semibold">{metric.label}</Span>
                   <Span className="text-caption text-text-muted">{metric.reason}</Span>

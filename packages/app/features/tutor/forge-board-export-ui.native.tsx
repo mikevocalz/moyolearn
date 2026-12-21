@@ -2,7 +2,8 @@ import { useCallback, useRef } from 'react';
 import { Modal } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button, type WhiteboardHandle } from '../../components';
+import { type WhiteboardHandle, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { saveForgeBoardPng } from './forge-board-export.native';
 
@@ -35,7 +36,7 @@ export function useForgeBoardExport() {
         <View className="bg-surface rounded-xl p-inset gap-element" style={{ width: '100%', maxWidth: 480 }} accessibilityViewIsModal>
           <Text variant="heading">Save board PNG</Text>
           <Text accessibilityLiveRegion="polite">{message}</Text>
-          <Button title="Close" disabled={busy} onPress={() => state.setState({ message: null })} />
+          <Button {...buttonLook({ disabled: busy })} title="Close" disabled={busy} onPress={() => state.setState({ message: null })} />
         </View>
       </View>
     </Modal>

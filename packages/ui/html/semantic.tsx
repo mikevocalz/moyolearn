@@ -25,7 +25,7 @@ import { css, type CN } from './css';
 import {
   FigcaptionBase, AddressBase, DetailsBase, SummaryBase,
   FieldsetBase, LegendBase, SelectBase,
-  ButtonBase, InputBase, TextareaBase, LabelBase, FormBase,
+  ButtonBase, InputBase, TextareaBase, LabelBase, FormBase, FileInputBase,
 } from './dom';
 
 // ---- layout -------------------------------------------------------------
@@ -98,6 +98,8 @@ export const Input = css(InputBase, 'Input');
 // A real <textarea> on web; multiline TextInput on native (dom fork).
 export const Textarea = css(TextareaBase, 'Textarea');
 export const Select = css(SelectBase, 'Select');
+// A real <input type="file"> on web; renders nothing on native (dom fork).
+export const FileInput = css(FileInputBase, 'FileInput');
 
 // ---- table -----------------------------------------------------------------
 

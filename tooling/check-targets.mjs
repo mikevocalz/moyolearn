@@ -11,6 +11,7 @@
 // SOT-KEYWORDS: target size touch a11y wcag check gate age-band button
 // ponytail: reads the source for the class name rather than booting a renderer —
 // the question is "did the variant declare a target", which is textual.
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { targets } from '../packages/theme/tokens.ts';
@@ -26,7 +27,16 @@ const WCAG_AA_FLOOR = 24;
  * Components whose size variants must each declare a target min-height.
  * `interactive` names the tv() variant group that produces tappable sizes.
  */
-const COMPONENTS = [{ file: 'packages/app/components/Button.tsx', variant: 'size' }];
+const COMPONENTS = [{ file: 'packages/app/components/tron-styles.ts', variant: 'size' }];
+
+/*
+  The controls are NYC-Tron's (docs/ui/nyc-tron.md). Tron enforces a 44pt floor
+  itself and takes the band target through `targetSize` — an inline min
+  width/height, which beats any class. Moyo's band numbers live in
+  tron-styles.ts as `TARGET`; they must be the token values, or the look
+  helpers ask Tron for a size the token scale never promised.
+*/
+const STYLES = 'packages/app/components/tron-styles.ts';
 
 /**
  * Platform minima for a PRIMARY control, to catch a band being set to a number
@@ -129,11 +139,60 @@ for (const { file, variant } of COMPONENTS) {
   }
 }
 
+// 3. tron-styles' TARGET numbers ARE the token bands.
+{
+  const source = readFileSync(join(ROOT, STYLES), 'utf8');
+  const decl = source.match(/export const TARGET = \{([^}]*)\}/);
+  if (!decl) {
+    console.error(`${STYLES}: no \`TARGET\` band table found.`);
+    failures++;
+  } else {
+    for (const [, band, value] of decl[1].matchAll(/(\w+):\s*(\d+)/g)) {
+      if (!(band in targets)) {
+        console.error(`${STYLES}: TARGET.${band} names no target token.`);
+        failures++;
+      } else if (px(targets[band]) !== Number(value)) {
+        console.error(`${STYLES}: TARGET.${band} is ${value}, token target-${band} is ${targets[band]}.`);
+        failures++;
+      }
+    }
+  }
+}
+
+/*
+  4. Every Tron press control in shared code carries a band target: it spreads
+  a Moyo look helper (buttonLook/iconButtonLook set `targetSize`) or passes
+  `targetSize` itself. A bare <Button> would still clear Tron's 44 floor, but it
+  would also drop the band a K–2 screen asked for — and Moyo's look with it.
+*/
+const PRESS_TAGS = /<(Button|IconButton|form\.SubmitButton)\b((?:[^<>]|=>)*?)\/?>/gs;
+const files = execSync(
+  "grep -rlE \"@nyc-tron/ui/components/(IconButton|Button)'|@nyc-tron/ui/components/forms/app-form'\" packages/app apps --include=*.tsx --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=dist",
+  { cwd: ROOT, encoding: 'utf8' },
+).trim().split('\n').filter(Boolean);
+let pressSites = 0;
+for (const file of files) {
+  const source = readFileSync(join(ROOT, file), 'utf8');
+  for (const match of source.matchAll(PRESS_TAGS)) {
+    const [, tag, attrs] = match;
+    if (tag === 'Button' && !/@nyc-tron\/ui\/components\/Button'/.test(source)) continue;
+    if (tag === 'IconButton' && !/@nyc-tron\/ui\/components\/IconButton'/.test(source)) continue;
+    pressSites++;
+    if (!/\b(buttonLook|iconButtonLook)\(|\btargetSize=/.test(attrs)) {
+      const line = source.slice(0, match.index).split('\n').length;
+      console.error(
+        `${file}:${line}: <${tag}> has no band target — spread buttonLook()/iconButtonLook() or pass targetSize.`,
+      );
+      failures++;
+    }
+  }
+}
+
 if (failures) {
   console.error(`\n${failures} touch-target failure(s).`);
   process.exit(1);
 }
 console.log(
   `targets OK — ${Object.keys(targets).length} bands clear ${WCAG_AA_FLOOR}px; ` +
-    `every size variant in ${COMPONENTS.length} component(s) declares one`,
+    `every size variant in ${COMPONENTS.length} recipe(s) declares one; ${pressSites} Tron press controls carry a band target`,
 );

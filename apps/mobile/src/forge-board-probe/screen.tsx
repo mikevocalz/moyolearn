@@ -5,13 +5,8 @@ import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createMMKV } from 'react-native-mmkv';
 import { Image } from 'expo-image';
-import {
-  Button,
-  Whiteboard,
-  type WhiteboardDiff,
-  type WhiteboardDiffSource,
-  type WhiteboardHandle,
-} from '@acme/app/components';
+import { Whiteboard, type WhiteboardDiff, type WhiteboardDiffSource, type WhiteboardHandle, buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import type { ProblemStorage } from '@acme/app/features/capture/problem-storage.shared.ts';
 import { BOARD_KEY } from '@acme/app/features/capture/problem-storage.shared.ts';
@@ -236,22 +231,22 @@ export function ForgeBoardProbe() {
       <Text variant="caption">Isolated development fixture. Synthetic samples do not validate pen hardware. Reload the surface after synthetic input to resume touch drawing.</Text>
       {!motionMode?<MuseTelemetryView controller={museTelemetry.current} />:<MuseMotionStatus controller={museMotion.current} />}
       <View className="flex-row flex-wrap gap-element">
-        <Button title={motionMode?'Exit tilt mode':'Tilt cursor mode'} size="sm" onPress={()=>{if(motionExit.current)return;museMotion.current?.disarm();motionSurface.current=null;if(motionMode){motionExit.current=true;const engine=board.current,mount=state.getState();void (async()=>{try{await engine?.getSnapshot();}catch{state.setState({error:'Surface input could not drain before reload. Check the retained board.'});}finally{if(state.getState().generation===mount.generation&&state.getState().surfaceVersion===mount.surfaceVersion)reloadSurface();state.setState({motionMode:false});motionExit.current=false;}})();}else state.setState({motionMode:true});}} />
+        <Button {...buttonLook({ size: 'sm' })} title={motionMode?'Exit tilt mode':'Tilt cursor mode'} onPress={()=>{if(motionExit.current)return;museMotion.current?.disarm();motionSurface.current=null;if(motionMode){motionExit.current=true;const engine=board.current,mount=state.getState();void (async()=>{try{await engine?.getSnapshot();}catch{state.setState({error:'Surface input could not drain before reload. Check the retained board.'});}finally{if(state.getState().generation===mount.generation&&state.getState().surfaceVersion===mount.surfaceVersion)reloadSurface();state.setState({motionMode:false});motionExit.current=false;}})();}else state.setState({motionMode:true});}} />
         {motionMode?<>
-          <Button title="Calibrate & enable tilt" size="sm" disabled={!ready||motionPhase==='live'} onPress={()=>{void enableMotion();}} />
-          <Button title="Recenter tilt cursor" size="sm" variant="outline" onPress={()=>museMotion.current?.recenter()} />
-          <Button title="Disconnect pen" size="sm" variant="outline" onPress={()=>{museMotion.current?.disarm();penConnection.disconnect();}} />
+          <Button {...buttonLook({ size: 'sm', disabled: !ready||motionPhase==='live' })} title="Calibrate & enable tilt" disabled={!ready||motionPhase==='live'} onPress={()=>{void enableMotion();}} />
+          <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Recenter tilt cursor" onPress={()=>museMotion.current?.recenter()} />
+          <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Disconnect pen" onPress={()=>{museMotion.current?.disarm();penConnection.disconnect();}} />
         </>:<>
-        <Button title="Pen Bluetooth diagnostics" size="sm" variant="outline" onPress={penDiagnostics.open} />
-        <Button title="Connect pen" size="sm" onPress={penConnection.open} />
-        <Button title="Disconnect pen" size="sm" variant="outline" onPress={penConnection.disconnect} />
-        <Button title="Add test stroke" aria-label="Add test stroke, synthetic pressure" size="sm" disabled={!ready} onPress={() => { if (state.getState().ready && board.current) injectProbeStroke(board.current); }} />
-        <Button title="Redo test edit" size="sm" variant="outline" disabled={!ready || !canRedo} onPress={() => resources.current?.doc.redo()} />
-        <Button title="Save test board" size="sm" disabled={!ready} onPress={() => { void save(); }} />
-        <Button title="Save PNG to device" size="sm" variant="outline" disabled={!ready || boardExport.busy} onPress={() => { void boardExport.save(board.current); }} />
-        <Button title="Preview test PNG" size="sm" variant="outline" disabled={!ready || exporting} onPress={() => { void exportPng(); }} />
-        <Button title="Reload test surface" size="sm" variant="outline" disabled={!ready} onPress={reloadSurface} />
-        <Button title="Reset test board" size="sm" variant="danger" disabled={!ready} onPress={reset} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Pen Bluetooth diagnostics" onPress={penDiagnostics.open} />
+        <Button {...buttonLook({ size: 'sm' })} title="Connect pen" onPress={penConnection.open} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Disconnect pen" onPress={penConnection.disconnect} />
+        <Button {...buttonLook({ size: 'sm', disabled: !ready })} title="Add test stroke" aria-label="Add test stroke, synthetic pressure" disabled={!ready} onPress={() => { if (state.getState().ready && board.current) injectProbeStroke(board.current); }} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: !ready || !canRedo })} title="Redo test edit" disabled={!ready || !canRedo} onPress={() => resources.current?.doc.redo()} />
+        <Button {...buttonLook({ size: 'sm', disabled: !ready })} title="Save test board" disabled={!ready} onPress={() => { void save(); }} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: !ready || boardExport.busy })} title="Save PNG to device" disabled={!ready || boardExport.busy} onPress={() => { void boardExport.save(board.current); }} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: !ready || exporting })} title="Preview test PNG" disabled={!ready || exporting} onPress={() => { void exportPng(); }} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: !ready })} title="Reload test surface" disabled={!ready} onPress={reloadSurface} />
+        <Button {...buttonLook({ variant: 'danger', size: 'sm', disabled: !ready })} title="Reset test board" disabled={!ready} onPress={reset} />
         </>}
       </View>
       <View className="flex-row flex-wrap gap-element">

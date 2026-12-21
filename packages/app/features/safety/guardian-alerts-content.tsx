@@ -33,20 +33,17 @@
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
 // SOT: design/screens/guardian/guardian.alerts/contract.md · docs/pack/31-grade-voice-safety-incidents.md §5.2
 // SOT-KEYWORDS: guardian alerts content incidents acknowledge needs attention empty dated
-
 import { format } from 'date-fns';
 import { useRouter } from 'solito/navigation';
 import { Section, View, Heading, Text } from '@acme/ui/html';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  FadeIn,
-  LoadingSkeleton,
-  ReadFailure,
-} from '../../components';
+import { FadeIn, ReadFailure, cardLook, badgeLook, buttonLook, skeletonPulse, emptyStateIconTile } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { ErrorMessage } from '@nyc-tron/ui/components/feedback/ErrorMessage';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { ShieldCheck } from '@acme/app/components/icons';
 import type { GuardianIncidentView } from './incidents.service.ts';
 import { CATEGORY_LABEL } from './queue-view.ts';
@@ -73,9 +70,9 @@ function IncidentCard({ incident }: { incident: GuardianIncidentView }) {
   const acknowledged = incident.acknowledgedAt !== null;
 
   return (
-    <Card className="gap-stack">
+    <Card {...cardLook({ className: 'gap-stack' })}>
       <View className="flex-row flex-wrap items-center gap-element">
-        <Badge label={CATEGORY_LABEL[incident.category]} tone="neutral" />
+        <Badge {...badgeLook('neutral')} label={CATEGORY_LABEL[incident.category]} />
         <Text variant="caption" tone="muted">
           {dateLine(incident.occurredAt)}
         </Text>
@@ -105,15 +102,16 @@ function IncidentCard({ incident }: { incident: GuardianIncidentView }) {
           </Text>
         ) : (
           <Button
+            {...buttonLook({ variant: 'outline', disabled: ack.isPending })}
+            icon={ack.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
             title="Acknowledge"
-            variant="outline"
             loading={ack.isPending}
             onPress={() => ack.mutate({ incidentId: incident.incidentId })}
           />
         )}
         <Button
+          {...buttonLook({ variant: 'ghost' })}
           title="Adjust settings"
-          variant="ghost"
           onPress={() => {
             router.push('/children');
           }}
@@ -133,7 +131,7 @@ export function GuardianAlertsContent() {
     return (
       <View className="gap-group">
         <Heading level={1} size="display-sm">Alerts</Heading>
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       </View>
     );
   }
@@ -162,6 +160,7 @@ export function GuardianAlertsContent() {
           action={
             copy.signedOut ? (
               <Button
+                {...buttonLook()}
                 title="Sign in"
                 onPress={() => {
                   router.push('/login');
@@ -169,8 +168,8 @@ export function GuardianAlertsContent() {
               />
             ) : (
               <Button
+                {...buttonLook({ variant: 'ghost' })}
                 title="Go to Family"
-                variant="ghost"
                 onPress={() => {
                   router.push('/children');
                 }}
@@ -189,7 +188,7 @@ export function GuardianAlertsContent() {
         <Heading level={1} size="display-sm">Alerts</Heading>
         <EmptyState
           className="flex-1"
-          icon={<ShieldCheck size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
           title="Nothing needs your attention"
           description={`As of ${dateLine(new Date().toISOString())}, there are no incidents on your children’s records. If something serious ever happens in a session, it appears here first.`}
           /* An empty safety screen still owes somewhere to go — the settings
@@ -197,8 +196,8 @@ export function GuardianAlertsContent() {
              there is nothing to read. */
           action={
             <Button
+              {...buttonLook({ variant: 'outline' })}
               title="Review your children’s settings"
-              variant="outline"
               onPress={() => {
                 router.push('/children');
               }}

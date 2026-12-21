@@ -37,7 +37,7 @@ export {
   // lists
   List, ListItem,
   // interactive / forms
-  Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select,
+  Button, Link, Form, Fieldset, Legend, Label, Input, Textarea, Select, FileInput,
   // table
   Table, TableHeader, TableBody, TableRow, TableCell, TableHeaderCell,
 } from './semantic';

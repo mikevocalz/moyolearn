@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    "./html": "./html/index.tsx"
+    "./html": "./html/index.tsx",
+    "./html/tron-host": "./html/tron-host.web.tsx"
   },
   "scripts": {
     "lint": "eslint",
@@ -17,7 +18,8 @@
     "react-native-css": "catalog:",
     "tailwind-merge": "catalog:",
     "tailwind-variants": "catalog:",
-    "uniwind": "catalog:"
+    "uniwind": "catalog:",
+    "react-native-web": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",

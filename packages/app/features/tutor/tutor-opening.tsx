@@ -46,8 +46,9 @@
 //      docs/pack/38-front-door-and-flow.md §11 (six states) ·
 //      docs/pack/08-visual-hierarchy-spacing-spec.md §2.4
 // SOT-KEYWORDS: tutor opening empty loading error state band snap exit dead end no problem selected
-
-import { Button, Dial, LoadingSkeleton, SessionToolbar } from '../../components';
+import { Dial, SessionToolbar, skeletonPulse, buttonLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Heading, Text, View } from '@acme/ui/html';
 import { Camera, WifiOff } from '@acme/app/components/icons';
 import { buttonSizeForBand, type AgeBand } from '../capture';
@@ -152,8 +153,8 @@ export function TutorOpening(props: TutorOpeningProps) {
               </Text>
               {/* The shape of the thread that is about to arrive, so the wait
                   reads as this screen filling in rather than as a blank one. */}
-              <LoadingSkeleton variant="card" />
-              <LoadingSkeleton count={2} />
+              <LoadingSkeleton className={skeletonPulse} variant="card" />
+              <LoadingSkeleton className={skeletonPulse} count={2} />
             </View>
           ) : (
             <>
@@ -189,20 +190,14 @@ export function TutorOpening(props: TutorOpeningProps) {
               <View className="gap-stack">
                 {props.phase === 'error' ? (
                   <Button
+                    {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, className: primaryClass })}
                     title={copy.retry}
-                    variant="highlighter"
-                    size={size}
-                    fullWidth
-                    className={primaryClass}
                     onPress={props.onRetry}
                   />
                 ) : (
                   <Button
+                    {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, className: primaryClass })}
                     title={copy.snap}
-                    variant="highlighter"
-                    size={size}
-                    fullWidth
-                    className={primaryClass}
                     onPress={props.onSnap}
                   />
                 )}
@@ -213,14 +208,12 @@ export function TutorOpening(props: TutorOpeningProps) {
                     place someone meant to build. */}
                 {props.phase === 'error' ? (
                   <Button
+                    {...buttonLook({ variant: 'ghost', size: size, fullWidth: true })}
                     title={copy.snap}
-                    variant="ghost"
-                    size={size}
-                    fullWidth
                     onPress={props.onSnap}
                   />
                 ) : null}
-                <Button title={copy.home} variant="ghost" size={size} fullWidth onPress={onHome} />
+                <Button {...buttonLook({ variant: 'ghost', size: size, fullWidth: true })} title={copy.home} onPress={onHome} />
               </View>
             </>
           )}

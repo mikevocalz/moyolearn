@@ -24,19 +24,13 @@
 // SOT-KEYWORDS: summary queue screen drafts approve suppress reason cool datatable trail viewed rate
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { useTable } from '@tanstack/react-table';
-import {
-  Badge,
-  Button,
-  DataTable,
-  EmptyState,
-  dataTableFeatures,
-  isCollapsed,
-  notify,
-  useAdaptivePaneSelection,
-  useWindowSizeClass,
-  type ColumnDef,
-} from '../../components';
+import { isCollapsed, notify, useAdaptivePaneSelection, useWindowSizeClass, badgeLook, buttonLook, emptyStateIconTile, skeletonPulse } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { DataTable, type TronColumnDef } from '@nyc-tron/ui/components/data/DataTable';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { Heading, Text, Pressable, TextInput, View } from '@acme/ui/html';
 import type { SummaryQueueRow } from './summary.service.ts';
 import { useSummaryQueue } from './use-reports.ts';
@@ -79,7 +73,7 @@ export function SummaryQueueScreen() {
   const sizeClass = useWindowSizeClass();
   const paneOpen = select !== null && !isCollapsed(sizeClass);
 
-  const columns: ColumnDef<SummaryQueueRow>[] = [
+  const columns: TronColumnDef<SummaryQueueRow>[] = [
     {
       id: 'createdAt',
       header: 'Created',
@@ -89,7 +83,6 @@ export function SummaryQueueScreen() {
           {new Date(row.original.createdAt).toLocaleDateString()}
         </Text>
       ),
-      meta: { widthClass: 'w-28' },
     },
     {
       id: 'headline',
@@ -120,7 +113,6 @@ export function SummaryQueueScreen() {
       id: 'attempted',
       header: 'Attempted',
       accessorKey: 'attempted',
-      meta: { numeric: true, widthClass: 'w-24' },
       cell: ({ row }) => (
         <Text variant="data" className="font-mono text-text">{row.original.attempted}</Text>
       ),
@@ -129,7 +121,6 @@ export function SummaryQueueScreen() {
       id: 'independent',
       header: 'On own',
       accessorKey: 'solvedIndependently',
-      meta: { numeric: true, widthClass: 'w-24' },
       cell: ({ row }) => (
         <Text variant="data" className="font-mono text-text">
           {row.original.solvedIndependently}
@@ -140,7 +131,6 @@ export function SummaryQueueScreen() {
       id: 'viewed',
       header: 'Viewed',
       accessorKey: 'guardianViewedAt',
-      meta: { widthClass: 'w-24' },
       // §5's honest metric, per row: viewed or not yet — never open counts.
       cell: ({ row }) => (
         <Text variant="data" className="font-mono text-text-muted">
@@ -152,22 +142,20 @@ export function SummaryQueueScreen() {
       id: 'status',
       header: 'Status',
       accessorKey: 'status',
-      meta: { widthClass: 'w-32' },
       cell: ({ row }) => (
-        <Badge label={row.original.status} tone={STATUS_TONE[row.original.status]} />
+        <Badge {...badgeLook(STATUS_TONE[row.original.status])} label={row.original.status} />
       ),
     },
     {
       id: 'actions',
       header: '',
-      meta: { widthClass: 'w-44' },
       cell: ({ row }) => (
         <View className="flex-row gap-element">
           {row.original.status === 'draft' ? (
             <Button
+              {...buttonLook({ variant: 'primary', size: 'sm', disabled: act.isPending })}
+              icon={act.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Approve"
-              size="sm"
-              variant="primary"
               loading={act.isPending}
               onPress={() => {
                 const { sessionId, learnerId } = row.original;
@@ -182,9 +170,8 @@ export function SummaryQueueScreen() {
           ) : null}
           {row.original.status !== 'suppressed' ? (
             <Button
+              {...buttonLook({ variant: 'ghost', size: 'sm' })}
               title="Suppress"
-              size="sm"
-              variant="ghost"
               onPress={() => {
                 setSuppressing(row.original.sessionId);
                 setReason('');
@@ -196,19 +183,10 @@ export function SummaryQueueScreen() {
     },
   ];
 
-  const table = useTable({
-    features: dataTableFeatures,
-    data: rows as SummaryQueueRow[],
-    columns,
-    getRowId: (row) => row.sessionId,
-    // Controlled, display-only selection: the pane's selectedId drives the
-    // DataTable's selected-row treatment (doc 08 §4.6 underlay + edge), so the
-    // queue shows which draft the detail pane holds. Row ids are sessionIds.
-    enableRowSelection: paneOpen,
-    state: {
-      rowSelection: paneOpen && selectedId !== null ? { [selectedId]: true } : {},
-    },
-  });
+  // Display-only current row: the pane's selectedId drives Tron DataTable's
+  // current-row treatment (aria-current), so the queue shows which draft the
+  // detail pane holds. Row ids are sessionIds.
+  const currentRowId = paneOpen && selectedId !== null ? selectedId : undefined;
 
   return (
     <View className="mx-auto w-full max-w-5xl gap-section px-inset py-section">
@@ -235,9 +213,9 @@ export function SummaryQueueScreen() {
           />
           <View className="flex-row gap-group">
             <Button
+              {...buttonLook({ variant: 'danger', size: 'sm', disabled: (reason.trim() === '') || (act.isPending) })}
+              icon={act.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Suppress report"
-              size="sm"
-              variant="danger"
               disabled={reason.trim() === ''}
               loading={act.isPending}
               onPress={() => {
@@ -248,53 +226,57 @@ export function SummaryQueueScreen() {
               }}
             />
             <Button
+              {...buttonLook({ variant: 'ghost', size: 'sm' })}
               title="Cancel"
-              size="sm"
-              variant="ghost"
               onPress={() => { setSuppressing(null); }}
             />
           </View>
         </View>
       ) : null}
 
-      <DataTable
-        table={table}
-        density="cool"
-        status={error ? 'error' : loading ? 'pending' : 'success'}
-        empty={
-          <EmptyState
-            icon={<Text className="text-title">✎</Text>}
-            title="No reports yet"
-            description="Reports appear here as sessions close."
-            /* The live exit: an empty queue's next act is running a session,
-               which starts from Today. '/' is tutor.today on both platforms —
-               the mobile dispatcher lands the tutor shell there and web's
-               HomeContent renders TutorTodayContent for the tutor hat — so
-               the href needs no fork. */
-            action={
-              <Button
-                title="Go to Today"
-                variant="outline"
-                onPress={() => {
-                  router.push('/');
-                }}
-              />
-            }
-          />
-        }
-        error={
-          /* Retry in place (the tutor-incidents rule) — and no developer
-             copy: "check the API" is a sentence for us, not for the human
-             clearing a queue. */
-          <View className="gap-element">
-            <Text variant="body" tone="muted">
-              The queue could not load. Nothing has changed in your reports — this screen just
-              needs a connection.
-            </Text>
-            <Button title="Try again" variant="outline" className="self-start" onPress={retry} />
-          </View>
-        }
-      />
+      {error ? (
+        /* Retry in place (the tutor-incidents rule) — and no developer
+           copy: "check the API" is a sentence for us, not for the human
+           clearing a queue. */
+        <View className="gap-element">
+          <Text variant="body" tone="muted">
+            The queue could not load. Nothing has changed in your reports — this screen just
+            needs a connection.
+          </Text>
+          <Button {...buttonLook({ variant: 'outline', className: 'self-start' })} title="Try again" onPress={retry} />
+        </View>
+      ) : loading ? (
+        <LoadingSkeleton className={skeletonPulse} variant="line" count={4} />
+      ) : rows.length === 0 ? (
+        <EmptyState
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
+          title="No reports yet"
+          description="Reports appear here as sessions close."
+          /* The live exit: an empty queue's next act is running a session,
+             which starts from Today. '/' is tutor.today on both platforms —
+             the mobile dispatcher lands the tutor shell there and web's
+             HomeContent renders TutorTodayContent for the tutor hat — so
+             the href needs no fork. */
+          action={
+            <Button
+              {...buttonLook({ variant: 'outline' })}
+              title="Go to Today"
+              onPress={() => {
+                router.push('/');
+              }}
+            />
+          }
+        />
+      ) : (
+        <DataTable
+          data={rows as SummaryQueueRow[]}
+          columns={columns}
+          getRowId={(row) => row.sessionId}
+          currentRowId={currentRowId}
+          emptyLabel="No reports yet"
+          accessibilityLabel="Session reports"
+        />
+      )}
     </View>
   );
 }

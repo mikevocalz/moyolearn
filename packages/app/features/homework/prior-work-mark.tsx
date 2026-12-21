@@ -6,7 +6,7 @@
 // Moyo's existing Checkbox and the mark makes no correctness or grading claim.
 // SOT: docs/design/homework-prior-work-handoff.md
 
-import { Checkbox } from '../../components';
+import { Checkbox } from '@nyc-tron/ui/components/forms/Checkbox';
 import { Text } from '@acme/ui/html';
 import type { PriorWork } from './homework.types.ts';
 
@@ -24,6 +24,6 @@ export function PriorWorkMark({ value, questionNumber, sourcePage, onChange, dis
     checked={complete}
     className="min-h-14 py-2"
     disabled={disabled}
-    onChange={(checked) => onChange(checked ? 'complete' : 'none')}
+    onCheckedChange={(checked) => onChange(checked ? 'complete' : 'none')}
   />;
 }

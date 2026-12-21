@@ -23,14 +23,12 @@
 //   breadcrumb-style way back to the list at the top of the record).
 //   Structure only.
 import { Link } from 'solito/link';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  LoadingSkeleton,
-  Menu,
-  SuppressibleValue,
-} from '../../components';
+import { SuppressibleValue, badgeLook, skeletonPulse, emptyStateIconTile, buttonLook } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Heading, HtmlText, View } from '@acme/ui/html';
 import { STAGE_TONE, type Lead } from './ops.data';
 import { MANUAL_STAGES } from './stage-change';
@@ -80,24 +78,24 @@ function LeadRecord({ lead, queryKey }: { lead: Lead; queryKey: readonly unknown
             cell — reusing the pattern rather than inventing a second stage
             editor for the same value.
           */}
-          <Menu
-            title="Move to"
-            actions={MANUAL_STAGES.map((stage) => ({
+          <MenuButton
+            label="Move to"
+            items={MANUAL_STAGES.map((stage) => ({
               id: stage,
-              title: stage,
+              label: stage,
               disabled: pending || stage === current.stage,
             }))}
-            onAction={(id) => moveStage({ leadId: current.id, to: id as Lead['stage'] })}
+            onSelect={(id) => moveStage({ leadId: current.id, to: id as Lead['stage'] })}
           >
             <View className="min-h-target-adult flex-row items-center gap-element">
               <View className="shrink-0">
-                <Badge label={current.stage} tone={STAGE_TONE[current.stage]} />
+                <Badge {...badgeLook(STAGE_TONE[current.stage])} label={current.stage} />
               </View>
               <HtmlText aria-hidden className="shrink-0 text-caption text-text-muted">
                 ▾
               </HtmlText>
             </View>
-          </Menu>
+          </MenuButton>
         </View>
       </View>
 
@@ -128,14 +126,14 @@ export function LeadDetailScreen({ leadId }: { leadId: string }) {
   const { lead, queryKey, status } = useLead(leadId);
 
   if (status === 'pending') {
-    return <LoadingSkeleton count={4} className="m-inset" />;
+    return <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={4} />;
   }
 
   if (status === 'error' || lead === null) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<HtmlText className="text-title">!</HtmlText>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">!</HtmlText>}</View>}
           title={lead === null && status !== 'error' ? 'Not in your pipeline' : 'Could not load this lead'}
           description={
             lead === null && status !== 'error'
@@ -144,7 +142,7 @@ export function LeadDetailScreen({ leadId }: { leadId: string }) {
           }
           action={
             <Link href={leadsRootPath()}>
-              <Button title="Back to leads" variant="outline" />
+              <Button {...buttonLook({ variant: 'outline' })} title="Back to leads" />
             </Link>
           }
         />

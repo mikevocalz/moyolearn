@@ -275,3 +275,36 @@ const FormPlain = dom('form');
 export const FormBase = ({ className, ...props }: P) => (
   <FormPlain className={`flex flex-col ${className ?? ''}`} {...props} />
 );
+
+// ---- file input — a REAL <input type="file"> ---------------------------------
+
+export interface FileInputBaseProps extends P {
+  accept?: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  'aria-label'?: string;
+  /**
+   * The chosen files. The input is cleared after each pick, so choosing the
+   * same file twice fires twice (a replaced avatar is often re-replaced with
+   * the original after a mis-pick).
+   */
+  onFiles?: (files: File[]) => void;
+}
+
+/**
+ * The one way to put a file picker on a web page: the platform's own input,
+ * keyboard-operable and announced by every screen reader. Upload surfaces wrap
+ * it in a <Label> that is the visible control (packages/app file-trigger).
+ */
+export const FileInputBase = ({ onFiles, className, style, ...props }: FileInputBaseProps) => (
+  <input
+    type="file"
+    {...toDom(className, style)}
+    {...props}
+    onChange={(e) => {
+      const files = Array.from(e.currentTarget.files ?? []);
+      e.currentTarget.value = '';
+      if (files.length > 0) onFiles?.(files);
+    }}
+  />
+);

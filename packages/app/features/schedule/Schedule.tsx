@@ -25,16 +25,13 @@
 //   a standing status strip sits above the grid, in flow, not floating over it).
 //   Structure only.
 import { View, Span, Pressable, Container, Heading } from '@acme/ui/html';
-import {
-  Badge,
-  Button,
-  Card,
-  Dial,
-  EmptyState,
-  LoadingSkeleton,
-  SegmentedControl,
-  useSizeClass,
-} from '../../components';
+import { Dial, useSizeClass, buttonLook, badgeLook, skeletonPulse, emptyStateIconTile, cardLook } from '../../components';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Card } from '@nyc-tron/ui/components/Card';
 import { Calendar } from '@acme/app/components/icons';
 import { BookingSurface } from './BookingSurface.tsx';
 import { ScheduleGrid } from './ScheduleGrid.tsx';
@@ -144,7 +141,7 @@ export function Schedule({
             it had booked something.
           */}
           <Button
-            variant="primary"
+            {...buttonLook({ variant: 'primary', disabled: onNewBooking === undefined })}
             title="New booking"
             disabled={onNewBooking === undefined}
             onPress={onNewBooking}
@@ -159,7 +156,7 @@ export function Schedule({
         */}
         {exampleData ? (
           <View className="flex-row flex-wrap items-center gap-element">
-            <Badge label="Example data" />
+            <Badge {...badgeLook()} label="Example data" />
             <Span className="text-caption text-text-muted">
               These tutors and lessons are a sample day. Your org&apos;s real calendar appears here
               once sessions are wired to this view.
@@ -177,10 +174,10 @@ export function Schedule({
         ) : null}
 
         {loading ? (
-          <LoadingSkeleton count={6} className="h-12 w-full" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'h-12 w-full'}`} count={6} />
         ) : day.resources.length === 0 ? (
           <EmptyState
-            icon={<Calendar className="text-text-muted" />}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<Calendar className="text-text-muted" />}</View>}
             title="No one is scheduled today"
             description="Add an instructor to this day to start booking lessons."
           />
@@ -191,7 +188,7 @@ export function Schedule({
         )}
 
         {selectedEvent ? (
-          <Card className="gap-stack">
+          <Card {...cardLook({ className: 'gap-stack' })}>
             <View className="flex-row items-center justify-between">
               {/* The event's own range, rendered in the CALENDAR's zone.
                   `format()` renders in the host's zone, so a schedule authored
@@ -215,7 +212,7 @@ export function Schedule({
               */}
               {/* The event's real span, not a fabricated 30 minutes. */}
               <Button
-                variant="primary"
+                {...buttonLook({ variant: 'primary' })}
                 title="Book"
                 onPress={() => onBook({ start: selectedEvent.start, end: selectedEvent.end, available: true })}
               />

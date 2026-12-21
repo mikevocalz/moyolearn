@@ -12,11 +12,11 @@
 // URL any release build answered, and it is deleted.
 // SOT: docs/pack/09-screens-first-build-order.md §2
 // SOT-KEYWORDS: dev persona switch qa fixture onboarding role release guard
-
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
 import { View, Span as TWText, Heading } from '@acme/ui/html';
-import { Button, PressScale } from '../../components';
+import { PressScale, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Check } from '@acme/app/components/icons';
 import { getAuthMode, isDevBuild } from '../../providers/session/auth-mode';
 import { useSessionStore } from '../../providers/session/store';
@@ -100,10 +100,10 @@ export function DevPersonaSwitch() {
         ))}
       </View>
       <Button
+        {...buttonLook({ fullWidth: true, disabled: !selected })}
         title="Start as this persona"
         onPress={apply}
         disabled={!selected}
-        fullWidth
       />
     </View>
   );

@@ -3,7 +3,8 @@
 // SOT-KEYWORDS: business campaign studio page newsletter
 import { Suspense } from 'react';
 import { headers } from 'next/headers';
-import { LoadingSkeleton } from '@acme/app/components';
+import { skeletonPulse } from '@acme/app/components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { Text, View } from '@acme/ui/html';
 import { auth } from '@/lib/auth';
 import { loadCampaignSettings } from '@/lib/campaigns/campaigns.service';
@@ -15,5 +16,5 @@ async function Workspace() {
   return <CampaignStudio key={settings.scopeKey} settings={settings} />;
 }
 export default function CampaignsPage() {
-  return <Suspense fallback={<LoadingSkeleton count={4} className="m-inset" />}><Workspace /></Suspense>;
+  return <Suspense fallback={<LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={4} />}><Workspace /></Suspense>;
 }

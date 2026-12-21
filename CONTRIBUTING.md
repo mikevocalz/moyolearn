@@ -5,7 +5,8 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 ## Finding things (do this first)
 - **Grep before you read.** `grep -rl "SOT-KEYWORDS:.*<term>" packages apps` to narrow files, then open only the match. Never read a directory to "get oriented."
 - Source-of-truth keywords are in the header block of every significant file. Add them when you create one.
-- `packages/app/components/index.ts` (`@acme/app/components`) is the component index. Check it before building any UI.
+- `packages/app/components/index.ts` (`@acme/app/components`) is the product-component index. Check it before building any UI.
+- Controls are NYC-Tron's (`@nyc-tron/ui/components/*`, exact subpaths — the package root exports five things). `docs/ui/nyc-tron.md` is the source of truth for imports, styling and the web host.
 - The semantic HTML elements and the styled `Text`/`Heading`/`Container` are `@acme/ui/html` (`packages/ui/html/index.tsx`) — `@acme/ui` has no other entry point.
 
 ## Patterns are law
@@ -32,8 +33,12 @@ Rules, not architecture. Specs live in `docs/pack/`; read them when planning, no
 ## UI
 - Tokens only. No raw values — no `p-[13px]`, no hex colors, no hardcoded `text-white`. If a token doesn't exist, add it to `packages/theme/tokens.ts`.
 - Check for an existing component before creating one. Extend or compose; never duplicate a near-identical component.
-- Layers: `@acme/ui/html` (elements, depends only on `@acme/theme`) → `@acme/app/components` (product components, never import `packages/app/features`) → `packages/app/features` (screens). Both boundaries are lint-enforced.
-- Spacing uses the named tiers (`gap-stack`, `gap-group`, …). Touch targets come from the age-band token, never a hardcoded size.
+- Layers: `@acme/ui/html` (semantic elements, depends only on `@acme/theme`) + `@nyc-tron/ui` (controls) → `@acme/app/components` (product components, never import `packages/app/features`) → `packages/app/features` (screens). Both boundaries are lint-enforced.
+- Controls come from [NYC-Tron UI](https://github.com/mikevocalz/NYC-Tron-UI): `import { Button } from '@nyc-tron/ui/components/Button'`. Never build a wrapper that re-implements one, and never reintroduce a deleted kit primitive (`bun run check:tron` fails).
+- Moyo's look is class strings, spread first: `<Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Cancel" onPress={…} />`, `<Card {...cardLook()}>`, `<Badge {...badgeLook('attention')} label="…" />` (`packages/app/components/tron-styles.ts`). Tron does not merge classes — add only non-conflicting utilities with `className`; restyle with `unstyled` + a recipe.
+- Semantics come from `@acme/ui/html` (Main, Section, Article, Nav, Form, Label, FileInput, headings). No raw `<button>`/`<input>`/`<select>`/`<textarea>` in shared code, and no press/input control from `react-native` outside a `.native` fork.
+- Tron reads Moyo's tokens (`--color-primary`, `--color-surface-raised`, `--color-border`, `--radius-control`, …) straight from `packages/theme/theme.css`; never mount `TronThemeProvider`.
+- Spacing uses the named tiers (`gap-stack`, `gap-group`, …). Touch targets come from the age-band token, never a hardcoded size — on Tron controls through `targetSize` (`buttonLook` sets it; `TARGET.young` for K–2), which `bun run check:targets` verifies.
 - Hierarchy comes from size, weight, and space. Borders are structure, never emphasis. One display moment and one highlighter accent per screen.
 
 ## Design sequence

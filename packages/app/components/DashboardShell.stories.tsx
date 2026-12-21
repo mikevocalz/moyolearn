@@ -2,8 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { DashboardShell, type NavGroup, type SidebarMode } from './DashboardShell';
 import { BrandLockup } from './BrandLockup';
 import { useInstanceStore, useStore } from './use-instance-store';
-import { Button } from './Button';
-import { StatCard } from './StatCard';
+
+import { buttonLook } from './tron-styles';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { StatCard } from '@nyc-tron/ui/components/data/StatCard';
 import { HtmlText, View } from '@acme/ui/html';
 
 const Glyph = ({ char }: { char: string }) => (
@@ -53,23 +55,22 @@ function Demo({ startMode = 'auto' as SidebarMode }: { startMode?: SidebarMode }
       menuOpen={menuOpen}
       onToggleMenu={() => store.setState((s) => ({ ...s, menuOpen: !s.menuOpen }))}
       topBarStart={<HtmlText className="text-label text-text-muted">Riverside Tutoring</HtmlText>}
-      topBarEnd={<Button title="Add lead" size="sm" />}
+      topBarEnd={<Button {...buttonLook({ size: 'sm' })} title="Add lead" />}
     >
       <View className="gap-group p-inset">
         <HtmlText className="text-title-lg font-semibold text-text">Today</HtmlText>
         {/* `items-stretch` + `flex-1`: without it the card carrying a trend chip
             grows taller than its neighbours and the strip reads as a mistake. */}
         <View className="flex-row flex-wrap items-stretch gap-stack">
-          <StatCard className="min-w-48 flex-1" size="lg" value="14" label="Sessions today" />
+          <StatCard className="min-w-48 flex-1" value="14" label="Sessions today" />
           <StatCard
             className="min-w-48 flex-1"
-            size="lg"
             value="3"
             label="Trials to confirm"
-            trend="+2 vs last week"
-            trendDirection="up"
+            change="+2 vs last week"
+            trend="up"
           />
-          <StatCard className="min-w-48 flex-1" size="lg" value="$4,210" label="Invoiced this month" />
+          <StatCard className="min-w-48 flex-1" value="$4,210" label="Invoiced this month" />
         </View>
       </View>
     </DashboardShell>

@@ -19,7 +19,6 @@
 // mobbin.com/screens/9c8e39a1-23fe-4f31-8d45-cda3c44e3ccc (Google Lens homework mode — one instruction line pointing at the photo action as the way in). Structure only.
 // SOT: docs/pack/24-homework-capture-spec.md §1
 // SOT-KEYWORDS: capture screen choose capture review verify context upload success age band
-
 import { useEffect, useMemo } from 'react';
 import { KeyboardAwareScroll } from '../../components';
 import { Container, Heading, Text, ScrollView, View } from '@acme/ui/html';
@@ -35,18 +34,12 @@ import { WorksheetReview } from './worksheet-review';
 import type { WorksheetQuestion } from './worksheet-questions.ts';
 import { pickFile } from '../editor/pick-file';
 import { pickNoteImage } from '../schedule/pick-note-image';
-import {
-  Button,
-  useInstanceStore,
-  useStore,
-  IconButton,
-  Image,
-  SafeArea,
-  Textarea,
-  TextField,
-  VoiceRecorder,
-  type VoiceRecording,
-} from '../../components';
+import { useInstanceStore, useStore, Image, SafeArea, VoiceRecorder, type VoiceRecording, buttonLook, iconButtonLook } from '../../components';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
 import { ChevronDown, ChevronUp, X } from '@acme/app/components/icons';
 import { useTransferTray } from '../media/transfer-tray.store';
 import { useUploadQueue } from '../media/upload-queue.store';
@@ -129,18 +122,20 @@ function TypeCapture({ ageBand, onDone }: { ageBand: AgeBand; onDone: (text: str
   return (
     <KeyboardAwareScroll className="flex-1" keyboardShouldPersistTaps="handled">
       <View className="gap-stack p-inset">
-        <Textarea
-          label={label}
-          autoCorrect={false}
-          autoCapitalize="none"
-          value={text}
-          onChangeText={setText}
-        />
+        <Field label={label}>
+          {({ controlProps }) => (
+              <Textarea
+                {...controlProps}
+                autoCorrect={false}
+                autoCapitalize="none"
+                value={text}
+                onChangeText={setText}
+              />
+            )}
+        </Field>
         <Button
+          {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: text.trim().length === 0 })}
           title="Done"
-          variant="highlighter"
-          size={size}
-          fullWidth
           onPress={() => onDone(text)}
           disabled={text.trim().length === 0}
         />
@@ -237,33 +232,36 @@ function AddContext({
       <Text className="font-sans text-title font-bold text-text">
         {youngBand ? 'Add a little info' : 'Add context (optional)'}
       </Text>
-      <TextField
+      <TextField id="capture-screen-field-1"
         label={youngBand ? 'What subject?' : 'Subject / class'}
         value={context.subject}
         onChangeText={(subject) => onChange({ ...context, subject })}
       />
       {youngBand ? null : (
         <>
-          <TextField
+          <TextField id="capture-screen-assignment"
             label="Assignment"
             value={context.assignment}
             onChangeText={(assignment) => onChange({ ...context, assignment })}
           />
-          <TextField
+          <TextField id="capture-screen-due-date"
             label="Due date"
             value={context.dueDate}
             onChangeText={(dueDate) => onChange({ ...context, dueDate })}
           />
-          <Textarea
-            label="Where are you stuck?"
-            value={context.stuck}
-            onChangeText={(stuck) => onChange({ ...context, stuck })}
-            containerClassName="min-h-32"
-          />
+          <Field label="Where are you stuck?" className="min-h-32">
+            {({ controlProps }) => (
+                <Textarea
+                  {...controlProps}
+                  value={context.stuck}
+                  onChangeText={(stuck) => onChange({ ...context, stuck })}
+                />
+              )}
+          </Field>
         </>
       )}
-      <Button title="Continue" variant="highlighter" size={size} fullWidth onPress={onContinue} />
-      <Button title="Skip" variant="outline" size={size} fullWidth onPress={onSkip} />
+      <Button {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true })} title="Continue" onPress={onContinue} />
+      <Button {...buttonLook({ variant: 'outline', size: size, fullWidth: true })} title="Skip" onPress={onSkip} />
     </ScrollView>
   );
 }
@@ -330,18 +328,14 @@ function SuccessView({
       ) : null}
       {startError ? <Text variant="body" className="text-danger">{startError}</Text> : null}
       <Button
+        {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: questionCount === 0 || starting })}
         title={starting ? 'Saving…' : forWard ? 'Save for your child' : 'Start question 1 with Natalie'}
-        variant="highlighter"
-        size={size}
-        fullWidth
         onPress={onStart}
         disabled={questionCount === 0 || starting}
       />
       <Button
+        {...buttonLook({ variant: 'outline', size: size, fullWidth: true })}
         title="Start over"
-        variant="outline"
-        size={size}
-        fullWidth
         onPress={onReset}
         aria-label="Start the capture over"
       />
@@ -416,9 +410,8 @@ function UploadProcessView({
             {r.status === 'failed' && online ? (
               /* Per-file retry, never a batch restart (doc 30 §4). */
               <Button
+                {...buttonLook({ variant: 'outline', size: 'sm' })}
                 title="Try again"
-                size="sm"
-                variant="outline"
                 onPress={() => retry(r.id)}
                 aria-label={`Try sending ${r.name} again`}
               />
@@ -745,10 +738,9 @@ export function CaptureScreen({ ageBand = 'teen', isExample = false }: CaptureSc
             <View className="flex-row flex-wrap gap-element">
               {['Math', 'Reading', 'Writing', 'Science', 'History', 'Other'].map((subject) => (
                 <Button
+                  {...buttonLook({ variant: context.subject === subject ? 'highlighter' : 'outline', size: 'sm' })}
                   key={subject}
                   title={subject}
-                  size="sm"
-                  variant={context.subject === subject ? 'highlighter' : 'outline'}
                   onPress={() => setContext({ ...context, subject })}
                   aria-label={'Choose ' + subject}
                 />
@@ -860,58 +852,50 @@ export function CaptureScreen({ ageBand = 'teen', isExample = false }: CaptureSc
                   </Text>
                   <View className="flex-row gap-1">
                     <IconButton
+                      {...iconButtonLook({ variant: 'outline', size: 'sm', disabled: index === 0 })}
                       icon={<ChevronUp size={18} />}
                       aria-label={`Move page ${index + 1} up`}
-                      size="sm"
-                      variant="outline"
                       onPress={() => movePage(page.id, -1)}
                       disabled={index === 0}
                     />
                     <IconButton
+                      {...iconButtonLook({ variant: 'outline', size: 'sm', disabled: index === pages.length - 1 })}
                       icon={<ChevronDown size={18} />}
                       aria-label={`Move page ${index + 1} down`}
-                      size="sm"
-                      variant="outline"
                       onPress={() => movePage(page.id, 1)}
                       disabled={index === pages.length - 1}
                     />
                     {page.kind !== 'file' ? (
                       <Button
+                        {...buttonLook({ variant: 'outline', size: 'sm' })}
                         title="Crop"
                         aria-label={`Crop page ${index + 1}`}
-                        size="sm"
-                        variant="outline"
                         onPress={() => setEditingId(page.id)}
                       />
                     ) : null}
                   </View>
                 </View>
                 <IconButton
+                  {...iconButtonLook({ variant: 'outline', size: 'sm' })}
                   icon={<X size={18} />}
                   aria-label={`Remove page ${index + 1}`}
-                  size="sm"
-                  variant="outline"
                   onPress={() => removePage(page.id)}
                 />
               </View>
             ))}
           </View>
           <Button
+            {...buttonLook({ variant: 'outline', size: size, fullWidth: true })}
             title="Add another page"
-            variant="outline"
-            size={size}
-            fullWidth
             onPress={addAnother}
           />
           <Button
+            {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: pages.length === 0 })}
             title="Looks good — next step"
-            variant="highlighter"
-            size={size}
-            fullWidth
             onPress={beginReadVerify}
             disabled={pages.length === 0}
           />
-          <Button title="Start over" variant="ghost" size={size} fullWidth onPress={reset} />
+          <Button {...buttonLook({ variant: 'ghost', size: size, fullWidth: true })} title="Start over" onPress={reset} />
         </ScrollView>
       );
     }
@@ -1053,18 +1037,16 @@ export function CaptureScreen({ ageBand = 'teen', isExample = false }: CaptureSc
           <View className="flex-row justify-end px-inset pt-2">
             {ageBand === 'young' || ageBand === 'child' ? (
               <Button
+                {...buttonLook({ variant: 'ghost', size: size })}
                 title="I'm done"
-                variant="ghost"
-                size={size}
                 onPress={exitToHome}
                 aria-label="Stop and go back home"
               />
             ) : (
               <IconButton
+                {...iconButtonLook({ variant: 'ghost', size: 'md' })}
                 icon={<X size={20} />}
                 aria-label="Close and go back home"
-                variant="ghost"
-                size="md"
                 onPress={exitToHome}
               />
             )}

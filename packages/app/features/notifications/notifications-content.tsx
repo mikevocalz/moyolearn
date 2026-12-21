@@ -26,7 +26,9 @@
 import { formatDistanceToNow, isToday } from 'date-fns';
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Pressable, Heading, Text } from '@acme/ui/html';
-import { Badge, FadeIn, EmptyState } from '../../components';
+import { FadeIn, emptyStateIconTile, badgeLook } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
 import { Bell } from '@acme/app/components/icons';
 import { WELL, INK } from '../home/home.data';
 import { useNotifications, type Notification } from './notifications.store';
@@ -117,7 +119,7 @@ export function NotificationsContent({ title = 'Notifications' }: { readonly tit
         // The heading used to sit over pure whitespace when the list was
         // empty — an unnamed state. Name it, calmly.
         <EmptyState
-          icon={<Bell size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Bell size={28} className="text-text-muted" />}</View>}
           title="You're all caught up"
           description="Nothing new right now. New activity shows up here as it happens."
         />
@@ -129,7 +131,7 @@ export function NotificationsContent({ title = 'Notifications' }: { readonly tit
             readable at the same moment as the item it qualifies.
           */}
           <View className="flex-row flex-wrap items-center gap-element">
-            <Badge label="Example data" />
+            <Badge {...badgeLook()} label="Example data" />
             <Text variant="caption" tone="muted">
               These are sample items shaped like real inbound work. Your org&apos;s inbox appears
               here once the feed is wired.

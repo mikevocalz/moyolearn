@@ -26,7 +26,6 @@
 //   See docs/design/tutor-session-thread-first.md.
 // SOT: docs/pack/23-tutorstage-handoff.md §3 · §5 · docs/design/tutor-session-thread-first.md
 // SOT-KEYWORDS: tutorstage s9 tutor session state union hot dial learner thread first live turn work in turn
-
 import { cloneElement, isValidElement, useCallback, useState } from 'react';
 import { useWindowDimensions } from 'react-native';
 import { AdaptivePanes } from './adaptive-panes';
@@ -44,8 +43,10 @@ import type { TutorAttachment } from './tutor-attachment.ts';
 import type { TutorMessage } from './tutor-message.ts';
 import { TutorThread } from './TutorThread';
 import { SessionToolbar } from './SessionToolbar';
-import { Badge } from './Badge';
-import { Button } from './Button';
+
+import { buttonLook, badgeLook, type BadgeLookTone } from './tron-styles';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { TutorPresence } from './TutorPresence';
 import { hasWorkPane } from './tutor-view';
 import type { ResolvedTutorPresence, TutorPresencePreference } from './tutor-view';
@@ -258,7 +259,7 @@ function statusFor(state: TutorStageState): string {
   }
 }
 
-function statusTone(state: TutorStageState): React.ComponentProps<typeof Badge>['tone'] {
+function statusTone(state: TutorStageState): BadgeLookTone {
   switch (state.kind) {
     case 'presence':
     case 'speaking':
@@ -379,16 +380,14 @@ function StateBody({
           </HtmlText>
           <View className="flex-row flex-wrap gap-stack">
             <Button
+              {...buttonLook({ variant: 'highlighter', size: buttonSize })}
               title="I'll try it"
-              variant="highlighter"
-              size={buttonSize}
               onPress={onTryIt}
               aria-label="Try it myself"
             />
             <Button
+              {...buttonLook({ variant: 'outline', size: buttonSize })}
               title="Show me the next hint"
-              variant="outline"
-              size={buttonSize}
               onPress={onNextHint}
               aria-label="Show next hint"
             />
@@ -401,12 +400,10 @@ function StateBody({
           <MessageBubble from="tutor" media={work}>
             <StreamedText>{state.message}</StreamedText>
           </MessageBubble>
-          <Badge label={state.name} tone="accent" />
+          <Badge {...badgeLook('accent')} label={state.name} />
           <Button
+            {...buttonLook({ variant: 'highlighter', size: buttonSize, fullWidth: true })}
             title="Try again"
-            variant="highlighter"
-            size={buttonSize}
-            fullWidth
             onPress={onTryIt}
             aria-label="Try the problem again"
           />
@@ -435,10 +432,8 @@ function StateBody({
             </HtmlText>
           ) : null}
           <Button
+            {...buttonLook({ variant: 'highlighter', size: buttonSize, fullWidth: true })}
             title="Practice on my own"
-            variant="highlighter"
-            size={buttonSize}
-            fullWidth
             onPress={onPracticeOnOwn}
             aria-label="Practice on my own"
           />
@@ -452,10 +447,8 @@ function StateBody({
           </HtmlText>
           <HtmlText className="font-mono text-data-lg text-grade">+{state.summary.masteryDelta}%</HtmlText>
           <Button
+            {...buttonLook({ variant: 'highlighter', size: buttonSize, fullWidth: true })}
             title="Back to my plan"
-            variant="highlighter"
-            size={buttonSize}
-            fullWidth
             onPress={onBackToPlan}
             aria-label="Back to my plan"
           />
@@ -475,9 +468,8 @@ function StateBody({
             is saved.
           </HtmlText>
           <Button
+            {...buttonLook({ variant: 'highlighter', size: buttonSize })}
             title="Sign in"
-            variant="highlighter"
-            size={buttonSize}
             onPress={onSignIn}
             aria-label="Sign in to keep going"
           />
@@ -490,9 +482,8 @@ function StateBody({
             I couldn&apos;t reach Natalie just then. Your work is saved.
           </HtmlText>
           <Button
+            {...buttonLook({ variant: 'highlighter', size: buttonSize })}
             title="Try again"
-            variant="highlighter"
-            size={buttonSize}
             onPress={onRetry}
             aria-label="Try reaching Natalie again"
           />

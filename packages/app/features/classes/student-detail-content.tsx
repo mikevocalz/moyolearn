@@ -19,9 +19,16 @@
 // SOT-KEYWORDS: student detail screen teacher enrollment basics facts folded no safety no mastery
 import type { ReactNode } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Avatar, Badge, Banner, Button, Card, EmptyState, LoadingSkeleton } from '../../components';
+import { emptyStateIconTile, skeletonPulse, cardLook, badgeLook, buttonLook, avatarFrame, statusGlyph } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { Heading, Text, View } from '@acme/ui/html';
-import { User } from '@acme/app/components/icons';
+import { User, WifiOff } from '@acme/app/components/icons';
 import { bandLabel } from './classes-content.tsx';
 import { classDetailPath } from './classes-paths';
 import { useClassRoster } from './use-classes.ts';
@@ -58,7 +65,7 @@ export function StudentDetailScreen({
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<User size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<User size={28} className="text-text-muted" />}</View>}
           title="Open this student from a class"
           description="A student detail is read through their class roster — pick the class first."
         />
@@ -69,7 +76,7 @@ export function StudentDetailScreen({
   if (loading) {
     return (
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
-        <LoadingSkeleton count={2} />
+        <LoadingSkeleton className={skeletonPulse} count={2} />
       </View>
     );
   }
@@ -83,17 +90,17 @@ export function StudentDetailScreen({
     */
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
-        <Card className="gap-element">
-          <Badge label="Not loaded" tone="attention" />
+        <Card {...cardLook({ className: 'gap-element' })}>
+          <Badge {...badgeLook('attention')} label="Not loaded" />
           <Text>We couldn&rsquo;t load this student.</Text>
           <Text variant="caption" tone="muted">
             Nothing has changed in the enrollment — this screen just needs a connection.
           </Text>
           <View className="flex-row gap-group">
-            <Button title="Try again" variant="outline" onPress={retry} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Try again" onPress={retry} />
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Back to the class"
-              variant="ghost"
               onPress={() => {
                 router.push(classDetailPath(classId));
               }}
@@ -112,7 +119,7 @@ export function StudentDetailScreen({
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<User size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<User size={28} className="text-text-muted" />}</View>}
           title="Student not available"
           description="They may have left the class, or the link may be out of date."
         />
@@ -124,14 +131,15 @@ export function StudentDetailScreen({
     <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
       {error !== null ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Out of sync"
           description="Showing the last saved enrollment — it may be stale until you reconnect."
         />
       ) : null}
 
       <View className="flex-row items-center gap-group">
-        <Avatar name={row.learnerAuthId} />
+        <Avatar rounded={false} className={avatarFrame} name={row.learnerAuthId} />
         <View className="flex-1 gap-0.5">
           <Heading level={1} size="title" className="text-text">
             Student
@@ -144,7 +152,7 @@ export function StudentDetailScreen({
         </View>
       </View>
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <Heading level={2} size="title" className="text-text">
           Enrollment
         </Heading>
@@ -153,13 +161,13 @@ export function StudentDetailScreen({
             <Text variant="body" className="text-text">
               {klass.name}
             </Text>
-            <Badge label={bandLabel(klass.gradeBand)} tone="neutral" />
+            <Badge {...badgeLook('neutral')} label={bandLabel(klass.gradeBand)} />
           </View>
         </FactRow>
         <FactRow label="Status">
           <Badge
+            {...badgeLook(row.status === 'active' ? 'success' : 'neutral')}
             label={row.status === 'active' ? 'Active' : 'Inactive'}
-            tone={row.status === 'active' ? 'success' : 'neutral'}
           />
         </FactRow>
         <FactRow label="Enrolled">

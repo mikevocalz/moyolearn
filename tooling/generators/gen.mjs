@@ -166,7 +166,7 @@ if (kind === 'domain') {
       sot: 'docs/pack/09-screens-first-build-order.md',
       keywords: `${name} screen feature ${fork.toLowerCase()}`,
     }) +
-    `\nimport { View } from 'react-native';\nimport { Text } from '@acme/ui/html';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
+    `\nimport { Text, View } from '@acme/ui/html';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
   write(join(dir, 'screen.native.tsx'), impl('Native'));
   write(join(dir, 'screen.web.tsx'), impl('Web'));
   write(
@@ -186,7 +186,8 @@ if (kind === 'domain') {
     process.exit(1);
   }
   // Product components live in packages/app/components (`@acme/app/components`);
-  // packages/ui holds only the semantic html layer.
+  // packages/ui holds only the semantic html layer, and the controls are
+  // NYC-Tron's — a new component composes them, it never re-implements one.
   const dir = 'packages/app/components';
   write(
     join(dir, `${name}.tsx`),
@@ -196,7 +197,11 @@ if (kind === 'domain') {
       sot: 'docs/pack/10-types-components-spec.md',
       keywords: `${name.toLowerCase()} component ui presentational`,
     }) +
-      `\nimport { View } from 'react-native';\n\nexport interface ${name}Props {\n  className?: string;\n}\n\nexport function ${name}({ className }: ${name}Props) {\n  return <View className={className} />;\n}\n`,
+      // Semantic elements come from @acme/ui/html; controls (Button, Card,
+      // TextField…) from NYC-Tron's exact subpaths, with Moyo's look spread
+      // from tron-styles (docs/ui/nyc-tron.md). A raw react-native View would
+      // drop className on web.
+      `\nimport { View } from '@acme/ui/html';\n\nexport interface ${name}Props {\n  className?: string;\n}\n\nexport function ${name}({ className }: ${name}Props) {\n  return <View className={className} />;\n}\n`,
   );
   write(
     join(dir, `${name}.stories.tsx`),

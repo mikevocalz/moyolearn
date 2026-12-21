@@ -36,7 +36,8 @@
  */
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text } from '@acme/ui/html';
-import { Button } from '@acme/app/components';
+import { buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { usePerfStore, resolveTier } from '@/stores/perf-store';
 import { PRESENCE_ACTIONS, type BakedAlignment } from './natalie-scene';
 
@@ -437,10 +438,9 @@ export function NatalieSurface() {
       <View className="moyo-tutor-room-controls gap-group p-inset-tight">
         {Object.values(PRESENCE_ACTIONS).map((choice) => (
           <Button
+            {...buttonLook({ variant: action === choice.id ? 'primary' : 'outline', size: 'sm', disabled: isBusy })}
             key={choice.id}
             title={choice.label}
-            variant={action === choice.id ? 'primary' : 'outline'}
-            size="sm"
             onPress={() => startAction(choice.id)}
             disabled={isBusy}
           />
@@ -453,9 +453,8 @@ export function NatalieSurface() {
           missing was an ancestor that let any of it reach the tree.
         */}
         <Button
+          {...buttonLook({ variant: 'ghost', size: 'sm' })}
           title={muted ? 'Unmute Natalie' : 'Mute Natalie'}
-          variant="ghost"
-          size="sm"
           onPress={() => setMuted((m) => !m)}
         />
         {voiceStatus === 'error' && (

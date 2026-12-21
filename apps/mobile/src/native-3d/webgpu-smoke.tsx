@@ -45,7 +45,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PixelRatio, View } from 'react-native';
 import { Canvas, type CanvasRef, type NativeCanvas } from 'react-native-webgpu';
 import * as THREE from 'three/webgpu';
-import { Button, SafeArea } from '@acme/app/components';
+import { SafeArea, buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text } from '@acme/ui/html';
 
 /** Which probe is mounted. Exactly one at a time — one surface, one owner. */
@@ -330,9 +331,9 @@ export function WebGpuSmoke() {
               : `adapter FAILED: ${adapter.description}`}
         </Text>
         <View className="flex-row gap-group">
-          <Button title="Triangle" onPress={() => setProbe('triangle')} />
-          <Button title="Cube" onPress={() => setProbe('cube')} />
-          <Button title="Stop" onPress={() => setProbe('none')} />
+          <Button {...buttonLook()} title="Triangle" onPress={() => setProbe('triangle')} />
+          <Button {...buttonLook()} title="Cube" onPress={() => setProbe('cube')} />
+          <Button {...buttonLook()} title="Stop" onPress={() => setProbe('none')} />
         </View>
         {log.map((line) => (
           <Text key={line} variant="caption" tone="muted">

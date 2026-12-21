@@ -34,9 +34,12 @@
 // tiers are docs 02/08 and are not from any of these.
 // SOT: docs/pack/04-screen-briefs.md §S12 · docs/pack/07-security-child-ai-safety-spec.md §S26 · docs/pack/12-systems-design-prompt.md §5
 // SOT-KEYWORDS: safety section guardian status paused alerts crisis boundary ai activity screen
-
 import { Section, View, Span as TWText, Text } from '@acme/ui/html';
-import { Badge, Button, Card, LoadingSkeleton, ReadFailure } from '../../components';
+import { ReadFailure, skeletonPulse, buttonLook, cardLook, badgeLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { SafetyAlertSummary } from './safety-status.service';
 import type { SafetyStatusState } from './ai-activity.store';
@@ -85,7 +88,7 @@ export function SafetySection({ safety, onRetry, onSignIn }: SafetySectionProps)
 
 function StatusCard({ safety, onRetry, onSignIn }: SafetySectionProps) {
   if (safety.kind === 'idle' || safety.kind === 'loading') {
-    return <LoadingSkeleton variant="card" />;
+    return <LoadingSkeleton className={skeletonPulse} variant="card" />;
   }
 
   /*
@@ -116,7 +119,7 @@ function StatusCard({ safety, onRetry, onSignIn }: SafetySectionProps) {
         onRetry={onRetry}
         action={
           failure.signedOut ? (
-            <Button variant="primary" title="Sign in" onPress={onSignIn} />
+            <Button {...buttonLook({ variant: 'primary' })} title="Sign in" onPress={onSignIn} />
           ) : undefined
         }
       />
@@ -127,8 +130,8 @@ function StatusCard({ safety, onRetry, onSignIn }: SafetySectionProps) {
 
   if (!paused) {
     return (
-      <Card className="gap-element">
-        <Badge label="Running" tone="success" />
+      <Card {...cardLook({ className: 'gap-element' })}>
+        <Badge {...badgeLook('success')} label="Running" />
         <TWText className="text-base text-text">Natalie is working normally.</TWText>
         <TWText className="text-sm text-text-muted">
           Every message your child sends is checked before it reaches her, and every reply is checked
@@ -139,8 +142,8 @@ function StatusCard({ safety, onRetry, onSignIn }: SafetySectionProps) {
   }
 
   return (
-    <Card className="gap-element">
-      <Badge label="On a break" tone="attention" />
+    <Card {...cardLook({ className: 'gap-element' })}>
+      <Badge {...badgeLook('attention')} label="On a break" />
       <TWText className="text-base text-text">
         Natalie has stopped tutoring{pausedSince ? ` since ${clock(pausedSince)}` : ''}.
       </TWText>
@@ -171,9 +174,9 @@ function AlertList({ alerts }: { alerts: readonly SafetyAlertSummary[] }) {
   return (
     <View className="gap-element">
       {alerts.map((entry) => (
-        <Card key={entry.eventId} className="gap-element">
+        <Card {...cardLook({ className: 'gap-element' })} key={entry.eventId}>
           <View className="flex-row items-center gap-element">
-            <Badge label={LABEL[entry.alert.category]} tone={TONE[entry.alert.category]} />
+            <Badge {...badgeLook(TONE[entry.alert.category])} label={LABEL[entry.alert.category]} />
             <TWText className="text-sm text-text-muted">
               {day(entry.alert.at)} · {clock(entry.alert.at)}
             </TWText>

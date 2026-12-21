@@ -24,19 +24,14 @@
 // SOT: docs/pack/04-screen-briefs.md §S7 · design/screens/learner/learner.home/contract.md ·
 //      docs/design/reset/03-dispositions.md BUILD 1
 // SOT-KEYWORDS: student home learner next skill due work band child teen states hero seeded
-
 import { useMemo } from 'react';
-import { ArrowRight, FileUp } from '@acme/app/components/icons';
+import { ArrowRight, FileUp, WifiOff } from '@acme/app/components/icons';
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import {
-  Banner,
-  Button,
-  EmptyState,
-  FadeIn,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-} from '../../components';
+import { FadeIn, PressScale, ReadFailure, skeletonPulse, buttonLook, emptyStateIconTile, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { useLearnerAssignments } from '../assignments/use-learner-assignments';
@@ -138,7 +133,8 @@ export function StudentHomeContent() {
       {!online ? (
         <FadeIn>
           <Banner
-            tone="offline"
+            tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
             title="No connection"
             description="What is next is still here. New work arrives when you are back online."
           />
@@ -149,7 +145,7 @@ export function StudentHomeContent() {
           `max_interactions_to_primary: 1` means here. */}
       <FadeIn delay={80}>
         {skillLoading ? (
-          <LoadingSkeleton count={1} className={scale.target} />
+          <LoadingSkeleton className={`${skeletonPulse} ${scale.target}`} count={1} />
         ) : skillError !== null && skill === undefined ? (
           /* A hero that cannot say what is next says so. Silently rendering a
              generic "open the tutor" slab would be the failure wearing the
@@ -162,7 +158,7 @@ export function StudentHomeContent() {
             onRetry={retrySkill}
             action={
               skillFailure.signedOut ? (
-                <Button variant="outline" title="Sign in" onPress={() => router.push('/')} />
+                <Button {...buttonLook({ variant: 'outline' })} title="Sign in" onPress={() => router.push('/')} />
               ) : undefined
             }
           />
@@ -220,7 +216,7 @@ export function StudentHomeContent() {
             </View>
 
             {loading ? (
-              <LoadingSkeleton count={2} className="h-12" />
+              <LoadingSkeleton className={`${skeletonPulse} ${'h-12'}`} count={2} />
             ) : error !== null && assignments.length === 0 ? (
               <ReadFailure
                 className="p-inset"
@@ -229,7 +225,7 @@ export function StudentHomeContent() {
                 onRetry={retry}
                 action={
                   failure.signedOut ? (
-                    <Button variant="outline" title="Sign in" onPress={() => router.push('/')} />
+                    <Button {...buttonLook({ variant: 'outline' })} title="Sign in" onPress={() => router.push('/')} />
                   ) : undefined
                 }
               />
@@ -238,12 +234,12 @@ export function StudentHomeContent() {
                  the failure branch above owns the other sentence. The exit is
                  live: the plan holds the rest of the week. */
               <EmptyState
-                icon={<FileUp size={24} className="text-text-muted" />}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<FileUp size={24} className="text-text-muted" />}</View>}
                 title="Nothing due right now"
                 description="Your whole week is on the plan."
                 action={
                   <Button
-                    variant="outline"
+                    {...buttonLook({ variant: 'outline' })}
                     title="See the plan"
                     onPress={() => router.push('/plan')}
                   />

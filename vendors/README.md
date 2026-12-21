@@ -162,3 +162,22 @@ No Moyo patches. Why a tarball and not the git tag:
 | Tarball | sha256 | npm integrity |
 | --- | --- | --- |
 | `kinetrell-0.1.0-alpha.2.tgz` | `799a7df7b2e2f83c2fd5ea7d4252417a32d7c46b2a58382490eb80fa3ce6517a` | `sha512-f/l+xcD/VUOHU…wlxPyY0gC3fnw==` (full value in `bun.lock`) |
+
+## `@nyc-tron/core` + `@nyc-tron/ui` 2.0.0 (the UI library)
+
+Moyo's controls are [NYC-Tron UI](https://github.com/mikevocalz/NYC-Tron-UI),
+packed from branch
+[`release/v2-stable`](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable)
+at commit `9c32d98984d9dbd8851796a8b3d1586e8dd4ada2`. Both packages are
+`"private": true` upstream — they ship as release tarballs, never to npm — so
+they are pinned here through `overrides` and the workspace catalog. No Moyo
+patches: the web host and the look live on Moyo's side
+([docs/ui/nyc-tron.md](../docs/ui/nyc-tron.md)).
+
+| Tarball | Source commit | sha256 |
+| --- | --- | --- |
+| `nyc-tron-core-2.0.0-9c32d98.tgz` | [mikevocalz/NYC-Tron-UI](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable) `9c32d98` | `0013e62c562548a77290f97214e2f3509db0b823a708cb6c91f536ab4500aeee` |
+| `nyc-tron-ui-2.0.0-9c32d98.tgz` | [mikevocalz/NYC-Tron-UI](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable) `9c32d98` | `746b5f900f2b2240d6f653ecc7481d12809a0a3977a9f47f76f24b5b9c83dcae` |
+
+To recut: see "Refreshing the tarballs" in
+[docs/ui/nyc-tron.md](../docs/ui/nyc-tron.md).

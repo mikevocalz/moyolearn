@@ -14,10 +14,9 @@
 // SOT: docs/decisions/adr-106-account-sheet-is-profile-you.md ·
 //      docs/design/overhaul-v2/J-component-plan.md §3
 // SOT-KEYWORDS: avatar sheet account profile you chrome identity rows dial
-
 import type { ReactNode } from 'react';
 import { tv, type VariantProps, Pressable, HtmlText, View } from '@acme/ui/html';
-import { BottomSheet } from './BottomSheet';
+import { Sheet } from '@nyc-tron/ui/components/overlays/Sheet';
 import { Dial, type DialTemperature } from './Dial';
 import { ChevronRight } from './icons';
 
@@ -130,8 +129,8 @@ export interface AvatarSheetProps extends AvatarSheetSurfaceProps {
 
 export function AvatarSheet({ open, onClose, title = 'Account', ...surface }: AvatarSheetProps) {
   return (
-    <BottomSheet open={open} onClose={onClose} title={title}>
+    <Sheet closeLabel="Close" open={open} onOpenChange={(next) => { if (!next) onClose(); }} title={title}>
       <AvatarSheetSurface {...surface} />
-    </BottomSheet>
+    </Sheet>
   );
 }

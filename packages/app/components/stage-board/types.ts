@@ -12,7 +12,8 @@
  * SOT-KEYWORDS: stage board kanban types column card tone onmove generic crm
  */
 import type { ReactNode } from 'react';
-import type { DataTableDensity } from '../DataTable';
+/** Row density — the two dial row heights (cool 44px for ops, roomy 64px). */
+export type DataTableDensity = 'cool' | 'roomy';
 
 /**
  * The codomain of the app's STAGE_TONE map, restated structurally so the app

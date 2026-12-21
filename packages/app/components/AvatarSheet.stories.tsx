@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { AvatarSheet, AvatarSheetSurface, type AvatarSheetSection } from './AvatarSheet';
-import { Avatar } from './Avatar';
+import { avatarFrame } from './tron-styles';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { HtmlText, View } from '@acme/ui/html';
 import { Bell, CreditCard, LogOut, Settings } from './icons';
 
@@ -15,7 +16,7 @@ function Identity({ name, noun }: { name: string; noun: string }) {
       {/* Role accent as the avatar ring — a fill behind the avatar (the
           role-accent gate bans border- prefixes on role tokens everywhere). */}
       <View className="rounded-md bg-role-accent p-0.5">
-        <Avatar name={name} size="lg" />
+        <Avatar rounded={false} className={avatarFrame} name={name} size="lg" />
       </View>
       <View className="flex-1 gap-1">
         <HtmlText className="text-body-lg font-semibold text-text">{name}</HtmlText>

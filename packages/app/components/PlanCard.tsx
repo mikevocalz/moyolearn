@@ -20,7 +20,8 @@
 // SOT: docs/38-front-door-and-flow.md §8 · docs/design/overhaul-v2/J-component-plan.md §2 row 6
 // SOT-KEYWORDS: plan card pricing tier family business trial badge paywall fd-13 pw-05
 import { tv, Article, View, Text } from '@acme/ui/html';
-import { Badge } from './Badge';
+import { badgeLook } from './tron-styles';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
 import { PressScale } from './press-scale';
 import { Check } from './icons';
 import { haptics } from './haptics';
@@ -112,7 +113,7 @@ export function PlanCard({
       <View className={s.head()}>
         <Text className={s.name()}>{name}</Text>
         <View className="flex-row items-center gap-element">
-          {badge ? <Badge tone="attention" label={badge} /> : null}
+          {badge ? <Badge {...badgeLook('attention')} label={badge} /> : null}
           {selected ? (
             <View aria-hidden className={s.check()}>
               <Check className="h-4 w-4 text-ink-950" />

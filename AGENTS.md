@@ -18,6 +18,10 @@ Preserve Expo Router ownership, existing SplitView/AdaptivePanes, Zustand/refs, 
 
 Retain all existing product contracts and specialist skills. No runtime rewrite, dependency upgrade, merge or deployment solely for a skills-only task. Report checks actually run and separate browser/simulator evidence from physical-device validation.
 
+## UI library
+
+Controls come from NYC-Tron UI (https://github.com/mikevocalz/NYC-Tron-UI, vendored from `release/v2-stable`); semantics from `@acme/ui/html`; Moyo's look from `packages/app/components/tron-styles.ts`. Read `docs/ui/nyc-tron.md` before touching UI: exact subpath imports, `unstyled` + look helpers, `targetSize`, the web host (`@acme/ui/html/tron-host`) and the token contract. `bun run check:tron` and `bun run check:targets` enforce the boundary.
+
 ## Repository-specific motion and composition
 
 The installed product motion layer is `@legendapp/motion` behind `packages/app/components/motion.tsx` and the existing adaptive-pane transitions. Marketing motion follows `docs/site/motion-matrix.md` and `apps/web-vite/src/motion/` (GSAP with Lenis). The tailored skill's Kinetrell guidance is not a claim that Kinetrell is installed here and does not authorize replacing these layers or adding a dependency. Preserve reduced-motion behavior and report any requested migration separately.

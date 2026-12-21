@@ -1,6 +1,7 @@
 'use client';
 import { View, Span, Pressable } from '@acme/ui/html';
-import { IconButton } from '../../components';
+import { iconButtonLook } from '../../components';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
 import { ChevronLeft, ChevronRight } from '@acme/app/components/icons';
 import {
   WEEKDAY_INITIALS,
@@ -51,8 +52,7 @@ export function MiniCalendar({
     <View className="gap-element rounded-md border-2 border-border bg-surface-raised p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Previous month"
           // A real left chevron, never a rotated right one: a Tailwind rotate
           // resolves to a transform that react-native-svg cannot parse, which
@@ -62,8 +62,7 @@ export function MiniCalendar({
         />
         <Span className="font-display text-sm text-text">{formatMonthTitle(month)}</Span>
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Next month"
           icon={<ChevronRight className="text-text-muted" />}
           onPress={() => onMonthChange(addMonths(month, 1))}

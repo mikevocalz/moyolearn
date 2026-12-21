@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TutorStage } from './TutorStage';
-import { Avatar } from './Avatar';
+import { avatarFrame } from './tron-styles';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { View, HtmlText } from '@acme/ui/html';
 import type { TutorPresencePreference } from './tutor-view';
 
@@ -20,7 +21,7 @@ const base = {
   tutorName: 'Natalie',
   childName: 'Maya',
   questionNumber: 4,
-  avatar: <Avatar name="Natalie" size="xl" />,
+  avatar: <Avatar rounded={false} className={avatarFrame} name="Natalie" size="xl" />,
   onSend: () => {},
   onTryIt: () => {},
   onNextHint: () => {},

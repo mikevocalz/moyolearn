@@ -34,12 +34,10 @@
 //    mis-tap costs the whole message, so they do not sit next to each other.
 // SOT: docs/pack/23-tutorstage-handoff.md §3.5 · doc 15 §1
 // SOT-KEYWORDS: composer chat input tutor send message learner
-
 import { useCallback, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { Keyboard } from 'react-native';
 import { targets } from '@acme/theme';
-import { Menu } from './Menu';
 import { View, HtmlText, Pressable, Textarea } from '@acme/ui/html';
 import { useAutoGrow } from './use-autogrow';
 import { SolitoImage } from 'solito/image';
@@ -49,7 +47,8 @@ import { Camera, FileUp, Image, Mic, Paperclip, Plus, Send, Square, Trash2, X } 
 // resolves ambiguously on a case-insensitive filesystem and TS refuses it.
 import { AudioPlayer, Waveform } from './audio';
 import { KeyboardSticky } from './keyboard-aware';
-import { Lightbox } from './Lightbox';
+import { Lightbox } from '@nyc-tron/ui/components/overlays/Lightbox';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
 import { SlideIn } from './motion';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { countImages, MAX_TUTOR_IMAGES, type TutorAttachment } from './tutor-attachment.ts';
@@ -239,12 +238,12 @@ export function Composer({
     table in front of the child, not in their camera roll.
   */
   const attachActions = [
-    ...(showCamera ? [{ id: 'camera', title: 'Take a photo' }] : []),
-    ...(onPickImage ? [{ id: 'picture', title: 'Photo library' }] : []),
-    { id: 'document', title: 'File' },
+    ...(showCamera ? [{ id: 'camera', label: 'Take a photo' }] : []),
+    ...(onPickImage ? [{ id: 'picture', label: 'Photo library' }] : []),
+    { id: 'document', label: 'File' },
     /* Last, and it is the only one that is not a file the child already has:
        the other three fetch something, this one makes something. */
-    ...(showDraw ? [{ id: 'draw', title: 'Draw it' }] : []),
+    ...(showDraw ? [{ id: 'draw', label: 'Draw it' }] : []),
   ];
 
   const onAttachAction = useCallback(
@@ -622,6 +621,7 @@ export function Composer({
         {/* Tap a thumbnail to check it full-size before sending. The kit already
             had this component and nothing used it. */}
         <Lightbox
+          title="Your pictures"
           images={imageUris}
           initialIndex={lightbox.index}
           open={lightbox.open}
@@ -665,21 +665,21 @@ export function Composer({
               `up`: the composer is the bottom row of the screen, so a panel
               anchored under this key opens off the fold.
             */
-            <Menu
-              actions={attachActions}
-              onAction={onAttachAction}
-              title="Add to your answer"
-              placement="up"
+            <MenuButton
+              items={attachActions}
+              onSelect={onAttachAction}
+              label="Add a photo or file"
             >
+              {/* Visual only: MenuButton is the press target and carries the
+                  accessible name, so the glyph box is not a second button. */}
               <View
-                role="button"
-                aria-label="Add a photo or file"
+                aria-hidden
                 className={`${secondaryIconTarget} items-center justify-center rounded-control`}
                 hitSlop={secondaryHitSlop}
               >
                 <Plus size={20} className="text-text" />
               </View>
-            </Menu>
+            </MenuButton>
           ) : canAttach ? (
             /* Leading group, arriving from the left and settling rightward —
                the later half of the convergence described on `SlideIn`. */

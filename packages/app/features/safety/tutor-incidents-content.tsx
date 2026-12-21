@@ -58,25 +58,23 @@
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
 // SOT: design/screens/tutor/tutor.incidents/contract.md · docs/pack/31-grade-voice-safety-incidents.md §5.1 · docs/decisions/adr-108-tutor-learner-edge.md · docs/pack/36-role-navigation-flows.md §3.3
 // SOT-KEYWORDS: tutor incidents content filed lifecycle status filter timeline append note excerpt placeholder attachments count intake form subject picker engagement anonymous
-
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
 import { Section, View, Heading, Text, Pressable } from '@acme/ui/html';
-import {
-  Badge,
-  BottomSheet,
-  Button,
-  Card,
-  Checkbox,
-  EmptyState,
-  ErrorMessage,
-  FilterBar,
-  LoadingSkeleton,
-  ReadFailure,
-  SegmentedControl,
-  Textarea,
-  notify,
-} from '../../components';
+import { ReadFailure, notify, buttonLook, skeletonPulse, cardLook, badgeLook, emptyStateIconTile } from '../../components';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { ErrorMessage } from '@nyc-tron/ui/components/feedback/ErrorMessage';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Checkbox } from '@nyc-tron/ui/components/forms/Checkbox';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { FilterBar } from '@nyc-tron/ui/components/data/FilterBar';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { Sheet } from '@nyc-tron/ui/components/overlays/Sheet';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { ShieldCheck } from '@acme/app/components/icons';
 import type { TutorIncidentView } from './incidents.service.ts';
 import { CATEGORY_LABEL, STATUS_LABEL } from './queue-view.ts';
@@ -159,20 +157,22 @@ function NoteComposer({ incidentId }: { incidentId: string }) {
 
   return (
     <View className="gap-element">
-      <Textarea
-        label="Add a note"
-        hint="Appends to the record — notes can’t be edited or removed later."
-        value={note}
-        onChangeText={setNote}
-        containerClassName="min-h-24"
-      />
+      <Field label="Add a note" description="Appends to the record — notes can’t be edited or removed later." className="min-h-24">
+        {({ controlProps }) => (
+            <Textarea
+              {...controlProps}
+              value={note}
+              onChangeText={setNote}
+            />
+          )}
+      </Field>
       {append.error !== null ? (
         <ErrorMessage message="Your note wasn’t saved — it’s still here. Try again in a moment." />
       ) : null}
       <Button
+        {...buttonLook({ variant: 'outline', disabled: (note.trim().length === 0) || (append.isPending), className: 'self-start' })}
+        icon={append.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
         title="Append note"
-        variant="outline"
-        className="self-start"
         loading={append.isPending}
         disabled={note.trim().length === 0}
         onPress={() => {
@@ -250,7 +250,7 @@ function IntakeForm({ onDone }: { onDone: () => void }) {
     <View className="gap-group pb-6">
       <View className="gap-element">
         <Text className="text-sm font-medium text-text">Who is this about?</Text>
-        {loading ? <LoadingSkeleton variant="line" count={2} /> : null}
+        {loading ? <LoadingSkeleton className={skeletonPulse} variant="line" count={2} /> : null}
         {error !== null ? (
           <ErrorMessage message="We couldn’t load your learners. Close and reopen to try again." />
         ) : null}
@@ -309,23 +309,28 @@ function IntakeForm({ onDone }: { onDone: () => void }) {
         })}
       </View>
 
-      <Textarea
-        label="What did you see or hear?"
-        hint="Just the facts you observed — no guesses about why."
-        value={summary}
-        onChangeText={setSummary}
-        containerClassName="min-h-24"
-      />
+      <Field label="What did you see or hear?" description="Just the facts you observed — no guesses about why." className="min-h-24">
+        {({ controlProps }) => (
+            <Textarea
+              {...controlProps}
+              value={summary}
+              onChangeText={setSummary}
+            />
+          )}
+      </Field>
 
-      <Textarea
-        label="What did you do at the time? (optional)"
-        value={actionTaken}
-        onChangeText={setActionTaken}
-        containerClassName="min-h-16"
-      />
+      <Field label="What did you do at the time? (optional)" className="min-h-16">
+        {({ controlProps }) => (
+            <Textarea
+              {...controlProps}
+              value={actionTaken}
+              onChangeText={setActionTaken}
+            />
+          )}
+      </Field>
 
       <View className="gap-0.5">
-        <Checkbox checked={anonymous} onChange={setAnonymous} label="File without my name" />
+        <Checkbox checked={anonymous} onCheckedChange={setAnonymous} label="File without my name" />
         {/*
           The warning is owed BEFORE the tick: an anonymous row drops the
           reporter id entirely (the stored promise), so it can never match the
@@ -348,10 +353,11 @@ function IntakeForm({ onDone }: { onDone: () => void }) {
       ) : null}
 
       <View className="flex-row gap-stack">
-        <Button title="Cancel" variant="outline" className="flex-1" onPress={onDone} />
+        <Button {...buttonLook({ variant: 'outline', className: 'flex-1' })} title="Cancel" onPress={onDone} />
         <Button
+          {...buttonLook({ disabled: (!ready) || (submit.isPending), className: 'flex-[2]' })}
+          icon={submit.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
           title="File report"
-          className="flex-[2]"
           loading={submit.isPending}
           disabled={!ready}
           onPress={() => {
@@ -405,7 +411,7 @@ function IncidentDetail({ incident }: { incident: TutorIncidentView }) {
       </View>
 
       {incident.excerptSessionId !== null ? (
-        <Card className="gap-0.5">
+        <Card {...cardLook({ className: 'gap-0.5' })}>
           <Text variant="caption">Transcript excerpt attached for triage</Text>
           <Text variant="caption" tone="muted">
             The conversation reference travels with this report and renders only for the safety
@@ -450,7 +456,7 @@ function IncidentRow({ incident, open, onToggle }: {
         aria-label={`${CATEGORY_LABEL[incident.category]}, ${STATUS_LABEL[incident.status]}`}
         className="min-h-14 flex-row items-center gap-stack border-b-2 border-border px-4 py-3 hover:bg-surface-raised"
       >
-        <Badge label={STATUS_LABEL[incident.status]} tone={STATUS_TONE[incident.status]} />
+        <Badge {...badgeLook(STATUS_TONE[incident.status])} label={STATUS_LABEL[incident.status]} />
         <View className="flex-1 gap-0.5">
           <Text>{CATEGORY_LABEL[incident.category]}</Text>
           <Text variant="caption" tone="muted" numberOfLines={1}>
@@ -498,12 +504,12 @@ export function TutorIncidentsContent() {
           </View>
           {/* The contract's secondary action — outline weight, so opening a
               case stays the screen's primary act and nothing here shouts. */}
-          <Button title="File a report" variant="outline" onPress={openIntake} />
+          <Button {...buttonLook({ variant: 'outline' })} title="File a report" onPress={openIntake} />
         </View>
 
         {incidents.length > 0 || statusFilter !== 'all' ? (
           <FilterBar
-            activeCount={statusFilter !== 'all' ? 1 : 0}
+            count={statusFilter !== 'all' ? 1 : 0}
             onClearAll={() => {
               setStatusFilter('all');
             }}
@@ -534,9 +540,9 @@ export function TutorIncidentsContent() {
         keeps the sheet up and the state with it.
       */}
       {intakeOpen ? (
-        <BottomSheet open onClose={closeIntake} title="Report a concern">
+        <Sheet closeLabel="Close" open onOpenChange={(next) => { if (!next) closeIntake(); }} title="Report a concern">
           <IntakeForm onDone={closeIntake} />
-        </BottomSheet>
+        </Sheet>
       ) : null}
     </View>
   );
@@ -568,7 +574,7 @@ function Body({
   if (loading) {
     return (
       <View className="gap-element px-4">
-        <LoadingSkeleton variant="card" count={3} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={3} />
       </View>
     );
   }
@@ -599,13 +605,14 @@ function Body({
         action={
           copy.signedOut ? (
             <Button
+              {...buttonLook()}
               title="Sign in"
               onPress={() => {
                 router.push('/login');
               }}
             />
           ) : (
-            <Button title="File a report" variant="ghost" onPress={openIntake} />
+            <Button {...buttonLook({ variant: 'ghost' })} title="File a report" onPress={openIntake} />
           )
         }
       />
@@ -621,10 +628,10 @@ function Body({
     return (
       <EmptyState
         className="flex-1"
-        icon={<ShieldCheck size={28} className="text-text-muted" />}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
         title="Nothing here yet"
         description="Reports you file and incidents on sessions you run appear here with their status and full timeline. If something crossed a line in a session, file it — how serious it is gets decided at triage, not by you."
-        action={<Button title="File a report" variant="outline" onPress={openIntake} />}
+        action={<Button {...buttonLook({ variant: 'outline' })} title="File a report" onPress={openIntake} />}
       />
     );
   }
@@ -633,7 +640,7 @@ function Body({
     return (
       <EmptyState
         className="flex-1"
-        icon={<ShieldCheck size={28} className="text-text-muted" />}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
         title="Nothing in this state"
         description="Clear the filter to see every report on your list."
       />

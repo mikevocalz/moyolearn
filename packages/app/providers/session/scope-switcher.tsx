@@ -7,9 +7,8 @@
 // institutional roles that need a persistent workspace identity in the chrome.
 // SOT: packages/app/providers/session/context-switcher.tsx
 // SOT-KEYWORDS: scope switcher organization org district school business context menu
-
 import { useMemo } from 'react';
-import { Menu } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
 import { Text, View } from '@acme/ui/html';
 import { ChevronDown } from '@acme/app/components/icons';
 import { useSessionStore } from './store';
@@ -73,15 +72,15 @@ export function ScopeSwitcher() {
 
   const actions = scopes.map((m) => ({
     id: m.id,
-    title: labelFor(m),
+    label: labelFor(m),
     disabled: m.orgId === activeContext.orgId && m.role === activeContext.kind,
   }));
 
   return (
-    <Menu
-      title="Switch organization"
-      actions={actions}
-      onAction={(id) => {
+    <MenuButton
+      label="Switch organization"
+      items={actions}
+      onSelect={(id) => {
         const membership = scopes.find((m) => m.id === id);
         if (!membership) return;
         setLastShellRole(membership.role);
@@ -102,6 +101,6 @@ export function ScopeSwitcher() {
         </Text>
         <ChevronDown className="h-4 w-4 text-tenant-header-muted" />
       </View>
-    </Menu>
+    </MenuButton>
   );
 }

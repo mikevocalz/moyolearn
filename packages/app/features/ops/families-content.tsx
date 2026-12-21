@@ -19,7 +19,11 @@
 //   Structure only.
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
-import { Badge, Button, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { ReadFailure, badgeLook, skeletonPulse, buttonLook, emptyStateIconTile } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { STAGE_TONE } from './ops.data';
@@ -43,9 +47,9 @@ function FamilyRow({ group }: { group: FamilyGroup }) {
         </View>
         <View className="flex-row flex-wrap items-center gap-element">
           {group.stages.map((stage) => (
-            <Badge key={stage} label={stage} tone={STAGE_TONE[stage]} />
+            <Badge {...badgeLook(STAGE_TONE[stage])} key={stage} label={stage} />
           ))}
-          {group.needsAttention ? <Badge label="Needs attention" tone="attention" /> : null}
+          {group.needsAttention ? <Badge {...badgeLook('attention')} label="Needs attention" /> : null}
         </View>
       </View>
     </Link>
@@ -85,7 +89,7 @@ export function FamiliesScreen() {
           count={status === 'success' ? String(families.length) : undefined}
         />
         {status === 'pending' ? (
-          <LoadingSkeleton count={4} />
+          <LoadingSkeleton className={skeletonPulse} count={4} />
         ) : status === 'error' ? (
           <ReadFailure
             title={failure.title}
@@ -95,11 +99,11 @@ export function FamiliesScreen() {
             }}
             action={
               failure.signedOut ? (
-                <Button title="Sign in" onPress={() => router.push('/login')} />
+                <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
               ) : (
                 <Button
+                  {...buttonLook({ variant: 'ghost' })}
                   title="Open the pipeline"
-                  variant="ghost"
                   onPress={() => router.push(leadsRootPath())}
                 />
               )
@@ -107,15 +111,15 @@ export function FamiliesScreen() {
           />
         ) : families.length === 0 ? (
           <EmptyState
-            icon={<HtmlText className="text-title">＋</HtmlText>}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
             title="No families yet"
             description="Families appear here as leads join the pipeline — add your first lead on the Leads page."
             /* The copy's "add your first lead" is a live door now, not a
                sentence about a door somewhere else. */
             action={
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title="Add your first lead"
-                variant="outline"
                 onPress={() => router.push(leadsRootPath())}
               />
             }

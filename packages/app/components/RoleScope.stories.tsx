@@ -9,7 +9,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { AccentRole } from '@acme/theme';
 import { accentRoles } from '@acme/theme';
-import { Avatar } from './Avatar';
+import { avatarFrame } from './tron-styles';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { RoleScope } from './RoleScope';
 import { HtmlText, View } from '@acme/ui/html';
 
@@ -60,10 +61,10 @@ function ShellSkeleton({
       <View className="flex-row items-center gap-element">
         {accented ? (
           <View className="rounded-lg bg-role-accent p-1">
-            <Avatar name={person} size="md" />
+            <Avatar rounded={false} className={avatarFrame} name={person} size="md" />
           </View>
         ) : (
-          <Avatar name={person} size="md" />
+          <Avatar rounded={false} className={avatarFrame} name={person} size="md" />
         )}
         <View className="flex-1 gap-0.5">
           <HtmlText className="text-label text-text">{person}</HtmlText>

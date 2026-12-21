@@ -23,7 +23,7 @@
 //      docs/decisions/adr-106-account-sheet-is-profile-you.md (2026-09-02 amendment)
 // SOT-KEYWORDS: switch profile sheet who's here fd-24 root mounted learner band header avatar
 
-import { BottomSheet } from '../../components';
+import { Sheet } from '@nyc-tron/ui/components/overlays/Sheet';
 import { useAppSession } from '../../providers/session';
 import { ProfileSwitcher } from './profile-switcher';
 import { useSwitchProfileSheet } from './switch-profile-sheet.store';
@@ -37,8 +37,8 @@ export function SwitchProfileSheet() {
   if (activeContext.kind === 'anon') return null;
 
   return (
-    <BottomSheet title="Who's here?" open={open} onClose={closeSheet}>
+    <Sheet closeLabel="Close" title="Who's here?" open={open} onOpenChange={(next) => { if (!next) closeSheet(); }}>
       <ProfileSwitcher grownUps={{ kind: 'absent' }} onSwitched={closeSheet} />
-    </BottomSheet>
+    </Sheet>
   );
 }

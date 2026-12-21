@@ -14,10 +14,11 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/05-monetization-access-spec.md §6 S16
 // SOT-KEYWORDS: paywall s16 trial start plan family early bird terms cancel guardian
-
 import { useState } from 'react';
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import { Button, Card, Dial, PressScale } from '../../components';
+import { Dial, PressScale, buttonLook, cardLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Card } from '@nyc-tron/ui/components/Card';
 import { trialSchedule, TRIAL_REMINDER_DAYS_BEFORE, type ConsumerPlanName } from '@acme/auth';
 import { formatTrialDate, PAYWALL_OFFERS } from './paywall.data';
 
@@ -82,8 +83,7 @@ export function PaywallContent({ onStartTrial, onContinueFree }: PaywallProps) {
         <Section className="gap-stack">
           {/* The button says what happens. One primary action on the screen. */}
           <Button
-            size="xl"
-            fullWidth
+            {...buttonLook({ size: 'xl', fullWidth: true })}
             title={`Start ${schedule.days}-day free trial`}
             onPress={() => onStartTrial(selected)}
           />
@@ -95,7 +95,7 @@ export function PaywallContent({ onStartTrial, onContinueFree }: PaywallProps) {
           </TWText>
           {/* Doc 05 §6: the child's free practice floor is always the way out,
               and it is a real action, not a dismissible sheet. */}
-          <Button variant="ghost" fullWidth title="Continue with free practice" onPress={onContinueFree} />
+          <Button {...buttonLook({ variant: 'ghost', fullWidth: true })} title="Continue with free practice" onPress={onContinueFree} />
         </Section>
       </View>
     </Dial>
@@ -110,7 +110,7 @@ export function PaywallContent({ onStartTrial, onContinueFree }: PaywallProps) {
  */
 function TrialTimeline({ schedule }: { schedule: ReturnType<typeof trialSchedule> }) {
   return (
-    <Card className="gap-stack">
+    <Card {...cardLook({ className: 'gap-stack' })}>
       <Text variant="label" tone="muted">
         How the free trial works
       </Text>

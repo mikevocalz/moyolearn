@@ -18,15 +18,10 @@
 // Mobbin: https://mobbin.com/screens/03fc821c-eec1-4278-bf97-8f8ac202d34c (Whop — per-row inline reasons and a footer that counts both fixable and invalid) · https://mobbin.com/screens/0e45d455-f884-44a9-8600-16830793250e (Fireflies — types AND per-type ceilings stated inside the zone) · https://mobbin.com/screens/50bd3a40-45f3-44a4-a9da-fe935dffefe1 (Lindy — compact zone with the rule sentence in caption under the title) · https://mobbin.com/screens/591d4424-f134-42bb-954f-2f8d1b188936 (Chatbase — bulk list with per-row remove under one primary action). Structure only.
 // SOT: docs/pack/30-upload-surfaces-spec.md §1–§6 · docs/pack/29-bunny-media-spec.md §3
 // SOT-KEYWORDS: upload dropzone surface zone rules verdict rows queue enqueue undo
-import {
-  Button,
-  DropZone,
-  FileTrigger,
-  IconButton,
-  PasteWrapper,
-  useInstanceStore,
-  useStore,
-} from '../../components';
+import { FileTrigger, PasteWrapper, useInstanceStore, useStore, iconButtonLook, buttonLook } from '../../components';
+import { DropZone } from '@nyc-tron/ui/components/files/DropZone';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { CloudUpload, X } from '@acme/app/components/icons';
 import type { MediaKind } from './media.types.ts';
@@ -168,7 +163,7 @@ export function UploadDropzone({
   return (
     <View className={`gap-stack ${className ?? ''}`}>
       <DropZone
-        active={hovering || pageDrag}
+        className={hovering || pageDrag ? 'border-focus bg-surface-raised ring-4 ring-focus/10' : undefined}
         onEnter={() => store.setState((s) => ({ ...s, hovering: true }))}
         onExit={() => store.setState((s) => ({ ...s, hovering: false }))}
         onDrop={({ assets }) => {
@@ -248,6 +243,7 @@ export function UploadDropzone({
                 )}
               </View>
               <IconButton
+                {...iconButtonLook()}
                 icon={<X size={18} />}
                 aria-label={`Remove ${verdict.file.name}`}
                 onPress={() => removeAt(index)}
@@ -262,7 +258,7 @@ export function UploadDropzone({
           <Text variant="caption" tone="muted" className="flex-1" numberOfLines={1}>
             Removed {removed.verdict.file.name}
           </Text>
-          <Button title="Undo" variant="outline" size="sm" onPress={undoRemove} />
+          <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Undo" onPress={undoRemove} />
         </View>
       ) : null}
 
@@ -275,7 +271,7 @@ export function UploadDropzone({
               </Text>
             ) : null}
           </View>
-          <Button title={action.label} disabled={!action.enabled} onPress={send} />
+          <Button {...buttonLook({ disabled: !action.enabled })} title={action.label} disabled={!action.enabled} onPress={send} />
         </View>
       ) : null}
 

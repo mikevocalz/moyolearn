@@ -14,9 +14,10 @@
 // on docs 02/08.
 // SOT: docs/pack/05-monetization-access-spec.md §6 S17 · §2.3
 // SOT-KEYWORDS: trial convert s17 ops stats tiers upgrade grace export chip
-
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import { Button, Card, Dial, FadeIn } from '../../components';
+import { Dial, FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { isBusinessPlan, PLANS, plansFor, type BusinessPlanName } from '@acme/auth';
 import { businessMonthlyPriceLine, BUSINESS_PLAN_DISPLAY } from '../billing/business-plan-display';
 import { MILESTONES, milestoneProgress, type ActivationState } from './milestones';
@@ -62,7 +63,7 @@ export function ConvertContent({
         </FadeIn>
 
         {stats.length > 0 ? (
-          <Card className="gap-stack">
+          <Card {...cardLook({ className: 'gap-stack' })}>
             <Text variant="label" tone="muted">
               What you built during the trial
             </Text>
@@ -81,7 +82,7 @@ export function ConvertContent({
 
         <View className="gap-stack">
           {OPS_PLANS.map((plan) => (
-            <Card key={plan} className="gap-stack">
+            <Card {...cardLook({ className: 'gap-stack' })} key={plan}>
               <View className="flex-row items-baseline justify-between gap-element">
                 <TWText className="text-body font-semibold text-text">
                   {BUSINESS_PLAN_DISPLAY[plan].shortTitle}
@@ -95,6 +96,7 @@ export function ConvertContent({
                 {tierGateNote(PLANS[plan].limits.payoutAutomation)}
               </TWText>
               <Button
+                {...buttonLook()}
                 title={`Choose ${BUSINESS_PLAN_DISPLAY[plan].shortTitle}`}
                 onPress={() => onChoosePlan(plan)}
               />
@@ -105,13 +107,13 @@ export function ConvertContent({
         {/* Read-only grace + export, visible whether or not the trial has run
             out (doc 05 §6). Showing it only after expiry would make "everything
             you've set up stays" a claim a business has to take on trust. */}
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <TWText className="text-body text-text">
             {expired
               ? 'Your account is read-only. Everything is still here, and you can export it now or after you subscribe.'
               : 'Whatever happens, your data stays and you can export it any time.'}
           </TWText>
-          <Button variant="outline" title="Export everything" onPress={onExport} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Export everything" onPress={onExport} />
         </Card>
       </View>
     </Dial>
@@ -160,7 +162,7 @@ export function TrialRailChip({
       <TWText className="text-caption text-text">{label}</TWText>
       {/* Railway puts the action on the right of the banner; the chip is not
           itself the button, so a glance costs nothing and a tap is deliberate. */}
-      <Button variant="ghost" size="sm" title="See plans" onPress={onOpen} />
+      <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="See plans" onPress={onOpen} />
     </View>
   );
 }

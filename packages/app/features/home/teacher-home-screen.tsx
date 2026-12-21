@@ -9,21 +9,16 @@
 // through conference-paths.
 // SOT: docs/pack/36-role-navigation-flows.md §3.3 · docs/decisions/adr-102-teacher-shell-ia.md
 // SOT-KEYWORDS: teacher home screen classroom shell landing overview classes due soon conference
-
 import { useRouter } from 'solito/navigation';
 import { ScrollView, View, Span as TWText, Container, Heading, Text } from '@acme/ui/html';
-import {
-  Badge,
-  Banner,
-  Button,
-  EmptyState,
-  List,
-  ListItem,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-} from '../../components';
-import { ArrowRight, GraduationCap, Video } from '@acme/app/components/icons';
+import { PressScale, ReadFailure, skeletonPulse, buttonLook, emptyStateIconTile, badgeLook, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { List, ListItem } from '@nyc-tron/ui/components/List';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { ArrowRight, GraduationCap, Video, WifiOff } from '@acme/app/components/icons';
 import { STATUS_BADGE, dueLabel } from '../assignments/assign-copy.ts';
 import { assignmentDetailPath } from '../assignments/assign-paths';
 import { useTeacherAssignments } from '../assignments/use-assignments.ts';
@@ -75,14 +70,15 @@ export function TeacherHomeScreen() {
 
             {staleSomewhere ? (
               <Banner
-                tone="offline"
+                tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
                 title="Out of sync"
                 description="Showing the last saved overview — it may be stale until you reconnect."
               />
             ) : null}
 
             {loading ? (
-              <LoadingSkeleton count={3} />
+              <LoadingSkeleton className={skeletonPulse} count={3} />
             ) : classesError !== null && classes.length === 0 ? (
               /*
                 Error before empty (the tutor-incidents rule): "no classes" and
@@ -95,8 +91,8 @@ export function TeacherHomeScreen() {
                 onRetry={retry}
                 action={
                   <Button
+                    {...buttonLook({ variant: 'ghost' })}
                     title="Go to Classes"
-                    variant="ghost"
                     onPress={() => {
                       router.push(classesRootPath());
                     }}
@@ -107,13 +103,13 @@ export function TeacherHomeScreen() {
               /* No classes is a routed exit, never a dead end — the create
                  form lives on the Classes tab (its always-rendered card). */
               <EmptyState
-                icon={<GraduationCap size={28} className="text-text-muted" />}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
                 title="No classes yet"
                 description="Set up your first class — students join it with its class code, and your day starts here."
                 action={
                   <Button
+                    {...buttonLook({ variant: 'primary' })}
                     title="Go to Classes"
-                    variant="primary"
                     onPress={() => {
                       router.push(classesRootPath());
                     }}
@@ -130,9 +126,8 @@ export function TeacherHomeScreen() {
                       its roster (classes carry no timetable yet, so "first"
                       is list order — the same order Classes renders). */}
                   <Button
+                    {...buttonLook({ variant: 'primary', className: 'self-start' })}
                     title={`Open ${active[0]?.name ?? 'your first class'}`}
-                    variant="primary"
-                    className="self-start"
                     onPress={() => {
                       const first = active[0];
                       if (first) router.push(classDetailPath(first.id));
@@ -146,7 +141,7 @@ export function TeacherHomeScreen() {
                           router.push(classDetailPath(klass.id));
                         }}
                         supportingText={`${klass.subject ? `${klass.subject} · ` : ''}Join code ${klass.code}`}
-                        trailing={<Badge label={bandLabel(klass.gradeBand)} tone="neutral" />}
+                        trailing={<Badge {...badgeLook('neutral')} label={bandLabel(klass.gradeBand)} />}
                       >
                         {klass.name}
                       </ListItem>
@@ -184,8 +179,8 @@ export function TeacherHomeScreen() {
                           supportingText={`${dueLabel(assignment.dueAt)} · ${assignment.doneCount} of ${assignment.rosterCount} done`}
                           trailing={
                             <Badge
+                              {...badgeLook(STATUS_BADGE[assignment.status].tone)}
                               label={STATUS_BADGE[assignment.status].label}
-                              tone={STATUS_BADGE[assignment.status].tone}
                             />
                           }
                         >

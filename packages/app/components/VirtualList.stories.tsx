@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { VirtualList } from './VirtualList';
-import { Avatar } from './Avatar';
+import { avatarFrame } from './tron-styles';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { Text, View } from '@acme/ui/html';
 
 const PEOPLE = Array.from({ length: 5000 }, (_, i) => ({
@@ -27,7 +28,7 @@ export const FiveThousandRows: Story = {
         className="h-96 rounded-card border border-border/60 bg-surface-raised shadow-card"
         renderItem={({ item }) => (
           <View className="flex-row items-center gap-stack border-b border-border px-4 py-3">
-            <Avatar name={item.name} size="sm" />
+            <Avatar rounded={false} className={avatarFrame} name={item.name} size="sm" />
             <View className="flex-1">
               <Text className="font-medium">{item.name}</Text>
               <Text variant="caption" tone="muted">{item.role}</Text>

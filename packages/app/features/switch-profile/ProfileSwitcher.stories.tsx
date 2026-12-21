@@ -5,7 +5,6 @@
 // SOT-KEYWORDS: profile switcher stories fd-24 who's here grown-ups locked verifying failed
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { SheetSurface } from '../../components';
 import { Span, View } from '@acme/ui/html';
 import { CHILDREN } from '../home/parent-home.data';
 import { useFamilyStore, type ChildSummary } from '../family/family.store';
@@ -47,11 +46,12 @@ function Seeded({
   return (
     <View className="max-w-md gap-stack bg-surface p-inset">
       <Span className="font-mono text-caption text-text-muted">gate: {liveGate.kind}</Span>
-      {/* The header is chrome, so the bare render borrows the same surface the
-          sheet uses rather than growing a second copy of the title. */}
-      <SheetSurface title="Who's here?">
+      {/* The bare render: the sheet's surface and title, without the modal
+          (NYC-Tron's Sheet draws these when it is open in the app). */}
+      <View role="dialog" aria-label="Who's here?" className="rounded-t-sheet bg-surface-raised px-4 pb-6">
+        <Span className="mb-3 font-display text-xl font-semibold text-text">Who&apos;s here?</Span>
         <ProfileSwitcher grownUps={grownUps ?? { kind: 'present', verify: verifyGrownUp }} />
-      </SheetSurface>
+      </View>
     </View>
   );
 }

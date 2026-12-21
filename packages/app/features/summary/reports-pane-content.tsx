@@ -15,12 +15,8 @@
 //   fixed list pane, flexible detail region). Structure only.
 // SOT: docs/pack/37-onboarding-dual-pane.md §3.2 §3.3 · docs/pack/34-session-summary-reports.md §5
 // SOT-KEYWORDS: reports pane screen guardian adaptive panes list detail selection tablet
-import {
-  AdaptivePanes,
-  DetailNavbar,
-  EmptyState,
-  useAdaptivePaneSelection,
-} from '../../components';
+import { AdaptivePanes, DetailNavbar, useAdaptivePaneSelection, emptyStateIconTile } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { Text, ScrollView, View } from '@acme/ui/html';
 import { ReportsScreen } from './reports-content.tsx';
 import { SessionReportScreen } from './report-content.tsx';
@@ -48,7 +44,7 @@ function SelectedReportPane() {
     return (
       <View className="flex-1 items-center justify-center p-inset">
         <EmptyState
-          icon={<Text className="text-title">✎</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
           title={listUnavailable ? 'Nothing to read yet' : 'Pick a report'}
           description={
             listUnavailable

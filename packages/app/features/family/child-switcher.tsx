@@ -22,8 +22,8 @@
 // mobbin.com/screens/9d952a8b-7e1e-43a5-b034-041e84f78c49 (Duolingo ABC — "Who's learning?" picker: avatar beside name, the selected child ringed). Structure only.
 // SOT: docs/design/overhaul-v2/J-component-plan.md §2 row 10 · docs/pack/36-role-navigation-flows.md §3.2 · design/screens/guardian/guardian.home/contract.md
 // SOT-KEYWORDS: child switcher chips guardian family store active child g-8 avatar press scale radio group
-
-import { Avatar, PressScale } from '../../components';
+import { PressScale, avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { ScrollView, Span as TWText } from '@acme/ui/html';
 import { useFamilyStore } from './family.store';
 
@@ -58,7 +58,7 @@ export function ChildSwitcher() {
               active ? 'border-border bg-primary shadow-card' : 'border-border bg-surface-raised'
             }`}
           >
-            <Avatar name={child.name} size="sm" />
+            <Avatar rounded={false} className={avatarFrame} name={child.name} size="sm" />
             <TWText className={active ? 'font-semibold text-on-primary' : 'text-text'}>
               {child.name}
             </TWText>

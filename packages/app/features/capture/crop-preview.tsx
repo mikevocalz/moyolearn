@@ -11,8 +11,8 @@
 //   single accented confirm; everything else on the bar stays neutral) ·
 //   https://mobbin.com/screens/7a7a2fc9-9663-430d-86d3-47660ceceebf (Apple Photos
 //   — corner marks, not a full grid, carry the crop affordance)
-
-import { Button, Image } from '../../components';
+import { Image, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
@@ -31,14 +31,12 @@ export function CropPreview({ ageBand = 'teen', source, onCrop, onCancel }: Crop
       <Image alt="Captured work" src={source} className="h-64 w-full rounded-card" />
       <Text className="font-sans text-body text-text text-center">Cropping is only available in the app.</Text>
       <Button
+        {...buttonLook({ variant: 'highlighter', size: buttonSize, fullWidth: true })}
         title="Use this photo"
-        variant="highlighter"
-        size={buttonSize}
-        fullWidth
         onPress={() => onCrop(source)}
         aria-label="Use the full photo"
       />
-      <Button title="Retake" variant="outline" size={buttonSize} fullWidth onPress={onCancel} aria-label="Start over" />
+      <Button {...buttonLook({ variant: 'outline', size: buttonSize, fullWidth: true })} title="Retake" onPress={onCancel} aria-label="Start over" />
     </View>
   );
 }

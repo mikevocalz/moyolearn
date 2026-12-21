@@ -4,13 +4,13 @@
 // the colour tokens move to the tenant theme variables.
 // SOT: apps/web/components/site/SiteChrome.tsx · packages/app/core/tenant-theme.ts
 // SOT-KEYWORDS: site header web marketing tenant brand theme
-
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import type { OrgBranding } from '@acme/app';
 import { useIdentity } from '@acme/app';
 import { MoyoLearnLogo } from '@acme/app/components/brand';
-import { Avatar } from '@acme/app/components';
+import { avatarFrame } from '@acme/app/components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { Header, Nav, View, Pressable } from '@acme/ui/html';
 import { Menu, X } from '@acme/app/components/icons';
 import { MARKETING_ITEMS, PROFILE, useMobileMenu } from './nav';
@@ -74,7 +74,7 @@ export function SiteHeader({ orgBranding }: SiteHeaderProps) {
             aria-label="Your profile and settings"
             className="rounded-md p-1 transition-colors duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tenant-focus-ring/50 hover:bg-tenant-surface-subtle hover:ring-2 hover:ring-tenant-header-border"
           >
-            <Avatar name={name} size="md" />
+            <Avatar rounded={false} className={avatarFrame} name={name} size="md" />
           </Link>
         </View>
 

@@ -31,9 +31,10 @@
 //   https://mobbin.com/screens/0cb8a748-4514-4f27-b102-194649e40112 (Mercor —
 //   headline, one supporting line, a go-home action beside a quieter second
 //   option, all left of a wide empty field). Structure only.
-
 import { useRouter } from 'solito/navigation';
-import { Button, EmptyState, SafeArea } from '../../components';
+import { SafeArea, emptyStateIconTile, buttonLook } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
 import { Compass } from '@acme/app/components/icons';
 import type { OrgBranding } from '../org/org.service.ts';
@@ -85,13 +86,13 @@ export function InstitutionPlaceholderScreen({
             // A kit icon, not a typed glyph: the rest of the product's empty
             // and failure states are lucide marks at 28, and a lone character
             // in a box reads as a rendering fault rather than an illustration.
-            icon={<Compass size={28} className="text-text-muted" />}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<Compass size={28} className="text-text-muted" />}</View>}
             title="Nothing to do here yet"
             description="This surface isn’t built. Nothing is broken and nothing is missing from your school — there is simply no page behind this address yet."
             action={
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title={homeLabel}
-                variant="outline"
                 onPress={() => router.push(homeHref)}
               />
             }

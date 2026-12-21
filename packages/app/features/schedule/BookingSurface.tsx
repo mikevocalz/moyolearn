@@ -1,6 +1,7 @@
 'use client';
 import { View, Span, Pressable, ScrollView } from '@acme/ui/html';
-import { Button } from '../../components';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { formatTimeRange } from './format.ts';
 import type { Resource, ScheduleDay } from './model.ts';
 import { slotsForResource, type Slot } from './slots.ts';
@@ -120,10 +121,9 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
       {/* The kit's Button has no `disabled`, so the unavailable state is the
           absence of a press handler plus a dimmed surface, not a fake prop. */}
       <Button
-        variant="primary"
+        {...buttonLook({ variant: 'primary', className: `w-full ${selectedSlot ? '' : 'opacity-50'}` })}
         title="Book appointment"
         onPress={selectedSlot ? () => onBook(selectedSlot) : undefined}
-        className={`w-full ${selectedSlot ? '' : 'opacity-50'}`}
       />
     </View>
   );

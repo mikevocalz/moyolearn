@@ -11,7 +11,6 @@
 // SOT: board-session.ts · XrTriPanel.native.tsx · modules/board-texture
 //      quickdraw-spatial-adapter.ts · @viro-external/ui
 // SOT-KEYWORDS: xr live whiteboard controller muse stylus tutor voice session native
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
@@ -29,17 +28,8 @@ import {
   requestRequiredPermissions,
   type ViroTrackingState,
 } from '@reactvision/react-viro';
-import {
-  Button,
-  countImages,
-  MAX_TUTOR_IMAGES,
-  WhiteboardBoard,
-  type WhiteboardCalibration,
-  type WhiteboardHistory,
-  type WhiteboardDiff,
-  type WhiteboardDiffSource,
-  type WhiteboardHandle,
-} from '../../components';
+import { countImages, MAX_TUTOR_IMAGES, WhiteboardBoard, type WhiteboardCalibration, type WhiteboardHistory, type WhiteboardDiff, type WhiteboardDiffSource, type WhiteboardHandle, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View as UiView } from '@acme/ui/html';
 import { MusePenInput, QuickDrawSpatialSurface } from '@viro-external/ui';
 import { useForgePenConnection } from './forge-pen-connection.native';
@@ -1688,16 +1678,14 @@ function XrGate({
         */}
         <UiView className="flex-row flex-wrap gap-group">
           <Button
+            {...buttonLook({ variant: 'outline', size: size })}
             title="Turn on the camera"
-            variant="outline"
-            size={size}
             onPress={onGrant}
             aria-label="Turn on the camera and open the spatial board"
           />
           <Button
+            {...buttonLook({ variant: 'outline', size: size })}
             title="Not now"
-            variant="outline"
-            size={size}
             onPress={onDecline}
             aria-label="Not now — go back to the normal board"
           />
@@ -1716,9 +1704,8 @@ function XrGate({
         <Text variant="heading">{copy.heading}</Text>
         <Text variant="body">{copy.body}</Text>
         <Button
+          {...buttonLook({ variant: 'outline', size: size })}
           title="Back to my board"
-          variant="outline"
-          size={size}
           onPress={onExit}
           aria-label="Back to my board"
         />

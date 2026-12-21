@@ -22,7 +22,10 @@
 //   headline block sits above collapsible detail sections). Structure only.
 // SOT: docs/pack/34-session-summary-reports.md §2 §5 · docs/pack/08-visual-hierarchy-spacing-spec.md
 // SOT-KEYWORDS: report body eight blocks fixed order accordion problems mastery movement position axes facts strip redpen underline
-import { Badge, Image, InspectorSection } from '../../components';
+import { useState } from 'react';
+import { Image, badgeLook } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { InspectorSection } from '@nyc-tron/ui/components/shell/InspectorSection';
 import { Heading, Text, View } from '@acme/ui/html';
 import type {
   GuardianSummaryView,
@@ -60,6 +63,19 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
     <Heading level={2} size="title" className="text-text">
       {children}
     </Heading>
+  );
+}
+
+/**
+ * One subject's accordion section. Tron's InspectorSection is controlled, so
+ * the open state lives here — every section starts OPEN (§2.3).
+ */
+function ProblemSection({ title, children }: { title: string; children: React.ReactNode }) {
+  const [expanded, setExpanded] = useState(true);
+  return (
+    <InspectorSection title={title} expanded={expanded} onExpandedChange={setExpanded}>
+      {children}
+    </InspectorSection>
   );
 }
 
@@ -105,7 +121,7 @@ function ProblemRowView({ row, cropSrc }: { row: ResolvedProblemRow; cropSrc: (u
         )}
       </View>
       <View className="items-end gap-element">
-        <Badge label={STATUS_COPY[row.status]} tone={STATUS_TONE[row.status]} />
+        <Badge {...badgeLook(STATUS_TONE[row.status])} label={STATUS_COPY[row.status]} />
         {row.attempts > 1 ? (
           <Text variant="data" className="font-mono text-text-muted">
             {row.attempts} tries
@@ -175,13 +191,13 @@ export function ReportBody({
           <Text variant="body" tone="muted">No graded problems this session.</Text>
         ) : (
           problems.map((group) => (
-            <InspectorSection key={group.subject} title={group.subject} defaultOpen>
+            <ProblemSection key={group.subject} title={group.subject}>
               <View className="gap-element">
                 {group.rows.map((row) => (
                   <ProblemRowView key={row.orderInSession} row={row} cropSrc={cropSrc} />
                 ))}
               </View>
-            </InspectorSection>
+            </ProblemSection>
           ))
         )}
       </View>

@@ -3,12 +3,15 @@
 // both temperatures."
 // SOT-KEYWORDS: dial stories hot cool temperature specimen comparison
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Badge } from './Badge';
-import { Button } from './Button';
-import { Card } from './Card';
+
+
 import { Dial, type DialTemperature } from './Dial';
 import { HtmlHeading, Paragraph, Section, HtmlText, View } from '@acme/ui/html';
-import { TextField } from './TextField';
+import { cardLook, badgeLook, buttonLook } from './tron-styles';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
 
 // No `component:` — Dial's `children` is required, which would make `args`
 // mandatory on every story and defeat the point of a render-only comparison.
@@ -25,7 +28,7 @@ function Column({ temperature, caption }: { temperature: DialTemperature; captio
       <HtmlText className={LABEL}>{caption}</HtmlText>
       <Dial temperature={temperature}>
         <View className="gap-4">
-          <Card className="gap-element">
+          <Card {...cardLook({ className: 'gap-element' })}>
             <HtmlHeading level={3} className="font-sans text-lg font-bold text-text">
               Long division
             </HtmlHeading>
@@ -33,17 +36,17 @@ function Column({ temperature, caption }: { temperature: DialTemperature; captio
               Daniel worked through remainders today and asked for one more example.
             </Paragraph>
             <View className="flex-row flex-wrap gap-element pt-1">
-              <Badge label="Mastery 41%" tone="danger" />
-              <Badge label="Needs review" />
+              <Badge {...badgeLook('danger')} label="Mastery 41%" />
+              <Badge {...badgeLook()} label="Needs review" />
             </View>
           </Card>
 
           <View className="flex-row flex-wrap gap-element">
-            <Button title="Book a session" />
-            <Button title="Reschedule" variant="outline" />
+            <Button {...buttonLook()} title="Book a session" />
+            <Button {...buttonLook({ variant: 'outline' })} title="Reschedule" />
           </View>
 
-          <TextField label="Note for the guardian" placeholder="What went well?" />
+          <TextField id="dial-note-for-the-guardian" label="Note for the guardian" placeholder="What went well?" />
         </View>
       </Dial>
     </View>
@@ -73,7 +76,7 @@ export const NestedParentSurface: Story = {
     <Dial temperature="cool">
       <Section className="gap-4 bg-surface p-6">
         <HtmlText className={LABEL}>Cool structure</HtmlText>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <HtmlHeading level={3} className="font-sans text-lg font-bold text-text">
             This week
           </HtmlHeading>
@@ -82,7 +85,7 @@ export const NestedParentSurface: Story = {
           </Paragraph>
 
           <Dial temperature="hot">
-            <Card className="gap-1 bg-highlighter">
+            <Card {...cardLook({ className: 'gap-1 bg-highlighter' })}>
               <HtmlText className="font-sans text-sm font-bold text-on-highlighter">
                 Amina hit 95% on place value
               </HtmlText>

@@ -15,9 +15,10 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/05-monetization-access-spec.md §1.2 · §6
 // SOT-KEYWORDS: cancel subscription arl in-app one-tap retention confirm guardian
-
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import { Button, Card } from '../../components';
+import { cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { cancellationOutcome, cancellationSummary, type SubscriptionState } from '@acme/auth';
 import { formatTrialDate } from './paywall.data';
 
@@ -36,7 +37,7 @@ export function CancelContent({ subscription, onConfirm, onKeep, cancelled }: Ca
 
   if (cancelled) {
     return (
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <Heading level={2} size="display-sm" className="text-xl font-semibold text-text">
           Cancelled
         </Heading>
@@ -48,7 +49,7 @@ export function CancelContent({ subscription, onConfirm, onKeep, cancelled }: Ca
         <TWText className="text-body text-text">
           Your family&apos;s work stays here, and you can export it any time.
         </TWText>
-        <Button title="Done" onPress={onKeep} />
+        <Button {...buttonLook()} title="Done" onPress={onKeep} />
       </Card>
     );
   }
@@ -59,7 +60,7 @@ export function CancelContent({ subscription, onConfirm, onKeep, cancelled }: Ca
         Cancel your subscription?
       </Heading>
 
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         {/* What you keep, before what you lose. The dates are the evidence. */}
         <TWText className="text-body text-text">{summary}</TWText>
         <TWText className="text-body text-text">
@@ -76,8 +77,8 @@ export function CancelContent({ subscription, onConfirm, onKeep, cancelled }: Ca
       {/* Cancel is the primary action here: it is what the guardian came to do,
           and making "Keep" the loud one is the pattern the ARL rule names. */}
       <View className="gap-stack">
-        <Button variant="danger" size="lg" fullWidth title="Cancel subscription" onPress={onConfirm} />
-        <Button variant="ghost" fullWidth title="Keep it for now" onPress={onKeep} />
+        <Button {...buttonLook({ variant: 'danger', size: 'lg', fullWidth: true })} title="Cancel subscription" onPress={onConfirm} />
+        <Button {...buttonLook({ variant: 'ghost', fullWidth: true })} title="Keep it for now" onPress={onKeep} />
       </View>
     </Section>
   );

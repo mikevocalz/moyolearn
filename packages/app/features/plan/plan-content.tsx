@@ -37,20 +37,15 @@
 // Structure only. Type ramp, targets, dial and spacing are docs 02/08.
 // SOT: docs/pack/04-screen-briefs.md §S8 · design/screens/learner/learner.plan/contract.md
 // SOT-KEYWORDS: student plan week strip agenda timeline join practice due states error offline empty band
-
 import { useMemo } from 'react';
-import { Check, CalendarDays } from '@acme/app/components/icons';
+import { Check, CalendarDays, WifiOff } from '@acme/app/components/icons';
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import {
-  Avatar,
-  Banner,
-  Button,
-  EmptyState,
-  FadeIn,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-} from '../../components';
+import { FadeIn, PressScale, ReadFailure, skeletonPulse, buttonLook, emptyStateIconTile, avatarFrame, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { useRouter } from 'solito/navigation';
 import { usePlanStore } from './plan.store';
 import {
@@ -152,7 +147,8 @@ export function PlanContent() {
       {(error !== null || !online) && !loading && assignments.length > 0 ? (
         <FadeIn>
           <Banner
-            tone="offline"
+            tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
             title="Out of sync"
             description="Showing the last plan we saved. It may be missing something new."
           />
@@ -161,8 +157,8 @@ export function PlanContent() {
 
       {loading ? (
         <Section className="gap-stack">
-          <LoadingSkeleton variant="card" className="h-24" />
-          <LoadingSkeleton variant="card" count={3} className="h-16" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'h-24'}`} variant="card" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'h-16'}`} variant="card" count={3} />
         </Section>
       ) : (
         <>
@@ -240,7 +236,7 @@ export function PlanContent() {
                   onRetry={retry}
                   action={
                     <Button
-                      variant="outline"
+                      {...buttonLook({ variant: 'outline' })}
                       title={failure.signedOut ? 'Sign in' : 'Snap homework instead'}
                       onPress={() => router.push(failure.signedOut ? '/' : '/capture')}
                     />
@@ -270,18 +266,18 @@ export function PlanContent() {
                    carries no manufactured urgency. Both ways forward are live:
                    snap something new, or pick the work back up with Natalie. */
                 <EmptyState
-                  icon={<CalendarDays size={28} className="text-text-muted" />}
+                  illustration={<View aria-hidden className={emptyStateIconTile}>{<CalendarDays size={28} className="text-text-muted" />}</View>}
                   title="Nothing due — nice."
                   description="When something is due it shows up here."
                   action={
                     <View className="flex-row flex-wrap items-center justify-center gap-stack">
                       <Button
-                        variant="primary"
+                        {...buttonLook({ variant: 'primary' })}
                         title="Snap homework"
                         onPress={() => router.push('/capture')}
                       />
                       <Button
-                        variant="outline"
+                        {...buttonLook({ variant: 'outline' })}
                         title="Start what is next"
                         onPress={() => router.push('/tutor')}
                       />
@@ -316,7 +312,7 @@ function PlanRow({
   const face = (
     <>
       {item.tutorName ? (
-        <Avatar name={item.tutorName} size="sm" />
+        <Avatar rounded={false} className={avatarFrame} name={item.tutorName} size="sm" />
       ) : (
         <View className="h-8 w-8 items-center justify-center rounded-full bg-primary">
           <TWText className="text-label font-bold text-on-primary">N</TWText>

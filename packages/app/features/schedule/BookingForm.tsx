@@ -1,6 +1,9 @@
 'use client';
 import { View, Span, Pressable, Section, Container } from '@acme/ui/html';
-import { Avatar, Button, notify, useAppForm, useFormStore } from '../../components';
+import { notify, avatarFrame, buttonLook } from '../../components';
+import { useAppForm, useFormStore } from '@nyc-tron/ui/components/forms/app-form';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { DEMO_DAY, DEMO_RESOURCES } from './fixtures.ts';
 import { slotsForResource } from './slots.ts';
 import { formatTime } from './format.ts';
@@ -117,7 +120,7 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
           onChange: ({ value }) => (value.trim() ? undefined : 'Give the booking a name'),
         }}
       >
-        {(field) => <field.TextField label="What is it?" placeholder="Theory lesson" />}
+        {(field) => <field.TextField id="bookingform-what-is-it" label="What is it?" placeholder="Theory lesson" />}
       </form.AppField>
 
       <Section className="gap-element">
@@ -138,7 +141,7 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
                   active ? 'bg-primary' : 'bg-surface'
                 }`}
               >
-                <Avatar size="sm" name={resource.name} />
+                <Avatar rounded={false} className={avatarFrame} size="sm" name={resource.name} />
                 <Span
                   className={`text-sm font-medium ${active ? 'text-on-primary' : 'text-text'}`}
                 >
@@ -226,9 +229,9 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
       {/* Cancel sits beside Create so there is an explicit exit, not just a
           swipe-down. Secondary weight, so it never competes with the action. */}
       <View className="flex-row gap-stack border-t-2 border-border/20 pt-5">
-        <Button variant="outline" title="Cancel" onPress={onDone} className="flex-1" />
+        <Button {...buttonLook({ variant: 'outline', className: 'flex-1' })} title="Cancel" onPress={onDone} />
         <form.AppForm>
-          <form.SubmitButton title="Create booking" className="flex-[2]" />
+          <form.SubmitButton {...buttonLook({ className: 'flex-[2]' })} title="Create booking" />
         </form.AppForm>
       </View>
       </View>

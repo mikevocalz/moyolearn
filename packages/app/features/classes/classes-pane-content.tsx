@@ -18,12 +18,8 @@
 //   fixed list pane, flexible detail region). Structure only.
 // SOT: design/screens/teacher/teacher.classes/contract.md · docs/pack/37-onboarding-dual-pane.md §3.2 §3.3
 // SOT-KEYWORDS: classes pane screen teacher adaptive panes list detail student selection tablet
-import {
-  AdaptivePanes,
-  DetailNavbar,
-  EmptyState,
-  useAdaptivePaneSelection,
-} from '../../components';
+import { AdaptivePanes, DetailNavbar, useAdaptivePaneSelection, emptyStateIconTile } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { Text, ScrollView, View } from '@acme/ui/html';
 import { ClassDetailScreen } from './class-detail-content.tsx';
 import { ClassesScreen } from './classes-content.tsx';
@@ -43,7 +39,7 @@ function SelectedClassPane() {
     return (
       <View className="flex-1 items-center justify-center p-inset">
         <EmptyState
-          icon={<Text className="text-title">✎</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
           title="Pick a class"
           description="Choose a class from the list to see its roster here."
         />

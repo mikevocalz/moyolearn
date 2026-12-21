@@ -5,9 +5,9 @@
 // Previews inspected during PR completion; cross-domain structure only. Moyo
 // keeps one question list and its semantic controls, without Slack's filter tabs.
 // SOT: docs/design/homework-prior-work-handoff.md
-
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, useInstanceStore, useStore } from '../../components';
+import { useInstanceStore, useStore, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { homeworkClient } from './homework.client.ts';
 import type { HomeworkSubmissionView, PriorWork } from './homework.types.ts';
@@ -37,13 +37,15 @@ export function GuardianPriorWorkReview({ submissionId, learnerAuthId }: {
   const submission: HomeworkSubmissionView | undefined = review.data?.learnerAuthId === learnerAuthId ? review.data : undefined;
   const canEdit = submission ? canRevisePriorWork(submission, submission.questions) : false;
   return <View className="gap-element">
-    <Button title={open ? 'Close question review' : 'Review already-done marks'} variant="outline"
+    <Button
+      {...buttonLook({ variant: 'outline' })}
+      title={open ? 'Close question review' : 'Review already-done marks'}
       onPress={() => store.setState({ open: !open })} />
     {open ? <View className="gap-element">
       {review.isPending ? <Text variant="body">Loading questions…</Text> : null}
       {review.isError ? <>
         <Text variant="body">Questions could not be loaded. Try again.</Text>
-        <Button title="Retry question review" variant="outline" onPress={() => { void review.refetch(); }} />
+        <Button {...buttonLook({ variant: 'outline' })} title="Retry question review" onPress={() => { void review.refetch(); }} />
       </> : null}
       {submission ? <>
         <Text variant="body" aria-live="polite">{submission.questions.length} {submission.questions.length === 1 ? 'problem' : 'problems'}, {submission.questions.filter((q) => q.priorWork === 'complete').length} already done.</Text>
@@ -65,7 +67,7 @@ export function GuardianPriorWorkReview({ submissionId, learnerAuthId }: {
       </> : null}
       {revision.isError ? <>
         <Text variant="body">Your change wasn’t saved. Reload the review before trying again.</Text>
-        <Button title="Reload question review" variant="outline" disabled={review.isFetching}
+        <Button {...buttonLook({ variant: 'outline', disabled: review.isFetching })} title="Reload question review" disabled={review.isFetching}
           onPress={() => { void review.refetch().then((result) => { if (result.isSuccess) revision.reset(); }); }} />
       </> : null}
     </View> : null}

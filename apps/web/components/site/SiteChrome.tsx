@@ -4,11 +4,11 @@
 // doorway) — marketing header/footer live on www.moyolearn.com, never here.
 // SOT: apps/web/components/site/RoleShell.tsx
 // SOT-KEYWORDS: site chrome marketing role shell public authenticated switch tenant
-
 import { useMemo } from 'react';
 import { usePathname } from 'next/navigation';
 import { View } from '@acme/ui/html';
-import { LoadingSkeleton, TenantScope } from '@acme/app/components';
+import { TenantScope, skeletonPulse } from '@acme/app/components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { resolveTenantTheme, tenantCssVariables, useAppSession } from '@acme/app';
 import type { OrgBranding } from '@acme/app';
 import { RoleShell } from './RoleShell';
@@ -86,7 +86,7 @@ export function SiteChrome({ children, orgBranding }: SiteChromeProps) {
     return (
       <TenantScope variables={tenantVars} className="flex-1">
         <View className="flex-1">
-          <LoadingSkeleton count={6} className="m-inset" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={6} />
         </View>
       </TenantScope>
     );

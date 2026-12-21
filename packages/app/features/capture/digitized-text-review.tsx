@@ -2,16 +2,12 @@
 // DigitizedTextReview — let the learner fix what OCR read before it feeds Natalie.
 // SOT: docs/pack/24-homework-capture-spec.md §4 · §5
 // SOT-KEYWORDS: digitized-text review ocr correction confirm age band
-
 import { type ReactNode } from 'react';
-import {
-  Button,
-  ErrorMessage,
-  KeyboardAwareScroll,
-  Textarea,
-  useInstanceStore,
-  useStore,
-} from '../../components';
+import { KeyboardAwareScroll, useInstanceStore, useStore, buttonLook } from '../../components';
+import { ErrorMessage } from '@nyc-tron/ui/components/feedback/ErrorMessage';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
@@ -72,30 +68,33 @@ export function DigitizedTextReview({
         {isLowConfidence ? (
           <ErrorMessage message={warningCopy} className="text-body" />
         ) : null}
-        <Textarea
-          label={label}
-          autoCorrect={false}
-          autoCapitalize="none"
-          value={text}
-          onChangeText={(value) => {
-            store.setState({ text: value, sourceChecked: false });
-          }}
-        />
+        <Field label={label}>
+          {({ controlProps }) => (
+              <Textarea
+                {...controlProps}
+                autoCorrect={false}
+                autoCapitalize="none"
+                value={text}
+                onChangeText={(value) => {
+                store.setState({ text: value, sourceChecked: false });
+                }}
+              />
+            )}
+        </Field>
         {requiresSourceCheck ? (
           <Button
+            {...buttonLook({ variant: 'outline', size: size, fullWidth: true, disabled: !text.trim() || sourceChecked })}
             title={
               sourceChecked
                 ? 'Source checked'
                 : 'I checked every question against the original'
             }
-            variant="outline"
-            size={size}
-            fullWidth
             disabled={!text.trim() || sourceChecked}
             onPress={() => store.setState({ sourceChecked: true })}
           />
         ) : null}
         <Button
+          {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: confirmDisabled })}
           title={
             confirmDisabled
               ? ageBand === 'young'
@@ -103,9 +102,6 @@ export function DigitizedTextReview({
                 : 'Correct before sending'
               : confirmLabel
           }
-          variant="highlighter"
-          size={size}
-          fullWidth
           onPress={() => {
             if (!confirmDisabled) onConfirm(text);
           }}
@@ -113,10 +109,8 @@ export function DigitizedTextReview({
           aria-label="Use this text"
         />
         <Button
+          {...buttonLook({ variant: 'outline', size: size, fullWidth: true })}
           title={retryLabel}
-          variant="outline"
-          size={size}
-          fullWidth
           onPress={onCancel}
           aria-label="Start over"
         />

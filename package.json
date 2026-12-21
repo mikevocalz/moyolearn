@@ -74,8 +74,6 @@
       "@expo/ui": "~58.2.0",
       "expo-paste-input": "0.2.2",
       "expo-drag-drop-content-view": "0.9.2",
-      "sonner": "2.0.8",
-      "sonner-native": "0.28.0",
       "yjs": "13.6.33",
       "@quickdrawjs/core": "0.3.0",
       "@quickdrawjs/react": "0.3.0",
@@ -165,7 +163,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "lint": "node tooling/check-no-flatlist.mjs && node tooling/check-barrels.mjs && node tooling/check-contrast.mjs && node tooling/check-targets.mjs && node tooling/check-utilities.mjs && node tooling/check-controls.mjs && node tooling/check-references.mjs && node tooling/check-runtime-classes.mjs && node tooling/check-no-training-path.mjs && node tooling/check-voice-egress.mjs && node tooling/check-store-separation.mjs && node tooling/check-crm-wall.mjs && node tooling/check-fail-closed.mjs && node tooling/check-versions-off.mjs && node tooling/check-sentry-invariants.mjs && node tooling/check-role-accent.mjs && node tooling/check-copy-law.mjs && node tooling/check-art-registry.mjs && node tooling/check-joint-ownership.mjs && node tooling/check-material-inputs.mjs && node tooling/check-machine-routes.mjs && node tooling/check-auth-bypass.mjs && node tooling/check-motion-durations.mjs && turbo run lint --continue",
+    "lint": "node tooling/check-no-flatlist.mjs && node tooling/check-barrels.mjs && node tooling/check-contrast.mjs && node tooling/check-targets.mjs && node tooling/check-utilities.mjs && node tooling/check-controls.mjs && node tooling/check-tron-ui.mjs && node tooling/check-references.mjs && node tooling/check-runtime-classes.mjs && node tooling/check-no-training-path.mjs && node tooling/check-voice-egress.mjs && node tooling/check-store-separation.mjs && node tooling/check-crm-wall.mjs && node tooling/check-fail-closed.mjs && node tooling/check-versions-off.mjs && node tooling/check-sentry-invariants.mjs && node tooling/check-role-accent.mjs && node tooling/check-copy-law.mjs && node tooling/check-art-registry.mjs && node tooling/check-joint-ownership.mjs && node tooling/check-material-inputs.mjs && node tooling/check-machine-routes.mjs && node tooling/check-auth-bypass.mjs && node tooling/check-motion-durations.mjs && turbo run lint --continue",
     "check:barrels": "node tooling/check-barrels.mjs",
     "check:contrast": "node tooling/check-contrast.mjs",
     "check:copylaw": "node tooling/check-copy-law.mjs",
@@ -196,7 +194,8 @@
     "check:schema": "node tooling/check-schema-applied.mjs",
     "postinstall": "node tooling/enable-skia-graphite.mjs",
     "perf:tracesift:init": "bunx @callstack/tracesift@0.3.1 init",
-    "perf:tracesift": "bunx @callstack/tracesift@0.3.1 start"
+    "perf:tracesift": "bunx @callstack/tracesift@0.3.1 start",
+    "check:tron": "node tooling/check-tron-ui.mjs"
   },
   "devDependencies": {
     "pg-boss": "catalog:",

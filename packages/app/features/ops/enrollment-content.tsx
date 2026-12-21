@@ -24,7 +24,11 @@
 //   AI — the queue's segments are states of one list, not separate lists).
 //   Structure only.
 import { useRouter } from 'solito/navigation';
-import { Badge, Button, EmptyState, LoadingSkeleton, ReadFailure } from '../../components';
+import { ReadFailure, badgeLook, skeletonPulse, buttonLook, emptyStateIconTile } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { STAGE_TONE, type Lead, type Stage } from './ops.data';
@@ -66,7 +70,7 @@ function EnrollmentRow({
         </HtmlText>
       </View>
       <View className="shrink-0 flex-row items-center gap-element">
-        <Badge label={lead.stage} tone={STAGE_TONE[lead.stage]} />
+        <Badge {...badgeLook(STAGE_TONE[lead.stage])} label={lead.stage} />
         {action}
       </View>
     </View>
@@ -104,7 +108,7 @@ export function EnrollmentScreen() {
       ) : null}
 
       {status === 'pending' ? (
-        <LoadingSkeleton count={4} />
+        <LoadingSkeleton className={skeletonPulse} count={4} />
       ) : status === 'error' ? (
         /* The kit's read-failure block, not a fourth private copy of it — and
            the sentence comes from the cause, so a signed-out staffer is sent to
@@ -117,7 +121,7 @@ export function EnrollmentScreen() {
           }}
           action={
             enrollmentFailure.signedOut ? (
-              <Button title="Sign in" onPress={() => router.push('/login')} />
+              <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
             ) : null
           }
         />
@@ -135,7 +139,7 @@ export function EnrollmentScreen() {
             </HtmlText>
             {inProgress.length === 0 ? (
               <EmptyState
-                icon={<HtmlText className="text-title">＋</HtmlText>}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
                 title="Nothing mid-conversion"
                 description="Every family in the pipeline is either enrolled or brand new — add leads on the Leads page."
               />
@@ -147,8 +151,8 @@ export function EnrollmentScreen() {
                     lead={lead}
                     action={
                       <Button
+                        {...buttonLook({ size: 'sm', disabled: pending })}
                         title="Complete enrollment"
-                        size="sm"
                         disabled={pending}
                         onPress={() => moveStage({ leadId: lead.id, to: 'Enrolled' })}
                       />
@@ -173,9 +177,8 @@ export function EnrollmentScreen() {
                     lead={lead}
                     action={
                       <Button
+                        {...buttonLook({ variant: 'outline', size: 'sm' })}
                         title="Book sessions"
-                        variant="outline"
-                        size="sm"
                         /*
                           DECISION — no ?familyId= passthrough: BookingForm's
                           props are onDone/onOpenEditorSettings only and the

@@ -26,11 +26,12 @@
 // (Brave — the narrow form: tools stay out, everything else folds). Structure only.
 // SOT: docs/pack/23-tutorstage-handoff.md §5 · docs/design/reset/00-repo-baseline.md:34
 // SOT-KEYWORDS: whiteboard learning canvas drawing board controls responsive pane compact expanded age band
-
 import { forwardRef, useCallback, useImperativeHandle, useRef } from 'react';
 import { ActivityIndicator, type LayoutChangeEvent } from 'react-native';
 import { targets } from '@acme/theme';
-import { Button } from './Button';
+import { buttonLook } from './tron-styles';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { LearningCanvas } from './LearningCanvas';
 import { Text, View, Pressable } from '@acme/ui/html';
 import { AnimatePresence, MotionView, useReducedMotion } from './motion';
@@ -757,9 +758,9 @@ export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(function
               never changed. The spinner is the kit's own in-flight mark.
             */
             <Button
+              {...buttonLook({ variant: 'highlighter', size: size, disabled: (!hasMarks) || (asking) })}
+              icon={asking ? <Spinner size="sm" label="Loading" /> : undefined}
               title={askLabel}
-              variant="highlighter"
-              size={size}
               disabled={!hasMarks}
               loading={asking}
               onPress={handleAsk}

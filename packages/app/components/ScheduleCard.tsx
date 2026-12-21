@@ -3,8 +3,10 @@
 // SOT: docs/pack/08-visual-hierarchy-spacing-spec.md §4.2 · docs/pack/02-adaptive-screens-design-spec.md §1
 // SOT-KEYWORDS: schedulecard session card time mode chip budget actions schedule
 import { tv, type VariantProps, HtmlText, View } from '@acme/ui/html';
-import { Badge } from './Badge';
-import { Button } from './Button';
+
+import { badgeLook, buttonLook } from './tron-styles';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
 
 const card = tv({
   slots: {
@@ -60,7 +62,7 @@ export function ScheduleCard({
     <View className={s.root({ className })}>
       <View className={s.timeRow()}>
         <HtmlText className={s.time()}>{time}</HtmlText>
-        {mode === undefined ? null : <Badge label={mode} />}
+        {mode === undefined ? null : <Badge {...badgeLook()} label={mode} />}
       </View>
 
       {/* Title after the time in the tree as well as visually: a screen reader
@@ -77,14 +79,13 @@ export function ScheduleCard({
         <View className={s.actions()}>
           {secondaryAction ? (
             <Button
+              {...buttonLook({ variant: 'outline', size: 'sm' })}
               title={secondaryAction.label}
-              variant="outline"
-              size="sm"
               onPress={secondaryAction.onPress}
             />
           ) : null}
           {primaryAction ? (
-            <Button title={primaryAction.label} size="sm" onPress={primaryAction.onPress} />
+            <Button {...buttonLook({ size: 'sm' })} title={primaryAction.label} onPress={primaryAction.onPress} />
           ) : null}
         </View>
       ) : null}

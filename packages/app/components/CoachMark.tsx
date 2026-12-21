@@ -43,10 +43,11 @@
 // the type ramp are docs 02/08.
 // SOT: docs/pack/37-onboarding-dual-pane.md §1.2 §4 · CONTRIBUTING.md (Children's surfaces)
 // SOT-KEYWORDS: coach mark tip contextual onboarding once dismissible non modal caret anchor teach at point of use
-
 import { useEffect } from 'react';
 import { tv, View, Text } from '@acme/ui/html';
-import { Button, type ButtonProps } from './Button';
+import { type ButtonLookSize } from './tron-styles';
+import { buttonLook } from './tron-styles';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { FadeIn, useHydrated } from './motion';
 import { useCoachMarkStore } from './coach-mark.store';
 import type { CoachMarkId } from './coach-mark.store.shared.ts';
@@ -105,7 +106,7 @@ export interface CoachMarkProps {
    * Learner surfaces pass the age band's size (doc 08 §2.4) — a K–2 thumb needs
    * the 56/72 target, and a tip is not exempt from that because it is small.
    */
-  size?: ButtonProps['size'];
+  size?: ButtonLookSize;
   className?: string;
 }
 
@@ -172,7 +173,7 @@ export function CoachMark({
           </View>
         </View>
         <View className={s.footer()}>
-          <Button title={dismissLabel} variant="outline" size={size} onPress={() => dismiss(id)} />
+          <Button {...buttonLook({ variant: 'outline', size })} title={dismissLabel} onPress={() => dismiss(id)} />
         </View>
       </View>
       {placement === 'above' ? caret : null}

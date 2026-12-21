@@ -24,16 +24,11 @@
 //   selected list row highlighted while its detail stays open). Structure only.
 // SOT: docs/pack/37-onboarding-dual-pane.md §3.2 §3.3 · docs/pack/34-session-summary-reports.md §5
 // SOT-KEYWORDS: summary queue pane screen tutor notes draft detail adaptive panes selection
-import {
-  AdaptivePanes,
-  Badge,
-  Button,
-  CoachMark,
-  DetailNavbar,
-  EmptyState,
-  notify,
-  useAdaptivePaneSelection,
-} from '../../components';
+import { AdaptivePanes, CoachMark, DetailNavbar, notify, useAdaptivePaneSelection, emptyStateIconTile, badgeLook, buttonLook } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { Heading, Text, ScrollView, View } from '@acme/ui/html';
 import { SummaryQueueScreen, approvedNote } from './draft-queue-content.tsx';
 import { useSummaryQueue } from './use-reports.ts';
@@ -59,7 +54,7 @@ function SelectedDraftPane() {
     return (
       <View className="flex-1 items-center justify-center p-inset">
         <EmptyState
-          icon={<Text className="text-title">✎</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
           title="Pick a draft"
           description="Choose a report from the queue to review it here."
         />
@@ -76,7 +71,7 @@ function SelectedDraftPane() {
             select?.(null);
           }}
         >
-          <Badge label={row.status} tone={STATUS_TONE[row.status]} />
+          <Badge {...badgeLook(STATUS_TONE[row.status])} label={row.status} />
         </DetailNavbar>
       </View>
 
@@ -141,8 +136,9 @@ function SelectedDraftPane() {
 
           {row.status === 'draft' ? (
             <Button
+              {...buttonLook({ variant: 'primary', disabled: act.isPending })}
+              icon={act.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Approve"
-              variant="primary"
               loading={act.isPending}
               onPress={() => {
                 const { sessionId, learnerId } = row;

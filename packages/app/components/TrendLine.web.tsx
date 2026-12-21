@@ -25,7 +25,7 @@
 //   direct end-point marker instead of a value on every point)
 import { HtmlText, View } from '@acme/ui/html';
 import { useInstanceStore, useStore } from './use-instance-store';
-import { isSuppressed } from './DataTable';
+import { isSuppressed } from './suppressible';
 import type { TrendLineProps } from './TrendLine.types';
 
 /** Three stops, not one per gridline — the axis is reference, not content. */

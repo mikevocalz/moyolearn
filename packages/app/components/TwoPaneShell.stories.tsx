@@ -9,9 +9,10 @@
 // SOT-KEYWORDS: two pane shell stories auth login brand band collapse compact regular light dark
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { TwoPaneShell, type TwoPaneBrand } from './TwoPaneShell';
-import { Button } from './Button';
 import { Heading, View } from '@acme/ui/html';
-import { TextField } from './TextField';
+import { buttonLook } from './tron-styles';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { useInstanceStore, useStore } from './use-instance-store';
 
 /*
@@ -63,7 +64,7 @@ function SignInForm() {
     <>
       <Heading level={1} size="display-sm">Sign in</Heading>
       <View className="gap-group">
-        <TextField
+        <TextField id="twopaneshell-email"
           label="Email"
           value={email}
           onChangeText={(email: string) => patch({ email })}
@@ -72,18 +73,18 @@ function SignInForm() {
           textContentType="emailAddress"
           autoCapitalize="none"
         />
-        <TextField
+        <TextField id="twopaneshell-password"
           label="Password"
-          hint="At least 12 characters."
+          helperText="At least 12 characters."
           value={password}
           onChangeText={(password: string) => patch({ password })}
           secureTextEntry
           autoComplete="current-password"
           textContentType="password"
         />
-        <Button fullWidth title="Sign in" />
+        <Button {...buttonLook({ fullWidth: true })} title="Sign in" />
       </View>
-      <Button fullWidth variant="ghost" title="Need an account? Sign up" />
+      <Button {...buttonLook({ variant: 'ghost', fullWidth: true })} title="Need an account? Sign up" />
     </>
   );
 }

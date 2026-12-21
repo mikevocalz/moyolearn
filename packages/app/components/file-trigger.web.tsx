@@ -15,7 +15,7 @@
  * Files come back in the transport's own shape (`uri` is an object URL) so a
  * caller hands them straight to `useBunnyUpload`/the queue without a re-map.
  */
-import React from 'react';
+import { FileInput } from '@acme/ui/html';
 import type { FileTriggerFile, FileTriggerProps } from './file-trigger.types';
 
 export type { FileTriggerFile, FileTriggerProps };
@@ -30,18 +30,18 @@ export function FileTrigger({
   className,
   children,
 }: FileTriggerProps) {
-  const change = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.currentTarget.files ?? []).map<FileTriggerFile>((file) => ({
-      uri: URL.createObjectURL(file),
-      name: file.name,
-      type: file.type,
-      size: file.size,
-    }));
-    // Same file picked twice must fire twice — a replaced avatar is often
-    // re-replaced with the original after a mis-pick.
-    event.currentTarget.value = '';
-    if (files.length > 0) onFiles(files);
-  };
+  // The html layer's FileInput clears itself after each pick, so the same file
+  // picked twice fires twice — a replaced avatar is often re-replaced with the
+  // original after a mis-pick.
+  const pick = (picked: File[]) =>
+    onFiles(
+      picked.map<FileTriggerFile>((file) => ({
+        uri: URL.createObjectURL(file),
+        name: file.name,
+        type: file.type,
+        size: file.size,
+      })),
+    );
 
   return (
     <label
@@ -49,13 +49,12 @@ export function FileTrigger({
         disabled ? 'cursor-not-allowed opacity-50' : ''
       } ${className ?? ''}`}
     >
-      <input
-        type="file"
+      <FileInput
         accept={accept}
         multiple={multiple}
         disabled={disabled}
         aria-label={label}
-        onChange={change}
+        onFiles={pick}
         className="absolute h-px w-px opacity-0"
       />
       {children}

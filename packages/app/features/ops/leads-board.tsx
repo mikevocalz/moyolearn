@@ -22,13 +22,9 @@
 //   "Board view / List view" switch sits with the filters, not on the board).
 //   Structure only.
 import type { ReactNode } from 'react';
-import {
-  LoadingSkeleton,
-  Menu,
-  StageBoard,
-  type StageBoardCard,
-  type StageBoardColumn,
-} from '../../components';
+import { StageBoard, type StageBoardCard, type StageBoardColumn, skeletonPulse } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { Pressable, HtmlText, View } from '@acme/ui/html';
 import { STAGES, STAGE_TONE, type Lead } from './ops.data';
 import { MANUAL_STAGES, boardStageChange, type StageChange } from './stage-change';
@@ -133,14 +129,14 @@ export function LeadsBoard({
           {card.lead.value} · next {card.lead.nextSession}
         </HtmlText>
       </Pressable>
-      <Menu
-        title="Move to"
-        actions={MANUAL_STAGES.map((stage) => ({
+      <MenuButton
+        label="Move to"
+        items={MANUAL_STAGES.map((stage) => ({
           id: stage,
-          title: stage,
+          label: stage,
           disabled: pending || stage === card.lead.stage,
         }))}
-        onAction={(id) => {
+        onSelect={(id) => {
           const change = boardStageChange(card.lead.id, card.lead.stage, id);
           if (change) moveStage(change);
         }}
@@ -154,7 +150,7 @@ export function LeadsBoard({
             ▾
           </HtmlText>
         </View>
-      </Menu>
+      </MenuButton>
     </View>
   );
 
@@ -171,8 +167,8 @@ export function LeadsBoard({
             key={lane}
             className="w-72 flex-none gap-stack rounded-card border-2 border-border bg-surface-sunken p-inset-tight"
           >
-            <LoadingSkeleton variant="line" />
-            <LoadingSkeleton variant="card" count={lane === 1 ? 1 : 2} />
+            <LoadingSkeleton className={skeletonPulse} variant="line" />
+            <LoadingSkeleton className={skeletonPulse} variant="card" count={lane === 1 ? 1 : 2} />
           </View>
         ))}
       </View>

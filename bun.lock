@@ -352,8 +352,6 @@
         "react-native-youtube-bridge": "catalog:",
         "server-only": "catalog:",
         "solito": "catalog:",
-        "sonner": "catalog:",
-        "sonner-native": "catalog:",
         "tesseract.js": "^7.0.0",
         "tus-js-client": "4.3.1",
         "yjs": "catalog:",
@@ -613,6 +611,7 @@
         "@expo/html-elements": "catalog:",
         "@expo/ui": "catalog:",
         "react-native-css": "catalog:",
+        "react-native-web": "catalog:",
         "tailwind-merge": "catalog:",
         "tailwind-variants": "catalog:",
         "uniwind": "catalog:",
@@ -846,8 +845,6 @@
     "server-only": "0.0.1",
     "sharp": "0.35.6",
     "solito": "5.0.0",
-    "sonner": "2.0.8",
-    "sonner-native": "0.28.0",
     "storybook": "11.0.7",
     "stripe": "23.4.0",
     "tailwind-merge": "3.7.3",
@@ -3932,9 +3929,7 @@
 
     "sonic-boom": ["sonic-boom@4.2.1", "", { "dependencies": { "atomic-sleep": "1.0.0" } }, "sha512-w6AxtubXa2wTXAUsZMMWERrsIRAdrK0Sc+FUytWvYAhBJLyuI4llrMIC1DtlNSdI99EI86KZum2MMq3EAZlF9Q=="],
 
-    "sonner": ["sonner@2.0.8", "", { "peerDependencies": { "@types/react": "^18.0.0 || ^19.0.0", "react": "19.3.1", "react-dom": "19.3.1" }, "optionalPeers": ["@types/react"] }, "sha512-UM/ByIoFra8yzV75n1o0Puu0bw5U/9UNnDacrJNspekBewIfsQ3D6ez1nvlWpt7aTsO6rujQtifBpycwIivqlg=="],
-
-    "sonner-native": ["sonner-native@0.28.0", "", { "peerDependencies": { "react": "*", "react-native": "*", "react-native-gesture-handler": ">=2.28.0", "react-native-reanimated": "^4.1.1", "react-native-safe-area-context": "^5.6.0", "react-native-screens": "^4.16.0", "react-native-svg": "^15.12.1", "react-native-worklets": ">=0.6.1" } }, "sha512-cOyDM0D6kxGsi24xHISkJaSgBQ94386ePgzxE7O/wRGWKh+eh1UaeIJldG4iWxG13PN0F3eZG0Dz9oJeParu6A=="],
+    "sonner": ["sonner@1.7.4", "", { "peerDependencies": { "react": "19.3.1", "react-dom": "19.3.1" } }, "sha512-DIS8z4PfJRbIyfVFDVnK9rO3eYDtse4Omcm6bt0oEr5/jtLgysmjuBl1frJ9E/EQZrFmKx2A8m/s5s9CRXIzhw=="],
 
     "source-map": ["source-map@0.5.7", "", {}, "sha512-LbrmJOMUSdEVxIKvdcJzQC+nQhe8FUZQTXQy6+I75skNgn3OoQ0DZA8YnFa7gp8tqtL3KPf1kmo0R5DoApeSGQ=="],
 
@@ -4423,8 +4418,6 @@
     "@payloadcms/tanstack-start/qs-esm": ["qs-esm@7.0.3", "", {}, "sha512-8jbjCR0PPbqoQcv83C2K/zvVeytRPwPpt3WPDbq51qyLAxcWGtXVRjSe6GHtLCoVbg9+NEFkv7GyUxqjcDIJzw=="],
 
     "@payloadcms/ui/scheduler": ["scheduler@0.25.0", "", {}, "sha512-xFVuu11jh+xcO7JOAGJNOXld8/TcEHK/4CituBUeUb5hqxJLj9YuemAEuvm9gQ/+pgXYfbQuqAkiYu+u7YEsNA=="],
-
-    "@payloadcms/ui/sonner": ["sonner@1.7.4", "", { "peerDependencies": { "react": "19.3.1", "react-dom": "19.3.1" } }, "sha512-DIS8z4PfJRbIyfVFDVnK9rO3eYDtse4Omcm6bt0oEr5/jtLgysmjuBl1frJ9E/EQZrFmKx2A8m/s5s9CRXIzhw=="],
 
     "@react-native-community/cli/commander": ["commander@9.5.0", "", {}, "sha512-KRs7WVDKg86PWiuAqhDrAQnTXZKraVcCc6vFdL14qrZ/DcWwuRo7VoiYXalXO7S5GKpqYiVEwCbgFDfxNHKJBQ=="],
 

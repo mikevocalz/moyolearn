@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { create } from 'zustand';
 import { LearnerCodeEntry } from './LearnerCodeEntry';
-import { Button } from './Button';
+import { buttonLook } from './tron-styles';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { View, Text, Heading } from '@acme/ui/html';
 
 // Story state — zustand always (repo rule).
@@ -33,9 +34,9 @@ export const EnterYourCode: Story = {
         <LearnerCodeEntry
           value={code}
           onChange={setCode}
-          scanSlot={<Button variant="outline" size="xl" title="Scan instead" onPress={() => undefined} />}
+          scanSlot={<Button {...buttonLook({ variant: 'outline', size: 'xl' })} title="Scan instead" onPress={() => undefined} />}
         />
-        <Button size="xl" fullWidth title="Let's go" disabled={code.length < 6} onPress={() => undefined} />
+        <Button {...buttonLook({ size: 'xl', fullWidth: true, disabled: code.length < 6 })} title="Let's go" disabled={code.length < 6} onPress={() => undefined} />
       </View>
     );
   },

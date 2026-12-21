@@ -21,7 +21,7 @@ const passwordField = tv({
     root: 'gap-1.5',
     label: 'text-sm font-medium text-text',
     input:
-      'w-full min-h-11 justify-center rounded-md border-2 border-border bg-surface-raised py-2.5 pl-4 pr-16 text-base text-text ' +
+      'w-full min-h-11 justify-center rounded-control border-2 border-border bg-surface-raised py-2.5 pl-4 pr-16 text-base text-text ' +
       'placeholder:text-text-muted/70 transition-all duration-fast ' +
       'focus:shadow-card focus:outline-none motion-reduce:transition-none',
     toggle:

@@ -1,5 +1,6 @@
-import { LoadingSkeleton } from '@acme/app/components';
+import { skeletonPulse } from '@acme/app/components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 
 export default function Loading() {
-  return <LoadingSkeleton count={6} className="m-inset" />;
+  return <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={6} />;
 }

@@ -33,16 +33,19 @@ const uiDir = join(root, KIT);
   gate exists to prevent. Proximity is what makes a radius mismatch visible, not
   category — a Card elsewhere on a page has no neighbour to disagree with.
 */
-const CONTROLS = [
-  'Button.tsx',
-  'Composer.tsx',
-  'TutorThread.tsx',
-  'Input.tsx',
-  'Textarea.tsx',
-  'Select.tsx',
-  'Checkbox.tsx',
-  'Switch.tsx',
-  'SegmentedControl.tsx',
+const CONTROLS = ['Composer.tsx', 'TutorThread.tsx', 'PasswordField.tsx', 'otp-input.web.tsx'];
+
+/*
+  The controls themselves are NYC-Tron's, which draws every one of them with
+  `rounded-control`. Moyo's looks for them live in tron-styles.ts, so the
+  control recipes there are held to the same rule — sliced out by their
+  declaration, because the same file also carries container recipes (Card's
+  `rounded-card`, Badge's `rounded-sm`) that are not controls.
+*/
+const STYLES = 'tron-styles.ts';
+const CONTROL_RECIPES = [
+  ['const button = tv({', '\n});'],
+  ['export const fieldFrame =', ';'],
 ];
 
 const ALLOWED = new Set(['rounded-control', 'rounded-full', 'rounded-none']);
@@ -67,6 +70,32 @@ const stripComments = (source) =>
 
 const present = new Set(readdirSync(uiDir));
 const problems = [];
+
+/*
+  A listed file that is gone is a failure, not a skip: the kit's primitives were
+  deleted when the controls moved to NYC-Tron, and this gate went on passing
+  over files that no longer existed — green, and checking nothing.
+*/
+for (const file of [...CONTROLS, STYLES]) {
+  if (!present.has(file)) problems.push(`  ${KIT}/${file}  listed here but missing — update CONTROLS`);
+}
+
+{
+  const source = present.has(STYLES) ? readFileSync(join(uiDir, STYLES), 'utf8') : '';
+  for (const [open, close] of CONTROL_RECIPES) {
+    const start = source.indexOf(open);
+    if (start === -1) {
+      problems.push(`  ${KIT}/${STYLES}  no \`${open}\` recipe found — did tron-styles change shape?`);
+      continue;
+    }
+    const end = source.indexOf(close, start);
+    const recipe = stripComments(source.slice(start, end));
+    const line = source.slice(0, start).split('\n').length;
+    for (const hit of recipe.match(RADIUS) ?? []) {
+      problems.push(`  ${KIT}/${STYLES}:${line}  ${hit} (in \`${open}\`)`);
+    }
+  }
+}
 
 for (const file of CONTROLS) {
   if (!present.has(file)) continue;
@@ -100,4 +129,6 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
-console.log(`controls OK — ${CONTROLS.filter((f) => present.has(f)).length} control(s) share one radius`);
+console.log(
+  `controls OK — ${CONTROLS.length} control surface(s) and ${CONTROL_RECIPES.length} Tron control recipe(s) share one radius`,
+);

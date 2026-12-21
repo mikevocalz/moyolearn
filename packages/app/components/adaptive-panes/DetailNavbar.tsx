@@ -7,7 +7,8 @@
 // SOT-KEYWORDS: detail navbar back close dismiss size class bar
 import { useWindowDimensions } from 'react-native';
 import { Span, View } from '@acme/ui/html';
-import { IconButton } from '../IconButton';
+import { iconButtonLook } from '../tron-styles';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
 import { ChevronLeft, X } from '../icons';
 import { isCollapsed, windowSizeClassForWidth } from './constants.ts';
 
@@ -39,8 +40,7 @@ export function DetailNavbar({ title, onDismiss, children }: DetailNavbarProps) 
     <View className="flex-row items-center gap-element">
       {alone ? (
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Back"
           icon={<ChevronLeft className="text-text-muted" />}
           onPress={onDismiss}
@@ -55,8 +55,7 @@ export function DetailNavbar({ title, onDismiss, children }: DetailNavbarProps) 
 
       {alone ? null : (
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Close details"
           icon={<X className="text-text-muted" />}
           onPress={onDismiss}

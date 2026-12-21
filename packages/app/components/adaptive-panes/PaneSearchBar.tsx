@@ -8,7 +8,7 @@
 import { useEffect } from 'react';
 import { Keyboard } from 'react-native';
 import { useDebouncedCallback } from '@tanstack/react-pacer';
-import { SearchBar } from '../SearchBar';
+import { SearchBar } from '@nyc-tron/ui/components/forms/SearchBar';
 import { Span, View } from '@acme/ui/html';
 import type { SearchablePane } from './pane-search.ts';
 import { usePaneSearch, usePaneSearchStore } from './pane-search.store.ts';
@@ -73,7 +73,7 @@ export function PaneSearchBar({ pane, placeholder, resultCount, className }: Pan
         onFocus={() => setFocused(pane, true)}
         onBlur={() => setFocused(pane, false)}
         placeholder={placeholder ?? 'Search'}
-        aria-label={placeholder ?? 'Search'}
+        label={placeholder ?? 'Search'}
       />
 
       {/* Announced, not just drawn: a filtered list that changes silently gives

@@ -1,7 +1,7 @@
 // Shared contract for the trend line — see TrendLine.web.tsx / .native.tsx.
 // SOT: docs/pack/27-reporting-charts-spec.md §4 (the suppression rule)
 // SOT-KEYWORDS: trendline chart line sparkline series suppression contract
-import type { Suppressible } from './DataTable';
+import type { Suppressible } from './suppressible';
 
 /**
  * Doc 27 §4 types suppression at the contract level so it cannot be forgotten

@@ -5,7 +5,7 @@ import { AudioContext, decodeAudioData } from 'react-native-audio-api';
 import { Pressable, View, Text } from '@acme/ui/html';
 import { Play, Pause, AudioLines } from '../icons';
 import { haptics } from '../haptics';
-import { Slider } from '../Slider';
+import { SliderField } from '@nyc-tron/ui/components/shell/SliderField';
 import { Waveform } from './Waveform.tsx';
 import { summarise } from './waveform.ts';
 import type { AudioPlayerProps } from './AudioPlayer.types.ts';
@@ -185,16 +185,18 @@ export function AudioPlayer({ uri, duration, levels, label, className }: AudioPl
 
           {/* The waveform SHOWS position; the slider is what moves it. A
               waveform can be made draggable, but it is a poor target — bars are
-              a few dp wide and it carries no accessibility semantics. The kit's
-              Slider is the platform's own control, so it arrives with a
+              a few dp wide and it carries no accessibility semantics. Tron's
+              SliderField is a real slider control, so it arrives with a
               keyboard path, screen-reader value announcements and the right
               touch slop already. */}
-          <Slider
+          <SliderField
             value={elapsed}
             min={0}
             max={Math.max(total, 0.1)}
-            onValueChange={seek}
+            step={0.1}
+            onCommit={seek}
             label={`Seek, ${clock(elapsed)} of ${clock(total)}`}
+            hideLabel
           />
 
           <View className="flex-row justify-between">

@@ -20,17 +20,14 @@
 //   https://mobbin.com/screens/5ee90a6f-5d97-495c-ad2a-d3dd74ab8b7d (Rocket Money
 //   — phone card: identity left, headline figure right, labelled facts beneath)
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  EmptyState,
-  LoadingSkeleton,
-  ReadFailure,
-  ScheduleCard,
-  StatCard,
-  TrendLine,
-} from '../../components';
+import { ReadFailure, ScheduleCard, TrendLine, buttonLook, skeletonPulse, emptyStateIconTile, badgeLook, statusTile, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { TriangleAlert } from '@acme/app/components/icons';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { StatCard } from '@nyc-tron/ui/components/data/StatCard';
 import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { Session } from './ops.data';
@@ -191,10 +188,15 @@ export function OpsDashboardContent({
           */}
           {sessionsStatus === 'error' && sessions.length > 0 ? (
             <Banner
-              tone="warning"
+              tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
               title="Today's schedule may be stale"
               description="The last read failed — these sessions are from the previous sync."
-              action={{ label: 'Try again', onPress: onRetrySessions }}
+              action={<Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title={'Try again'} onPress={onRetrySessions} />}
             />
           ) : null}
           {sessionsStatus === 'error' && sessions.length === 0 ? (
@@ -204,11 +206,11 @@ export function OpsDashboardContent({
               onRetry={onRetrySessions}
               action={
                 sessionsFailure.signedOut ? (
-                  <Button title="Sign in" onPress={() => router.push('/login')} />
+                  <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
                 ) : (
                   <Button
+                    {...buttonLook({ variant: 'ghost' })}
                     title="Open the schedule"
-                    variant="ghost"
                     onPress={() => router.push('/schedule')}
                   />
                 )
@@ -216,25 +218,25 @@ export function OpsDashboardContent({
             />
           ) : null}
           {sessionsStatus === 'loading' ? (
-            <LoadingSkeleton variant="card" count={2} />
+            <LoadingSkeleton className={skeletonPulse} variant="card" count={2} />
           ) : sessionsStatus === 'ready' && sessions.length === 0 ? (
             /* The contract's clean day (org.overview no_data): "Nothing needs
                you", with live exits to the schedule and the pipeline — a calm
                state, not a dead end. */
             <EmptyState
-              icon={<HtmlText className="text-title">✓</HtmlText>}
+              illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">✓</HtmlText>}</View>}
               title="Nothing needs you"
               description="No sessions run today and nothing is waiting on a decision here."
               action={
                 <View className="flex-row flex-wrap gap-element">
                   <Button
+                    {...buttonLook({ variant: 'outline' })}
                     title="Open the schedule"
-                    variant="outline"
                     onPress={() => router.push('/schedule')}
                   />
                   <Button
+                    {...buttonLook({ variant: 'outline' })}
                     title="Open the pipeline"
-                    variant="outline"
                     onPress={() => router.push(leadsRootPath())}
                   />
                 </View>
@@ -282,7 +284,7 @@ export function OpsDashboardContent({
                 EXAMPLE_LEADS labelling idiom rather than rendering copy as
                 real money. The label leaves with the rollup read. */}
             <View className="self-start">
-              <Badge label="Example data" />
+              <Badge {...badgeLook()} label="Example data" />
             </View>
             <TrendLine
               data={revenue}
@@ -321,7 +323,7 @@ export function OpsDashboardContent({
             */
             <View className="gap-element rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
               <View className="self-start">
-                <Badge label="Not loaded" tone="attention" />
+                <Badge {...badgeLook('attention')} label="Not loaded" />
               </View>
               <HtmlText className="text-body text-text">
                 Sessions delivered and trial conversion are unknown until the pipeline read
@@ -329,9 +331,8 @@ export function OpsDashboardContent({
               </HtmlText>
               <View className="self-start">
                 <Button
+                  {...buttonLook({ variant: 'outline', size: 'sm' })}
                   title="Try again"
-                  variant="outline"
-                  size="sm"
                   onPress={() => {
                     void refetchStats();
                   }}
@@ -340,12 +341,10 @@ export function OpsDashboardContent({
             </View>
           ) : null}
           <StatCard
-            size="lg"
             value={statsReady ? String(stats.sessionsDelivered) : '—'}
             label="Sessions delivered"
           />
           <StatCard
-            size="lg"
             value={
               statsReady && stats.trialConversionPct !== undefined
                 ? `${stats.trialConversionPct}%`

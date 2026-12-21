@@ -4,7 +4,10 @@
 import { useRouter } from 'solito/navigation';
 import { isBillingRole } from '@acme/auth';
 import { Section, View, Pressable, Heading, Text } from '@acme/ui/html';
-import { Button, Card, Switch, FadeIn } from '../../components';
+import { FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Switch } from '@nyc-tron/ui/components/forms/Switch';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { PermissionChecklist } from '../permissions';
 import { authClient, useAppSession } from '../../providers/session';
 import { useProfile, type ThemePreference } from '../profile/profile.store';
@@ -83,19 +86,19 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
       </FadeIn>
 
       <FadeIn delay={80}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <View className="gap-1">
             <Text variant="heading">Preferences</Text>
             <Text variant="caption" tone="muted">Notifications and visibility.</Text>
           </View>
-          <Switch value={p.notifications} onChange={p.setNotifications} label="Push notifications" />
-          <Switch value={p.digest} onChange={p.setDigest} label="Weekly email digest" />
-          <Switch value={p.publicProfile} onChange={p.setPublicProfile} label="Public profile" />
+          <Switch value={p.notifications} onValueChange={p.setNotifications} label="Push notifications" />
+          <Switch value={p.digest} onValueChange={p.setDigest} label="Weekly email digest" />
+          <Switch value={p.publicProfile} onValueChange={p.setPublicProfile} label="Public profile" />
         </Card>
       </FadeIn>
 
       <FadeIn delay={140}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <View className="gap-1">
             <Text variant="heading">Appearance</Text>
             <Text variant="caption" tone="muted">Follow the device, or pick a side.</Text>
@@ -114,7 +117,7 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
         only surface in the app that can send them to system settings.
       */}
       <FadeIn delay={170}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <View className="gap-1">
             <Text variant="heading">Permissions</Text>
             <Text variant="caption" tone="muted">
@@ -135,15 +138,15 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
       */}
       {mayBill && managePlanHref ? (
         <FadeIn delay={200}>
-          <Card className="gap-stack">
+          <Card {...cardLook({ className: 'gap-stack' })}>
             <View className="gap-1">
               <Text variant="heading">Plan</Text>
               <Text variant="caption" tone="muted">Your organization’s plan and billing summary.</Text>
             </View>
             <View className="flex-row">
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title="Manage plan"
-                variant="outline"
                 onPress={() => router.push(managePlanHref)}
               />
             </View>
@@ -152,13 +155,13 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
       ) : null}
 
       <FadeIn delay={260}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <View className="gap-1">
             <Text variant="heading">Session</Text>
             <Text variant="caption" tone="muted">Sign out on this device only.</Text>
           </View>
           <View className="flex-row gap-stack">
-            <Button title="Sign out" variant="outline" onPress={() => { void signOut(); }} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Sign out" onPress={() => { void signOut(); }} />
           </View>
         </Card>
       </FadeIn>
@@ -180,7 +183,7 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
         only opens the door.
       */}
       <FadeIn delay={320}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <View className="gap-1">
             <Text variant="heading">Account</Text>
             <Text variant="caption" tone="muted">
@@ -189,8 +192,8 @@ export function SettingsContent({ managePlanHref }: { managePlanHref?: string })
           </View>
           <View className="flex-row gap-stack">
             <Button
+              {...buttonLook({ variant: 'outline' })}
               title="Delete account"
-              variant="outline"
               onPress={() => router.push('/account/delete')}
             />
           </View>

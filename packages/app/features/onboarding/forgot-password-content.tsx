@@ -16,10 +16,11 @@
 // style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §2 §6 · packages/auth/src/auth-email.ts
 // SOT-KEYWORDS: forgot password reset request email better auth native zustand
-
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
-import { Button, TextField, useInstanceStore, useStore } from '../../components';
+import { useInstanceStore, useStore, buttonLook } from '../../components';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { authClient } from '../../providers/session';
 
 /**
@@ -83,7 +84,7 @@ export function ForgotPasswordContent() {
       </View>
 
       <View className="gap-stack">
-        <TextField
+        <TextField id="forgot-password-content-email"
           label="Email"
           value={email}
           onChangeText={(next: string) => patch({ email: next })}
@@ -108,13 +109,12 @@ export function ForgotPasswordContent() {
 
       <View className="gap-stack">
         <Button
+          {...buttonLook({ size: 'lg', fullWidth: true, disabled: !ready || submitting })}
           title={submitting ? 'Sending…' : 'Send the link'}
           onPress={() => void submit()}
           disabled={!ready || submitting}
-          fullWidth
-          size="lg"
         />
-        <Button title="Back to sign in" onPress={() => router.push('/onboarding/sign-in')} variant="outline" fullWidth />
+        <Button {...buttonLook({ variant: 'outline', fullWidth: true })} title="Back to sign in" onPress={() => router.push('/onboarding/sign-in')} />
       </View>
     </Section>
   );

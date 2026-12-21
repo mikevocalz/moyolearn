@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { StorybookConfig } from '@storybook/react-vite';
 import react from '@vitejs/plugin-react';
 import reactNativeWeb from 'vite-plugin-react-native-web';
+import { tronHost } from '../../../tooling/tron-host/vite.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -53,6 +54,8 @@ const config: StorybookConfig = {
     viteConfig.plugins = [
       ...(viteConfig.plugins ?? []),
       react(),
+      // NYC-Tron's `react-native` → the semantic web host (docs/ui/nyc-tron.md).
+      tronHost(),
       reactNativeWeb(),
     ];
     viteConfig.resolve = {

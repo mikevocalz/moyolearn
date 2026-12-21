@@ -2,7 +2,8 @@
 import { useCallback, useRef } from 'react';
 import { View, Span, ScrollView } from '@acme/ui/html';
 import { createStore, useStore } from 'zustand';
-import { Avatar } from '../../components';
+import { avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { ACCENT_CLASSES } from './accent-classes.ts';
 import { EventBlock } from './EventBlock.tsx';
 import { formatHourLabel } from './format.ts';
@@ -291,7 +292,7 @@ function ColumnHeader({ column, width }: { column: GridColumn; width: number }) 
       className="flex-row items-center gap-element border-l border-border px-3 py-2"
     >
       {column.resource ? (
-        <Avatar size="sm" name={column.resource.name} imageUri={column.resource.avatarUrl} />
+        <Avatar rounded={false} className={avatarFrame} size="sm" name={column.resource.name} imageUri={column.resource.avatarUrl} />
       ) : null}
       <Span numberOfLines={1} className="flex-1 text-sm font-medium text-text md:text-base">
         {column.label}

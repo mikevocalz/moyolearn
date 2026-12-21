@@ -49,22 +49,14 @@
 //      docs/38-front-door-and-flow.md §FD-24
 // SOT-KEYWORDS: shell header app bar title role accent avatar cool chrome account sheet
 //               back button switch profile band young child
-
 import { usePathname } from 'expo-router';
 import { useContext, useEffect } from 'react';
 // Vendored copy, not @react-navigation/core: expo-router 58 ships its own
 // react-navigation and the contexts must be the same objects the app's
 // navigators provide (see use-pane-route-key.native.ts).
 import { NavigationRouteContext } from 'expo-router/react-navigation';
-import {
-  SafeArea,
-  Avatar,
-  MoyoLearnLogo,
-  RoleScope,
-  PaneToggle,
-  usePaneControlsStore,
-  usePaneEdges,
-} from '@acme/app/components';
+import { SafeArea, MoyoLearnLogo, RoleScope, PaneToggle, usePaneControlsStore, usePaneEdges, avatarFrame } from '@acme/app/components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { Header, Pressable, Span, View } from '@acme/ui/html';
 import { ChevronLeft } from '@acme/app/components/icons';
 import { useHardwareEdgeColumn } from './ShellTabBar';
@@ -278,7 +270,7 @@ export function ShellHeader({ titles, fallback, canGoBack = false, onBack }: She
                 opposite, and a 32 avatar read as an afterthought beside it. 44
                 also means the mark IS the target rather than a small mark
                 floating inside a larger invisible one. */}
-            <Avatar name={profileName} size="md" />
+            <Avatar rounded={false} className={avatarFrame} name={profileName} size="md" />
           </Pressable>
         ) : (
           <View className="min-w-11" />

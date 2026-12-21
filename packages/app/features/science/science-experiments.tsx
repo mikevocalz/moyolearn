@@ -4,9 +4,10 @@
 // while the student must supply the explanation. No LLM bypass or false simulations.
 // SOT: docs/compute/moyo-science-lab.md
 // SOT-KEYWORDS: science experiments chemistry atoms balance biology genetics photosynthesis physics acceleration daylight
-
 import { useScienceValue } from './use-science-value';
-import { Button, Card, PressScale } from '../../components';
+import { PressScale, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Heading, Text, Section, View, Span as TWText } from '@acme/ui/html';
 import type { AgeBand } from '../capture/age-band';
 import { bandScaleFor } from '../capture/age-band';
@@ -55,7 +56,7 @@ function ChoiceRow<T extends string | number>({
 
 function Observation({ heading, message }: { heading: string; message: string }) {
   return (
-    <Card className="gap-element">
+    <Card {...cardLook({ className: 'gap-element' })}>
       <Heading level={3} size="title">{heading}</Heading>
       <Text>{message}</Text>
     </Card>
@@ -77,7 +78,7 @@ function WaterBuilder({ ageBand }: { ageBand: AgeBand }) {
     <View className="gap-stack">
       <Heading level={2} size="title">Build a water molecule</Heading>
       <Text>Water is made from hydrogen and oxygen. Choose how many of each atom belongs in one molecule.</Text>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <View className="flex-row flex-wrap gap-element">
           {Array.from({ length: h }, (_, i) => (
             <View key={`h${i}`} className="rounded-full bg-surface-sunken p-4">
@@ -94,20 +95,20 @@ function WaterBuilder({ ageBand }: { ageBand: AgeBand }) {
           <View className="gap-element">
             <Text variant="label">Hydrogen atoms: {h}</Text>
             <View className="flex-row gap-element">
-              <Button variant="outline" title="− Hydrogen" disabled={h === 0} onPress={() => update('H', -1)} />
-              <Button variant="outline" title="+ Hydrogen" disabled={h === 4} onPress={() => update('H', 1)} />
+              <Button {...buttonLook({ variant: 'outline', disabled: h === 0 })} title="− Hydrogen" disabled={h === 0} onPress={() => update('H', -1)} />
+              <Button {...buttonLook({ variant: 'outline', disabled: h === 4 })} title="+ Hydrogen" disabled={h === 4} onPress={() => update('H', 1)} />
             </View>
           </View>
           <View className="gap-element">
             <Text variant="label">Oxygen atoms: {o}</Text>
             <View className="flex-row gap-element">
-              <Button variant="outline" title="− Oxygen" disabled={o === 0} onPress={() => update('O', -1)} />
-              <Button variant="outline" title="+ Oxygen" disabled={o === 4} onPress={() => update('O', 1)} />
+              <Button {...buttonLook({ variant: 'outline', disabled: o === 0 })} title="− Oxygen" disabled={o === 0} onPress={() => update('O', -1)} />
+              <Button {...buttonLook({ variant: 'outline', disabled: o === 4 })} title="+ Oxygen" disabled={o === 4} onPress={() => update('O', 1)} />
             </View>
           </View>
         </View>
       </Card>
-      <Button variant="primary" size={ageBand === 'young' ? 'xl' : 'lg'} title="Check my molecule" onPress={() => setChecked(true)} />
+      <Button {...buttonLook({ variant: 'primary', size: ageBand === 'young' ? 'xl' : 'lg' })} title="Check my molecule" onPress={() => setChecked(true)} />
       {checked ? (
         <Observation
           heading={isWaterMolecule(h, o) ? 'Your model matches water!' : 'Look at your model again'}
@@ -151,7 +152,7 @@ function BalanceReaction() {
       <Heading level={2} size="title">Conservation of atoms</Heading>
       <Text>Balance a chemical reaction without changing any subscripts. Make the atom counts equal on both sides.</Text>
       <ChoiceRow label="Choose a reaction" options={['water', 'ammonia'] as const} selected={reaction} choose={changeReaction} />
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <TWText className="font-display text-lg font-bold text-text">
           {coefficients[0]} {data.reactants[0]} + {coefficients[1]} {data.reactants[1]} → {coefficients[2]} {data.product}
         </TWText>
@@ -162,13 +163,13 @@ function BalanceReaction() {
               {index < 2 ? data.reactants[index] : data.product}: {coefficients[index]}
             </TWText>
             <View className="flex-row gap-element">
-              <Button title="−" variant="outline" size="sm" disabled={coefficients[index] === 1} onPress={() => changeCoefficient(index, -1)} />
-              <Button title="+" variant="outline" size="sm" disabled={coefficients[index] === 6} onPress={() => changeCoefficient(index, 1)} />
+              <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: coefficients[index] === 1 })} title="−" disabled={coefficients[index] === 1} onPress={() => changeCoefficient(index, -1)} />
+              <Button {...buttonLook({ variant: 'outline', size: 'sm', disabled: coefficients[index] === 6 })} title="+" disabled={coefficients[index] === 6} onPress={() => changeCoefficient(index, 1)} />
             </View>
           </View>
         ))}
       </Card>
-      <Card className="gap-element">
+      <Card {...cardLook({ className: 'gap-element' })}>
         <Text variant="label" tone="muted">OBSERVATION · ATOMS COUNTED</Text>
         {atoms.map((atom) => (
           <View key={atom} className="flex-row items-center justify-between">
@@ -180,8 +181,8 @@ function BalanceReaction() {
         ))}
       </Card>
       <View className="flex-row flex-wrap gap-element">
-        <Button variant="primary" title="Check conservation" onPress={() => setChecked(true)} />
-        <Button variant="outline" title={hint ? 'Hide hint' : 'Give me a hint'} onPress={() => setHint((v) => !v)} />
+        <Button {...buttonLook({ variant: 'primary' })} title="Check conservation" onPress={() => setChecked(true)} />
+        <Button {...buttonLook({ variant: 'outline' })} title={hint ? 'Hide hint' : 'Give me a hint'} onPress={() => setHint((v) => !v)} />
       </View>
       {hint ? (
         <Text tone="muted">Focus on one element first. Which side has fewer of those atoms? Change a coefficient and count again.</Text>
@@ -217,7 +218,7 @@ function PhotosynthesisExplorer({ ageBand }: { ageBand: AgeBand }) {
     <View className="gap-stack">
       <Heading level={2} size="title">What does a plant need?</Heading>
       <Text>Try giving a green plant light, water, and carbon dioxide. Predict what happens when something is missing.</Text>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <TWText className="text-xl text-text">🌱</TWText>
         <ChoiceRow label="Sunlight" options={['Off', 'On'] as const} selected={light ? 'On' : 'Off'} choose={(value) => change(setLight, value === 'On')} />
         <ChoiceRow label="Water" options={['Off', 'On'] as const} selected={water ? 'On' : 'Off'} choose={(value) => change(setWater, value === 'On')} />
@@ -225,7 +226,7 @@ function PhotosynthesisExplorer({ ageBand }: { ageBand: AgeBand }) {
           <ChoiceRow label="Carbon dioxide (CO₂)" options={['Off', 'On'] as const} selected={carbonDioxide ? 'On' : 'Off'} choose={(value) => change(setCarbonDioxide, value === 'On')} />
         ) : null}
       </Card>
-      <Button variant="primary" title="Run plant experiment" onPress={() => setRan(true)} />
+      <Button {...buttonLook({ variant: 'primary' })} title="Run plant experiment" onPress={() => setRan(true)} />
       {ran ? (
         <Observation
           heading={ready ? 'Conditions support photosynthesis' : 'Photosynthesis is limited'}
@@ -251,14 +252,14 @@ function GeneticsExplorer() {
     <View className="gap-stack">
       <Heading level={2} size="title">Explore a Punnett square</Heading>
       <Text>Choose two parent genotypes. Each gives one allele. Predict the share of offspring with two recessive alleles (aa).</Text>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <ChoiceRow label="Parent 1 genotype" options={GENOTYPES} selected={first} choose={(value) => { setFirst(value); setRan(false); }} />
         <ChoiceRow label="Parent 2 genotype" options={GENOTYPES} selected={second} choose={(value) => { setSecond(value); setRan(false); }} />
         <ChoiceRow label="My prediction for aa (%)" options={[0,25,50,75,100] as const} selected={prediction === null ? null : Math.round(prediction * 100)} choose={(value) => { setPrediction(value / 100); setRan(false); }} />
       </Card>
-      <Button variant="primary" title="Test inheritance prediction" disabled={prediction === null} onPress={() => setRan(true)} />
+      <Button {...buttonLook({ variant: 'primary', disabled: prediction === null })} title="Test inheritance prediction" disabled={prediction === null} onPress={() => setRan(true)} />
       {ran ? (
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Heading level={3} size="title">Possible combinations</Heading>
           <Text>AA: {Math.round(distribution.AA * 100)}% · Aa: {Math.round(distribution.Aa * 100)}% · aa: {Math.round(distribution.aa * 100)}%</Text>
           <Text>{distribution.aa === prediction
@@ -294,15 +295,15 @@ export function PhysicsExperiment({ ageBand }: { ageBand: AgeBand }) {
     <View className="gap-stack">
       <Heading level={2} size="title">Motion lab · Rolling a cart</Heading>
       <Text>Set a cart’s starting speed, acceleration and time. Predict how greater acceleration changes the distance travelled.</Text>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <ChoiceRow label="Starting speed (m/s)" options={[0, 2, 4] as const} selected={initialVelocity} choose={(value) => reset(() => setInitialVelocity(value))} />
         <ChoiceRow label="Acceleration (m/s²)" options={[0, 1, 2] as const} selected={acceleration} choose={(value) => reset(() => setAcceleration(value))} />
         <ChoiceRow label="Time (seconds)" options={[2, 4, 6] as const} selected={seconds} choose={(value) => reset(() => setSeconds(value))} />
       </Card>
       <ChoiceRow label="If acceleration doubles, distance will…" options={['more', 'less', 'same'] as const} selected={prediction} choose={(value) => { setPrediction(value); setRan(false); }} />
-      <Button variant="primary" title="Run cart experiment" disabled={prediction === null} onPress={() => setRan(true)} />
+      <Button {...buttonLook({ variant: 'primary', disabled: prediction === null })} title="Run cart experiment" disabled={prediction === null} onPress={() => setRan(true)} />
       {ran ? (
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Heading level={3} size="title">Measured by the motion model</Heading>
           <Text>Cart travels {result.meters.toFixed(1)} m. Final speed: {result.metersPerSecond.toFixed(1)} m/s.</Text>
           <View className="h-4 w-full overflow-hidden rounded-full bg-surface-sunken">
@@ -339,7 +340,7 @@ export function EarthExperiment({ ageBand }: { ageBand: AgeBand }) {
         Earth is tilted as it orbits the Sun. Choose a latitude and predict which
         solstice gives more daylight there.
       </Text>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <ChoiceRow
           label="Latitude (degrees)"
           options={[0, 40, 65, -40] as const}
@@ -354,9 +355,9 @@ export function EarthExperiment({ ageBand }: { ageBand: AgeBand }) {
           choose={(value) => { setPrediction(value); setRan(false); }}
         />
       </Card>
-      <Button variant="primary" title="Compare daylight hours" disabled={prediction === null} onPress={() => setRan(true)} />
+      <Button {...buttonLook({ variant: 'primary', disabled: prediction === null })} title="Compare daylight hours" disabled={prediction === null} onPress={() => setRan(true)} />
       {ran ? (
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Heading level={3} size="title">Calculated daylight</Heading>
           <Text>June solstice: {june.toFixed(1)} hours · December solstice: {december.toFixed(1)} hours.</Text>
           <View className="gap-element">

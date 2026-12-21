@@ -2,6 +2,9 @@ import type { NextConfig } from 'next'
 import { withPayload } from '@payloadcms/next/withPayload'
 // Sentry 11 moved the build wrapper off the runtime entry onto `@sentry/nextjs/config`.
 import { withSentryConfig } from '@sentry/nextjs/config'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
 
 // Turbopack (Next 16 default). webpack is unusable in this workspace — its
 // FileSystemInfo snapshot walker dies with RangeError on the pnpm symlink
@@ -104,6 +107,8 @@ const nextConfig: NextConfig = {
     '@acme/ui',
     '@acme/app',
     '@acme/payload',
+    '@nyc-tron/ui',
+    '@nyc-tron/core',
     '@expo/html-elements',
     'expo-paste-input',
     'expo-drag-drop-content-view',
@@ -127,6 +132,22 @@ const nextConfig: NextConfig = {
   },
 
   turbopack: {
+    /*
+      NYC-Tron UI on web. Tron's components import `react-native` and put
+      Tailwind classes in `className`, which react-native-web drops. This rule
+      rewrites the `react-native` imports of @nyc-tron's OWN files to the
+      semantic web host (@acme/ui/html/tron-host: real <button>/<span>,
+      className honoured). resolveAlias below cannot do it — it is global, and
+      app code must keep plain react-native-web. docs/ui/nyc-tron.md.
+    */
+    rules: {
+      '*.js': [
+        {
+          condition: { path: /node_modules\/@nyc-tron\/(ui|core)\/dist\// },
+          loaders: [require.resolve('../../tooling/tron-host/turbopack-loader.cjs')],
+        },
+      ],
+    },
     resolveAlias: {
       'react-native': 'react-native-web',
       // RNGH's compiled ESM files name native .js siblings explicitly. Its

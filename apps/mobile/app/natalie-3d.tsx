@@ -21,7 +21,8 @@
  */
 import { Suspense, lazy, useState } from 'react';
 import { View } from 'react-native';
-import { Button, SafeArea } from '@acme/app/components';
+import { SafeArea, buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text } from '@acme/ui/html';
 
 /*
@@ -49,6 +50,7 @@ export default function Natalie3DRoute() {
         </Text>
         <View className="flex-row gap-group">
           <Button
+            {...buttonLook()}
             title={speaking ? 'Stop speaking' : 'Speak'}
             onPress={() => setSpeaking((was) => !was)}
           />

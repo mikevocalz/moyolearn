@@ -5,10 +5,11 @@
 // clear way back. On success the root dispatcher picks the right shell.
 // SOT: docs/pack/06-auth-onboarding-spec.md §2 · docs/incidents/2026-09-22-login-lockout.md
 // SOT-KEYWORDS: onboarding sign-in email password native moyo verification notice zustand
-
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
-import { Button, TextField, useInstanceStore, useStore } from '../../components';
+import { useInstanceStore, useStore, buttonLook } from '../../components';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { authClient } from '../../providers/session';
 
 /**
@@ -151,7 +152,7 @@ export function SignInContent() {
       </View>
 
       <View className="gap-stack">
-        <TextField
+        <TextField id="sign-in-content-email"
           label="Email"
           value={email}
           onChangeText={(next: string) => patch({ email: next })}
@@ -159,7 +160,7 @@ export function SignInContent() {
           editable={!submitting}
           className="w-full"
         />
-        <TextField
+        <TextField id="sign-in-content-password"
           label="Password"
           value={password}
           onChangeText={(next: string) => patch({ password: next })}
@@ -195,37 +196,33 @@ export function SignInContent() {
         ) : null}
         {feedback?.kind === 'notice' ? (
           <Button
+            {...buttonLook({ variant: 'ghost', fullWidth: true, disabled: submitting })}
             title="Send the link again"
             onPress={() => void resend()}
-            variant="ghost"
             disabled={submitting}
-            fullWidth
           />
         ) : null}
       </View>
 
       <View className="gap-stack">
         <Button
+          {...buttonLook({ size: 'lg', fullWidth: true, disabled: !ready || submitting })}
           title={submitting ? 'Signing in…' : 'Sign in'}
           onPress={() => void submit()}
           disabled={!ready || submitting}
-          fullWidth
-          size="lg"
         />
         {/* The reset path is reachable from the one screen a locked-out parent
             is standing on. `createAuth` wires `sendResetPassword`; this is the
             door to it. */}
         <Button
+          {...buttonLook({ variant: 'ghost', fullWidth: true })}
           title="Forgot your password?"
           onPress={() => router.push('/onboarding/forgot-password')}
-          variant="ghost"
-          fullWidth
         />
         <Button
+          {...buttonLook({ variant: 'outline', fullWidth: true })}
           title="Back"
           onPress={() => router.push('/onboarding')}
-          variant="outline"
-          fullWidth
         />
       </View>
     </Section>

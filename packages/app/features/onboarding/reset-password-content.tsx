@@ -18,10 +18,11 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §2 §6 · packages/auth/src/auth-email.ts
 // SOT-KEYWORDS: reset password token new password better auth native zustand
-
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
-import { Button, TextField, useInstanceStore, useStore } from '../../components';
+import { useInstanceStore, useStore, buttonLook } from '../../components';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { authClient } from '../../providers/session';
 import { GUARDIAN_PASSWORD_MIN_LENGTH } from './guardian/account';
 
@@ -96,9 +97,9 @@ export function ResetPasswordContent({ token, error }: ResetPasswordContentProps
       </View>
 
       <View className="gap-stack">
-        <TextField
+        <TextField id="reset-password-content-new-password"
           label="New password"
-          hint="Twelve characters or more. Length beats symbols."
+          helperText="Twelve characters or more. Length beats symbols."
           value={password}
           onChangeText={(next: string) => patch({ password: next, feedback: null })}
           secureTextEntry
@@ -106,10 +107,10 @@ export function ResetPasswordContent({ token, error }: ResetPasswordContentProps
           autoComplete="new-password"
           textContentType="newPassword"
           editable={!submitting && !changed}
-          error={lengthProblem}
+          errorText={lengthProblem}
           className="w-full"
         />
-        <TextField
+        <TextField id="reset-password-content-type-it-again"
           label="Type it again"
           value={confirm}
           onChangeText={(next: string) => patch({ confirm: next })}
@@ -118,7 +119,7 @@ export function ResetPasswordContent({ token, error }: ResetPasswordContentProps
           autoComplete="new-password"
           textContentType="newPassword"
           editable={!submitting && !changed}
-          error={matchProblem}
+          errorText={matchProblem}
           className="w-full"
         />
         {feedback ? (
@@ -135,21 +136,19 @@ export function ResetPasswordContent({ token, error }: ResetPasswordContentProps
 
       <View className="gap-stack">
         {changed ? (
-          <Button title="Sign in" onPress={() => router.replace('/onboarding/sign-in')} fullWidth size="lg" />
+          <Button {...buttonLook({ size: 'lg', fullWidth: true })} title="Sign in" onPress={() => router.replace('/onboarding/sign-in')} />
         ) : (
           <Button
+            {...buttonLook({ size: 'lg', fullWidth: true, disabled: !ready || submitting })}
             title={submitting ? 'Saving…' : 'Change password'}
             onPress={() => void submit()}
             disabled={!ready || submitting}
-            fullWidth
-            size="lg"
           />
         )}
         <Button
+          {...buttonLook({ variant: 'outline', fullWidth: true })}
           title={token ? 'Back to sign in' : 'Request a new link'}
           onPress={() => router.push(token ? '/onboarding/sign-in' : '/onboarding/forgot-password')}
-          variant="outline"
-          fullWidth
         />
       </View>
     </Section>

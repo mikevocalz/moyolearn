@@ -24,10 +24,12 @@
 // per-family tools under the people). Structure only.
 // SOT: design/screens/guardian/guardian.family/contract.md · docs/pack/36-role-navigation-flows.md §3.2
 // SOT-KEYWORDS: guardian family children child management hub permissions calendar primary action
-
 import { useRouter } from 'solito/navigation';
 import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
-import { Avatar, Button, Card, FadeIn, PressScale } from '../../components';
+import { FadeIn, PressScale, cardLook, avatarFrame, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Button } from '@nyc-tron/ui/components/Button';
 import {
   ArrowRight,
   Calendar,
@@ -62,7 +64,7 @@ export function FamilyScreen() {
       </FadeIn>
 
       <FadeIn delay={80}>
-        <Card className="gap-stack border-2 border-grade/20 bg-grade/5">
+        <Card {...cardLook({ className: 'gap-stack border-2 border-grade/20 bg-grade/5' })}>
           {/*
             The caption only renders when there are rows for it to describe.
             `family.store` now starts empty and no guardian children read exists
@@ -96,7 +98,7 @@ export function FamilyScreen() {
                 aria-label={`${child.name}, ${child.gradeBand}`}
               >
                 <View className="flex-row items-center gap-stack">
-                  <Avatar name={child.name} size="md" />
+                  <Avatar rounded={false} className={avatarFrame} name={child.name} size="md" />
                   <View className="flex-1 gap-0.5">
                     <TWText className="text-base font-semibold text-text">{child.name}</TWText>
                     <TWText className="text-sm text-text-muted">{child.gradeBand}</TWText>
@@ -107,16 +109,15 @@ export function FamilyScreen() {
             ))}
           </View>
           <Button
+            {...buttonLook({ variant: 'outline', fullWidth: true })}
             title="Add a child"
             onPress={() => router.push('/onboarding/guardian')}
-            variant="outline"
-            fullWidth
           />
         </Card>
       </FadeIn>
 
       <FadeIn delay={160}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Text variant="label" tone="muted">
             Family tools
           </Text>

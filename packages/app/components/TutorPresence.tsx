@@ -59,11 +59,12 @@
 // SOT: docs/design/tutor-session-responsive-spec.md §1 · §2 · docs/pack/23-tutorstage-handoff.md §3 · §6 ·
 //      docs/pack/22-embodied-tutor-avatar-spec.md §7
 // SOT-KEYWORDS: tutor presence reveal collapse freeze natalie avatar rail status voice keeps playing
-
 import { useEffect, useState } from 'react';
 import { Freeze } from 'react-freeze';
-import { Avatar } from './Avatar';
-import { Badge, type BadgeProps } from './Badge';
+import { type BadgeLookTone } from './tron-styles';
+import { avatarFrame, badgeLook } from './tron-styles';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
 import { ChevronDown, ChevronUp } from './icons';
 import { MotionView, useReducedMotion } from './motion';
 import { PressScale } from './press-scale';
@@ -114,7 +115,7 @@ export interface TutorPresenceProps {
   name: string;
   /** What she is doing this second — the honest signal while she is collapsed. */
   status: string;
-  tone: BadgeProps['tone'];
+  tone: BadgeLookTone;
   /** `auto` is resolved at the screen; this component only draws real modes. */
   tutorPresence: ResolvedTutorPresence;
   /**
@@ -275,7 +276,7 @@ export function TutorPresence({
         and a revealed Natalie already has a face two rows up, so drawing it
         again here would be the same person twice.
       */}
-      {!revealed && tutorPresence !== 'audio-only' ? <Avatar name={name} size="sm" /> : null}
+      {!revealed && tutorPresence !== 'audio-only' ? <Avatar rounded={false} className={avatarFrame} name={name} size="sm" /> : null}
       {/*
         One live region for the status. Announced politely, because "Speaking"
         arriving over the top of her own speech is the announcement interrupting
@@ -284,7 +285,7 @@ export function TutorPresence({
       <View className="flex-1 gap-element" aria-live="polite">
         <View className="flex-row flex-wrap items-center gap-element">
           <HtmlText className="font-sans text-label font-semibold text-text">{name}</HtmlText>
-          <Badge label={status} tone={tone} />
+          <Badge {...badgeLook(tone)} label={status} />
         </View>
         {assurance ? (
           <HtmlText className="w-full font-sans text-caption text-text-muted">{assurance}</HtmlText>

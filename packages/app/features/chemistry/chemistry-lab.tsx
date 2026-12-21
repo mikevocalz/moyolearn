@@ -5,14 +5,14 @@
 // Calculation is explicitly classical; there is no claim of quantum-hardware access.
 // SOT: docs/compute/qdk-chemistry.md
 // SOT-KEYWORDS: chemistry lab quantum qdk molecule hydrogen scf electron bond prediction
-
 import { useEffect, useRef } from 'react';
-import { Button, Card, FadeIn, PressScale, useInstanceStore, useStore } from '../../components';
+import { FadeIn, PressScale, useInstanceStore, useStore, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Container, Heading, Text, ScrollView, Section, View, Span as TWText } from '@acme/ui/html';
 import { useAppSession } from '../../providers/session';
 import { API_URL } from '../../core/api-url';
 import { useIsOnline } from '../../core/use-is-online';
-
 import {
   calculateChemistryRun, cancelChemistryRun, chooseChemistryPrediction,
   type ChemistryState, type EnergyReading, type MoleculeId, type Prediction, type RunState,
@@ -115,7 +115,7 @@ function ChemistryExperiment({
         <Heading level={2} size="title">1. Look at the two structures</Heading>
         <View className="flex-row flex-wrap gap-stack">
           {MOLECULES.map((molecule) => (
-            <Card key={molecule.id} className="flex-1 basis-[42%] gap-element">
+            <Card {...cardLook({ className: 'flex-1 basis-[42%] gap-element' })} key={molecule.id}>
               <Text variant="label" tone="muted">{molecule.title}</Text>
               <View className="items-center justify-center rounded-card bg-surface-sunken p-6">
                 <TWText className="font-display text-xl font-bold text-text">
@@ -156,7 +156,7 @@ function ChemistryExperiment({
           </PressScale>
         </View>
         <Button
-          variant="primary"
+          {...buttonLook({ variant: 'primary', disabled: !online || !prediction || run.kind === 'running' })}
           title={run.kind === 'running' ? 'Calculating total molecular energies…' : 'Test my prediction with QDK'}
           disabled={!online || !prediction || run.kind === 'running'}
           onPress={() => { void onCalculate(); }}
@@ -167,12 +167,12 @@ function ChemistryExperiment({
       </Section>
 
       {run.kind === 'failed' ? (
-        <Card className="gap-element">
+        <Card {...cardLook({ className: 'gap-element' })}>
           <Heading level={3} size="title">The calculation is unavailable</Heading>
           <Text tone="muted">
             Your prediction is still here. Try again when the chemistry service is ready.
           </Text>
-          <Button title="Try calculation again" variant="outline" onPress={() => { void onCalculate(); }} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Try calculation again" onPress={() => { void onCalculate(); }} />
         </Card>
       ) : null}
 
@@ -180,7 +180,7 @@ function ChemistryExperiment({
         <FadeIn>
           <Section className="gap-stack">
             <Heading level={2} size="title">3. Examine the evidence</Heading>
-            <Card className="gap-stack">
+            <Card {...cardLook({ className: 'gap-stack' })}>
               <Text variant="label" tone="muted">QDK/Chemistry · Hartree–Fock · STO-3G</Text>
               <TWText className="text-base font-semibold text-text">
                 A · {run.equilibrium.energyHartree.toFixed(6)} Hartree

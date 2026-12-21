@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CoachMark } from './CoachMark';
 import { useCoachMarkStore } from './coach-mark.store';
-import { Button } from './Button';
+import { buttonLook } from './tron-styles';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { View, Text } from '@acme/ui/html';
 import { Camera, FileText } from './icons';
 
@@ -16,9 +17,8 @@ function Bench({ children }: { children: React.ReactNode }) {
     <View className="gap-group p-inset">
       {children}
       <Button
+        {...buttonLook({ variant: 'ghost', size: 'sm' })}
         title="Show these again"
-        variant="ghost"
-        size="sm"
         onPress={() => {
           forget('capture-snap');
           forget('tutor-notes');

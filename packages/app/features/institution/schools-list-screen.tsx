@@ -31,7 +31,9 @@
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import type { OrgBranding } from '@acme/app';
-import { Button, EmptyState, ReadFailure, SafeArea } from '../../components';
+import { ReadFailure, SafeArea, buttonLook, emptyStateIconTile } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
 import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
 import { GraduationCap } from '@acme/app/components/icons';
 import type { InstitutionRead } from './institution.types.ts';
@@ -84,8 +86,8 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
                  to be. */
               action={
                 <Button
+                  {...buttonLook({ variant: 'ghost' })}
                   title="Back to Outcomes"
-                  variant="ghost"
                   onPress={() => router.push('/')}
                 />
               }
@@ -98,13 +100,13 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
               dead end.
             */
             <EmptyState
-              icon={<GraduationCap size={28} className="text-text-muted" />}
+              illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
               title="No schools rostered yet"
               description="Schools appear here once they’re added to this district. Rostering is done by Moyo support today — send the school names and we’ll create them."
               action={
                 <Button
+                  {...buttonLook({ variant: 'outline' })}
                   title="Back to Outcomes"
-                  variant="outline"
                   onPress={() => router.push('/')}
                 />
               }

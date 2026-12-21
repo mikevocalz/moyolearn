@@ -28,11 +28,12 @@
 // SOT: docs/pack/23-tutorstage-handoff.md §4.1 · §8 ·
 //      docs/design/tutor-session-thread-first.md
 // SOT-KEYWORDS: sessiontoolbar header tutor back captions tutor view left title
-
 import { View, HtmlText } from '@acme/ui/html';
 import { SafeArea } from './SafeArea';
-import { IconButton } from './IconButton';
-import { Button } from './Button';
+
+import { iconButtonLook, buttonLook } from './tron-styles';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { ChevronLeft } from './icons';
 
 export interface SessionToolbarProps {
@@ -114,7 +115,7 @@ export function SessionToolbar({
           learner's colour without naming it.
         */
         className={`min-h-14 flex-row items-center gap-stack bg-surface-header px-4 py-1 ${className ?? ''}`}>
-        <IconButton
+        <IconButton {...iconButtonLook({ variant: 'ghost', size: 'md' })}
           /*
             `text-on-surface-header`, the same ink the title beside it uses.
             Ghost's default label colour is `text-text`, which is paired with
@@ -125,8 +126,6 @@ export function SessionToolbar({
           icon={<ChevronLeft className="h-5 w-5 text-on-surface-header" />}
           aria-label="Back"
           onPress={onBack}
-          variant="ghost"
-          size="md"
         />
         {/* `flex-1`, not `justify-between`: the title takes the space between
             the chevron and the actions and reads from the leading edge, so it
@@ -144,9 +143,8 @@ export function SessionToolbar({
             {paneControls}
             {onToggleCaptions ? (
               <Button
+                {...buttonLook({ variant: captionsEnabled ? 'primary' : 'ghost', size: 'sm' })}
                 title="CC"
-                variant={captionsEnabled ? 'primary' : 'ghost'}
-                size="sm"
                 onPress={onToggleCaptions}
                 aria-label="Toggle captions"
               />

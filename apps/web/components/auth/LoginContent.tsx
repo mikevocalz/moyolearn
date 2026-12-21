@@ -7,14 +7,9 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5 §7 · docs/pack/37-onboarding-dual-pane.md §3.1 · CONTRIBUTING.md (UI)
 // SOT-KEYWORDS: login sign-in co-branded district org lockup auth form web two-pane autofill
 import { useRouter } from 'next/navigation';
-import {
-  Button,
-  TextField,
-  TwoPaneShell,
-  useInstanceStore,
-  useStore,
-  type TwoPaneBrand,
-} from '@acme/app/components';
+import { TwoPaneShell, useInstanceStore, useStore, type TwoPaneBrand, buttonLook } from '@acme/app/components';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Heading, Text, View } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app/server';
 import { authClient } from '@/lib/auth-client';
@@ -254,7 +249,7 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
 
       <View className="gap-group">
         {mode === 'signup' && (
-          <TextField
+          <TextField id="logincontent-your-name"
             label="Your name"
             value={name}
             onChangeText={(name: string) => patch({ name })}
@@ -275,7 +270,7 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
           `autoComplete`, and a field carrying only one of them is offered a
           saved password on only some of the devices families actually use.
         */}
-        <TextField
+        <TextField id="logincontent-email"
           label="Email"
           value={email}
           onChangeText={(email: string) => patch({ email })}
@@ -291,15 +286,15 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
           the wrong one either buries the suggestion or fills the old password
           into a field that is creating an account.
         */}
-        <TextField
+        <TextField id="logincontent-password"
           label="Password"
-          hint="At least 12 characters."
+          helperText="At least 12 characters."
           value={password}
           onChangeText={(password: string) => patch({ password })}
           secureTextEntry
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
           textContentType={mode === 'signin' ? 'password' : 'newPassword'}
-          error={error ?? undefined}
+          errorText={error ?? undefined}
         />
         {/*
           ABOVE the button, not below it: this is the instruction for what to do
@@ -324,8 +319,7 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
               {notice}
             </Text>
             <Button
-              fullWidth
-              variant="ghost"
+              {...buttonLook({ variant: 'ghost', fullWidth: true, disabled: loading })}
               title="Send the link again"
               onPress={handleResend}
               disabled={loading}
@@ -333,7 +327,7 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
           </>
         ) : null}
         <Button
-          fullWidth
+          {...buttonLook({ fullWidth: true, disabled: loading })}
           title={loading ? 'Signing in…' : mode === 'signin' ? 'Sign in' : 'Create account'}
           onPress={handleSubmit}
           disabled={loading}
@@ -341,8 +335,7 @@ export function LoginContent({ org, initialMode = 'signin', returnTo }: LoginCon
       </View>
 
       <Button
-        fullWidth
-        variant="ghost"
+        {...buttonLook({ variant: 'ghost', fullWidth: true })}
         title={mode === 'signin' ? 'Need an account? Sign up' : 'Have an account? Sign in'}
         // Both messages are cleared: a "check your email" line left standing
         // over a sign-in form is an instruction for a screen the reader has

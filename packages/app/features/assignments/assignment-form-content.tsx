@@ -29,20 +29,16 @@
 // SOT-KEYWORDS: assignment form screen teacher create edit draft publish work items templates due class picker
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
-import {
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-  notify,
-  useAppForm,
-  useFormStore,
-} from '../../components';
+import { PressScale, ReadFailure, notify, skeletonPulse, buttonLook, emptyStateIconTile, cardLook, statusTile, statusGlyph } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { useAppForm, useFormStore } from '@nyc-tron/ui/components/forms/app-form';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { Heading, Text, View } from '@acme/ui/html';
-import { GraduationCap, ListChecks } from '@acme/app/components/icons';
+import { GraduationCap, ListChecks, TriangleAlert } from '@acme/app/components/icons';
 import { isNotFound } from '../../core/api-fetch.ts';
 import { classesRootPath } from '../classes/classes-paths';
 import { useTeacherClasses } from '../classes/use-classes.ts';
@@ -122,7 +118,7 @@ function EditAssignmentGate({ assignmentId }: { assignmentId: string }) {
   if (loading || (assignment !== null && assignment.status === 'draft' && !seeded)) {
     return (
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       </View>
     );
   }
@@ -142,8 +138,8 @@ function EditAssignmentGate({ assignmentId }: { assignmentId: string }) {
           onRetry={retry}
           action={
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Back to Assign"
-              variant="ghost"
               onPress={() => {
                 router.push(assignRootPath());
               }}
@@ -164,13 +160,13 @@ function EditAssignmentGate({ assignmentId }: { assignmentId: string }) {
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<ListChecks size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<ListChecks size={28} className="text-text-muted" />}</View>}
           title="Assignment not available"
           description="It may have been removed, or the link may be out of date."
           action={
             <Button
+              {...buttonLook({ variant: 'primary' })}
               title="Back to Assign"
-              variant="primary"
               onPress={() => {
                 router.push(assignRootPath());
               }}
@@ -185,13 +181,13 @@ function EditAssignmentGate({ assignmentId }: { assignmentId: string }) {
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<ListChecks size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<ListChecks size={28} className="text-text-muted" />}</View>}
           title="Only drafts can be edited"
           description="This assignment has been published — students may already be working from it. You can extend its due date or close it from its page."
           action={
             <Button
+              {...buttonLook({ variant: 'primary' })}
               title="Back to the assignment"
-              variant="primary"
               onPress={() => {
                 router.replace(assignmentDetailPath(assignmentId));
               }}
@@ -371,7 +367,7 @@ function AssignmentFormBody({
         {/* Title first, skeleton under it — the heading is known before the
             read lands, so holding it back only makes the page jump. */}
         <FormHeading editing={editing} />
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       </View>
     );
   }
@@ -395,8 +391,8 @@ function AssignmentFormBody({
           onRetry={retryClasses}
           action={
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Go to Classes"
-              variant="ghost"
               onPress={() => {
                 router.push(classesRootPath());
               }}
@@ -414,13 +410,13 @@ function AssignmentFormBody({
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
         <FormHeading editing={editing} />
         <EmptyState
-          icon={<GraduationCap size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
           title="Set up a class first"
           description="Assignments go to a class. Create one, and students join it with its class code."
           action={
             <Button
+              {...buttonLook({ variant: 'primary' })}
               title="Go to Classes"
-              variant="primary"
               onPress={() => {
                 router.push(classesRootPath());
               }}
@@ -440,25 +436,40 @@ function AssignmentFormBody({
           each says which, and retry is the same button. */}
       {lifecycle.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="Couldn't publish"
           description="It's saved as a draft — nothing reached students. Check your connection and press Publish again."
         />
       ) : editAssignment.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="Couldn't save changes"
           description="The assignment is unchanged. Check your connection and try again."
         />
       ) : createAssignment.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="Couldn't save"
           description="Nothing was saved. Check your connection and try again."
         />
       ) : null}
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <form.AppField
           name="classId"
           validators={{
@@ -504,12 +515,12 @@ function AssignmentFormBody({
           }}
         >
           {(field) => (
-            <field.TextField label="Title" hint="What students will see on their plan." />
+            <field.TextField id="assignment-form-content-title" label="Title" helperText="What students will see on their plan." />
           )}
         </form.AppField>
 
         <form.AppField name="subject">
-          {(field) => <field.TextField label="Subject" hint="Optional." />}
+          {(field) => <field.TextField id="assignment-form-content-subject" label="Subject" helperText="Optional." />}
         </form.AppField>
 
         <form.AppField
@@ -520,15 +531,15 @@ function AssignmentFormBody({
           }}
         >
           {(field) => (
-            <field.TextField
+            <field.TextField id="assignment-form-content-due-date"
               label="Due date"
-              hint="YYYY-MM-DD. Students see it in plain words — “Due tomorrow”, never the raw date."
+              helperText="YYYY-MM-DD. Students see it in plain words — “Due tomorrow”, never the raw date."
             />
           )}
         </form.AppField>
       </Card>
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <Heading level={2} size="title" className="text-text">
           Work items
         </Heading>
@@ -587,9 +598,8 @@ function AssignmentFormBody({
                   </Text>
                 </View>
                 <Button
+                  {...buttonLook({ variant: 'ghost', size: 'sm' })}
                   title="Remove"
-                  variant="ghost"
-                  size="sm"
                   onPress={() => {
                     removeWorkItem(index);
                   }}
@@ -602,12 +612,13 @@ function AssignmentFormBody({
         <AddWorkItem onAdd={addWorkItem} />
       </Card>
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         {/* Two exits from one submit (onSubmitMeta), so SubmitButton — which
             hard-binds a single handleSubmit — is unrolled into its parts here. */}
         <Button
+          {...buttonLook({ variant: 'primary', disabled: (!ready || isSubmitting) || (isSubmitting && submitIntent === 'publish') })}
+          icon={(isSubmitting && submitIntent === 'publish') ? <Spinner size="sm" label="Loading" /> : undefined}
           title="Publish"
-          variant="primary"
           disabled={!ready || isSubmitting}
           loading={isSubmitting && submitIntent === 'publish'}
           onPress={() => {
@@ -615,8 +626,9 @@ function AssignmentFormBody({
           }}
         />
         <Button
+          {...buttonLook({ variant: 'outline', disabled: (!ready || isSubmitting) || (isSubmitting && submitIntent === 'draft') })}
+          icon={(isSubmitting && submitIntent === 'draft') ? <Spinner size="sm" label="Loading" /> : undefined}
           title={editing !== null ? 'Save changes' : 'Save draft'}
-          variant="outline"
           disabled={!ready || isSubmitting}
           loading={isSubmitting && submitIntent === 'draft'}
           onPress={() => {
@@ -671,10 +683,10 @@ function AddWorkItem({ onAdd }: { onAdd: (item: AssignmentWorkItem) => void }) {
             value.trim().length === 0 ? 'A work item needs a title' : undefined,
         }}
       >
-        {(field) => <field.TextField label="What should they do?" />}
+        {(field) => <field.TextField id="assignment-form-content-what-should-they-do" label="What should they do?" />}
       </form.AppField>
       <form.AppField name="description">
-        {(field) => <field.TextField label="Details" hint="Optional." />}
+        {(field) => <field.TextField id="assignment-form-content-details" label="Details" helperText="Optional." />}
       </form.AppField>
       <form.AppField
         name="minutes"
@@ -687,10 +699,10 @@ function AddWorkItem({ onAdd }: { onAdd: (item: AssignmentWorkItem) => void }) {
           },
         }}
       >
-        {(field) => <field.TextField label="Minutes" hint="A rough size, not a timer." />}
+        {(field) => <field.TextField id="assignment-form-content-minutes" label="Minutes" helperText="A rough size, not a timer." />}
       </form.AppField>
       <form.AppForm>
-        <form.SubmitButton title="Add work item" variant="outline" />
+        <form.SubmitButton {...buttonLook({ variant: 'outline' })} title="Add work item" />
       </form.AppForm>
     </View>
   );

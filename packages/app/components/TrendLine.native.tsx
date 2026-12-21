@@ -15,7 +15,7 @@ import { LineGraph } from 'react-native-graph';
 // here from the theme source directly.
 import { semantic } from '@acme/theme';
 import { HtmlText, View } from '@acme/ui/html';
-import { isSuppressed } from './DataTable';
+import { isSuppressed } from './suppressible';
 import type { TrendLineProps } from './TrendLine.types';
 
 export function TrendLine({

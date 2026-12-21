@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { LeadsScreen } from '@acme/app';
-import { LoadingSkeleton } from '@acme/app/components';
+import { skeletonPulse } from '@acme/app/components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 
 /*
   SUSPENSE, not `force-dynamic` — the boundary the pipeline carried on the old
@@ -22,7 +23,7 @@ import { LoadingSkeleton } from '@acme/app/components';
 */
 export default function LeadsPage() {
   return (
-    <Suspense fallback={<LoadingSkeleton count={6} className="m-inset" />}>
+    <Suspense fallback={<LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={6} />}>
       <LeadsScreen />
     </Suspense>
   );

@@ -20,9 +20,9 @@
  */
 import type { ReactNode } from 'react';
 import { tv, View, Span } from '@acme/ui/html';
-import { Badge } from '../Badge';
-import type { DataTableDensity } from '../DataTable';
-import type { StageBoardTone } from './types';
+import { badgeLook } from '../tron-styles';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import type { DataTableDensity, StageBoardTone } from './types';
 
 const column = tv({
   slots: {
@@ -75,7 +75,7 @@ export function StageColumnFrame({
     <View className={root({ className })}>
       <View className={header()}>
         <Span className={titleCls()}>{title}</Span>
-        <Badge label={String(count)} tone={tone} />
+        <Badge {...badgeLook(tone)} label={String(count)} />
       </View>
       <View className={body()}>{children}</View>
     </View>

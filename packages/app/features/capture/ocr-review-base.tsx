@@ -4,7 +4,8 @@
 // SOT-KEYWORDS: ocr review cancellation manual source lifecycle shared
 // Mobbin: https://mobbin.com/flows/22a448fc-fb46-47d5-b1d9-b0c39d233a0d (page-first preview) · https://mobbin.com/flows/208579eb-8a5a-4c99-93a1-f81beadc76e8 (source with editable text) · https://mobbin.com/flows/575c875e-96ed-4b25-8927-c92bb2d22d64 (retain source during recognition)
 import { useEffect, useRef } from 'react';
-import { Button, Image, useInstanceStore, useStore } from '../../components';
+import { Image, useInstanceStore, useStore, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Text, View } from '@acme/ui/html';
 import { DigitizedTextReview } from './digitized-text-review';
 import { buttonSizeForBand, type AgeBand } from './age-band';
@@ -122,20 +123,16 @@ function ReviewSource({
                 : 'We could not read this source. You can type the words or go back.'}
       </Text>
       <Button
+        {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true })}
         title="Type the words"
-        variant="highlighter"
-        size={size}
-        fullWidth
         onPress={() => {
           cancelRead();
           setState({ kind: 'manual' });
         }}
       />
       <Button
+        {...buttonLook({ variant: 'outline', size: size, fullWidth: true })}
         title="Back to pages"
-        variant="outline"
-        size={size}
-        fullWidth
         onPress={cancel}
       />
     </View>
@@ -199,10 +196,8 @@ function PdfPagesReview({
       )}
       {page.preview ? (
         <Button
+          {...buttonLook({ variant: 'outline', size: buttonSizeForBand(ageBand), fullWidth: true })}
           title={expanded ? 'Reduce page preview' : 'Enlarge page preview'}
-          variant="outline"
-          size={buttonSizeForBand(ageBand)}
-          fullWidth
           onPress={() => store.setState({ expanded: !expanded })}
         />
       ) : null}
@@ -215,10 +210,8 @@ function PdfPagesReview({
       ) : null}
       {!page.text.trim() && page.preview ? (
         <Button
+          {...buttonLook({ variant: 'outline', size: buttonSizeForBand(ageBand), fullWidth: true })}
           title="This page has no work"
-          variant="outline"
-          size={buttonSizeForBand(ageBand)}
-          fullWidth
           onPress={() =>
             confirmPage('[Learner confirmed this page has no work]')
           }

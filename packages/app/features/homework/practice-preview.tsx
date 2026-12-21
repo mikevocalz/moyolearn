@@ -15,7 +15,11 @@
 // SOT-KEYWORDS: practice preview guardian approve print sheet key draft items answers
 import { useMutation } from '@tanstack/react-query';
 import { PRACTICE_SKILL_LABELS, isPracticeSkillTag } from '@acme/student-model/pure';
-import { Badge, Button, Card } from '../../components';
+import { buttonLook, badgeLook, cardLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { Container, Heading, Text, ScrollView, View } from '@acme/ui/html';
 import { API_URL } from '../../core/api-url.ts';
 import { ApiError } from '../../core/api-fetch.ts';
@@ -76,6 +80,8 @@ export function PracticePreview({ submissionId }: PracticePreviewProps) {
 
           {set === null ? (
             <Button
+              {...buttonLook({ disabled: draft.isPending })}
+              icon={draft.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Make a practice set"
               onPress={() => draft.mutate()}
               loading={draft.isPending}
@@ -84,7 +90,7 @@ export function PracticePreview({ submissionId }: PracticePreviewProps) {
           ) : (
             <>
               <View className="flex-row flex-wrap items-center gap-element">
-                <Badge label={approved ? 'Approved' : 'Draft, not approved'} tone={approved ? 'success' : 'attention'} />
+                <Badge {...badgeLook(approved ? 'success' : 'attention')} label={approved ? 'Approved' : 'Draft, not approved'} />
                 <Text variant="caption" tone="muted">
                   {set.items.length} problems
                 </Text>
@@ -100,7 +106,7 @@ export function PracticePreview({ submissionId }: PracticePreviewProps) {
               ) : (
                 <View className="gap-element" accessibilityRole="list">
                   {set.items.map((item, index) => (
-                    <Card key={item.id} accessibilityLabel={`Problem ${index + 1}: ${item.prompt}. Answer: ${item.answer}`}>
+                    <Card {...cardLook()} key={item.id} accessibilityLabel={`Problem ${index + 1}: ${item.prompt}. Answer: ${item.answer}`}>
                       <Text variant="caption" tone="muted">
                         {`${index + 1} · ${skillLabel(item.skillTag)}`}
                       </Text>
@@ -118,33 +124,36 @@ export function PracticePreview({ submissionId }: PracticePreviewProps) {
               {approved ? (
                 <View className="gap-element">
                   <Button
+                    {...buttonLook({ fullWidth: true, disabled: print.isPending })}
+                    icon={(print.isPending && print.variables?.mode === 'sheet') ? <Spinner size="sm" label="Loading" /> : undefined}
                     title="Print practice sheet"
                     onPress={() => print.mutate({ set, mode: 'sheet' })}
                     loading={print.isPending && print.variables?.mode === 'sheet'}
                     disabled={print.isPending}
-                    fullWidth
                   />
                   <Button
+                    {...buttonLook({ variant: 'outline', fullWidth: true, disabled: print.isPending })}
+                    icon={(print.isPending && print.variables?.mode === 'key') ? <Spinner size="sm" label="Loading" /> : undefined}
                     title="Print answer key"
-                    variant="outline"
                     onPress={() => print.mutate({ set, mode: 'key' })}
                     loading={print.isPending && print.variables?.mode === 'key'}
                     disabled={print.isPending}
-                    fullWidth
                   />
                 </View>
               ) : (
                 <View className="gap-element">
                   <Button
+                    {...buttonLook({ fullWidth: true, disabled: (set.items.length === 0 || draft.isPending) || (approve.isPending) })}
+                    icon={approve.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
                     title="Approve this set"
                     onPress={() => approve.mutate(set.practiceSetId)}
                     loading={approve.isPending}
                     disabled={set.items.length === 0 || draft.isPending}
-                    fullWidth
                   />
                   <Button
+                    {...buttonLook({ variant: 'ghost', disabled: (approve.isPending) || (draft.isPending) })}
+                    icon={draft.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
                     title="Make a different set"
-                    variant="ghost"
                     onPress={() => {
                       approve.reset();
                       draft.mutate();

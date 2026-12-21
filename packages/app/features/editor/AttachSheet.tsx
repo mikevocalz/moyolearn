@@ -2,12 +2,13 @@
 import { useRef } from 'react';
 import { Modal } from 'react-native';
 import { createStore, useStore } from 'zustand';
-import { Button, DropZone, MotionView } from '../../components';
+import { MotionView, buttonLook } from '../../components';
+import { DropZone } from '@nyc-tron/ui/components/files/DropZone';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { Pressable, Span, View } from '@acme/ui/html';
 import { CloudUpload, Paperclip, X } from '@acme/app/components/icons';
 import { attach, IDLE_PROGRESS, type AttachProgress, type Attachment } from './attachment.ts';
 import { pickFile } from './pick-file';
-
 import { useAttachStore } from './attach.store.ts';
 
 function createProgressStore() {
@@ -102,12 +103,11 @@ export function AttachSheet() {
             to drag from, and a drop zone whose only fallback is a button
             somewhere else reads as broken on those devices. */}
         <DropZone
-          active={hovering}
           title={hovering ? 'Release to attach' : 'Drag and drop a file here'}
           description="Or browse from your device. Images, documents and audio."
           onEnter={() => store.current?.getState().setHovering(true)}
           onExit={() => store.current?.getState().setHovering(false)}
-          className="h-64 p-4"
+          className={`h-64 p-4 ${hovering ? 'border-focus ring-4 ring-focus/10' : ''}`}
           onDrop={({ assets }) => {
             store.current?.getState().setHovering(false);
             const asset = assets[0];
@@ -172,7 +172,7 @@ export function AttachSheet() {
         )}
 
         <View className="flex-row justify-end">
-          <Button variant="outline" title="Cancel" onPress={onClose} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Cancel" onPress={onClose} />
         </View>
         </View>
       </View>

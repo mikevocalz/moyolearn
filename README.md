@@ -6,7 +6,8 @@ AI tutoring that helps children get a better education — and makes the humans 
 child (parents, tutors, teachers) measurably better at helping them.
 
 Universal monorepo: **Expo (iOS/Android) + Next.js (web + Payload CMS)** sharing screens via
-**Solito** and a **Uniwind** UI kit, with **Storybook** for the components.
+**Solito**, with [**NYC-Tron UI**](https://github.com/mikevocalz/NYC-Tron-UI) for the controls, a semantic
+HTML layer of our own (`@acme/ui/html`), **Uniwind** for styling, and **Storybook** for the components.
 
 > Specs live in `docs/pack/` — start with `00-START-HERE.md`. Working rules are in
 > `CONTRIBUTING.md`.
@@ -24,7 +25,8 @@ apps/
 packages/
   app         Shared screens (Solito pattern: screen.tsx / .native.tsx / .web.tsx) + providers,
               and components/ — Moyo's product components (@acme/app/components)
-  ui          The semantic HTML layer only (@acme/ui/html) — @expo/html-elements + Uniwind
+  ui          The semantic HTML layer only (@acme/ui/html) — @expo/html-elements + Uniwind,
+              plus the web host NYC-Tron renders through (@acme/ui/html/tron-host)
   theme       Design tokens + theme.css (light/dark via data-theme)
   assets      Shared fonts (see Type below) and brand images, all OFL
   payload     Payload config (Users + Media collections, postgres adapter)
@@ -80,7 +82,7 @@ bun run --filter web dev
 # Mobile (Expo)
 bun run --filter mobile ios      # or: android / dev
 
-# Storybook — browse the whole UI kit
+# Storybook — product components, the html layer and the Moyo looks on NYC-Tron controls
 bun run --filter @acme/storybook dev
 ```
 
@@ -90,7 +92,8 @@ bun run --filter @acme/storybook dev
 - Screens live in `packages/app/features/*`; route files in apps are thin wrappers.
 - `packages/ui` is the semantic HTML layer and exports only `@acme/ui/html`: it depends only on `@acme/theme` (lint-enforced boundaries).
 - `packages/app/components` (`@acme/app/components`) holds the product components; it must not import `packages/app/features` (lint-enforced).
-- Web forks use `@expo/html-elements` semantic wrappers from `@acme/ui/html` — no raw HTML in shared code.
+- Controls (Button, Card, TextField, Dialog, Sheet, Badge, …) come from [NYC-Tron UI](https://github.com/mikevocalz/NYC-Tron-UI), imported from exact subpaths (`@nyc-tron/ui/components/Button`); Moyo's look is spread from `tron-styles` (`buttonLook`, `cardLook`, `badgeLook`, …) in `@acme/app/components`. The vendored release, the web host and the styling rules are in [`docs/ui/nyc-tron.md`](docs/ui/nyc-tron.md).
+- Web forks use `@expo/html-elements` semantic wrappers from `@acme/ui/html` — no raw HTML in shared code (`bun run check:tron` enforces both).
 - Scaffold new work with `bun run gen domain <name>` / `bun run gen feature <name>` / `bun run gen component <Name>`.
 - Every server operation goes through `protectedOperation()`; only repositories touch `@acme/payload`.
   Identity comes from `ctx`, never from input. These are lint errors, not review comments.
