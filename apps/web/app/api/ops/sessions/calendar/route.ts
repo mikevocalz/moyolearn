@@ -18,9 +18,9 @@ function dateKeyInZone(date: Date, timeZone: string): string {
   }).format(date);
 }
 
-function nextDateKey(key: string): string {
+function addDateKey(key: string, delta: number): string {
   const [year, month, day] = key.split('-').map(Number);
-  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  const next = new Date(Date.UTC(year, month - 1, day + delta));
   return [next.getUTCFullYear(), String(next.getUTCMonth() + 1).padStart(2, '0'), String(next.getUTCDate()).padStart(2, '0')].join('-');
 }
 
@@ -45,11 +45,18 @@ export async function GET(request: NextRequest) {
     // reaching the SQL boundary calculation.
     new Intl.DateTimeFormat('en-US', { timeZone: requestedZone });
     const requestedDate = params.get('date');
-    const date = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+    const date = requestedDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)
       ? requestedDate
       : dateKeyInZone(new Date(), requestedZone);
-    const start = zonedHour(date, 0, requestedZone);
-    const end = zonedHour(nextDateKey(date), 0, requestedZone);
+    const view = params.get('view') === 'week' ? 'week' : 'day';
+    const [year, month, dayOfMonth] = date.split('-').map(Number);
+    const weekday = new Date(Date.UTC(year, month - 1, dayOfMonth)).getUTCDay();
+    const rangeStart = view === 'week' ? addDateKey(date, -weekday) : date;
+    const rangeEnd = view === 'week' ? addDateKey(rangeStart, 7) : addDateKey(date, 1);
+    const start = zonedHour(rangeStart, 0, requestedZone);
+    const end = zonedHour(rangeEnd, 0, requestedZone);
+    // Keep the selected day for the mini-calendar; the grid derives its week
+    // columns from this instant in the same requested IANA zone.
     const dayStart = zonedHour(date, 8, requestedZone);
 
     const day = await protectedOperation(
