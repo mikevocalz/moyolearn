@@ -97,8 +97,11 @@ BEGIN
     FROM "payload"."sessions" AS a
     JOIN "payload"."sessions" AS b
       ON a.org_id = b.org_id
-     AND a.tutor_auth_id = b.tutor_auth_id
      AND a.id < b.id
+     AND (
+       a.tutor_auth_id = b.tutor_auth_id
+       OR (a.learner_ref IS NOT NULL AND a.learner_ref = b.learner_ref)
+     )
      AND a.status = 'scheduled'
      AND b.status = 'scheduled'
      AND a.scheduled_at < b.ends_at
@@ -118,12 +121,24 @@ LANGUAGE plpgsql
 AS $
 BEGIN
   IF NEW.status = 'scheduled' THEN
-    PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext(NEW.tutor_auth_id));
+    -- Acquire both participant locks in a stable order to avoid deadlocks.
+    IF NEW.learner_ref IS NULL THEN
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+    ELSIF hashtext('tutor:' || NEW.tutor_auth_id) <= hashtext('learner:' || NEW.learner_ref) THEN
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('learner:' || NEW.learner_ref));
+    ELSE
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('learner:' || NEW.learner_ref));
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+    END IF;
     IF EXISTS (
       SELECT 1
       FROM "payload"."sessions" AS existing
       WHERE existing.org_id = NEW.org_id
-        AND existing.tutor_auth_id = NEW.tutor_auth_id
+        AND (
+          existing.tutor_auth_id = NEW.tutor_auth_id
+          OR (NEW.learner_ref IS NOT NULL AND existing.learner_ref = NEW.learner_ref)
+        )
         AND existing.status = 'scheduled'
         AND existing.id IS DISTINCT FROM NEW.id
         AND existing.scheduled_at < NEW.ends_at
@@ -131,7 +146,7 @@ BEGIN
     ) THEN
       RAISE EXCEPTION 'session_overlap'
         USING ERRCODE = '23P01',
-              CONSTRAINT = 'sessions_no_tutor_overlap';
+              CONSTRAINT = 'sessions_no_overlapping_participants';
     END IF;
   END IF;
   RETURN NEW;
@@ -139,7 +154,8 @@ END;
 $;
 
 DROP TRIGGER IF EXISTS "sessions_no_tutor_overlap" ON "payload"."sessions";
-CREATE TRIGGER "sessions_no_tutor_overlap"
+DROP TRIGGER IF EXISTS "sessions_no_overlapping_participants" ON "payload"."sessions";
+CREATE TRIGGER "sessions_no_overlapping_participants"
   BEFORE INSERT OR UPDATE OF "org_id", "tutor_auth_id", "scheduled_at", "ends_at", "status"
   ON "payload"."sessions"
   FOR EACH ROW
