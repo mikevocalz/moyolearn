@@ -22,6 +22,7 @@ export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {})
   const selectEvent = useScheduleStore((state) => state.selectEvent);
   const now = useNow();
   const selectedDate = useScheduleStore((state) => state.selectedDate);
+  const view = useScheduleStore((state) => state.view);
   const selectDate = useScheduleStore((state) => state.selectDate);
   const clearMoves = useScheduleStore((state) => state.clearMoves);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
@@ -31,7 +32,7 @@ export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {})
     String(selected.getMonth() + 1).padStart(2, '0'),
     String(selected.getDate()).padStart(2, '0'),
   ].join('-');
-  const { day, loading, error, retry } = useScheduleDay(dateKey, timeZone);
+  const { day, loading, error, retry } = useScheduleDay(dateKey, timeZone, view);
 
   const handleBook = (slot: Slot) => {
     selectEvent(slot.start.toISOString());
