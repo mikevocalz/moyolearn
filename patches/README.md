@@ -103,7 +103,7 @@ Remove it when an expo-sharing release adds the import.
 (integration head 7a0c8479, job 139454295287; PR #158 head e982cd31). The same
 code passed on d3c359bc (job 139406662172) and 02ada6e4.
 
-`react-native-webgpu` (0.26.0 then, 0.29.0 now) registers its package through an autolinking
+`react-native-webgpu` (0.26.0 then, 0.30.0 now) registers its package through an autolinking
 plugin that creates `build/generated/autolinking/libs/ReactNativeWebGPU`, a
 symlink to the package. `scripts/spm/generate-spm-autolinking.js` prunes
 `libs/` before it runs plugins and keeps only the aliases React Native wrote

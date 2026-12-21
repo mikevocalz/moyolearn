@@ -101,6 +101,7 @@ export const recordSafetyEvent: RecordSafetyEvent = (_ctx: ProtectedCtx, event: 
     const judged = await escalateAndFile(event);
     return payload.create({
       collection: 'safetyEvents',
+      overrideAccess: true,
       /*
         Spread field by field rather than cast, for the reason `saveTranscript`
         records: `trace` is a readonly array on the domain type and a mutable
@@ -209,6 +210,7 @@ export async function loadRecentRungs(
   return withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'safetyEvents',
+      overrideAccess: true,
       where: {
         learnerAuthId: { equals: learnerId },
         occurredAt: { greater_than_equal: floor },
@@ -230,6 +232,7 @@ export const loadGuardianSafetyEvents: LoadGuardianSafetyEvents = async (ctx) =>
   return withPayload(async (payload) => {
     const { docs: wards } = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         guardianAuthId: { equals: ctx.learnerId },
         status: { equals: 'active' },
@@ -245,6 +248,7 @@ export const loadGuardianSafetyEvents: LoadGuardianSafetyEvents = async (ctx) =>
 
     const { docs } = await payload.find({
       collection: 'safetyEvents',
+      overrideAccess: true,
       where: { learnerAuthId: { in: learnerIds } },
       sort: '-occurredAt',
       limit: FEED_LIMIT,

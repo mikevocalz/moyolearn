@@ -17,6 +17,8 @@ export const ConsentVerifications: CollectionConfig = {
     area with no feature behind it.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: { useAsTitle: 'guardianAuthId' },
   // Identity is never a parameter (doc 11 §3) — scoping happens in the access
   // layer, so nothing here is readable without an authenticated request.

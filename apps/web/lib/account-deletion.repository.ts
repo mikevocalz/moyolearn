@@ -122,10 +122,10 @@ const SUBJECT_COLLECTIONS = [
 
     `Consents.ts` sets `access.delete: () => false` — the collection is
     immutable to the API surface because a consent record is evidence of what
-    was agreed at a moment in time. The Local API runs with `overrideAccess`
-    true by default, so this reaches it. That is correct rather than a loophole:
-    immutability protects the record against EDITING, and a guardian erasing
-    their family is the one event that ends it.
+    was agreed at a moment in time. `deleteOwned` passes `overrideAccess: true`
+    (Payload 4's Local API defaults it to false), so this reaches it. That is
+    correct rather than a loophole: immutability protects the record against
+    EDITING, and a guardian erasing their family is the one event that ends it.
   */
   { collection: 'consents', fields: ['learnerAuthId', 'guardianAuthId'] },
   /*
@@ -153,6 +153,7 @@ export const loadAccountOwnership: LoadAccountOwnership = async (ctx) => {
   const mine = await withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         guardianAuthId: { equals: ctx.learnerId },
         status: { equals: 'active' },
@@ -172,6 +173,7 @@ export const loadAccountOwnership: LoadAccountOwnership = async (ctx) => {
     const others = await withPayload(async (payload) => {
       const { docs } = await payload.find({
         collection: 'guardianships',
+        overrideAccess: true,
         where: {
           learnerAuthId: { equals: row.learnerAuthId },
           status: { equals: 'active' },
@@ -251,7 +253,7 @@ async function deleteOwned<TSlug extends CollectionSlug>(
   collection: TSlug,
   where: Where,
 ): Promise<number> {
-  const result = await payload.delete({ collection, where, depth: 0 });
+  const result = await payload.delete({ collection, overrideAccess: true, where, depth: 0 });
   if (result.errors.length > 0) {
     throw new Error(
       `${collection} delete failed for ${result.errors.length} row(s): ` +
@@ -302,6 +304,7 @@ export const eraseSubjectPayload: EraseSubjectPayload = async (_ctx, subject) =>
     */
     const uploaded = await payload.find({
       collection: 'homeworkSubmissions',
+      overrideAccess: true,
       where: { createdByAuthId: { equals: subject.authId } },
       select: { submissionId: true },
       pagination: false,
@@ -333,6 +336,7 @@ export const eraseSubjectPayload: EraseSubjectPayload = async (_ctx, subject) =>
     */
     const held = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: {
         subjectLearnerAuthId: { equals: subject.authId },
         legalHold: { exists: true },

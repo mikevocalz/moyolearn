@@ -37,6 +37,8 @@ export const Families: CollectionConfig = {
     (unbuilt), not a row-level diff nobody in ops will ever open.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   indexes: [
     // The upsert key — and what keeps the backfill's INSERT idempotent.
     { fields: ['orgId', 'name'], unique: true },

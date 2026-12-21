@@ -62,6 +62,8 @@ export const SessionSummaries: CollectionConfig = {
     table nobody queries.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'sessionId',
     defaultColumns: ['sessionId', 'learnerAuthId', 'status', 'sessionKind', 'publishedAt'],

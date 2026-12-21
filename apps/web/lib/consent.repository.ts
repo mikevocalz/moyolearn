@@ -107,13 +107,13 @@ export const consentVerificationStore: ConsentVerificationStore = {
     // Ids are serials; a non-numeric claim matches nothing rather than erroring.
     if (!/^\d+$/.test(id)) return null;
     const payload = await getPayload({ config });
-    const doc = await payload.findByID({ collection: 'consent-verifications', id: Number(id), disableErrors: true });
+    const doc = await payload.findByID({ collection: 'consent-verifications', overrideAccess: true, id: Number(id), disableErrors: true });
     return doc ? toRow(doc) : null;
   },
 
   async update(id, patch) {
     const payload = await getPayload({ config });
-    await payload.update({ collection: 'consent-verifications', id: Number(id), data: { ...patch } });
+    await payload.update({ collection: 'consent-verifications', overrideAccess: true, id: Number(id), data: { ...patch } });
   },
 
   /*

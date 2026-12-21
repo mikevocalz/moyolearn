@@ -162,6 +162,7 @@ export const saveSummaryReport: SaveSummaryReport = async (report) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { sessionId: { equals: report.sessionId } },
       limit: 1,
     });
@@ -169,18 +170,20 @@ export const saveSummaryReport: SaveSummaryReport = async (report) =>
     if (existing) {
       await payload.update({
         collection: 'sessionSummaries',
+        overrideAccess: true,
         id: existing.id,
         data: dataFrom(report),
       });
       return;
     }
-    await payload.create({ collection: 'sessionSummaries', data: dataFrom(report) });
+    await payload.create({ collection: 'sessionSummaries', overrideAccess: true, data: dataFrom(report) });
   });
 
 export const loadSummaryBySession: LoadSummaryBySession = async (sessionId) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { sessionId: { equals: sessionId } },
       limit: 1,
     });
@@ -197,6 +200,7 @@ export const loadSessionForSummary: LoadSessionForSummary = async (sessionId) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'tutorSessions',
+      overrideAccess: true,
       where: { sessionId: { equals: sessionId } },
       limit: 1,
     });
@@ -205,6 +209,7 @@ export const loadSessionForSummary: LoadSessionForSummary = async (sessionId) =>
 
     const { docs: messages } = await payload.find({
       collection: 'tutorMessages',
+      overrideAccess: true,
       where: { sessionId: { equals: sessionId } },
       sort: 'createdAt',
       limit: 1000,
@@ -240,6 +245,7 @@ export const loadGuardianSummaries: LoadGuardianSummaries = async (ctx) =>
   withPayload(async (payload) => {
     const { docs: wards } = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         guardianAuthId: { equals: ctx.learnerId },
         status: { equals: 'active' },
@@ -253,6 +259,7 @@ export const loadGuardianSummaries: LoadGuardianSummaries = async (ctx) =>
 
     const { docs } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: {
         learnerAuthId: { in: learnerIds },
         status: { equals: 'published' },
@@ -273,6 +280,7 @@ export const loadGuardianWards: LoadGuardianWards = async (ctx) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         guardianAuthId: { equals: ctx.learnerId },
         status: { equals: 'active' },
@@ -292,6 +300,7 @@ export const markGuardianViewed: MarkGuardianViewed = async (sessionId, at) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { sessionId: { equals: sessionId } },
       limit: 1,
     });
@@ -299,6 +308,7 @@ export const markGuardianViewed: MarkGuardianViewed = async (sessionId, at) =>
     if (!doc || doc.guardianViewedAt) return;
     await payload.update({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       id: doc.id,
       data: { guardianViewedAt: at },
     });
@@ -315,6 +325,7 @@ export const resolveCaptureCrop: ResolveCaptureCrop = async (messageId, attachme
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'tutorMessages',
+      overrideAccess: true,
       where: { messageId: { equals: messageId } },
       limit: 1,
     });
@@ -335,12 +346,14 @@ export const loadSummaryQueue: LoadSummaryQueue = async () =>
   withPayload(async (payload) => {
     const { docs: drafts } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { status: { equals: 'draft' } },
       sort: 'createdAt',
       limit: QUEUE_LIMIT,
     });
     const { docs: trail } = await payload.find({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { status: { in: ['published', 'suppressed'] } },
       sort: '-createdAt',
       limit: QUEUE_LIMIT,
@@ -359,6 +372,7 @@ export const forgetSessionSummaries: ForgetSessionSummaries = async (ctx) =>
   withPayload(async (payload) => {
     const result = await payload.delete({
       collection: 'sessionSummaries',
+      overrideAccess: true,
       where: { learnerAuthId: { equals: ctx.learnerId } },
     });
     return result.docs.length;

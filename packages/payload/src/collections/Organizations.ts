@@ -30,6 +30,8 @@ export const Organizations: CollectionConfig = {
   // Same reasoning as Leads: an org's history is an audit event (doc 06 §6), not
   // a row-level diff, and versions double the schema for every collection.
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   fields: [
     { name: 'name', type: 'text', required: true },
     {

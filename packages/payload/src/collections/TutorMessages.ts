@@ -19,6 +19,8 @@ import type { CollectionConfig } from 'payload';
 export const TutorMessages: CollectionConfig = {
   slug: 'tutorMessages',
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: { useAsTitle: 'messageId', defaultColumns: ['messageId', 'sessionId', 'role'] },
   access: {
     read: ({ req }) => Boolean(req.user),

@@ -92,7 +92,7 @@ WebGPU 0.24 downloads Dawn from the react-native-skia `binaries-158.1.0`
 release itself and no longer depends on this package. Graphite still takes
 its Dawn from here (tooling/enable-skia-graphite.mjs), so the shared owner
 is declared directly; same source commit and patch list as binaries.json.
-react-native-webgpu 0.29.0 still pins the same `binaries-158.1.0` Dawn
+react-native-webgpu 0.30.0 still pins the same `binaries-158.1.0` Dawn
 (chrome-m158), so the Skia 2.14.0 / Graphite 158.1.0 / Dawn 158.1.0 set is
 unchanged; only `ADMISSION.webgpu` in tooling/enable-skia-graphite.mjs moved.
 

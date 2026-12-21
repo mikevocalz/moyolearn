@@ -51,7 +51,7 @@
       "react-native-gesture-handler": "3.5.1",
       "@react-native-masked-view/masked-view": "0.3.2",
       "react-native-reanimated": "4.8.1",
-      "react-native-webgpu": "0.29.0",
+      "react-native-webgpu": "0.30.0",
       "react-native-webgpu-dawn": "158.1.0",
       "typegpu": "0.12.12",
       "react-native-safe-area-context": "~5.11.1",
