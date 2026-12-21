@@ -92,7 +92,12 @@ if (moyoNativeJobPool != null) {
                     androidDsl.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
                         '-DCMAKE_JOB_POOLS=moyo_native=2',
                         '-DCMAKE_JOB_POOL_COMPILE=moyo_native',
-                        '-DCMAKE_JOB_POOL_LINK=moyo_native'
+                        '-DCMAKE_JOB_POOL_LINK=moyo_native',
+                        // RN 0.89's Android Prefab ships Folly headers without the
+                        // generated folly-config.h. Folly documents NO_CONFIG as
+                        // the supported fallback; Nitro's JNIOnLoad includes
+                        // Folly through React Native's JSI headers.
+                        '-DCMAKE_CXX_FLAGS=-DFOLLY_NO_CONFIG'
                     ])
                 }
             }
