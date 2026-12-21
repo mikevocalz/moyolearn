@@ -113,7 +113,7 @@ END;
 $moyo$;
 
 -- Enforce zero double-booking at the database boundary. The advisory lock
--- serializes writes for one (org, tutor) pair before checking the half-open
+-- serializes writes for each (org, tutor) and (org, learner) pair before checking the half-open
 -- interval, so concurrent requests cannot both pass an application-only read.
 CREATE OR REPLACE FUNCTION "payload"."sessions_prevent_overlap"()
 RETURNS trigger
