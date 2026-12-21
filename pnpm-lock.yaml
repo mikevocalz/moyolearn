@@ -319,8 +319,8 @@ catalogs:
       specifier: 15.16.2
       version: 15.16.2
     react-native-webgpu:
-      specifier: 0.28.0
-      version: 0.28.0
+      specifier: 0.30.0
+      version: 0.30.0
     react-native-webgpu-dawn:
       specifier: 158.1.0
       version: 158.1.0
@@ -343,8 +343,8 @@ catalogs:
       specifier: 2.0.8
       version: 2.0.8
     sonner-native:
-      specifier: 0.28.0
-      version: 0.28.0
+      specifier: 0.30.0
+      version: 0.30.0
     storybook:
       specifier: 11.0.5
       version: 11.0.5
@@ -11009,13 +11009,13 @@ packages:
   react-native-webgpu-dawn@158.1.0:
     resolution: {integrity: sha512-r33YyVsxDOaaXriZje4YFqFWKWcrQ08lKZwqxPDnx8X0dZEWsiN/mi6z0sO6qb+TX70JmUH9VHY3gGJREHy93w==}
 
-  react-native-webgpu@0.28.0:
-    resolution: {integrity: sha512-4y8gErM1eVaWAL7JeG5brhY2ysnpRTDgbRCH6GRlxRXyslfegrno4OKqWXr+4RldFwOc5Y4THQ8Yd9gG4BXn0A==}
+  react-native-webgpu@0.30.0:
+    resolution: {integrity: sha512-zwJXARWSVZYRwxdVmpw0m+YsHilnLPtGG8Lf/JQFJUchPLHZxtAhT4JTKr7WA/33x8b1ffSrwwhJ8NQ6o7nDvQ==}
     peerDependencies:
-      react: 19.3.1
-      react-native: 0.89.0
+      react: '*'
+      react-native: '>=0.81.0'
       react-native-reanimated: '>=4.2.1'
-      react-native-worklets: 0.14.1
+      react-native-worklets: '>=0.7.2'
     peerDependenciesMeta:
       react-native-reanimated:
         optional: true
@@ -22494,7 +22494,7 @@ snapshots:
 
   react-native-webgpu-dawn@158.1.0: {}
 
-  react-native-webgpu@0.28.0(35130693e9f619b2d7ca70b8497b35d4):
+  react-native-webgpu@0.30.0(35130693e9f619b2d7ca70b8497b35d4):
     dependencies:
       react: 19.3.1
       react-native: 0.89.0(patch_hash=94172642fadb9b7fd2303632868b465377be53ada74b9f47830d8e62eb404b7f)(@babel/core@7.29.7)(@react-native-community/cli@21.1.2(typescript@6.0.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.7))(@types/react@19.3.3)(react@19.3.1)
