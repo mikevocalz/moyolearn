@@ -234,7 +234,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
           </View>
           {slots.length === 0 ? (
             <Text className="text-sm text-text-muted">
-              No available times for this instructor today. Choose another instructor or date.
+              No available times for this instructor on the selected date. Choose another instructor or date.
             </Text>
           ) : (
             SLOT_GROUPS.map((group) => {
