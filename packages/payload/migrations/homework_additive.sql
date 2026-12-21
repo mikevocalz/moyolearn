@@ -107,6 +107,20 @@ CREATE INDEX IF NOT EXISTS "homework_submissions_created_at_idx"
 CREATE INDEX IF NOT EXISTS "homework_submissions_timeline_idx"
   ON "payload"."homework_submissions" USING btree ("learner_auth_id", "created_at" DESC);
 
+-- Payload's Postgres adapter joins a per-collection relation table on every
+-- find, even when the collection currently has no declared relationship fields.
+-- Keep these empty join tables in the hand-maintained additive migration so
+-- the runtime schema matches Payload's generated query shape.
+CREATE TABLE IF NOT EXISTS "payload"."homework_submissions_rels" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "order" integer,
+  "parent_id" integer NOT NULL REFERENCES "payload"."homework_submissions"("id") ON DELETE cascade,
+  "path" varchar NOT NULL,
+  "users_id" integer
+);
+CREATE INDEX IF NOT EXISTS "homework_submissions_rels_parent_idx"
+  ON "payload"."homework_submissions_rels" USING btree ("parent_id");
+
 -- ── homework_questions ───────────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS "payload"."homework_questions" (
@@ -173,6 +187,17 @@ CREATE INDEX IF NOT EXISTS "homework_questions_live_crop_idx"
   ON "payload"."homework_questions" USING btree ("crop_expires_at")
   WHERE "crop" IS NOT NULL AND "crop_expires_at" IS NOT NULL;
 
+-- Empty Payload relation table for homeworkQuestions.
+CREATE TABLE IF NOT EXISTS "payload"."homework_questions_rels" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "order" integer,
+  "parent_id" integer NOT NULL REFERENCES "payload"."homework_questions"("id") ON DELETE cascade,
+  "path" varchar NOT NULL,
+  "users_id" integer
+);
+CREATE INDEX IF NOT EXISTS "homework_questions_rels_parent_idx"
+  ON "payload"."homework_questions_rels" USING btree ("parent_id");
+
 -- ── homework_practice_sets ───────────────────────────────────────────────────
 
 CREATE TABLE IF NOT EXISTS "payload"."homework_practice_sets" (
@@ -214,6 +239,17 @@ CREATE INDEX IF NOT EXISTS "homework_practice_sets_updated_at_idx"
   ON "payload"."homework_practice_sets" USING btree ("updated_at");
 CREATE INDEX IF NOT EXISTS "homework_practice_sets_created_at_idx"
   ON "payload"."homework_practice_sets" USING btree ("created_at");
+
+-- Empty Payload relation table for homeworkPracticeSets.
+CREATE TABLE IF NOT EXISTS "payload"."homework_practice_sets_rels" (
+  "id" serial PRIMARY KEY NOT NULL,
+  "order" integer,
+  "parent_id" integer NOT NULL REFERENCES "payload"."homework_practice_sets"("id") ON DELETE cascade,
+  "path" varchar NOT NULL,
+  "users_id" integer
+);
+CREATE INDEX IF NOT EXISTS "homework_practice_sets_rels_parent_idx"
+  ON "payload"."homework_practice_sets_rels" USING btree ("parent_id");
 
 -- ── Payload's admin lock table ───────────────────────────────────────────────
 -- One nullable column per collection, as every collection's migration does;
