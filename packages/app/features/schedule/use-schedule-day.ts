@@ -10,14 +10,14 @@ type CalendarResponse = {
   };
 };
 
-export const scheduleDayQueryKey = (date: string, timeZone: string) =>
-  ['org-schedule', date, timeZone] as const;
+export const scheduleDayQueryKey = (date: string, timeZone: string, view: 'day' | 'week' = 'day') =>
+  ['org-schedule', date, timeZone, view] as const;
 
-export function useScheduleDay(date: string, timeZone: string) {
+export function useScheduleDay(date: string, timeZone: string, view: 'day' | 'week' = 'day') {
   const query = useQuery({
-    queryKey: scheduleDayQueryKey(date, timeZone),
+    queryKey: scheduleDayQueryKey(date, timeZone, view),
     queryFn: async ({ signal }) => getJson<CalendarResponse>(
-      `/api/ops/sessions/calendar?date=${encodeURIComponent(date)}&timeZone=${encodeURIComponent(timeZone)}`,
+      `/api/ops/sessions/calendar?date=${encodeURIComponent(date)}&timeZone=${encodeURIComponent(timeZone)}&view=${view}`,
       signal,
     ),
     enabled: date.length === 10 && timeZone.length > 0,
