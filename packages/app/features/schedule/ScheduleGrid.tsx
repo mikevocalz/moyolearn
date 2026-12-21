@@ -99,12 +99,12 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
       notify.success('Session rescheduled');
     } catch (error) {
       clearMoves();
-      void queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone) });
+      void queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone, view) });
       notify.error('Session was not moved', {
         description: error instanceof Error ? error.message : 'Try again.',
       });
     }
-  }, [day, calendarDate, queryClient, clearMoves]);
+  }, [day, calendarDate, view, queryClient, clearMoves]);
 
   const visibleResources =
     resourceFilter.length === 0
