@@ -75,7 +75,7 @@ async function canAssignTutor(orgId: string, tutorAuthId: string): Promise<boole
 function isOverlapError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
   const candidate = error as { code?: unknown; constraint?: unknown; message?: unknown; cause?: unknown };
-  if (candidate.code === '23P01' || candidate.constraint === 'sessions_no_tutor_overlap' ||
+  if (candidate.code === '23P01' || (candidate.constraint === 'sessions_no_tutor_overlap' || candidate.constraint === 'sessions_no_overlapping_participants') ||
       (typeof candidate.message === 'string' && candidate.message.includes('session_overlap'))) return true;
   return isOverlapError(candidate.cause);
 }
