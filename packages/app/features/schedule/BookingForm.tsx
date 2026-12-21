@@ -79,7 +79,10 @@ export function BookingForm({ onDone }: BookingFormProps) {
       joinUrl: '',
     },
     onSubmit: async ({ value }) => {
-      if (!day || !value.slot || !value.resourceId) return;
+      if (!day || !value.slot || !value.resourceId) {
+        notify.error('Choose an instructor and available time before creating the booking.');
+        return;
+      }
       const start = new Date(value.slot);
       try {
         await createBooking.mutateAsync({
