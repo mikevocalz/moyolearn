@@ -89,6 +89,26 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_sessions_id_idx"
   ON "payload"."payload_locked_documents_rels" USING btree ("sessions_id");
 
+-- Refuse to install the invariant over an already-conflicting schedule.
+DO $
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM "payload"."sessions" AS a
+    JOIN "payload"."sessions" AS b
+      ON a.org_id = b.org_id
+     AND a.tutor_auth_id = b.tutor_auth_id
+     AND a.id < b.id
+     AND a.status = 'scheduled'
+     AND b.status = 'scheduled'
+     AND a.scheduled_at < b.ends_at
+     AND a.ends_at > b.scheduled_at
+  ) THEN
+    RAISE EXCEPTION 'Existing scheduled sessions overlap; reconcile them before enabling the booking guard.';
+  END IF;
+END;
+$;
+
 -- Enforce zero double-booking at the database boundary. The advisory lock
 -- serializes writes for one (org, tutor) pair before checking the half-open
 -- interval, so concurrent requests cannot both pass an application-only read.
