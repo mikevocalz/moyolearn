@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     // reaching the SQL boundary calculation.
     new Intl.DateTimeFormat('en-US', { timeZone: requestedZone });
     const requestedDate = params.get('date');
-    const date = requestedDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(requestedDate)
+    const date = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
       ? requestedDate
       : dateKeyInZone(new Date(), requestedZone);
     const view = params.get('view') === 'week' ? 'week' : 'day';
