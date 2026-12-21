@@ -1,0 +1,126 @@
+// GET /api/ops/sessions/calendar — real org-scoped calendar resources and events.
+// The org and tutor roster are resolved from the authenticated membership; neither
+// can be supplied by the client. Times are returned as ISO instants for the grid.
+// SOT: ADR-110 · docs/pack/04-screen-briefs.md (S1) · CONTRIBUTING.md (The block)
+import { NextRequest, NextResponse } from 'next/server';
+import { getPayload } from 'payload';
+import config from '@payload-config';
+import { resourceAccents } from '@acme/theme';
+import { protectedOperation, MembershipDenied, CapabilityDenied } from '@acme/app/server';
+import { auth } from '@/lib/auth';
+import { reportRouteError } from '@/lib/report-error';
+
+const STAFF_ROLES = new Set(['owner', 'manager', 'scheduler']);
+
+function dateKeyInZone(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(date);
+}
+
+function nextDateKey(key: string): string {
+  const [year, month, day] = key.split('-').map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  return [next.getUTCFullYear(), String(next.getUTCMonth() + 1).padStart(2, '0'), String(next.getUTCDate()).padStart(2, '0')].join('-');
+}
+
+/** Resolve a wall-clock hour to an instant in the supplied IANA zone. */
+function zonedHour(key: string, hour: number, timeZone: string): Date {
+  const [year, month, day] = key.split('-').map(Number);
+  const utcGuess = Date.UTC(year, month - 1, day, hour);
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(new Date(utcGuess));
+  const part = (name: string) => Number(parts.find((entry) => entry.type === name)?.value ?? 0);
+  const representedAsUtc = Date.UTC(part('year'), part('month') - 1, part('day), part('hour'), part('minute'), part('second'));
+  return new Date(utcGuess - (representedAsUtc - utcGuess));
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const params = request.nextUrl.searchParams;
+    const requestedZone = params.get('timeZone') ?? 'America/New_York';
+    // Intl validates the IANA identifier and prevents malformed zone data from
+    // reaching the SQL boundary calculation.
+    new Intl.DateTimeFormat('en-US', { timeZone: requestedZone });
+    const requestedDate = params.get('date');
+    const date = requestedDate && /^\d{4}-\d{2}-\d{2}$/.test(requestedDate)
+      ? requestedDate
+      : dateKeyInZone(new Date(), requestedZone);
+    const start = zonedHour(date, 0, requestedZone);
+    const end = zonedHour(nextDateKey(date), 0, requestedZone);
+    const dayStart = zonedHour(date, 8, requestedZone);
+
+    const day = await protectedOperation(
+      auth,
+      request.headers,
+      async (ctx) => {
+        if (!ctx.orgId) return null;
+        const authContext = await auth.$context;
+        const members = await authContext.adapter.findMany<{ userId: string; role: string }>({
+          model: 'member',
+          where: [{ field: 'organizationId', value: ctx.orgId }],
+          limit: 100,
+        });
+        const staff = members.filter((member) => STAFF_ROLES.has(member.role));
+        const users = await Promise.all(staff.map((member) =>
+          authContext.internalAdapter.findUserById(member.userId).catch(() => null),
+        ));
+        const resources = staff.map((member, index) => ({
+          id: member.userId,
+          name: (users[index] as { name?: string | null } | null)?.name ?? member.userId,
+          accent: resourceAccents[index % resourceAccents.length],
+        }));
+        const resourceIds = new Set(resources.map((resource) => resource.id));
+        const payload = await getPayload({ config });
+        const { docs } = await payload.find({
+          collection: 'sessions',
+          where: {
+            and: [
+              { orgId: { equals: ctx.orgId } },
+              { status: { equals: 'scheduled' } },
+              { scheduledAt: { greater_than_equal: start.toISOString() } },
+              { scheduledAt: { less_than: end.toISOString() } },
+            ],
+          },
+          sort: 'scheduledAt',
+          limit: 500,
+          depth: 0,
+        });
+        const events = docs
+          .filter((row) => resourceIds.has(row.tutorAuthId))
+          .map((row) => ({
+            id: String(row.id),
+            resourceId: row.tutorAuthId,
+            title: [row.learner, row.subject].filter(Boolean).join(' · '),
+            start: row.scheduledAt,
+            end: row.endsAt,
+            kind: 'lesson' as const,
+          }));
+        return {
+          dayStart: dayStart.toISOString(),
+          timeZone: requestedZone,
+          startHour: 8,
+          endHour: 20,
+          resources,
+          events,
+        };
+      },
+      {
+        requires: 'export',
+        requiresMembership: ['owner', 'manager', 'scheduler'],
+        telemetry: { op: 'ops.sessions.calendar', resource: 'sessions', action: 'read' },
+      },
+    );
+    if (!day) return NextResponse.json({ error: 'Organization not found.' }, { status: 404 });
+    return NextResponse.json({ day });
+  } catch (error) {
+    if (error instanceof Error) reportRouteError(error);
+    const message = error instanceof Error ? error.message : 'Server error';
+    const status = error instanceof CapabilityDenied || error instanceof MembershipDenied
+      ? error.status
+      : message === 'Unauthenticated' ? 401 : 400;
+    return NextResponse.json({ error: message }, { status });
+  }
+}
