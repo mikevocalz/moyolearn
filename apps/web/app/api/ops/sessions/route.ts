@@ -37,7 +37,7 @@ function parseBooking(value: unknown): Required<Pick<BookingBody, 'tutorAuthId' 
   if (typeof body.tutorAuthId !== 'string' || !body.tutorAuthId.trim()) return null;
   if (typeof body.learner !== 'string' || !body.learner.trim() || body.learner.trim().length > 160) return null;
   if (typeof body.scheduledAt !== 'string' || typeof body.endsAt !== 'string') return null;
-  if (!/(Z|[+-]\\d{2}:\\d{2})$/.test(body.scheduledAt) || !/(Z|[+-]\\d{2}:\\d{2})$/.test(body.endsAt)) return null;
+  if (!/(Z|[+-]\d{2}:\d{2})$/.test(body.scheduledAt) || !/(Z|[+-]\d{2}:\d{2})$/.test(body.endsAt)) return null;
   const start = Date.parse(body.scheduledAt);
   const end = Date.parse(body.endsAt);
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end - start > 4 * 60 * 60 * 1000) return null;
@@ -161,6 +161,7 @@ export async function PATCH(request: NextRequest) {
             and: [
               { id: { equals: Number(body.id) || body.id } },
               { orgId: { equals: ctx.orgId } },
+              { status: { equals: 'scheduled' } },
             ],
           },
           overrideAccess: true,
