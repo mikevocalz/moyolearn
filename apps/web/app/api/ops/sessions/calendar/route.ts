@@ -33,7 +33,7 @@ function zonedHour(key: string, hour: number, timeZone: string): Date {
     hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
   }).formatToParts(new Date(utcGuess));
   const part = (name: string) => Number(parts.find((entry) => entry.type === name)?.value ?? 0);
-  const representedAsUtc = Date.UTC(part('year'), part('month') - 1, part('day), part('hour'), part('minute'), part('second'));
+  const representedAsUtc = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'), part('second'));
   return new Date(utcGuess - (representedAsUtc - utcGuess));
 }
 
