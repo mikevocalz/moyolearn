@@ -40,7 +40,7 @@ function parseBooking(value: unknown): Required<Pick<BookingBody, 'tutorAuthId' 
   if (!/(Z|[+-]\d{2}:\d{2})$/.test(body.scheduledAt) || !/(Z|[+-]\d{2}:\d{2})$/.test(body.endsAt)) return null;
   const start = Date.parse(body.scheduledAt);
   const end = Date.parse(body.endsAt);
-  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start || end - start > 4 * 60 * 60 * 1000) return null;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || start <= Date.now() || end <= start || end - start > 4 * 60 * 60 * 1000) return null;
   if (body.mode !== 'virtual' && body.mode !== 'in-person') return null;
   const joinUrl = typeof body.joinUrl === 'string' ? body.joinUrl.trim() : '';
   const room = typeof body.room === 'string' ? body.room.trim() : '';
