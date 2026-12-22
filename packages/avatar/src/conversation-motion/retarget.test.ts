@@ -37,6 +37,7 @@ const profile: MotionRetargetProfile = {
   sourceSafety: SAFETY,
   targetSafety: SAFETY,
   safetySemanticsVerified: true,
+  targetGlbSha256: 'a'.repeat(64),
   rootTranslationBasis: IDENTITY,
   rootTranslationScale: 1,
 };
