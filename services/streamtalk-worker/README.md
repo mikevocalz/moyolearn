@@ -26,7 +26,7 @@ noncommercial research sources and are not silently mixed into this worker.
 - Commit: eab85b9defa3dd18697de76198c996c7ac0f4d45
 - Inference entry point: Scripts/FM/TestFixedExpressions_keyposes.py
 - Official checkpoint verifier: tools/verify_pretrained.py
-- Output: 30 fps, 55 SMPL-X joints, local axis-angle in radians, root translation
+- Output: 30 fps, 55 SMPL-X joints, world-aligned global axis-angle in radians, root translation
   in meters. The worker validates the exact 55-joint order before returning.
 
 The upstream script processes audio through overlapping 60-frame windows and
