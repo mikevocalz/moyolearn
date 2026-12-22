@@ -28,8 +28,8 @@
 // SOT: packages/ui/xr/raster-coverage.ts · packages/ui/xr/XrBoardRaster.native.tsx
 // SOT-KEYWORDS: board raster hook export png debounce settle coverage spatial paper whiteboard
 
-import { useEffect, useRef, useState } from 'react';
-import type { WhiteboardHandle } from '@acme/ui';
+import { useEffect, useRef } from 'react';
+import { useInstanceStore, useStore, type WhiteboardHandle } from '@acme/ui';
 
 /**
  * How long the document must sit still before its picture is worth taking.
@@ -72,7 +72,8 @@ export function useBoardRaster(
   enabled: boolean,
   strokeOpen: () => boolean,
 ): BoardRaster {
-  const [raster, setRaster] = useState<BoardRaster>(EMPTY);
+  const local = useInstanceStore<BoardRaster>(() => EMPTY);
+  const raster = useStore(local);
   /* Whether an export is in the air. Two overlapping exports would race to set
      the paper and the loser might be the newer picture. */
   const busy = useRef(false);
@@ -111,7 +112,7 @@ export function useBoardRaster(
             otherwise Clear wipes the document and the child keeps looking at
             what they just erased.
           */
-          if (!cancelled) setRaster({ uri: png, covered: png === null ? null : covered });
+          if (!cancelled) local.setState({ uri: png, covered: png === null ? null : covered });
           if (stale.current) {
             stale.current = false;
             if (!cancelled) take();
@@ -131,7 +132,7 @@ export function useBoardRaster(
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [enabled, engine, store, strokeOpen]);
+  }, [enabled, engine, local, store, strokeOpen]);
 
   return raster;
 }

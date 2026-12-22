@@ -20,7 +20,7 @@ export {
   XrBoardInk,
   XrBoardRaster,
   XrBoardLive,
-  XrTriPanel,
+  XrIcon,
   XrBoardSurface,
   probePremiumImports,
   BoardTextureHost,
@@ -55,7 +55,7 @@ export type { XrBoardTrayProps } from './XrBoardTray.types.ts';
 export type { XrBoardInkProps } from './XrBoardInk.types.ts';
 export type { XrBoardRasterProps } from './XrBoardRaster.types.ts';
 export type { XrBoardLiveProps } from './XrBoardLive.types.ts';
-export type { XrTriPanelProps, XrPanelRow } from './XrTriPanel.types.ts';
+export type { XrIconProps } from './XrIcon.types.ts';
 export type { XrBoardSurfaceProps } from './XrBoardSurface.types.ts';
 export type {
   BoardTextureBinding,
@@ -218,4 +218,11 @@ export { questionPages } from './question-pages.ts';
 export { boardCommandEnabled } from './board-chrome-commands.ts';
 export { bindBoardChrome, type BoardChromeBinding } from './board-chrome-bind.ts';
 export { bindQuestionChrome, type QuestionChromeHandlers, type QuestionChromePresentation, type QuestionChromeBinding } from './question-chrome-bind.ts';
-export { xrCaptionRows } from './caption-rows.ts';
+/* The tutor room: placement, caption wrapping and colours — no renderer in any of them. */
+export {
+  boardFace, DOCK, keyRow, PRELOADER, ROOM, roomPose, yawToward,
+  type BoardKey, type RoomArrangement, type RoomPanelId, type RoomStation,
+} from './room-layout.ts';
+export { chatTurns, chatWindow, textEms, wrapLines, type ChatSlice, type ChatTurn, type ChatWindow } from './room-chat.ts';
+export { ROOM_PALETTE } from './room-palette.ts';
+export { BOARD_INKS, inkLabel } from './board-controls.ts';

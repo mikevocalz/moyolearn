@@ -28,10 +28,11 @@
 //      docs/decisions/adr-117-spatial-whiteboard-bridge.md (moyo.2 amendment)
 // SOT-KEYWORDS: natalie xr viro 3d object avatar bones morph face idle spatial glb presence
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { Viro3DObject, ViroAnimations, ViroNode, ViroSpinner } from '@reactvision/react-viro';
 import { IdleEngine, type IdleInputs } from '@acme/avatar';
+import { useInstanceStore, useStore } from '@acme/ui';
 import { XR_MATERIAL, natalieMorphs, type NatalieMorph } from '@acme/ui/xr';
 import { audioQueue } from './tutor-audio';
 import { viroFace } from './natalie-viro-targets.ts';
@@ -77,6 +78,13 @@ export interface XrNatalieProps {
   listening?: boolean;
   processing?: boolean;
   onStatus?: (status: 'loading' | 'ready' | 'failed') => void;
+  /**
+   * Whether the room she stands in is open. Until it is she stays mounted and
+   * too small to see, which is what lets the room wait for her: a model that is
+   * not in the scene never loads. The room's own preloader is on screen then,
+   * so she draws no spinner of her own.
+   */
+  revealed?: boolean;
 }
 
 
@@ -95,7 +103,8 @@ const FLOOR_PLANE: { planePoint: [number, number, number]; planeNormal: [number,
 };
 
 /*
-  HER ARRIVAL. While the GLB loads, a spinner lies flat on the floor where she
+  HER ARRIVAL. If she is still loading when the room is open (a reload, or a
+  child who started without her) a spinner lies flat on the floor where she
   will stand; when it lands she grows up out of it. The node's origin is her
   feet, so scaling it reads as rising from the floor, not swelling in mid-air.
   Animated from 0.01, never 0: a zero scale is a degenerate matrix, and the
@@ -107,21 +116,14 @@ ViroAnimations.registerAnimations({
 });
 /** About her shoulder width, flat on the floor. */
 const ARRIVAL_SPINNER_SCALE = 0.45;
-/* The spinner IS the placement animation, so it plays this long AFTER the
-   model loads. Timed from mount it was spent while the immersive session was
-   still opening, and a cached GLB finished before anyone could see it. */
-const ARRIVAL_SPIN_MS = 2500;
 
-export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onStatus, active = true, listening = false, processing = false }: XrNatalieProps) {
+export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onStatus, active = true, listening = false, processing = false, revealed = true }: XrNatalieProps) {
   const model = useRef<Viro3DObject>(null);
-  const [ready, setReady] = useState(false);
-  const [arrived, setArrived] = useState(false);
-  useEffect(() => {
-    if (!ready) return;
-    const timer = setTimeout(() => setArrived(true), ARRIVAL_SPIN_MS);
-    /* Losing the model drops the arrival too, so the next load replays it. */
-    return () => { clearTimeout(timer); setArrived(false); };
-  }, [ready]);
+  const local = useInstanceStore<{ ready: boolean; dragOffset: [number, number, number] }>(() => ({ ready: false, dragOffset: [0, 0, 0] }));
+  const ready = useStore(local, (state) => state.ready);
+  const dragOffset = useStore(local, (state) => state.dragOffset);
+  const setReady = (next: boolean) => local.setState({ ready: next });
+  const arrived = ready && revealed;
   const signals = useRef({ active, listening, processing });
   useLayoutEffect(() => { signals.current = { active, listening, processing }; }, [active, listening, processing]);
   /*
@@ -131,7 +133,10 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
     to the arc mid-drag. Accumulated here and added to the placement, the way
     the premium panels hold their own `dragOffset`.
   */
-  const [dragOffset, setDragOffset] = useState<[number, number, number]>([0, 0, 0]);
+  const px = position[0];
+  const pz = position[2];
+  /* A recenter or a new arrangement places her again, wherever she was carried. */
+  useEffect(() => { local.setState({ dragOffset: [0, 0, 0] }); }, [local, px, pz]);
   const dragFrom = useRef<[number, number, number] | null>(null);
 
   useEffect(() => {
@@ -284,13 +289,13 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
         if (state !== 2 && state !== 3) return;
         const to = dragFrom.current;
         dragFrom.current = null;
-        if (to) setDragOffset([to[0] - position[0], 0, to[2] - position[2]]);
+        if (to) local.setState({ dragOffset: [to[0] - position[0], 0, to[2] - position[2]] });
       }}
     >
       <ViroSpinner
         type="light"
         materials={[XR_MATERIAL.spinner]}
-        visible={!arrived}
+        visible={revealed && !ready}
         ignoreEventHandling
         /* Flat on the floor, a hair above it so it never z-fights the room. */
         position={[0, 0.005, 0]}

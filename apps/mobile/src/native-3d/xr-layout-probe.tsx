@@ -3,7 +3,7 @@
  * Rive panel LEFT, digital board CENTRE, Natalie RIGHT.
  *
  * `worldSlot` is the layout primitive under test: the same call that places
- * `XrTriPanel` places these, so the probe proves slot geometry against
+ * the old three-panel arc used, so the probe proves slot geometry against
  * production payloads rather than placeholder quads.
  *
  * THE BOARD IS THE REAL ENGINE, not a picture of one: `BoardTextureHost`
@@ -17,7 +17,7 @@
  * mechanic: the amber grip below the tray drags the CARRIER node, and the
  * panel, the pointer surface, the tray and the grip are all children of it, so
  * the ink plane can never drift from the paper it measures against. That is
- * the reason `XrTriPanel` disables panel drag outright; the carrier is the
+ * the reason the old arc disabled panel drag outright; the carrier is the
  * form that keeps the sibling surface and the artwork in one transform.
  *
  * Mount below a Viro scene with one ViroController. `head`/`yawDeg` come from

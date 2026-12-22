@@ -24,7 +24,7 @@ import type { XrRailProps } from './XrRail.types.ts';
 import type { XrBoardInkProps } from './XrBoardInk.types.ts';
 import type { XrBoardRasterProps } from './XrBoardRaster.types.ts';
 import type { XrBoardLiveProps } from './XrBoardLive.types.ts';
-import type { XrTriPanelProps } from './XrTriPanel.types.ts';
+import type { XrIconProps } from './XrIcon.types.ts';
 import type { XrBoardSurfaceProps } from './XrBoardSurface.types.ts';
 import type { BoardTextureHostProps } from './BoardTextureHost.types.ts';
 import type { XrChatPanelProps } from './XrChatPanel.types.ts';
@@ -45,7 +45,7 @@ export function XrBoardRaster(_props: XrBoardRasterProps) {
 export function XrBoardLive(_props: XrBoardLiveProps) {
   return null;
 }
-export function XrTriPanel(_props: XrTriPanelProps) {
+export function XrIcon(_props: XrIconProps) {
   return null;
 }
 export function XrBoardSurface(_props: XrBoardSurfaceProps) {

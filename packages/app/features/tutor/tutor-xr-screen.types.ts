@@ -8,8 +8,7 @@
 // SOT: packages/app/features/tutor/tutor-xr-screen.native.tsx
 // SOT-KEYWORDS: tutor xr screen props types platform neutral no viro
 
-import type { ComponentType, ReactNode } from 'react';
-import type { BoardChromeHandlers, BoardChromePresentation, XrSurfaceInput } from '@acme/ui/xr';
+import type { ComponentType } from 'react';
 import type { AgeBand } from '../capture/age-band.ts';
 
 export interface TutorXrScreenProps {
@@ -20,37 +19,29 @@ export interface TutorXrScreenProps {
   onAsk: (png: string | null, spoken?: string) => void;
   asking?: boolean;
   /** Loaded only inside XR; native assets and Rive stay out of the web entry. */
-  loadQuestionPanel?: () => Promise<ComponentType<TutorXrQuestionPanelProps> | null>;
-  loadBoardPanel?: () => Promise<ComponentType<TutorXrBoardPanelProps> | null>;
+  loadLessonArt?: () => Promise<TutorXrLessonArt | null>;
 }
 
-/** Production host contract: one engine, one calibrated content rectangle. */
-export interface TutorXrBoardPanelProps {
-  /** The panel's Rive runtime is up — the arc can stop showing spinners. */
-  onReady?: () => void;
-  slot: { position: readonly [number, number, number]; yaw: number };
-  bound: boolean;
-  enabled: boolean;
-  content: ReactNode;
-  termination?: { source: number; cancel: boolean; revision: number };
-  onSurfaceInput(sample: XrSurfaceInput): void;
-  handlers: BoardChromeHandlers;
-  presentation: BoardChromePresentation;
-  onError(): void;
-  /**
-   * Where the board's own grip left it: the carrier offset from `slot`, once
-   * per release that moved. The board moves alone; the screen adds this to
-   * anything it anchors on the paper outside the panel (the stylus plane).
-   */
-  onMoved?(offset: readonly [number, number, number]): void;
+/** Both faces of `moyo_learning_question.riv`: one download, one set of bytes. */
+export interface TutorXrLessonArt {
+  Lesson: ComponentType<TutorXrLessonArtProps>;
+  /** Its animated loading state, alone. */
+  Loader: ComponentType<TutorXrLoaderArtProps>;
 }
 
-export interface TutorXrQuestionPanelProps {
-  /** The panel's Rive runtime is up — the arc can stop showing spinners. */
-  onReady?: () => void;
-  slot: { position: readonly [number, number, number]; yaw: number };
+export interface TutorXrLoaderArtProps {
+  height: number;
+}
+
+/** The Rive lesson, drawn inside a panel that somebody else moves and sizes. */
+export interface TutorXrLessonArtProps {
+  width: number;
+  height: number;
   question: string;
   skill: string;
+  page: number;
+  pages: readonly string[];
+  onPage(page: number): void;
   enabled: boolean;
   busy: boolean;
   listening: boolean;

@@ -18,14 +18,12 @@ async function archive(file, entries) {
 async function fixture(t, { source = 'candidate renderer', packaged = source, manifest = true, duplicate = false } = {}) {
   const repoRoot = await mkdtemp(path.join(tmpdir(), 'moyo-apk-test-'));
   t.after(() => rm(repoRoot, { recursive: true, force: true }));
-  await mkdir(path.join(repoRoot, 'apps/mobile/plugins'), { recursive: true });
-  await mkdir(path.join(repoRoot, 'vendors'));
+  await mkdir(path.join(repoRoot, 'vendors'), { recursive: true });
   const aarPath = path.join(repoRoot, 'vendors/renderer.aar');
   await archive(aarPath, [['jni/arm64-v8a/libviro_renderer.so', source]]);
   const aarSha = sha256(await readFile(aarPath));
-  await writeFile(path.join(repoRoot, 'apps/mobile/plugins/renderer-pin.js'), `module.exports = ${JSON.stringify({ rendererPath: '../../../vendors/renderer.aar', rendererSha256: aarSha })};`);
-  await writeFile(path.join(repoRoot, 'vendors/renderer.provenance.json'), JSON.stringify({
-    file: 'renderer.aar', aar_sha256: aarSha, renderer_sha256: sha256(source), source_commit: 'a'.repeat(40),
+  await writeFile(path.join(repoRoot, 'vendors/viro-renderer.json'), JSON.stringify({
+    aar: 'vendors/renderer.aar', aar_sha256: aarSha, renderer_sha256: sha256(source), source_commit: 'a'.repeat(40),
   }));
   const apkPath = path.join(repoRoot, 'quest-debug.apk');
   const members = [['lib/arm64-v8a/libviro_renderer.so', packaged]];
