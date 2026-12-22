@@ -151,7 +151,11 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
     try:
         paths = configured_paths()
         python = os.getenv("STREAMTALK_PYTHON", "python")
-        reference_pid = os.getenv("STREAMTALK_REFERENCE_PID", "2_scott_0")
+        reference_pid = os.getenv("STREAMTALK_REFERENCE_PID", "").strip()
+        if not reference_pid:
+            raise RuntimeError("STREAMTALK_REFERENCE_PID must select a reviewed BEAT2 reference speaker")
+        if not paths["example_motion"].name.startswith(reference_pid):
+            raise RuntimeError("STREAMTALK_REFERENCE_MOTION must belong to STREAMTALK_REFERENCE_PID")
         cfg_scale = float(os.getenv("STREAMTALK_CFG_SCALE", "3"))
         seed = int(os.getenv("STREAMTALK_SEED", "0"))
         if not 0 <= cfg_scale <= 7:
