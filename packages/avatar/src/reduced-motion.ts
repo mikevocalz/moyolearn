@@ -233,6 +233,7 @@ export const ANIMATED_SURFACES: readonly AnimatedSurface[] = Object.freeze([
   { id: 'backchannel-nod', moves: 'head pitch on a listening beat', governedBy: 'idleBodyScale', consumer: 'face-bus pinFrame' },
   { id: 'saccade', moves: 'eye yaw and pitch', governedBy: 'gazeScale', consumer: 'face-bus pinFrame' },
   { id: 'hair-sway', moves: '250 braids, the largest moving silhouette', governedBy: 'hairSwayScale', consumer: 'createHairMaterial().update(t, scale)' },
+  { id: 'braid-dynamics', moves: 'each braid swinging on its bone chain and sliding over the sweater', governedBy: 'hairSwayScale', consumer: 'braids.ts BraidRig.step(dt, hairSwayScale) — 0 holds the rest pose on the head' },
   { id: 'camera-float', moves: 'the whole world, relative to the viewer', governedBy: 'cameraFloatScale', consumer: 'the stage camera rig' },
   // The body layer (ADR-113). All governed by idleBodyScale: the presence
   // writer takes `reducedMotion` and holds every one of these at rest.

@@ -14,6 +14,7 @@ export { loadBody, type Body, type BodyManifest } from './body.ts';
 export { createBodyRig, type BodyRig, type GNMNeckDrive, type GesturePose, } from './body-frame.ts';
 export { NECK_ALIGN_FROM, NECK_ALIGN_TO, assertNeckAlign, loadNeckAlign, type NeckAlign, } from './neck-align.ts';
 export { parseSkirtConform, validateSkirtConformRig } from './skirt-conform.ts';
+export { BRAID_FIXED_STEP_S, BRAID_MAX_FRAME_S, NATALIE_BRAIDS_KEY, NATALIE_BRAIDS_VERSION, createBraidRig, findNatalieBraids, parseNatalieBraids, type BraidChain, type BraidCollider, type BraidParams, type BraidRig, type NatalieBraids, type Vec3Tuple, } from './braids.ts';
 export { GAZE_RANGE_DEG, HUMANO_BONES, LIP_ZERO, createHumanoPresence, gazeMorphs, lipFromOpenness, sanitizeNodeName, type ConversationPhase, type HumanoBoneKey, type HumanoInput, type HumanoPresence, type LipShape, } from './presence/humano.ts';
 export type { SkirtConformData, SkirtConformMeta } from './conform/types.ts';
 export { TARGET_FILL, frameBody } from './presence/framing.ts';
@@ -38,5 +39,4 @@ export { REQUIRED_RN_GLOBALS, assertLoadableInReactNative, assetsForTier, downlo
 export { DEFAULT_ORBIT_LIMITS, createOrbitControls, type OrbitControls, type OrbitControlsOptions, type OrbitLimits, } from './controls.ts';
 export { GOLDEN_BUDGET, GOLDEN_CAMERAS, GOLDEN_FRAME_MS, GOLDEN_SEED, GOLDEN_STOP_AT, WARMUP_FRAMES, assertCaptureInvariants, captureGoldens, formatReport, summarise, type CameraVerdict, type CaptureInvariants, type CaptureOptions, type GoldenCamera, type GoldenFrame, type GoldenReport, type GoldenTarget, } from './testing/golden.ts';
 export { GOLDEN_HEIGHT, GOLDEN_WIDTH, createOffscreenTarget, degToRad, describeCapture, type OffscreenTarget, type OffscreenTargetOptions, } from './testing/offscreen-target.ts';
-
 export { GNM_BODY_V4, assertGNMBodyV4Meta, assertGNMBodyV4Pose, copyGNMBodyV4Expression, copyGNMBodyV4Identity, createGNMBodyV4NeutralPose, gnmBodyV4RegionDimensions, type GNMBodyV4Pose, type GNMBodyV4RuntimeMeta, } from './gnm/body-v4-contract.ts';

@@ -26,6 +26,23 @@ export {
   type NeckAlign,
 } from './neck-align.ts';
 export { parseSkirtConform, validateSkirtConformRig } from './skirt-conform.ts';
+// Braid chains on the GNM body GLB. No loader calls this yet; see the header
+// of braids.ts for where it plugs in.
+export {
+  BRAID_FIXED_STEP_S,
+  BRAID_MAX_FRAME_S,
+  NATALIE_BRAIDS_KEY,
+  NATALIE_BRAIDS_VERSION,
+  createBraidRig,
+  findNatalieBraids,
+  parseNatalieBraids,
+  type BraidChain,
+  type BraidCollider,
+  type BraidParams,
+  type BraidRig,
+  type NatalieBraids,
+  type Vec3Tuple,
+} from './braids.ts';
 
 // The Humano presence driver — the per-frame writer for the shipped marketing
 // body. Three-dependent (it poses bones), so it lives on this side of the line.
