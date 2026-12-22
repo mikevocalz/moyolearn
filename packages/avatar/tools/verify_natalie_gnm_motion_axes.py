@@ -83,6 +83,9 @@ def main():
         raise RuntimeError("motion manifest is not GNM Body v4 bone-aligned")
     if not args.glb.is_file():
         raise RuntimeError("GLB file does not exist")
+    glb_hash = sha256(args.glb)
+    if manifest.get("glbSha256") != glb_hash:
+        raise RuntimeError("motion manifest SHA-256 does not match the GLB being calibrated")
 
     bpy.ops.object.select_all(action="DESELECT")
     bpy.ops.import_scene.gltf(filepath=str(args.glb))
@@ -176,7 +179,6 @@ def main():
             "targetLandmark": target_name,
         }
 
-    glb_hash = sha256(args.glb)
     approved = bool(args.approve_after_visual_review)
     if approved and not args.reviewed_by.strip():
         raise RuntimeError("--reviewed-by is required when approving a visual calibration")
