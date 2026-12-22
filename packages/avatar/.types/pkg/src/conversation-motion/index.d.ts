@@ -44,6 +44,7 @@ export interface MotionRetargetProfile {
   readonly joints: readonly MotionJointMapping[];
   readonly sourceSafety: RigSemantics;
   readonly targetSafety: RigSemantics;
+  readonly safetySemanticsVerified: boolean;
   readonly rootTranslationBasis?: RotationBasis3;
   readonly rootTranslationScale?: number;
 }
@@ -77,3 +78,5 @@ export declare function prepareConversationMotion(
   profile: MotionRetargetProfile,
   mode: MotionUseMode,
 ): MotionPreparationResult;
+
+export { parseRetargetedStreamTalkPayload, prepareRetargetedStreamTalkMotion, type PreparedStreamTalkPayload, type RetargetedStreamTalkPayload } from './streamtalk.ts';
