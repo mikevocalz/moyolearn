@@ -26,6 +26,8 @@ export interface MotionRetargetProfile {
   readonly targetSafety: RigSemantics;
   /** False until the pitch axis/sign have been verified against the exported GLB. */
   readonly safetySemanticsVerified: boolean;
+  /** SHA-256 of the exact exported GNM GLB used for calibration. */
+  readonly targetGlbSha256: string | null;
   readonly rootTranslationBasis?: RotationBasis3;
   readonly rootTranslationScale?: number;
 }
@@ -42,6 +44,7 @@ export interface PreparedMotionSequence {
   readonly modelVersion: string;
   readonly useMode: MotionUseMode;
   readonly targetRig: 'gnm-body-v4';
+  readonly targetGlbSha256: string;
   readonly track: GestureTrack;
   readonly rootTranslations?: readonly (readonly [number, number, number])[];
 }
