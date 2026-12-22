@@ -12,14 +12,16 @@
  *   2. verlet with damping and gravity, then a blend by `stiffness` toward the
  *      rest direction in the parent segment's current frame;
  *   3. push out of every capsule to collider radius + chain radius;
- *   4. restore the segment length from the parent joint;
+ *   4. restore the segment length from the parent joint, then run 3 and 4
+ *      once more, so a joint the length restore pulled back under a capsule
+ *      is pushed out again;
  *   5. the bone's local rotation is the one that takes its rest direction to
  *      the solved direction, in the parent's space.
  *
- * glTF stores bone heads only, so the last segment has no tip. Its direction
- * is the previous segment's direction expressed in the bone's own frame
- * (Blender's exporter puts every bone along local +Y), and its length is the
- * previous segment's length.
+ * glTF stores bone heads only, so the last segment's tip comes from one of
+ * two places: a non-deforming leaf bone `braid_{ii}_tip` listed last in
+ * `bones`, or a `tip` point in the last bone's local space. A chain with
+ * neither is rejected; a chain with both must have them agree.
  *
  * Where it plugs in: there is no GNM body runtime loader yet (doc 38 §6). When
  * one lands, it calls `findNatalieBraids(gltf.scene)` after the GLB loads and,
@@ -47,15 +49,22 @@ export const BRAID_FIXED_STEP_S = 1 / 60;
 export const BRAID_MAX_FRAME_S = 4 * BRAID_FIXED_STEP_S;
 const MAX_SUBSTEPS = 8;
 const CHAIN_NAME = /^braid_\d{2}$/;
-const BRAID_BONE = /^braid_\d{2}_\d+$/;
+const BRAID_BONE = /^braid_\d{2}_(\d+|tip)$/;
+/** How far a `tip` point may sit from the tip bone's head when both are given. */
+const TIP_AGREEMENT_M = 1e-4;
 const EPSILON = 1e-9;
 
 export type Vec3Tuple = readonly [number, number, number];
 
 export interface BraidChain {
   readonly name: string;
-  /** Root first. `bones[j]` is `${name}_${j}`. */
+  /**
+   * Root first. `bones[j]` is `${name}_${j}`, optionally followed by the
+   * non-deforming `${name}_tip` leaf.
+   */
   readonly bones: readonly string[];
+  /** The braid tip in the last deforming bone's local space. */
+  readonly tip: Vec3Tuple | null;
   /** Half-thickness of the braid, metres. */
   readonly radius: number;
 }
@@ -130,15 +139,22 @@ function parseChain(value: unknown, path: string): BraidChain {
     fail(`${path}.name`, `"${String(name)}" does not match braid_NN`);
   }
   const bones = list(chain.bones, `${path}.bones`);
-  if (bones.length < 2) fail(`${path}.bones`, `has ${bones.length} bones; a chain needs 2 or more`);
-  bones.forEach((bone, index) => {
+  const hasTipBone = bones[bones.length - 1] === `${name}_tip`;
+  const deforming = hasTipBone ? bones.length - 1 : bones.length;
+  if (deforming < 1) fail(`${path}.bones`, 'has no deforming bone');
+  bones.slice(0, deforming).forEach((bone, index) => {
     if (bone !== `${name}_${index}`) {
       fail(`${path}.bones[${index}]`, `"${String(bone)}" !== "${name}_${index}"`);
     }
   });
+  const tip = chain.tip === undefined ? null : vec3(chain.tip, `${path}.tip`);
+  if (!hasTipBone && tip === null) {
+    fail(path, `has neither a ${name}_tip bone nor a tip point`);
+  }
+  if (tip !== null && !(Math.hypot(...tip) > EPSILON)) fail(`${path}.tip`, 'sits on the last bone\'s head');
   const radius = finite(chain.radius, `${path}.radius`);
   if (radius < 0) fail(`${path}.radius`, `${radius} is negative`);
-  return Object.freeze({ name, bones: Object.freeze(bones as string[]), radius });
+  return Object.freeze({ name, bones: Object.freeze(bones as string[]), tip, radius });
 }
 
 function parseCollider(value: unknown, path: string): BraidCollider {
@@ -312,8 +328,26 @@ function buildChain(
   parentSlotOf: (object: THREE.Object3D) => number,
   jointStart: number
 ): ChainState {
-  const bones = chain.bones.map((name) => requireBone(root, name));
+  const named = chain.bones.map((name) => requireBone(root, name));
+  const tipBone = chain.bones[chain.bones.length - 1] === `${chain.name}_tip` ? named.pop() ?? null : null;
+  const bones = named;
   const [first] = bones as [THREE.Bone];
+  const last = bones[bones.length - 1] as THREE.Bone;
+  if (tipBone && tipBone.parent !== last) {
+    throw new Error(`${NATALIE_BRAIDS_KEY}: ${tipBone.name} is not parented to ${last.name}`);
+  }
+  if (tipBone && chain.tip && tipBone.position.distanceTo(new THREE.Vector3(...chain.tip)) > TIP_AGREEMENT_M) {
+    throw new Error(`${NATALIE_BRAIDS_KEY}: ${chain.name} tip point and ${tipBone.name} disagree`);
+  }
+  // Where each segment ends, in its own bone's space: the next bone's head,
+  // and for the last segment the tip.
+  const ends = bones.map((_, index) =>
+    index < bones.length - 1
+      ? (bones[index + 1] as THREE.Bone).position
+      : tipBone
+        ? tipBone.position
+        : new THREE.Vector3(...(chain.tip as Vec3Tuple))
+  );
   const parent = first.parent;
   if (!parent || BRAID_BONE.test(parent.name)) {
     throw new Error(`${NATALIE_BRAIDS_KEY}: ${first.name} must be parented to the head bone`);
@@ -325,21 +359,16 @@ function buildChain(
     }
   });
 
-  // The direction and length of segment k, in bone k's own space, come from
-  // where bone k+1 sits. The last bone borrows its predecessor's.
   const segmentInOwnSpace: THREE.Vector3[] = [];
   const lengths: number[] = [];
-  for (let index = 0; index < bones.length - 1; index += 1) {
-    const child = bones[index + 1] as THREE.Bone;
-    const length = child.position.length();
+  ends.forEach((end, index) => {
+    const length = end.length();
     if (!(length > EPSILON)) {
-      throw new Error(`${NATALIE_BRAIDS_KEY}: ${child.name} sits on its parent's head`);
+      throw new Error(`${NATALIE_BRAIDS_KEY}: segment ${index} of ${chain.name} has no length`);
     }
-    segmentInOwnSpace.push(child.position.clone().divideScalar(length));
+    segmentInOwnSpace.push(end.clone().divideScalar(length));
     lengths.push(length);
-  }
-  segmentInOwnSpace.push((segmentInOwnSpace[segmentInOwnSpace.length - 1] as THREE.Vector3).clone());
-  lengths.push(lengths[lengths.length - 1] as number);
+  });
 
   const restLocal = bones.map((bone) => bone.quaternion.clone());
   const restDirInParent = bones.map((_, index) =>
@@ -508,16 +537,16 @@ export function createBraidRig(root: THREE.Object3D, braids: NatalieBraids): Bra
       target.copy(restDir).applyQuaternion(frame).multiplyScalar(length).add(parentJoint);
       position.lerp(target, stiffness);
 
-      // 3. Out of every capsule.
-      collide(position, chainRadius, parentJoint);
-
-      // 4. Back to the segment length.
-      offset.subVectors(position, parentJoint);
-      const distance = offset.length();
-      if (distance > EPSILON) {
-        position.copy(parentJoint).addScaledVector(offset, length / distance);
-      } else {
-        position.copy(target);
+      // 3 and 4, twice: out of every capsule, then back to the segment length.
+      for (let pass = 0; pass < 2; pass += 1) {
+        collide(position, chainRadius, parentJoint);
+        offset.subVectors(position, parentJoint);
+        const distance = offset.length();
+        if (distance > EPSILON) {
+          position.copy(parentJoint).addScaledVector(offset, length / distance);
+        } else {
+          position.copy(target);
+        }
       }
       position.toArray(joints, at);
 

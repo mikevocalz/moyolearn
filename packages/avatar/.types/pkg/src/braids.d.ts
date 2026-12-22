@@ -12,14 +12,16 @@
  *   2. verlet with damping and gravity, then a blend by `stiffness` toward the
  *      rest direction in the parent segment's current frame;
  *   3. push out of every capsule to collider radius + chain radius;
- *   4. restore the segment length from the parent joint;
+ *   4. restore the segment length from the parent joint, then run 3 and 4
+ *      once more, so a joint the length restore pulled back under a capsule
+ *      is pushed out again;
  *   5. the bone's local rotation is the one that takes its rest direction to
  *      the solved direction, in the parent's space.
  *
- * glTF stores bone heads only, so the last segment has no tip. Its direction
- * is the previous segment's direction expressed in the bone's own frame
- * (Blender's exporter puts every bone along local +Y), and its length is the
- * previous segment's length.
+ * glTF stores bone heads only, so the last segment's tip comes from one of
+ * two places: a non-deforming leaf bone `braid_{ii}_tip` listed last in
+ * `bones`, or a `tip` point in the last bone's local space. A chain with
+ * neither is rejected; a chain with both must have them agree.
  *
  * Where it plugs in: there is no GNM body runtime loader yet (doc 38 §6). When
  * one lands, it calls `findNatalieBraids(gltf.scene)` after the GLB loads and,
@@ -46,8 +48,13 @@ export declare const BRAID_MAX_FRAME_S: number;
 export type Vec3Tuple = readonly [number, number, number];
 export interface BraidChain {
     readonly name: string;
-    /** Root first. `bones[j]` is `${name}_${j}`. */
+    /**
+     * Root first. `bones[j]` is `${name}_${j}`, optionally followed by the
+     * non-deforming `${name}_tip` leaf.
+     */
     readonly bones: readonly string[];
+    /** The braid tip in the last deforming bone's local space. */
+    readonly tip: Vec3Tuple | null;
     /** Half-thickness of the braid, metres. */
     readonly radius: number;
 }

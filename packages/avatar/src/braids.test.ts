@@ -1,8 +1,8 @@
 /**
  * The braid solver on a hand-built rig: a head bone with one five-bone braid
  * and a chest bone carrying one capsule. Bones follow Blender's export
- * convention (each bone along its local +Y), so the fixture exercises the
- * same tip extrapolation the real GLB will.
+ * convention (each bone along its local +Y). The tip comes from a
+ * `braid_01_tip` leaf bone, or from a `tip` point when `tipAs` says so.
  *
  * SOT: docs/pack/38-natalie-gnm-body-v4-migration.md §10
  * SOT-KEYWORDS: braids test verlet gravity capsule collision reduced motion extras validation
@@ -24,6 +24,8 @@ const BONES = 5;
 const BRAID_RADIUS = 0.006;
 const CHEST_RADIUS = 0.08;
 const BONE_NAMES = Array.from({ length: BONES }, (_, index) => `braid_01_${index}`);
+/** Surface contact may differ from the exact minimum by float error only. */
+const FLOAT_TOLERANCE_M = 5e-5;
 
 interface Fixture {
   root: THREE.Group;
@@ -35,7 +37,11 @@ interface Fixture {
  * The braid's rest pose points along `restDirection` from a root on the back
  * of the head; the chest capsule runs along X under it.
  */
-function buildFixture(restDirection: THREE.Vector3, stiffness: number): Fixture {
+function buildFixture(
+  restDirection: THREE.Vector3,
+  stiffness: number,
+  tipAs: 'bone' | 'point' = 'bone'
+): Fixture {
   const root = new THREE.Group();
   const head = new THREE.Bone();
   head.name = 'head';
@@ -60,10 +66,20 @@ function buildFixture(restDirection: THREE.Vector3, stiffness: number): Fixture 
     bones.push(bone);
     parent = bone;
   }
+  if (tipAs === 'bone') {
+    const tip = new THREE.Bone();
+    tip.name = 'braid_01_tip';
+    tip.position.set(0, SEGMENT, 0);
+    parent.add(tip);
+  }
 
   root.userData[NATALIE_BRAIDS_KEY] = {
     version: 1,
-    chains: [{ name: 'braid_01', bones: BONE_NAMES, radius: BRAID_RADIUS }],
+    chains: [
+      tipAs === 'bone'
+        ? { name: 'braid_01', bones: [...BONE_NAMES, 'braid_01_tip'], radius: BRAID_RADIUS }
+        : { name: 'braid_01', bones: BONE_NAMES, tip: [0, SEGMENT, 0], radius: BRAID_RADIUS },
+    ],
     colliders: [{ bone: 'spine2', radius: CHEST_RADIUS, a: [-0.05, 0, 0], b: [0.45, 0, 0] }],
     params: { stiffness, damping: 0.12, gravity: [0, -9.81, 0], substeps: 2 },
   };
@@ -81,11 +97,17 @@ function joint(rig: BraidRig, index: number): THREE.Vector3 {
   return new THREE.Vector3().fromArray(rig.joints, index * 3);
 }
 
-function run(rig: BraidRig, seconds: number, beforeStep?: (t: number) => void): void {
+function run(
+  rig: BraidRig,
+  seconds: number,
+  beforeStep?: (t: number) => void,
+  afterStep?: () => void
+): void {
   const frames = Math.round(seconds / BRAID_FIXED_STEP_S);
   for (let frame = 0; frame <= frames; frame += 1) {
     beforeStep?.(frame * BRAID_FIXED_STEP_S);
     rig.step(BRAID_FIXED_STEP_S);
+    afterStep?.();
   }
 }
 
@@ -103,9 +125,10 @@ function chestDistance(point: THREE.Vector3): number {
 }
 
 describe('braid solver', () => {
-  it('hangs a chain straight down under gravity and keeps its segment lengths', () => {
+  for (const tipAs of ['bone', 'point'] as const) {
+  it(`hangs a chain straight down under gravity and keeps its segment lengths (tip ${tipAs})`, () => {
     // Rest sideways, no stiffness and no collider in the way: gravity alone.
-    const fixture = buildFixture(new THREE.Vector3(-1, 0, 0), 0);
+    const fixture = buildFixture(new THREE.Vector3(-1, 0, 0), 0, tipAs);
     fixture.root.userData[NATALIE_BRAIDS_KEY].colliders = [];
     const rig = rigFor(fixture);
     run(rig, 4);
@@ -124,26 +147,34 @@ describe('braid solver', () => {
       assert.ok(world.distanceTo(joint(rig, index)) < 1e-5, `bone ${index} is off its joint`);
     }
   });
+  }
 
-  it('keeps every joint outside the chest capsule through a 2 s head swing', () => {
+  it('keeps every joint outside the chest capsule on every frame of a 2 s head swing', () => {
     const fixture = buildFixture(new THREE.Vector3(1, 0, 0), 0.08);
     const rig = rigFor(fixture);
     const minimum = CHEST_RADIUS + BRAID_RADIUS;
     let deepest = Infinity;
-    run(rig, 2, (t) => {
-      fixture.head.rotation.set(0.3 * Math.sin(5 * t), 0.6 * Math.sin(4 * t), 0.4 * Math.sin(7 * t));
-      fixture.head.updateMatrixWorld(true);
-      for (let index = 1; index <= BONES; index += 1) {
-        deepest = Math.min(deepest, chestDistance(joint(rig, index)));
+    let touched = false;
+    run(
+      rig,
+      2,
+      (t) => {
+        fixture.head.rotation.set(0.3 * Math.sin(5 * t), 0.6 * Math.sin(4 * t), 0.4 * Math.sin(7 * t));
+        fixture.head.updateMatrixWorld(true);
+      },
+      () => {
+        for (let index = 1; index <= BONES; index += 1) {
+          const distance = chestDistance(joint(rig, index));
+          deepest = Math.min(deepest, distance);
+          if (distance < minimum + 1e-3) touched = true;
+        }
       }
-    });
-    for (let index = 1; index <= BONES; index += 1) {
-      const distance = chestDistance(joint(rig, index));
-      assert.ok(distance >= minimum - 1e-6, `joint ${index} ends ${minimum - distance} m inside the chest`);
-    }
-    // Mid-swing the length restore (contract step 4) runs after the push-out,
-    // so a joint can dip under the surface for a frame. Measured: 0.8 mm.
-    assert.ok(minimum - deepest < 0.002, `a joint dipped ${minimum - deepest} m into the chest mid-swing`);
+    );
+    assert.ok(touched, 'the braid never reached the chest, so the test proves nothing');
+    assert.ok(
+      deepest >= minimum - FLOAT_TOLERANCE_M,
+      `a joint dipped ${(minimum - deepest) * 1000} mm into the chest`
+    );
     assertSegmentLengths(rig);
   });
 
@@ -180,27 +211,38 @@ describe('braid solver', () => {
 describe('natalieBraids extras', () => {
   const valid = () => ({
     version: 1,
-    chains: [{ name: 'braid_01', bones: ['braid_01_0', 'braid_01_1'], radius: 0.006 }],
+    chains: [{ name: 'braid_01', bones: ['braid_01_0', 'braid_01_1', 'braid_01_tip'], radius: 0.006 }],
     colliders: [{ bone: 'spine2', radius: 0.08, a: [0, 0, 0], b: [0, 0.12, 0] }],
     params: { stiffness: 0.08, damping: 0.12, gravity: [0, -9.81, 0], substeps: 2 },
   });
-  const skeleton = new Set(['head', 'spine2', 'braid_01_0', 'braid_01_1']);
+  const skeleton = new Set(['head', 'spine2', 'braid_01_0', 'braid_01_1', 'braid_01_tip']);
 
   it('accepts the contract example', () => {
     const braids = parseNatalieBraids(valid(), skeleton);
-    assert.equal(braids.chains[0]?.bones.length, 2);
+    assert.equal(braids.chains[0]?.bones.length, 3);
+  });
+
+  it('accepts a tip point in place of the tip bone', () => {
+    const braids = parseNatalieBraids(
+      { ...valid(), chains: [{ name: 'braid_01', bones: ['braid_01_0', 'braid_01_1'], tip: [0, 0.06, 0], radius: 0.006 }] },
+      skeleton
+    );
+    assert.deepEqual(braids.chains[0]?.tip, [0, 0.06, 0]);
   });
 
   const cases: [string, (extras: ReturnType<typeof valid>) => unknown, RegExp][] = [
     ['a bad version', (e) => ({ ...e, version: 2 }), /version/],
     ['a non-finite radius', (e) => ({ ...e, chains: [{ ...e.chains[0], radius: Number.NaN }] }), /radius/],
     ['a non-finite gravity', (e) => ({ ...e, params: { ...e.params, gravity: [0, Infinity, 0] } }), /gravity/],
-    ['an unknown chain bone', (e) => ({ ...e, chains: [{ ...e.chains[0], bones: ['braid_01_0', 'braid_01_1', 'braid_01_2'] }] }), /braid_01_2.*not in the skeleton/],
+    ['an unknown chain bone', (e) => ({ ...e, chains: [{ ...e.chains[0], bones: ['braid_01_0', 'braid_01_1', 'braid_01_2', 'braid_01_tip'] }] }), /braid_01_2.*not in the skeleton/],
     ['an unknown collider bone', (e) => ({ ...e, colliders: [{ ...e.colliders[0], bone: 'spine9' }] }), /spine9/],
     ['bones out of order', (e) => ({ ...e, chains: [{ ...e.chains[0], bones: ['braid_01_1', 'braid_01_0'] }] }), /bones\[0\]/],
     ['zero substeps', (e) => ({ ...e, params: { ...e.params, substeps: 0 } }), /substeps/],
     ['damping above 1', (e) => ({ ...e, params: { ...e.params, damping: 1.5 } }), /damping/],
     ['no chains', (e) => ({ ...e, chains: [] }), /chains/],
+    ['a chain with no tip bone and no tip point', (e) => ({ ...e, chains: [{ ...e.chains[0], bones: ['braid_01_0', 'braid_01_1'] }] }), /neither/],
+    ['a non-finite tip point', (e) => ({ ...e, chains: [{ name: 'braid_01', bones: ['braid_01_0'], tip: [0, Number.NaN, 0], radius: 0.006 }] }), /tip/],
+    ['a tip bone that is not last', (e) => ({ ...e, chains: [{ ...e.chains[0], bones: ['braid_01_0', 'braid_01_tip', 'braid_01_1'] }] }), /bones\[1\]/],
     ['not an object', () => 'braids', /root/],
   ];
   for (const [label, mutate, pattern] of cases) {
