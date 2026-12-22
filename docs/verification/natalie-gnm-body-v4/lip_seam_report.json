@@ -46,6 +46,20 @@
   "innerTriangles": 7480,
   "innerShapeKeys": 182,
   "lowerJawRigidFitMaxErrorMm": 1.257,
+  "tongue": {
+    "squash": 0.538,
+    "restVerticesMovedOutOfTeeth": 52,
+    "topBelowLowerIncisorTipsMm": 1.5,
+    "maxPenetrationMm": {
+      "rest": 0.0,
+      "lower": 0.0,
+      "upper": 0.0
+    },
+    "keysTestedAt": [
+      -2.0,
+      2.0
+    ]
+  },
   "mouthWidthScale": 1.323,
   "lowerJawVerticesOutsideSkin": {
     "neutral": 0,

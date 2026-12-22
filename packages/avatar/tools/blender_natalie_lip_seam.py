@@ -71,6 +71,10 @@ TEETH_WIDEN = 1.25             # x scale of GNM's teeth at the incisors
 MOLAR_WIDEN = 0.86             # x scale at the back molars, so the back gums clear her jaw as it opens
 TAPER_FRONT, TAPER_BACK = 0.012, 0.045  # depth behind GNM's lip front over which the x scale tapers
 SHADE_BACK = 0.3               # colour left at the molars, relative to the incisors
+TONGUE_TIP_GAP = 0.0015        # tongue top below the lower incisor tips
+TONGUE_KEY_RANGE = 2.0         # tongue keys never push it into the teeth between -2 and +2
+TONGUE_CLEARANCE = 0.0005      # gap left when the tongue is moved out of the teeth
+PENETRATION_REACH = 0.004      # how far find_nearest looks when testing for penetration
 TONGUE_NARROW = 0.9            # x scale of GNM's tongue about the mouth centre
 SOCK_SLACK = 1.15              # mouth bag width over the teeth's, so its walls clear the molars
 PUSH_LIMIT = 0.004              # teeth move back at most this far behind GNM's lip-relative spot
@@ -820,6 +824,7 @@ def apply(nat, mouth, transfer, expr_names, debug_png=None):
         "innerTriangles": len(teeth.data.polygons),
         "innerShapeKeys": len(teeth.data.shape_keys.key_blocks) - 1,
         "lowerJawRigidFitMaxErrorMm": teeth["lower_jaw_rigid_fit_max_error_mm"],
+        "tongue": json.loads(teeth["tongue_report"]),
         "mouthWidthScale": round(1.0 / mapping.k, 3),
     }
     return teeth, report
@@ -882,6 +887,33 @@ def _rigid_fit(src, dst):
     return rot, cd - cs @ rot.T
 
 
+def _penetration(tree, points):
+    """Depth of each point inside the closed surfaces of `tree` (0 outside)."""
+    depth = np.zeros(len(points))
+    for i, p in enumerate(points):
+        loc, normal, _, dist = tree.find_nearest(Vector(p), PENETRATION_REACH)
+        if loc is not None and (Vector(p) - loc).dot(normal) < 0:
+            depth[i] = dist
+    return depth
+
+
+def _cap_tongue(rest, delta, trees):
+    """Tongue key positions with each vertex's delta scaled down until neither
+    end of the key range, -TONGUE_KEY_RANGE or +TONGUE_KEY_RANGE, puts it
+    inside the teeth or gums."""
+    scale = np.ones(len(rest))
+    for _ in range(8):
+        bad = np.zeros(len(rest), bool)
+        for value in (-TONGUE_KEY_RANGE, TONGUE_KEY_RANGE):
+            posed = rest + value * scale[:, None] * delta
+            bad |= (_penetration(trees[0], posed) > 0) | (_penetration(trees[1], posed) > 0)
+        if not bad.any():
+            break
+        scale[bad] *= 0.6
+    scale[bad] = 0.0
+    return rest + scale[:, None] * delta
+
+
 def build_inner(nat, mouth, place, expr_names):
     """GNM's teeth, gums and tongue as one skinned, shape-keyed object.
 
@@ -896,6 +928,30 @@ def build_inner(nat, mouth, place, expr_names):
     gnm[tongue, 0] = place.origin[0] + (gnm[tongue, 0] - place.origin[0]) * TONGUE_NARROW
     verts, moved = place.place_inside(gnm)
     tris = mouth["inner_triangles"]
+    mesh_pushed = set()
+    # GNM's tongue fills the mouth up to the palate. Flatten it from its floor
+    # so its top sits TONGUE_TIP_GAP below the lower incisor tips; it then
+    # rides with the jaw, so it stays there however far the jaw opens.
+    teeth_verts = np.zeros(len(verts), bool)
+    teeth_verts[tris[mouth["inner_face_parts"] == 0].ravel()] = True
+    incisors = lower & teeth_verts & (verts[:, 2] > verts[lower, 2].max() - 0.006)
+    tip = verts[incisors, 1].max()
+    floor, top = verts[tongue, 1].min(), verts[tongue, 1].max()
+    squash = min(1.0, (tip - TONGUE_TIP_GAP - floor) / (top - floor))
+    verts[tongue, 1] = floor + (verts[tongue, 1] - floor) * squash
+    gnm_floor = gnm[tongue, 1].min()
+    gnm[tongue, 1] = gnm_floor + (gnm[tongue, 1] - gnm_floor) * squash
+    trees = {body: BVHTree.FromPolygons(verts.tolist(), tris[np.all(bodies[tris] == body, 1)].tolist())
+             for body in (0, 1)}
+    # Flattened, the tongue tip dips behind the lower incisors and its sides
+    # into the lingual slope of the lower gums: move those vertices out.
+    tongue_ids = np.flatnonzero(tongue)
+    for _ in range(3):
+        for tree in trees.values():
+            for i in tongue_ids[_penetration(tree, verts[tongue_ids]) > 0]:
+                loc, normal, _, _ = tree.find_nearest(Vector(verts[i]), PENETRATION_REACH)
+                verts[i] = np.array(loc + normal * TONGUE_CLEARANCE)
+                mesh_pushed.add(int(i))
     mesh = bpy.data.meshes.new("NatalieMouth")
     mesh.from_pydata(verts.tolist(), [], tris.tolist())
     parts = [str(p) for p in mouth["inner_part_names"]]
@@ -931,11 +987,13 @@ def build_inner(nat, mouth, place, expr_names):
     obj.shape_key_add(name="Basis", from_mix=False)
     moving = mouth["inner_moving_expressions"]
     rigid_error = 0.0
+    worst = {"rest": _penetration(trees[1], verts[tongue]).max(), "lower": 0.0, "upper": 0.0}
     for e, name in enumerate(expr_names):
         if not moving[e]:
             continue
         delta = mouth["inner_deltas"][e].astype(np.float64)
         delta[tongue, 0] *= TONGUE_NARROW
+        delta[tongue, 1] *= squash
         moved_pts = verts.copy()
         # Lower teeth and gums: one rigid transform per key, fitted to where
         # GNM's own (slightly non-rigid) deltas put them in her mouth.
@@ -947,12 +1005,28 @@ def build_inner(nat, mouth, place, expr_names):
         # drops out from under it; deformed by GNM's own tongue keys.
         if name.startswith("tongue"):
             moved_pts[tongue] = place(gnm[tongue] + delta[tongue]) - place(gnm[tongue]) + verts[tongue]
+            moved_pts[tongue] = _cap_tongue(verts[tongue], moved_pts[tongue] - verts[tongue], trees)
         else:
             moved_pts[tongue] = verts[tongue] @ rot.T + trans
+        for value in (-TONGUE_KEY_RANGE, TONGUE_KEY_RANGE):
+            posed = verts + value * (moved_pts - verts)
+            # Relative to the lower set, a jaw key is one affine map for both,
+            # so tongue and lower teeth are tested in the lower set's own pose.
+            lower_frame = verts[tongue] + value * (moved_pts[tongue] - verts[tongue]) if name.startswith("tongue") \
+                else verts[tongue]
+            worst["lower"] = max(worst["lower"], _penetration(trees[1], lower_frame).max())
+            worst["upper"] = max(worst["upper"], _penetration(trees[0], posed[tongue]).max())
         key = obj.shape_key_add(name=name, from_mix=False)
         key.data.foreach_set("co", moved_pts.reshape(-1).astype(np.float32))
         key.slider_min, key.slider_max = -5.0, 5.0
     obj["lower_jaw_rigid_fit_max_error_mm"] = round(rigid_error * 1000, 3)
+    obj["tongue_report"] = json.dumps({
+        "squash": round(squash, 3),
+        "restVerticesMovedOutOfTeeth": len(mesh_pushed),
+        "topBelowLowerIncisorTipsMm": round((tip - verts[tongue, 1].max()) * 1000, 2),
+        "maxPenetrationMm": {k: round(float(v) * 1000, 3) for k, v in worst.items()},
+        "keysTestedAt": [-TONGUE_KEY_RANGE, TONGUE_KEY_RANGE],
+    })
     return obj, moved
 
 
