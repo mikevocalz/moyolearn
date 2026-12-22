@@ -57,7 +57,7 @@ def target_to_source_map(target_names: list[str]) -> list[str | None]:
         if name in BASE_MAP:
             mapping.append(BASE_MAP[name])
             continue
-        _, side, finger, segment = name.split("_")
+        side, _, finger, segment = name.split("_")
         source_name = f"{side}_{finger}{segment}"
         mapping.append(source_name if int(segment) <= 3 else None)
     return mapping
@@ -131,7 +131,7 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
     if len(gnm.joint_names) != 64 or gnm.identity_dim != 352 or gnm.expression_dim != 383:
         raise ValueError("loaded GNM model is not the expected GNM Body v4 contract")
     rotation_frame = getattr(gnm.rotation_frame, "value", str(gnm.rotation_frame))
-    if not str(rotation_frame).endswith("BONE_ALIGNED"):
+    if not str(rotation_frame).upper().endswith("BONE_ALIGNED"):
         raise ValueError("GNM Body v4 model is not configured for bone-aligned rotations")
     orientations = np.asarray(gnm.bone_aligned_template_joint_orientations, dtype=np.float64)
     target_names = list(gnm.joint_names)
