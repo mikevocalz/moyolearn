@@ -18,9 +18,9 @@ the retargeter, Blender rig, and runtime driver on the same exact model data.
 No model weights or large GNM package dependencies are needed in this worker.
 
 The retargeter:
-- Validates the exact StreamTalk 55-joint order and local axis-angle/radian
-  source contract.
-- Reconstructs global rotations using the pinned SMPL-X parent hierarchy.
+- Validates the exact StreamTalk 55-joint order and world-aligned global
+  axis-angle/radian source contract. The worker requests `--local 1` from the
+  pinned upstream script so no parent-chain reconstruction is guessed.
 - Maps semantic body joints, eyes, and all 15 three-segment finger chains into
   the exact 64 GNM control-joint order from the manifest.
 - Keeps the ten extra terminal finger controls neutral rather than guessing or
