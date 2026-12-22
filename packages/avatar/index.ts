@@ -135,6 +135,7 @@ export {
   type GateResult,
   type GestureFunction,
   type GestureLimits,
+  type JointPitchSemantic,
   type IdlePolicy,
   type PermittedGesture,
   type RigSemantics,
