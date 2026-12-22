@@ -49,6 +49,8 @@ gpu_lock = asyncio.Lock()
 checkpoint_verified = False
 verified_checkpoint_sha256: str | None = None
 wavlm_model_sha256: str | None = None
+beat2_split_sha256: str | None = None
+reference_motion_sha256: str | None = None
 
 
 def env_path(name: str) -> Path:
@@ -194,7 +196,11 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--local", "1",
             ]
             async with gpu_lock:
-                global checkpoint_verified, verified_checkpoint_sha256, wavlm_model_sha256
+                global checkpoint_verified, verified_checkpoint_sha256, wavlm_model_sha256, beat2_split_sha256, reference_motion_sha256
+                if beat2_split_sha256 is None:
+                    beat2_split_sha256 = checkpoint_sha256(paths["split_csv"])
+                if reference_motion_sha256 is None:
+                    reference_motion_sha256 = checkpoint_sha256(paths["example_motion"])
                 if wavlm_model_sha256 is None:
                     digest = hashlib.sha256()
                     for file_path in sorted(paths["wavlm_model"].rglob("*")):
@@ -256,8 +262,8 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                     "referenceSpeakerId": reference_pid,
                     "beat2Dataset": "H-Liu1997/BEAT2",
                     "beat2Revision": paths["beat2_revision"],
-                    "beat2SplitSha256": checkpoint_sha256(paths["split_csv"]),
-                    "referenceMotionSha256": checkpoint_sha256(paths["example_motion"]),
+                    "beat2SplitSha256": beat2_split_sha256,
+                    "referenceMotionSha256": reference_motion_sha256,
                     "wavlmRevision": paths["wavlm_revision"],
                     "wavlmModelSha256": wavlm_model_sha256,
                     "cfgScale": cfg_scale,
