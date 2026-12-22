@@ -77,6 +77,33 @@ def validate_rotations(orientations: np.ndarray) -> None:
         if abs(float(np.linalg.det(matrix)) - 1.0) > 1e-3:
             raise ValueError(f"GNM bone orientation {index} is not a proper rotation")
 
+def validate_motion_manifest(manifest: dict[str, Any], glb_path: Path | None = None):
+    if manifest.get("schemaVersion") != 1 or manifest.get("version") != "4.0" or manifest.get("variant") != "BODY":
+        raise ValueError("motion manifest is not GNM Body v4")
+    if manifest.get("rotationFrame") != "BONE_ALIGNED" or manifest.get("coordinateFrame") != "gltf-y-up":
+        raise ValueError("motion manifest has an unsupported coordinate/rotation frame")
+    if manifest.get("rootTranslationUnits") != "meters" or manifest.get("rootJointName") != "hips":
+        raise ValueError("motion manifest root translation contract is invalid")
+    if manifest.get("identityDim") != 352 or manifest.get("expressionDim") != 383:
+        raise ValueError("motion manifest identity/expression dimensions do not match GNM Body v4")
+    target_names = manifest.get("controlJointNames")
+    if not isinstance(target_names, list) or len(target_names) != 64 or len(set(target_names)) != 64:
+        raise ValueError("motion manifest must contain 64 unique control joint names")
+    deformation_names = manifest.get("deformationBoneNames")
+    if not isinstance(deformation_names, list) or len(deformation_names) != 88 or len(set(deformation_names)) != 88:
+        raise ValueError("motion manifest must contain 88 unique deformation bone names")
+    digest = manifest.get("glbSha256")
+    if not isinstance(digest, str) or len(digest) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in digest):
+        raise ValueError("motion manifest must contain the exported GLB SHA-256")
+    if glb_path is not None:
+        if not glb_path.is_file() or file_sha256(glb_path) != digest:
+            raise ValueError("motion manifest SHA-256 does not match the mounted GNM GLB")
+    orientations = np.asarray(manifest.get("boneAlignedTemplateJointOrientations"), dtype=np.float64)
+    validate_rotations(orientations)
+    target_to_source_map(target_names)
+    return target_names, orientations
+
+
 def retarget_rotations(source_frames, source_joint_names, target_joint_names, bone_orientations):
     if source_joint_names != list(STREAMTALK_JOINTS):
         raise ValueError("StreamTalk joint order differs from the pinned 55-joint SMPL-X adapter")
@@ -146,7 +173,7 @@ def load_safety_calibration(path: Path | None, glb_path: Path | None) -> dict[st
             "jointPitch": normalized, "glbSha256": digest,
             "reviewedBy": calibration.get("reviewedBy", "manual-review")}
 
-def retarget_payload(raw: dict[str, Any], gnm: Any,
+def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
                      calibration_path: Path | None = None,
                      glb_path: Path | None = None) -> dict[str, Any]:
     if raw.get("schemaVersion") != 1 or raw.get("sourceId") != "streamtalk":
@@ -174,13 +201,7 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
         raise ValueError("StreamTalk source track must declare SMPL-X local axis-angle radians in Y-up coordinates")
     if translations.shape != (frames.shape[0], 3) or not np.isfinite(translations).all():
         raise ValueError("StreamTalk root translations must be finite (frames,3) meters")
-    if len(gnm.joint_names) != 64 or gnm.identity_dim != 352 or gnm.expression_dim != 383:
-        raise ValueError("loaded GNM model is not the expected GNM Body v4 contract")
-    rotation_frame = getattr(gnm.rotation_frame, "value", str(gnm.rotation_frame))
-    if not str(rotation_frame).upper().endswith("BONE_ALIGNED"):
-        raise ValueError("GNM Body v4 model is not configured for bone-aligned rotations")
-    orientations = np.asarray(gnm.bone_aligned_template_joint_orientations, dtype=np.float64)
-    target_names = list(gnm.joint_names)
+    target_names, orientations = validate_motion_manifest(motion_manifest, glb_path)
     mapped = retarget_rotations(frames, list(source_joint_names), target_names, orientations)
     calibration = load_safety_calibration(calibration_path, glb_path)
     safety = {
@@ -226,6 +247,7 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
             "rootTranslationFrame": "SMPLX_Y_UP_METERS_TO_GNM_Y_UP_METERS",
             "safetySemanticsVerified": calibration["verified"],
             "safetyCalibration": calibration,
+            "gnmManifestGlbSha256": motion_manifest["glbSha256"],
         },
     }
 
@@ -233,14 +255,13 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input-json", type=Path, required=True)
     parser.add_argument("--output-json", type=Path, required=True)
+    parser.add_argument("--motion-manifest", type=Path, required=True)
     parser.add_argument("--safety-calibration", type=Path)
-    parser.add_argument("--body-glb", type=Path)
+    parser.add_argument("--body-glb", type=Path, required=True)
     args = parser.parse_args()
     raw = json.loads(args.input_json.read_text(encoding="utf-8"))
-    from gnm.shape import gnm_numpy
-    gnm = gnm_numpy.GNM.from_remote(version=gnm_numpy.GNMMajorVersion.V4,
-                                    variant=gnm_numpy.GNMVariant.BODY)
-    result = retarget_payload(raw, gnm, args.safety_calibration, args.body_glb)
+    motion_manifest = json.loads(args.motion_manifest.read_text(encoding="utf-8"))
+    result = retarget_payload(raw, motion_manifest, args.safety_calibration, args.body_glb)
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(result, allow_nan=False), encoding="utf-8")
 
