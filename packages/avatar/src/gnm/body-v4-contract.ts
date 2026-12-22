@@ -291,12 +291,17 @@ export function solveGNMTwistHelpers(
  *
  * The rig's glTF extras carry the table as `gnm_pose_correctives`.
  */
-export interface GNMPoseCorrective {
-  morph: string;
+export interface GNMSwingRamp {
   driver: string;
   direction: readonly [number, number];
   start: number;
   end: number;
+}
+
+/** A contact corrective multiplies its ramp by each `and` ramp. */
+export interface GNMPoseCorrective extends GNMSwingRamp {
+  morph: string;
+  and?: readonly GNMSwingRamp[];
 }
 
 export interface GNMPoseCorrectiveTable {
@@ -326,14 +331,13 @@ export function parseGNMPoseCorrectives(extras: unknown): GNMPoseCorrectiveTable
   ) {
     throw new Error('GNM pose correctives have an unknown version, frame or layout');
   }
+  const badRamp = (r: GNMSwingRamp) =>
+    typeof r.driver !== 'string' ||
+    !Array.isArray(r.direction) ||
+    r.direction.length !== 2 ||
+    !(r.end > r.start);
   for (const c of table.correctives) {
-    if (
-      typeof c.morph !== 'string' ||
-      typeof c.driver !== 'string' ||
-      !Array.isArray(c.direction) ||
-      c.direction.length !== 2 ||
-      !(c.end > c.start)
-    ) {
+    if (typeof c.morph !== 'string' || badRamp(c) || (c.and !== undefined && (!Array.isArray(c.and) || c.and.some(badRamp)))) {
       throw new Error('GNM pose correctives have a malformed row');
     }
   }
@@ -350,19 +354,21 @@ export function solveGNMPoseCorrectives(
   current: (joint: string) => Quat,
   rest: (joint: string) => Quat
 ): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const c of table.correctives) {
-    const [x, y, z, w] = multiply(conjugate(rest(c.driver)), current(c.driver));
+  const ramp = (r: GNMSwingRamp): number => {
+    const [x, y, z, w] = multiply(conjugate(rest(r.driver)), current(r.driver));
     const sx = x * w + z * y;
     const sz = z * w - x * y;
-    const r = Math.hypot(sx, sz);
-    const angle = 2 * Math.atan2(r, w * w + y * y);
-    const cos = (sx * c.direction[0] + sz * c.direction[1]) / Math.max(r, 1e-9);
-    out.set(
-      c.morph,
-      clamp01((angle * cos - c.start) / (c.end - c.start)) *
-        clamp01((cos - table.coneCos) / (1 - table.coneCos))
+    const len = Math.hypot(sx, sz);
+    const angle = 2 * Math.atan2(len, w * w + y * y);
+    const cos = (sx * r.direction[0] + sz * r.direction[1]) / Math.max(len, 1e-9);
+    return (
+      clamp01((angle * cos - r.start) / (r.end - r.start)) *
+      clamp01((cos - table.coneCos) / (1 - table.coneCos))
     );
+  };
+  const out = new Map<string, number>();
+  for (const c of table.correctives) {
+    out.set(c.morph, (c.and ?? []).reduce((weight, r) => weight * ramp(r), ramp(c)));
   }
   return out;
 }

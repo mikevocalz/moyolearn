@@ -1,15 +1,15 @@
 {
   "glb": "/Volumes/QNX/work/natalie-defects/out-after/natalie_gnm_body_v4.glb",
   "twistTable": 28,
-  "poseCorrectives": 16,
-  "matchedSamples": 7574,
+  "poseCorrectives": 22,
+  "matchedSamples": 7620,
   "samples": 8210,
   "helpersSolved": {
-    "maxMm": 0.026,
-    "meanMm": 0.0014
+    "maxMm": 0.021,
+    "meanMm": 0.0009
   },
   "helpersAtRest": {
-    "maxMm": 99.293,
-    "meanMm": 5.601
+    "maxMm": 99.292,
+    "meanMm": 5.6759
   }
 }

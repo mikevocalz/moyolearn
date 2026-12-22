@@ -136,9 +136,21 @@ for (let i = 0; i < positions.count; i += 1) {
   lookup.set(key(v.toArray()), i);
 }
 const pairs = [];
+// Blender's float32 positions and the GLB's can round to neighbouring cells,
+// so look in the 27 cells around each sample and keep the closest vertex.
+const cells = [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [-1, 0, 1].map((c) => [a, b, c])));
 fixture.rest.forEach((p, s) => {
-  const i = lookup.get(key(p));
-  if (i !== undefined) pairs.push([s, i]);
+  const base = p.map((x) => Math.round(x * 2e4));
+  let best;
+  let bestD = 2.5e-5;
+  for (const off of cells) {
+    const i = lookup.get(base.map((x, k) => x + off[k]).join(','));
+    if (i === undefined) continue;
+    mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld);
+    const d = v.distanceTo(new Vector3(...p));
+    if (d < bestD) [best, bestD] = [i, d];
+  }
+  if (best !== undefined) pairs.push([s, best]);
 });
 
 function error(solveHelpers) {

@@ -196,6 +196,14 @@ describe('GNM pose correctives', () => {
       correctives: [
         { morph: 'bend', driver: 'left_knee', direction: [1, 0], start: 0, end: Math.PI / 2 },
         { morph: 'deep', driver: 'left_knee', direction: [1, 0], start: Math.PI / 2, end: Math.PI },
+        {
+          morph: 'contact',
+          driver: 'left_knee',
+          direction: [1, 0],
+          start: 0,
+          end: Math.PI / 2,
+          and: [{ driver: 'left_leg', direction: [1, 0], start: 0, end: Math.PI / 2 }],
+        },
       ],
     }),
   };
@@ -225,5 +233,14 @@ describe('GNM pose correctives', () => {
     const opposite = solveGNMPoseCorrectives(table, () => about(-1, 0, 0, 1.0), () => identity);
     assert.equal(opposite.get('bend'), 0);
     assert.throws(() => parseGNMPoseCorrectives({}), /missing/);
+  });
+
+  it('multiplies a contact key by its second joint', () => {
+    const table = parseGNMPoseCorrectives(extras);
+    const knee = about(1, 0, 0, Math.PI / 2);
+    const at = (leg: Quat) =>
+      solveGNMPoseCorrectives(table, (j) => (j === 'left_knee' ? knee : leg), () => identity).get('contact');
+    assert.equal(at(identity), 0);
+    assert.ok(Math.abs((at(about(1, 0, 0, Math.PI / 4)) ?? 0) - 0.5) < 1e-9);
   });
 });

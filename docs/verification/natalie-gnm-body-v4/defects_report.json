@@ -185,7 +185,7 @@
       "id": "lbs-volume-loss",
       "area": "deformation",
       "what": "Linear blend skinning thinned shoulders, hips and knees in deep poses.",
-      "fix": "blender_natalie_correctives.add(): 16 pose-driven corrective shape keys (shoulder up/forward/across, elbow, hip flex, knee bend plus a deep in-between, wrist flex, both sides). Each delta is dual-quaternion skinning minus linear skinning at the target pose, moved to rest space and masked to the joint's own skin. Blender drives them from the joint's swing angle; the table ships in rig extras as gnm_pose_correctives and solveGNMPoseCorrectives() in body-v4-contract.ts evaluates it.",
+      "fix": "blender_natalie_correctives.add(): 16 pose-driven corrective shape keys (shoulder up/forward/across, elbow, hip flex, knee bend plus a deep in-between, wrist flex, both sides). Each delta is dual-quaternion skinning minus linear skinning at the target pose, moved to rest space and masked to the joint's own skin. Blender drives them from the joint's swing angle; the table ships in rig extras as gnm_pose_correctives and solveGNMPoseCorrectives() in body-v4-contract.ts evaluates it. Six contact keys (sit, squat, arms crossed; both sides) follow: each is solved once in pose space until no new triangle crossings remain, parts meeting at a joint separate along the plane bisecting the two limbs, the chest yields to a resting arm down to 95% of its depth, clavicle and upper-arm skin meet on a hinge plane, joint skin keeps at least 65% of its rest distance from its bones, and flipped or squashed triangles relax back toward rest edge lengths. Each is driven by the product of two joints' swing ramps (the table rows carry an \"and\" list).",
       "metric": {
         "chainWeightedThicknessP2": {
           "arms_up": {
@@ -241,7 +241,7 @@
           "arms_forward": {
             "left_shoulder": {
               "before": 0.459,
-              "after": 0.616
+              "after": 0.634
             },
             "right_shoulder": {
               "before": 0.441,
@@ -291,19 +291,19 @@
           "arms_crossed": {
             "left_shoulder": {
               "before": 0.15,
-              "after": 0.081
+              "after": 0.643
             },
             "right_shoulder": {
               "before": 0.124,
-              "after": 0.154
+              "after": 0.65
             },
             "left_elbow": {
               "before": 0.676,
-              "after": 0.723
+              "after": 0.805
             },
             "right_elbow": {
               "before": 0.713,
-              "after": 0.736
+              "after": 0.952
             },
             "left_wrist": {
               "before": 1.0,
@@ -331,11 +331,11 @@
             },
             "spine": {
               "before": 1.0,
-              "after": 1.0
+              "after": 0.95
             },
             "neck": {
               "before": 1.0,
-              "after": 1.0
+              "after": 0.997
             }
           },
           "deep_squat": {
@@ -365,23 +365,23 @@
             },
             "left_hip": {
               "before": 0.577,
-              "after": 0.725
+              "after": 0.888
             },
             "right_hip": {
               "before": 0.567,
-              "after": 0.7
+              "after": 0.866
             },
             "left_knee": {
               "before": 0.518,
-              "after": 0.886
+              "after": 0.926
             },
             "right_knee": {
               "before": 0.494,
-              "after": 0.822
+              "after": 0.875
             },
             "spine": {
               "before": 0.946,
-              "after": 0.946
+              "after": 0.95
             },
             "neck": {
               "before": 1.0,
@@ -415,19 +415,19 @@
             },
             "left_hip": {
               "before": 0.452,
-              "after": 0.592
+              "after": 0.772
             },
             "right_hip": {
               "before": 0.441,
-              "after": 0.563
+              "after": 0.738
             },
             "left_knee": {
               "before": 0.788,
-              "after": 0.962
+              "after": 0.977
             },
             "right_knee": {
               "before": 0.781,
-              "after": 0.958
+              "after": 0.97
             },
             "spine": {
               "before": 1.0,
@@ -489,10 +489,57 @@
             }
           }
         },
-        "seamSplitMm": 0.0
+        "seamSplitMm": 0.0,
+        "contactPoses": {
+          "deep_squat": {
+            "newIntersectingPairs": {
+              "noCorrectives": 1489,
+              "volumeKeysOnly": 1929,
+              "after": 51
+            },
+            "flippedTriangles": {
+              "noCorrectives": 339,
+              "after": 98
+            },
+            "collapsedTriangles": {
+              "noCorrectives": 88,
+              "after": 3
+            }
+          },
+          "sit": {
+            "newIntersectingPairs": {
+              "noCorrectives": 651,
+              "volumeKeysOnly": 937,
+              "after": 66
+            },
+            "flippedTriangles": {
+              "noCorrectives": 357,
+              "after": 23
+            },
+            "collapsedTriangles": {
+              "noCorrectives": 89,
+              "after": 0
+            }
+          },
+          "arms_crossed": {
+            "newIntersectingPairs": {
+              "noCorrectives": 1291,
+              "volumeKeysOnly": 1336,
+              "after": 634
+            },
+            "flippedTriangles": {
+              "noCorrectives": 128,
+              "after": 169
+            },
+            "collapsedTriangles": {
+              "noCorrectives": 20,
+              "after": 15
+            }
+          }
+        }
       },
-      "renders": "natalie_fix_correctives_{before,after}.png (squat knee, sit hip, arms-up armpit, wrist flex)",
-      "residual": "Arms crossed: left shoulder thickness 0.08 because the forearm presses into the chest; intersecting pairs rise in squat (1489 to 1929) and sit (651 to 937) where restored volume now meets the opposing thigh or calf."
+      "renders": "natalie_fix_correctives_{before,after}.png (squat knee, sit hip, arms-up armpit, wrist flex); natalie_fix_contacts_{before,after}.png (squat knee, sit hip, arms crossed; contact keys off/on)",
+      "residual": "Arms crossed: 169 flipped triangles against 128 with no correctives; they sit in the fold of chest skin under the left armpit, which the dominant-bone flip test counts. Volume keys alone gave 165."
     },
     {
       "id": "painted-iris-moves",
