@@ -234,6 +234,9 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "licenseMode": "research",
                 "track": {
                     "fps": FPS,
+                    "rotationFrame": "SMPLX_LOCAL",
+                    "coordinateFrame": "smplx-y-up",
+                    "rotationUnit": "radians",
                     "joints": list(SMPLX_JOINTS),
                     "frames": poses.reshape(-1, 55, 3).tolist(),
                 },
