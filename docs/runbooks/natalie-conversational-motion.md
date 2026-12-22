@@ -45,6 +45,8 @@ Required variables:
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/<matching-reference>.npz
 - STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
+- WAVLM_MODEL_ID=/models/wavlm (local mounted model directory)
+- WAVLM_MODEL_REVISION=<40-character Hugging Face commit SHA>
 
 The worker runs the upstream tools/verify_pretrained.py against the official
 manifest.json on first inference and confirms that the selected checkpoint is
