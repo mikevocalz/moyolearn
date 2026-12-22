@@ -34,7 +34,7 @@ The retargeter:
 
 The safety profile is fail-closed. It remains
 `safetySemanticsVerified=false` unless the supplied calibration JSON has
-`verified=true`, a non-empty reviewer, all per-joint torso/shoulder axes, and
+`verified=true`, a non-empty reviewer, all per-joint torso, neck, head, and shoulder axes, and
 a GLB SHA-256 matching the exact mounted GNM asset. The TypeScript player also
 compares the prepared sequence hash with the loaded runtime manifest.
 
