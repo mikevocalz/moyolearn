@@ -73,7 +73,7 @@ Required variables:
 - BEAT2_SPLIT_CSV=/datasets/beat2/train_test_split.csv
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/smplxflame_30/2_scott_0_1_1.npz
-- STREAMTALK_REFERENCE_PID=2
+- STREAMTALK_REFERENCE_PID=2_scott_0
 - WAVLM_MODEL_ID=/models/wavlm
 - WAVLM_MODEL_REVISION=c1423ed
 
