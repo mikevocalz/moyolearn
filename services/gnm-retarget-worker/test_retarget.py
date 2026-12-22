@@ -25,6 +25,23 @@ TARGETS = [
     "right_leg", "right_knee", "right_foot", "right_toe_base",
 ]
 
+def motion_manifest():
+    return {
+        "schemaVersion": 1,
+        "version": "4.0",
+        "variant": "BODY",
+        "rotationFrame": "BONE_ALIGNED",
+        "coordinateFrame": "gltf-y-up",
+        "rootTranslationUnits": "meters",
+        "rootJointName": "hips",
+        "identityDim": 352,
+        "expressionDim": 383,
+        "glbSha256": "a" * 64,
+        "controlJointNames": TARGETS,
+        "deformationBoneNames": TARGETS + ["deform_" + str(i) for i in range(24)],
+        "boneAlignedTemplateJointOrientations": np.tile(np.eye(3), (64, 1, 1)).tolist(),
+    }
+
 class RetargetTests(unittest.TestCase):
     def test_mapping_covers_exactly_64_targets_and_neutralizes_terminal_phalanges(self):
         mapping = target_to_source_map(TARGETS)
@@ -63,13 +80,6 @@ class RetargetTests(unittest.TestCase):
         self.assertAlmostEqual(float(result[0, TARGETS.index("right_arm"), 0]), 0.3, places=5)
 
     def test_full_payload_returns_research_only_unverified_gnm_profile(self):
-        class FakeGNM:
-            joint_names = TARGETS
-            identity_dim = 352
-            expression_dim = 383
-            rotation_frame = "BONE_ALIGNED"
-            bone_aligned_template_joint_orientations = np.tile(np.eye(3), (64, 1, 1))
-
         raw = {
             "schemaVersion": 1,
             "sourceId": "streamtalk",
@@ -86,7 +96,7 @@ class RetargetTests(unittest.TestCase):
             "rootTranslations": [[0, 0, 0], [0, 0, 0]],
             "provenance": {"checkpointSha256": "fixture"},
         }
-        result = retarget_payload(raw, FakeGNM())
+        result = retarget_payload(raw, motion_manifest())
         self.assertEqual(result["sequence"]["track"]["fps"], 30)
         self.assertEqual(len(result["sequence"]["track"]["joints"]), 64)
         self.assertEqual(len(result["sequence"]["track"]["frames"]), 2)
@@ -125,7 +135,7 @@ class RetargetTests(unittest.TestCase):
             pass
         raw = {"schemaVersion": 1, "sourceId": "streamtalk", "licenseMode": "commercial"}
         with self.assertRaisesRegex(ValueError, "research-only"):
-            retarget_payload(raw, FakeGNM())
+            retarget_payload(raw, motion_manifest())
 
     def test_rejects_wrong_source_joint_order(self):
         source = np.zeros((1, 55, 3), dtype=np.float32)
