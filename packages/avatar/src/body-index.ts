@@ -251,3 +251,16 @@ export {
   type OffscreenTarget,
   type OffscreenTargetOptions,
 } from './testing/offscreen-target.ts';
+
+// GNM Body v4's verified interchange contract; no GNM runtime weights are bundled.
+export {
+  GNM_BODY_V4,
+  assertGNMBodyV4Meta,
+  assertGNMBodyV4Pose,
+  copyGNMBodyV4Expression,
+  copyGNMBodyV4Identity,
+  createGNMBodyV4NeutralPose,
+  gnmBodyV4RegionDimensions,
+  type GNMBodyV4Pose,
+  type GNMBodyV4RuntimeMeta,
+} from './gnm/body-v4-contract.ts';
