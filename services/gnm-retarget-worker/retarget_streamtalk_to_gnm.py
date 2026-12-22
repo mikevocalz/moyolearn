@@ -111,7 +111,9 @@ def load_safety_calibration(path: Path | None, glb_path: Path | None) -> dict[st
     digest = file_sha256(glb_path)
     required = {"spine_1", "spine_2", "spine_3", "left_shoulder", "right_shoulder"}
     joint_pitch = calibration.get("jointPitch")
-    if calibration.get("verified") is not True or calibration.get("glbSha256") != digest:
+    if calibration.get("schemaVersion") != 1 or calibration.get("rotationFrame") != "BONE_ALIGNED":
+        return fallback
+    if calibration.get("verified") is not True or calibration.get("glbSha256") != digest or not str(calibration.get("reviewedBy", "")).strip():
         return fallback
     if not isinstance(joint_pitch, dict) or not required.issubset(joint_pitch):
         return fallback
@@ -171,6 +173,7 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
         "sourceSafety": safety,
         "targetSafety": safety,
         "safetySemanticsVerified": calibration["verified"],
+        "targetGlbSha256": calibration.get("glbSha256") if calibration["verified"] else None,
         "rootTranslationBasis": IDENTITY_BASIS,
         "rootTranslationScale": 1.0,
     }
