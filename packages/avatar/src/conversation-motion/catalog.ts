@@ -34,7 +34,7 @@ export const CONVERSATION_MOTION_SOURCES: Readonly<Record<MotionSourceId, Motion
       repository: 'https://github.com/Xiangyue-Zhang/StreamTalk',
       codeLicense: 'MIT',
       checkpointLicense: 'MIT (X-Zhang/StreamTalk Hugging Face model card)',
-      dataLicense: 'BEAT2: Apache-2.0 (H-Liu1997/BEAT2 dataset card)',
+      dataLicense: 'BEAT2: Apache-2.0; StreamTalk-Inference-Data dataset card is marked other and explicitly retains BEAT2/SMPL-X terms',
       runtimeAssets: Object.freeze([
         'WavLM checkpoint: pin and retain the exact model revision and terms',
         'SMPL-X model/software: noncommercial scientific research license; commercial use requires a separate commercial license',
