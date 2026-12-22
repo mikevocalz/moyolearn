@@ -16,7 +16,8 @@ services:
       SMPLX_MODEL_PATH: /licensed-assets/${SMPLX_MODEL_FILENAME:?set SMPLX_MODEL_FILENAME}
       STREAMTALK_REFERENCE_MOTION: /datasets/beat2/${STREAMTALK_REFERENCE_MOTION_FILENAME:?set STREAMTALK_REFERENCE_MOTION_FILENAME}
       STREAMTALK_REFERENCE_PID: ${STREAMTALK_REFERENCE_PID:?set STREAMTALK_REFERENCE_PID}
-      WAVLM_MODEL_ID: ${WAVLM_MODEL_ID:-microsoft/wavlm-large}
+      WAVLM_MODEL_REVISION: ${WAVLM_MODEL_REVISION:?set the pinned WavLM HF commit SHA}
+      WAVLM_MODEL_ID: /models/wavlm
       STREAMTALK_CFG_SCALE: ${STREAMTALK_CFG_SCALE:-3}
       STREAMTALK_SEED: ${STREAMTALK_SEED:-0}
       MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-30}
@@ -24,6 +25,7 @@ services:
       - ${STREAMTALK_CHECKPOINT_DIR_HOST:?mount verified StreamTalk weights}:/models/streamtalk:ro
       - ${BEAT2_DATA_DIR_HOST:?mount BEAT2 research data}:/datasets/beat2:ro
       - ${SMPLX_ASSET_DIR_HOST:?mount authorized SMPL-X asset}:/licensed-assets:ro
+      - ${WAVLM_MODEL_DIR_HOST:?mount pinned local WavLM model}:/models/wavlm:ro
       - streamtalk-hf-cache:/root/.cache/huggingface
     expose:
       - "8080"
