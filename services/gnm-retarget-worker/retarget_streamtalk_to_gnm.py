@@ -160,6 +160,14 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
     frames = np.asarray(track.get("frames"), dtype=np.float32)
     fps = int(track.get("fps", 0))
     translations = np.asarray(raw.get("rootTranslations"), dtype=np.float32)
+    if not isinstance(source_joint_names, list) or any(not isinstance(name, str) for name in source_joint_names):
+        raise ValueError("StreamTalk track must include the pinned 55-joint name order")
+    if frames.ndim != 3 or frames.shape[1:] != (55, 3) or frames.shape[0] < 1 or frames.shape[0] > 900:
+        raise ValueError("StreamTalk frames must have shape (1..900,55,3)")
+    if not np.isfinite(frames).all():
+        raise ValueError("StreamTalk frames contain non-finite values")
+    if not isinstance(raw.get("modelVersion"), str) or not raw["modelVersion"].strip():
+        raise ValueError("StreamTalk model/checkpoint provenance is required")
     if fps != 30:
         raise ValueError("StreamTalk fps must be 30")
     if track.get("rotationFrame") != "SMPLX_LOCAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
