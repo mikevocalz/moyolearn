@@ -9,10 +9,12 @@ Load relevant skills before implementation, debugging, review, testing, document
 For work on Natalie's co-speech gestures, listening behavior, motion datasets, model providers, or retargeting, load these repository skills before changing code:
 
 1. `.agents/skills/natalie-conversational-motion/SKILL.md`
-2. `.agents/skills/natalie-motion-dataset-rights/SKILL.md`
-3. `.agents/skills/natalie-motion-evaluation/SKILL.md`
-4. `.agents/skills/natalie-gnm-body-v4/SKILL.md`
-5. `.agents/skills/blender-mcp/SKILL.md`
+2. `.agents/skills/natalie-streamtalk-worker/SKILL.md`
+3. `.agents/skills/natalie-gnm-motion-runtime/SKILL.md`
+4. `.agents/skills/natalie-motion-dataset-rights/SKILL.md`
+5. `.agents/skills/natalie-motion-evaluation/SKILL.md`
+6. `.agents/skills/natalie-gnm-body-v4/SKILL.md`
+7. `.agents/skills/blender-mcp/SKILL.md`
 
 Use `.agents/skills/no-ai-slop/SKILL.md` for human-facing prose and PR/docs copy. It is not a code-style linter. Keep its `eval.md` and MIT attribution/license with the skill.
 
