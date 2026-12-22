@@ -13,6 +13,14 @@ const SAFETY = {
   headJoints: ['head'],
   pitchAxis: 0 as const,
   pitchSign: 1 as const,
+  jointPitch: {
+    spine: { axis: 0 as const, sign: 1 as const },
+    spine_1: { axis: 0 as const, sign: 1 as const },
+    spine_2: { axis: 0 as const, sign: 1 as const },
+    spine_3: { axis: 0 as const, sign: 1 as const },
+    left_shoulder: { axis: 0 as const, sign: 1 as const },
+    right_shoulder: { axis: 0 as const, sign: 1 as const },
+  },
 };
 
 const profile: MotionRetargetProfile = {
