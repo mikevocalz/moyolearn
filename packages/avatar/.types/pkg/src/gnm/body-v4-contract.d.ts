@@ -33,6 +33,7 @@ export interface GNMBodyV4MotionManifest {
     coordinateFrame: "gltf-y-up";
     rootTranslationUnits: "meters";
     rootJointName: "hips";
+    glbSha256: string;
     controlJointNames: readonly string[];
     deformationBoneNames: readonly string[];
     deformationControlJointIndices: readonly number[];
