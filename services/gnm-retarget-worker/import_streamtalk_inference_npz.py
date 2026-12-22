@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Convert published StreamTalk prediction-only NPZ files into the worker contract.
 
-The released NPZ stores local SMPL-X axis-angle. The live StreamTalk worker
-requests global rotations (--local 1); this adapter performs the equivalent
-local-to-global composition using the pinned upstream SMPL-X parent order.
+The released NPZ and the live StreamTalk worker both expose local SMPL-X
+axis-angle. This adapter preserves those local rotations and their explicit
+joint order; the GNM retargeter converts each local rotation into the target
+bone-aligned frame using the exact exported GNM orientation matrix.
 """
 from __future__ import annotations
 
@@ -14,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.spatial.transform import Rotation
 
 SMPLX_JOINTS = (
     "pelvis", "left_hip", "right_hip", "spine1", "left_knee", "right_knee",
@@ -33,12 +33,6 @@ SMPLX_JOINTS = (
     "right_ring1", "right_ring2", "right_ring3",
     "right_thumb1", "right_thumb2", "right_thumb3",
 )
-SMPLX_PARENTS = (
-    -1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14,
-    16, 17, 18, 19, 15, 15, 15, 20, 25, 26, 20, 28, 29, 20, 31,
-    32, 20, 34, 35, 20, 37, 38, 21, 40, 41, 21, 43, 44, 21, 46,
-    47, 21, 49, 50, 21, 52, 53,
-)
 
 
 def sha256_file(path: Path) -> str:
@@ -47,24 +41,6 @@ def sha256_file(path: Path) -> str:
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
-
-
-def local_to_global(local_rotvecs: np.ndarray) -> np.ndarray:
-    if local_rotvecs.ndim != 3 or local_rotvecs.shape[1:] != (55, 3):
-        raise ValueError("local SMPL-X poses must have shape (frames,55,3)")
-    if not np.isfinite(local_rotvecs).all():
-        raise ValueError("local SMPL-X poses contain non-finite values")
-    local = Rotation.from_rotvec(local_rotvecs.reshape(-1, 3)).as_matrix()
-    local = local.reshape(local_rotvecs.shape[0], 55, 3, 3)
-    global_matrices = np.empty_like(local)
-    for index, parent in enumerate(SMPLX_PARENTS):
-        if parent < 0:
-            global_matrices[:, index] = local[:, index]
-        else:
-            global_matrices[:, index] = np.einsum(
-                "fij,fjk->fik", global_matrices[:, parent], local[:, index]
-            )
-    return Rotation.from_matrix(global_matrices.reshape(-1, 3, 3)).as_rotvec().reshape(local_rotvecs.shape).astype(np.float32)
 
 
 def convert_npz(
@@ -77,6 +53,10 @@ def convert_npz(
         raise FileNotFoundError(input_path)
     if not model_version.strip():
         raise ValueError("model version is required")
+    if checkpoint_sha256 and (
+        len(checkpoint_sha256) != 64 or any(ch not in "0123456789abcdefABCDEF" for ch in checkpoint_sha256)
+    ):
+        raise ValueError("checkpoint SHA-256 must be 64 hexadecimal characters")
     with np.load(input_path, allow_pickle=False) as motion:
         required = {"poses", "trans", "mocap_frame_rate", "model"}
         missing = required.difference(motion.files)
@@ -91,24 +71,25 @@ def convert_npz(
         raise ValueError(f"expected smplx2020 prediction, got {model!r}")
     if poses.ndim != 2 or poses.shape[1] != 165 or poses.shape[0] < 1 or poses.shape[0] > 900:
         raise ValueError("published StreamTalk poses must have shape (1..900,165)")
+    if not np.isfinite(poses).all():
+        raise ValueError("published StreamTalk poses contain non-finite values")
     if translations.shape != (poses.shape[0], 3) or not np.isfinite(translations).all():
         raise ValueError("root translation array must be finite with shape (frames,3)")
     if fps != 30.0:
         raise ValueError("published StreamTalk predictions must be 30 FPS")
 
-    global_poses = local_to_global(poses.reshape(-1, 55, 3))
-    result: dict[str, Any] = {
+    return {
         "schemaVersion": 1,
         "sourceId": "streamtalk",
         "modelVersion": model_version,
         "licenseMode": "research",
         "track": {
             "fps": 30,
-            "rotationFrame": "SMPLX_GLOBAL",
+            "rotationFrame": "SMPLX_LOCAL",
             "coordinateFrame": "smplx-y-up",
             "rotationUnit": "radians",
             "joints": list(SMPLX_JOINTS),
-            "frames": global_poses.reshape(-1, 165).tolist(),
+            "frames": poses.reshape(-1, 165).tolist(),
         },
         "rootTranslations": translations.tolist(),
         "provenance": {
@@ -117,11 +98,10 @@ def convert_npz(
             "npzSha256": sha256_file(input_path),
             "sourceModel": model,
             "sourceRotationFrame": "SMPLX_LOCAL",
-            "conversion": "SMPLX_PARENTS local-to-global",
+            "conversion": "local-axis-angle pass-through; target GNM basis applied by retarget worker",
             **({"checkpointSha256": checkpoint_sha256} if checkpoint_sha256 else {}),
         },
     }
-    return result
 
 
 def main() -> None:
