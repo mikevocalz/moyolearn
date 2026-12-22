@@ -83,11 +83,11 @@ catalog:
   nitro-core: 1.0.0-alpha.nightly.100.g107f6fc66597
   nitrogen: 1.0.0-alpha.nightly.100.g107f6fc66597
   react-native-enriched-html: 1.1.1
-  react-native-gesture-handler: 3.5.0
+  react-native-gesture-handler: 3.5.1
   # expo-router imports it; listed so the iOS SwiftPM build links it (see tooling/ios-spm.mjs).
   "@react-native-masked-view/masked-view": 0.3.2
-  react-native-reanimated: 4.8.0
-  react-native-webgpu: 0.26.0
+  react-native-reanimated: 4.8.1
+  react-native-webgpu: 0.30.0
   # WebGPU 0.24 downloads Dawn from the react-native-skia `binaries-158.1.0`
   # release itself and no longer depends on this package. Graphite still takes
   # its Dawn from here (tooling/enable-skia-graphite.mjs), so the shared owner
@@ -101,7 +101,7 @@ catalog:
   # phantom dependency that disappears the day screens changes its own tree.
   # The version is the one screens resolves, so nothing new is installed.
   react-freeze: 1.0.4
-  react-native-worklets: 0.14.0
+  react-native-worklets: 0.14.3
   react-native-vision-camera: 5.2.3
   # HELD AT 0.9.3 — 0.10.2 is published and is an API break, not a bump.
   # 0.10 splits the flat export into subpaths (`react-native-executorch/cv`,
