@@ -19,6 +19,7 @@ import {
   createGNMBodyV4NeutralPose,
   gnmBodyV4RegionDimensions,
   type GNMBodyV4RuntimeMeta,
+  type GNMBodyV4MotionManifest,
 } from './body-v4-contract.ts';
 
 const validMeta: GNMBodyV4RuntimeMeta = {
@@ -129,8 +130,9 @@ describe('GNM Body v4 parameter spaces', () => {
 describe('GNM Body v4 motion manifest', () => {
   const controls = ['hips', ...Array.from({ length: 63 }, (_, index) => 'joint_' + (index + 1))];
   const deformation = [...controls, ...Array.from({ length: 24 }, (_, index) => 'helper_' + index)];
-  const manifest = {
-    schemaVersion: 1 as const,
+  const identityMatrix = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
+  const manifest: GNMBodyV4MotionManifest = {
+    schemaVersion: 1,
     version: '4.0' as const,
     variant: 'BODY' as const,
     rotationFrame: 'BONE_ALIGNED' as const,
@@ -138,6 +140,9 @@ describe('GNM Body v4 motion manifest', () => {
     rootTranslationUnits: 'meters' as const,
     rootJointName: 'hips' as const,
     glbSha256: 'a'.repeat(64),
+    identityDim: 352,
+    expressionDim: 383,
+    boneAlignedTemplateJointOrientations: Array.from({ length: 64 }, () => identityMatrix),
     controlJointNames: controls,
     deformationBoneNames: deformation,
     deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
