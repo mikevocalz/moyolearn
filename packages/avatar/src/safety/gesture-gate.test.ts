@@ -296,3 +296,41 @@ describe('rig semantics', () => {
     assert.equal(DEFAULT_GESTURE_LIMITS.maxGazeHoldMs, 3000);
   });
 });
+
+
+describe('bone-aligned per-joint safety semantics', () => {
+  it('uses each torso joint axis/sign instead of assuming one shared axis', () => {
+    const calibrated = {
+      ...DEFAULT_RIG_SEMANTICS,
+      jointPitch: {
+        spine1: { axis: 1 as const, sign: -1 as const },
+        spine2: { axis: 2 as const, sign: 1 as const },
+        spine3: { axis: 1 as const, sign: -1 as const },
+      },
+    };
+    const attack = track(30, (frame, _f, joint) => {
+      frame[joint('spine1') + 1] = -0.06;
+      frame[joint('spine2') + 2] = 0.06;
+      frame[joint('spine3') + 1] = -0.06;
+    });
+    const result = gateGestureTrack(attack, DEFAULT_GESTURE_LIMITS, calibrated);
+    assert.equal(result.passed, false);
+    assert.equal(result.violations[0]?.kind, 'torso-lean');
+  });
+
+  it('uses the calibrated shoulder axis and sign for reach checks', () => {
+    const calibrated = {
+      ...DEFAULT_RIG_SEMANTICS,
+      jointPitch: {
+        left_shoulder: { axis: 2 as const, sign: -1 as const },
+        right_shoulder: { axis: 1 as const, sign: 1 as const },
+      },
+    };
+    const attack = track(30, (frame, _f, joint) => {
+      frame[joint('right_shoulder') + 1] = 0.9;
+    });
+    const result = gateGestureTrack(attack, DEFAULT_GESTURE_LIMITS, calibrated);
+    assert.equal(result.passed, false);
+    assert.equal(result.violations[0]?.kind, 'shoulder-reach');
+  });
+});
