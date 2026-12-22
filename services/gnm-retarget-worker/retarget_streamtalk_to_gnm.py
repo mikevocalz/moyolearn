@@ -168,7 +168,8 @@ def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
         raise ValueError("StreamTalk sequence is missing its track")
     source_joint_names = track.get("joints")
     frames = np.asarray(track.get("frames"), dtype=np.float32)
-    fps = int(track.get("fps", 0))
+    fps_value = float(track.get("fps", 0))
+    fps = int(fps_value)
     translations = np.asarray(raw.get("rootTranslations"), dtype=np.float32)
     if not isinstance(source_joint_names, list) or any(not isinstance(name, str) for name in source_joint_names):
         raise ValueError("StreamTalk track must include the pinned 55-joint name order")
@@ -178,8 +179,8 @@ def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
         raise ValueError("StreamTalk frames contain non-finite values")
     if not isinstance(raw.get("modelVersion"), str) or not raw["modelVersion"].strip():
         raise ValueError("StreamTalk model/checkpoint provenance is required")
-    if fps != 30:
-        raise ValueError("StreamTalk fps must be 30")
+    if fps_value != 30.0:
+        raise ValueError("StreamTalk fps must be exactly 30")
     if track.get("rotationFrame") != "SMPLX_GLOBAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
         raise ValueError("StreamTalk source track must declare SMPL-X world-aligned global axis-angle radians in Y-up coordinates")
     if translations.shape != (frames.shape[0], 3) or not np.isfinite(translations).all():
