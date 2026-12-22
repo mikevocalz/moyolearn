@@ -187,7 +187,7 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--retrieval_csv_file", str(paths["split_csv"]),
                 "--cfg_scale", str(cfg_scale),
                 "--seed", str(seed),
-                "--local", "0",
+                "--local", "1",
             ]
             async with gpu_lock:
                 global checkpoint_verified, verified_checkpoint_sha256, wavlm_model_sha256
@@ -238,7 +238,7 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "licenseMode": "research",
                 "track": {
                     "fps": FPS,
-                    "rotationFrame": "SMPLX_LOCAL",
+                    "rotationFrame": "SMPLX_GLOBAL",
                     "coordinateFrame": "smplx-y-up",
                     "rotationUnit": "radians",
                     "joints": list(SMPLX_JOINTS),
