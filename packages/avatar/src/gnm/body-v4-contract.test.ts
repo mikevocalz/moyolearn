@@ -164,7 +164,7 @@ describe('GNM Body v4 motion manifest', () => {
 
   it('rejects a non-orthonormal GNM bone basis', () => {
     const orientations = [...manifest.boneAlignedTemplateJointOrientations];
-    orientations[0] = [[2, 0, 0], [0, 1, 0], [0, 0, 1]];
+    orientations[0] = [[2, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
     assert.throws(
       () => assertGNMBodyV4MotionManifest({ ...manifest, boneAlignedTemplateJointOrientations: orientations }),
       /not orthonormal/
