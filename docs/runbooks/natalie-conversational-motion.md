@@ -113,7 +113,7 @@ The worker returns safetySemanticsVerified=false unless it receives a
 calibration file whose verified flag is true and whose GLB SHA-256 matches the
 exact mounted GNM GLB. It does not trust an environment flag as proof.
 
-## 5. Gateway and app path
+## 6. Gateway and app path
 
 The internal conversation-motion gateway calls the StreamTalk worker and then
 the GNM retarget worker. It requires a server-to-server bearer token and is
