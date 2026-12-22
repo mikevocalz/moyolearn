@@ -1,5 +1,6 @@
 """Authenticated, non-persistent orchestrator for StreamTalk -> GNM retarget."""
 from __future__ import annotations
+import asyncio
 import hmac
 import os
 from typing import Any
@@ -20,12 +21,41 @@ def require_gateway_auth(authorization: str | None) -> None:
 
 @app.get("/health")
 async def health() -> dict[str, Any]:
-    return {
+    enabled = os.getenv("NATALIE_MOTION_RESEARCH_ENABLED", "").lower() == "true"
+    base = {
         "service": "conversation-motion-gateway",
-        "enabled": os.getenv("NATALIE_MOTION_RESEARCH_ENABLED", "").lower() == "true",
+        "enabled": enabled,
         "useMode": os.getenv("NATALIE_MOTION_USE_MODE", "research"),
         "persistentAudioStorage": False,
     }
+    if not enabled:
+        return {**base, "status": "disabled", "readyForPlayback": False}
+    streamtalk_url = os.getenv("STREAMTALK_WORKER_URL", "").rstrip("/")
+    retarget_url = os.getenv("GNM_RETARGET_WORKER_URL", "").rstrip("/")
+    if not streamtalk_url or not retarget_url:
+        return {**base, "status": "degraded", "readyForPlayback": False, "reason": "worker URLs are not configured"}
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(5.0)) as client:
+            streamtalk_response, retarget_response = await asyncio.gather(
+                client.get(streamtalk_url + "/health"),
+                client.get(retarget_url + "/health"),
+            )
+        streamtalk_health = streamtalk_response.json() if streamtalk_response.is_success else {}
+        retarget_health = retarget_response.json() if retarget_response.is_success else {}
+        streamtalk_ready = bool(streamtalk_health.get("enabled"))
+        calibration_approved = bool(retarget_health.get("calibrationApproved"))
+        ready = streamtalk_ready and bool(retarget_health.get("enabled")) and calibration_approved
+        return {
+            **base,
+            "status": "ok" if ready else "degraded",
+            "streamtalkReady": streamtalk_ready,
+            "gnmManifestLoaded": bool(retarget_health.get("enabled")),
+            "calibrationApproved": calibration_approved,
+            "readyForPlayback": ready,
+            "targetGlbSha256": retarget_health.get("targetGlbSha256"),
+        }
+    except (httpx.HTTPError, ValueError):
+        return {**base, "status": "degraded", "readyForPlayback": False, "reason": "worker health check failed"}
 
 @app.post("/v1/natalie/motion/generate")
 async def generate(
