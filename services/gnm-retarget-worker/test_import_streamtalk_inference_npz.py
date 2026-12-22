@@ -21,7 +21,7 @@ class StreamTalkInferenceNPZTests(unittest.TestCase):
         )
         return path
 
-    def test_converts_published_local_pose_to_global_worker_contract(self):
+    def test_preserves_published_local_pose_and_exact_joint_order(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             poses = np.zeros((2, 165), dtype=np.float32)
@@ -29,10 +29,11 @@ class StreamTalkInferenceNPZTests(unittest.TestCase):
             path = self.write_fixture(root, poses)
             payload = convert_npz(path, "streamtalk-e0946-cfg3", "speaker2")
             track = payload["track"]
-            self.assertEqual(track["rotationFrame"], "SMPLX_GLOBAL")
+            self.assertEqual(track["rotationFrame"], "SMPLX_LOCAL")
             self.assertEqual(track["coordinateFrame"], "smplx-y-up")
-            self.assertEqual(len(track["joints"]), 55)
-            self.assertAlmostEqual(track["frames"][0][SMPLX_JOINTS.index("left_shoulder") * 3], 0.3, places=5)
+            self.assertEqual(track["joints"], list(SMPLX_JOINTS))
+            self.assertAlmostEqual(track["frames"][0][SMPLX_JOINTS.index("spine3") * 3], 0.3, places=5)
+            self.assertAlmostEqual(track["frames"][0][SMPLX_JOINTS.index("left_shoulder") * 3], 0.0, places=5)
             self.assertEqual(payload["licenseMode"], "research")
             self.assertEqual(payload["provenance"]["sourceRotationFrame"], "SMPLX_LOCAL")
             self.assertEqual(len(payload["rootTranslations"]), 2)
