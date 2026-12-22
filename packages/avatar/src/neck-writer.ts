@@ -29,6 +29,14 @@ export function claimNeckWriter(): symbol {
   return writer;
 }
 
+/** Releases the neck/head token only when the caller still owns it. */
+export function releaseNeckWriter(token: symbol): void {
+  if (writer === token) {
+    writer = null;
+    lastFrameId = null;
+  }
+}
+
 /**
  * Marks the one permitted neck/head write for `frameId`. Throws in dev if
  * `token` is not the current owner or the frame was already written.
