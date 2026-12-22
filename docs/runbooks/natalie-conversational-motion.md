@@ -58,7 +58,8 @@ from voice.
 
 The worker accepts POST /v1/motion/generate with multipart field audio. It
 normalizes to 16 kHz mono WAV, limits input size/duration, serializes GPU
-inference, validates 30 fps and the exact 55-joint SMPL-X order, and deletes
+inference, requests StreamTalk's world-aligned global rotations (`--local 1`),
+validates 30 fps and the exact 55-joint SMPL-X order, and deletes
 its temporary directory after the request. The endpoint is batch/request
 oriented; it is not a zero-latency live streaming API.
 
