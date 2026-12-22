@@ -47,7 +47,7 @@ export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {})
         </Text>
         {error ? (
           <>
-            <Text className="text-sm text-text-muted">We couldn't load this organization's schedule.</Text>
+            <Text className="text-sm text-text-muted">We couldn’t load this organization’s schedule.</Text>
             <Button title="Try again" variant="outline" onPress={retry} />
           </>
         ) : null}

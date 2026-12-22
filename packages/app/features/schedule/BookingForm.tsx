@@ -6,6 +6,7 @@ import { Section } from '@acme/ui/primitives';
 import { Button, Container, notify, SegmentedControl, useAppForm, useFormStore } from '@acme/ui';
 import { API_URL } from '../../core/api-url.ts';
 import { useScheduleDay } from './use-schedule-day.ts';
+import { scheduleKeys } from './schedule.keys.ts';
 import { slotsForResource } from './slots.ts';
 import { formatTime } from './format.ts';
 import { useScheduleStore } from './store.ts';
@@ -68,7 +69,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
       return response.json() as Promise<{ session: { id: string } }>;
     },
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['org-schedule', dateKey, timeZone] });
+      void queryClient.invalidateQueries({ queryKey: scheduleKeys.date(dateKey, timeZone) });
     },
   });
 
@@ -127,9 +128,10 @@ export function BookingForm({ onDone }: BookingFormProps) {
   const mode = useFormStore(form.store, (state) => state.values.mode);
 
   useEffect(() => {
-    if (!day?.resources.length) return;
+    const first = day?.resources[0];
+    if (!day || !first) return;
     if (!day.resources.some((resource) => resource.id === resourceId)) {
-      form.setFieldValue('resourceId', day.resources[0].id);
+      form.setFieldValue('resourceId', first.id);
       form.setFieldValue('slot', '');
     }
   }, [day, form, resourceId]);
@@ -218,7 +220,7 @@ export function BookingForm({ onDone }: BookingFormProps) {
                         form.setFieldValue('slot', '');
                       }}
                       className="min-h-11"
-                      accessibilityLabel={`Choose ${resource.name}`}
+                      aria-label={`Choose ${resource.name}`}
                     />
                   </View>
                 );

@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getJson } from '../../core/api-fetch.ts';
 import type { ScheduleDay, ScheduleEvent } from './model.ts';
+import { scheduleKeys } from './schedule.keys.ts';
 
 type CalendarResponse = {
   day: Omit<ScheduleDay, 'dayStart' | 'events'> & {
@@ -10,8 +11,7 @@ type CalendarResponse = {
   };
 };
 
-export const scheduleDayQueryKey = (date: string, timeZone: string, view: 'day' | 'week' = 'day') =>
-  ['org-schedule', date, timeZone, view] as const;
+export const scheduleDayQueryKey = scheduleKeys.view;
 
 export function useScheduleDay(date: string, timeZone: string, view: 'day' | 'week' = 'day') {
   const query = useQuery({
