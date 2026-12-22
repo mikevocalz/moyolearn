@@ -51,6 +51,13 @@ class RetargetTests(unittest.TestCase):
         actual = Rotation.from_rotvec(result[0, TARGETS.index("left_arm")]).as_matrix()
         self.assertTrue(np.allclose(actual, expected, atol=1e-5))
 
+    def test_propagates_parent_global_rotation_to_child_control(self):
+        source = np.zeros((1, 55, 3), dtype=np.float32)
+        source[:, STREAMTALK_JOINTS.index("spine3"), 0] = 0.3
+        result = retarget_rotations(source, list(STREAMTALK_JOINTS), TARGETS, np.tile(np.eye(3), (64, 1, 1)))
+        self.assertAlmostEqual(float(result[0, TARGETS.index("left_arm"), 0]), 0.3, places=5)
+        self.assertAlmostEqual(float(result[0, TARGETS.index("right_arm"), 0]), 0.3, places=5)
+
     def test_rejects_wrong_source_joint_order(self):
         source = np.zeros((1, 55, 3), dtype=np.float32)
         wrong = list(STREAMTALK_JOINTS)
