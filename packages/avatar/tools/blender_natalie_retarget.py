@@ -20,6 +20,9 @@ and 28 driver-driven twist helpers. This tool:
    `Walking` and `Running`, sampled at the source's 30 fps, and measures foot
    contact, ground penetration and per-frame rotation jumps for source and
    retarget.
+5. Drops the hips by a constant to put the lowest sole on the ground, then
+   foot-locks planted frames with a two-bone leg IK plus a foot turn so the
+   ankle and toe follow the source's planted track, and re-bakes.
 
 Library use (blender_build_natalie_gnm.py with --fit):
     report = tool.add_clips_for_build(rig, nat, "nat-two.glb",
@@ -289,6 +292,146 @@ def pelvis_height_correction(rig, action, frames, drop_m):
         hips.keyframe_insert("location", frame=f, group="hips")
 
 
+LOCK_VERTICAL_SPEED_M = 0.015  # planted: sole moves less than 1.5 cm/frame vertically
+FOOT_CHAINS = {"left": ("left_leg", "left_knee", "left_foot"), "right": ("right_leg", "right_knee", "right_foot")}
+
+
+def lock_weights(data, src_data):
+    """Planted phases per side and their lock weights.
+
+    A phase is a run of frames whose sole (in the retarget or the source) is
+    within CONTACT_HEIGHT_M of the clip's floor and that holds at least one frame moving less than
+    LOCK_VERTICAL_SPEED_M vertically, so a brief touch on the way through a
+    swing is not locked. Phase frames get weight 1; the two frames after a
+    phase get 2/3 and 1/3 so the foot eases back to its own swing in the air.
+    Frames wrap: the clips loop."""
+    masks, soles = contact_mask(data)
+    src_masks = contact_mask(src_data)[0]
+    weights = {}
+    for side, own in masks.items():
+        # Planted in either rig: the source's planted frames are where its
+        # belt speed is measured.
+        contact = own | src_masks[side]
+        sole = soles[side]
+        n = len(sole)
+        still = np.abs(sole - np.roll(sole, 1)) < LOCK_VERTICAL_SPEED_M
+        w = np.zeros(n)
+        if contact.all():
+            w[:] = 1.0
+        elif contact.any():
+            start = int(np.flatnonzero(~contact)[0])
+            run = []
+            for i in range(1, n + 1):
+                f = (start + i) % n
+                if contact[f]:
+                    run.append(f)
+                    continue
+                if run and still[run].any():
+                    w[run] = 1.0
+                    for step, ease in ((1, 2 / 3), (2, 1 / 3)):
+                        g = (run[-1] + step) % n
+                        if not contact[g]:
+                            w[g] = max(w[g], ease)
+                run = []
+        weights[side] = w
+    return weights
+
+
+def lock_targets(weights, data, src_data):
+    """Per side and frame, the horizontal ankle and toe targets while planted
+    (ankle x, y, toe x, y).
+
+    Each planted phase is anchored at the retarget's own ankle on the phase's
+    first frame and then moves exactly as the source ankle moves, so the lock
+    removes slide without pulling the foot onto the source rig's joint."""
+    targets = {}
+    for side, w in weights.items():
+        n = len(w)
+        ret = np.hstack([data[side]["ankleXY"], data[side]["toeXY"]])
+        src = np.hstack([src_data[side]["ankleXY"], src_data[side]["toeXY"]])
+        start = int(np.flatnonzero(w == 0)[0]) if (w == 0).any() else 0
+        side_targets = {}
+        anchor = None
+        for i in range(n):
+            f = (start + i) % n
+            if w[f] <= 0:
+                anchor = None
+                continue
+            if anchor is None:
+                anchor = ret[f] - src[f]
+            side_targets[f] = src[f] + anchor
+        targets[side] = side_targets
+    return targets
+
+
+def foot_lock(rig, action, frames, weights, targets):
+    """Two-bone IK on GNM's leg so each planted ankle follows its horizontal
+    target at its own height, then a turn of the foot about the ankle so the
+    toe joint follows its target. Keys the leg, knee
+    and foot control bones of `action`."""
+    set_action(rig, action)
+    scene = bpy.context.scene
+    view_layer = bpy.context.view_layer
+    world = rig.matrix_world
+    to_arm = world.inverted()
+    previous = {}
+    for f in range(frames):
+        for side, (thigh, shin, foot) in FOOT_CHAINS.items():
+            w = float(weights[side][f])
+            if w <= 0.0:
+                continue
+            scene.frame_set(f)
+            pt, ps, pf = (rig.pose.bones[b] for b in (thigh, shin, foot))
+            mt, ms, mf = pt.matrix.copy(), ps.matrix.copy(), pf.matrix.copy()
+            h, k, a = mt.translation, ms.translation, mf.translation
+            want = targets[side][f]
+            a_world = world @ a
+            t_world = Vector((float(want[0]), float(want[1]), a_world.z))
+            toe_bone = rig.pose.bones[f"{side}_toe_base"]
+            toe_world = world @ toe_bone.head
+            toe_want = Vector((float(want[2]), float(want[3]), toe_world.z))
+            t = to_arm @ (a_world.lerp(t_world, w))
+            l1, l2 = (k - h).length, (a - k).length
+            to_t = t - h
+            d = min(max(to_t.length, abs(l1 - l2) + 1e-4), l1 + l2 - 1e-4)
+            direction = to_t.normalized()
+            t = h + direction * d
+            normal = (k - h).cross(a - k)
+            normal = (normal - direction * normal.dot(direction)).normalized()
+            alpha = math.acos(max(-1.0, min(1.0, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+            side_axis = normal.cross(direction)
+            candidates = [h + l1 * (math.cos(alpha) * direction + s * math.sin(alpha) * side_axis) for s in (1, -1)]
+            k_new = min(candidates, key=lambda c: (c - k).length)
+            r1 = (k - h).rotation_difference(k_new - h)
+            r2 = (r1 @ (a - k)).rotation_difference(t - k_new)
+            pt.matrix = Matrix.Translation(h) @ (r1.to_matrix() @ mt.to_3x3()).to_4x4()
+            view_layer.update()
+            ps.matrix = Matrix.Translation(k_new) @ ((r2 @ r1).to_matrix() @ ms.to_3x3()).to_4x4()
+            view_layer.update()
+            pf.matrix = Matrix.Translation(t) @ mf.to_3x3().to_4x4()
+            view_layer.update()
+            # Turn the foot about the ankle so the toe joint follows its own
+            # horizontal target too, keeping the foot's length.
+            ankle_w = world @ pf.head
+            toe_now = world @ toe_bone.head - ankle_w
+            toe_goal = toe_now.lerp(toe_want - ankle_w, w)
+            horizontal = Vector((toe_goal.x, toe_goal.y, 0.0))
+            vertical_sq = toe_now.length_squared - horizontal.length_squared
+            if vertical_sq > 0.0:
+                toe_goal = horizontal + Vector((0.0, 0.0, math.copysign(math.sqrt(vertical_sq), toe_now.z)))
+                turn = (world.to_3x3().inverted() @ toe_now).rotation_difference(world.to_3x3().inverted() @ toe_goal)
+                pf.matrix = Matrix.Translation(pf.matrix.translation) @ (turn.to_matrix() @ pf.matrix.to_3x3()).to_4x4()
+                view_layer.update()
+            for pb in (pt, ps, pf):
+                q = pb.rotation_quaternion.copy()
+                if pb.name in previous:
+                    q.make_compatible(previous[pb.name])
+                pb.rotation_quaternion = q
+                previous[pb.name] = q
+                pb.keyframe_insert("rotation_quaternion", frame=f, group=pb.name)
+    return {side: int((w == 1.0).sum()) for side, w in weights.items()}
+
+
 # -------------------------------------------------------------------- baking
 
 
@@ -386,19 +529,33 @@ def measure(arm, mesh, action, joints, sets, controls=None):
     return data, jump, jump_at, loop
 
 
+def contact_mask(data):
+    """Per side, frames whose sole is within CONTACT_HEIGHT_M of the clip's
+    lowest sole. Relative to the clip's own floor, so nat-two's clips (which
+    float 1.7-1.8 cm) and the grounded retarget count the same frames."""
+    soles = {side: np.minimum(np.array(d["heel"]), np.array(d["toe"])) for side, d in data.items()}
+    floor = min(float(v.min()) for v in soles.values())
+    return {side: v < floor + CONTACT_HEIGHT_M for side, v in soles.items()}, soles
+
+
 def contact_stats(data, ratio=1.0, reference=None):
     out = {}
+    masks, soles = contact_mask(data)
     for side, d in data.items():
         heel, toe = np.array(d["heel"]), np.array(d["toe"])
-        sole = np.minimum(heel, toe)
-        contact = sole < CONTACT_HEIGHT_M
+        sole = soles[side]
+        contact = masks[side]
         speeds = []
         rel = []
+        # Belt speed is compared on the source's planted frames, so both rigs
+        # are measured over the same frames.
+        speed_mask = contact_mask(reference)[0][side] if reference is not None else contact
         for key in ("ankleXY", "toeXY"):
             xy = np.array(d[key])
             v = np.linalg.norm(np.diff(xy, axis=0), axis=1)
             both = contact[1:] & contact[:-1]
-            speeds.append(float(v[both].max()) if both.any() else 0.0)
+            on_source = speed_mask[1:] & speed_mask[:-1]
+            speeds.append(float(v[on_source].max()) if on_source.any() else 0.0)
             if reference is not None:
                 rxy = np.array(reference[side][key])
                 dv = np.diff(xy, axis=0) - ratio * np.diff(rxy, axis=0)
@@ -700,7 +857,9 @@ def add_walk_run(rig, nat, reference_glb, fit_json, joint_names, log=print):
         baked = bake(rig, raw, clip, frames, controls_in_order)
         data, jump, jump_at, loop = measure(rig, nat, baked, gnm_joints, sets, controls_in_order)
         src_stats = contact_stats(src_data)
-        stats = contact_stats(data, ratio, src_data)
+        # In-place clips: the source's planted feet are the reference track,
+        # unscaled (the leg ratio only scales the root's displacement).
+        stats = contact_stats(data, 1.0, src_data)
         before = {"retarget": summarize(stats), "maxRotationJumpDeg": round(jump, 2),
                   "maxRotationJumpAt": list(jump_at) if jump_at else None, "loopErrorDeg": round(loop, 3)}
         fixes = []
@@ -714,11 +873,22 @@ def add_walk_run(rig, nat, reference_glb, fit_json, joint_names, log=print):
             bpy.data.actions.remove(baked)
             baked = bake(rig, raw, clip, frames, controls_in_order)
             data, jump, jump_at, loop = measure(rig, nat, baked, gnm_joints, sets, controls_in_order)
-            stats = contact_stats(data, ratio, src_data)
+            stats = contact_stats(data, 1.0, src_data)
             fixes.append({"pelvisHeightCorrectionCm": round(-100 * lowest, 2)})
-        if summarize(stats)["maxSlideVsSourceCmPerFrame"] > 100 * FIX_THRESHOLD_M:
-            raise RuntimeError(f"{clip}: retarget slides {summarize(stats)['maxSlideVsSourceCmPerFrame']} cm/frame more "
-                               "than the source; add an IK foot lock")
+        # Foot lock: planted ankles follow the source ankle's horizontal track.
+        raw = baked.copy()
+        raw.name = clip + "_raw"
+        weights = lock_weights(data, src_data)
+        locked = foot_lock(rig, raw, frames, weights, lock_targets(weights, data, src_data))
+        bpy.data.actions.remove(baked)
+        baked = bake(rig, raw, clip, frames, controls_in_order)
+        data, jump, jump_at, loop = measure(rig, nat, baked, gnm_joints, sets, controls_in_order)
+        stats = contact_stats(data, 1.0, src_data)
+        fixes.append({"footLockPlantedFrames": locked})
+        final = summarize(stats)
+        if final["maxSlideVsSourceCmPerFrame"] > 0.05 or final["minFootHeightCm"] < -0.1:
+            raise RuntimeError(f"{clip}: foot lock left {final['maxSlideVsSourceCmPerFrame']} cm/frame slide, "
+                               f"lowest sole {final['minFootHeightCm']} cm")
         hinges = hinge_report(rig, baked, GNM_HINGES)
         src_hinges = hinge_report(src_arm, src_action, SRC_HINGES)
         set_action(src_arm, None)

@@ -76,9 +76,9 @@
       },
       "retargetBeforeFixes": {
         "retarget": {
-          "maxContactSpeedCmPerFrame": 5.56,
+          "maxContactSpeedCmPerFrame": 6.42,
           "minFootHeightCm": 2.08,
-          "maxSlideVsSourceCmPerFrame": 0.27
+          "maxSlideVsSourceCmPerFrame": 0.29
         },
         "maxRotationJumpDeg": 20.98,
         "maxRotationJumpAt": [
@@ -88,10 +88,10 @@
         "loopErrorDeg": 0.0
       },
       "retarget": {
-        "maxContactSpeedCmPerFrame": 6.42,
-        "minFootHeightCm": -0.0,
-        "maxSlideVsSourceCmPerFrame": 0.27,
-        "maxRotationJumpDeg": 20.98,
+        "maxContactSpeedCmPerFrame": 6.31,
+        "minFootHeightCm": 0.07,
+        "maxSlideVsSourceCmPerFrame": 0.0,
+        "maxRotationJumpDeg": 20.1,
         "maxRotationJumpAt": [
           "left_knee",
           25
@@ -101,6 +101,12 @@
       "fixes": [
         {
           "pelvisHeightCorrectionCm": -2.08
+        },
+        {
+          "footLockPlantedFrames": {
+            "left": 17,
+            "right": 20
+          }
         }
       ],
       "hinges": {
@@ -157,7 +163,7 @@
               9.3,
               78.0
             ],
-            "maxBendStepDeg": 17.6,
+            "maxBendStepDeg": 16.6,
             "planeFlips": 0,
             "pops": 0
           },
@@ -184,29 +190,29 @@
       "perSide": {
         "left": {
           "contactFrames": 17,
-          "maxContactSpeedCmPerFrame": 6.42,
-          "minHeelCm": 0.56,
-          "minToeCm": 0.23,
-          "maxSlideVsSourceCmPerFrame": 0.27
+          "maxContactSpeedCmPerFrame": 6.31,
+          "minHeelCm": 0.59,
+          "minToeCm": 0.28,
+          "maxSlideVsSourceCmPerFrame": 0.0
         },
         "right": {
           "contactFrames": 20,
-          "maxContactSpeedCmPerFrame": 5.94,
-          "minHeelCm": 0.2,
-          "minToeCm": -0.0,
-          "maxSlideVsSourceCmPerFrame": 0.24
+          "maxContactSpeedCmPerFrame": 5.68,
+          "minHeelCm": 0.27,
+          "minToeCm": 0.07,
+          "maxSlideVsSourceCmPerFrame": 0.0
         }
       },
       "sourcePerSide": {
         "left": {
-          "contactFrames": 16,
+          "contactFrames": 17,
           "maxContactSpeedCmPerFrame": 6.31,
           "minHeelCm": 2.78,
           "minToeCm": 2.13
         },
         "right": {
-          "contactFrames": 16,
-          "maxContactSpeedCmPerFrame": 5.65,
+          "contactFrames": 20,
+          "maxContactSpeedCmPerFrame": 5.68,
           "minHeelCm": 2.64,
           "minToeCm": 1.84
         }
@@ -232,7 +238,7 @@
         "retarget": {
           "maxContactSpeedCmPerFrame": 18.89,
           "minFootHeightCm": 1.48,
-          "maxSlideVsSourceCmPerFrame": 0.53
+          "maxSlideVsSourceCmPerFrame": 0.76
         },
         "maxRotationJumpDeg": 38.19,
         "maxRotationJumpAt": [
@@ -242,10 +248,10 @@
         "loopErrorDeg": 0.0
       },
       "retarget": {
-        "maxContactSpeedCmPerFrame": 18.89,
+        "maxContactSpeedCmPerFrame": 18.51,
         "minFootHeightCm": 0.0,
-        "maxSlideVsSourceCmPerFrame": 0.9,
-        "maxRotationJumpDeg": 38.19,
+        "maxSlideVsSourceCmPerFrame": 0.0,
+        "maxRotationJumpDeg": 38.71,
         "maxRotationJumpAt": [
           "right_foot",
           16
@@ -255,6 +261,12 @@
       "fixes": [
         {
           "pelvisHeightCorrectionCm": -1.48
+        },
+        {
+          "footLockPlantedFrames": {
+            "left": 4,
+            "right": 6
+          }
         }
       ],
       "hinges": {
@@ -338,17 +350,17 @@
       "perSide": {
         "left": {
           "contactFrames": 4,
-          "maxContactSpeedCmPerFrame": 18.89,
+          "maxContactSpeedCmPerFrame": 18.51,
           "minHeelCm": 0.33,
           "minToeCm": 0.0,
-          "maxSlideVsSourceCmPerFrame": 0.53
+          "maxSlideVsSourceCmPerFrame": 0.0
         },
         "right": {
           "contactFrames": 6,
-          "maxContactSpeedCmPerFrame": 18.57,
-          "minHeelCm": 0.31,
-          "minToeCm": 0.14,
-          "maxSlideVsSourceCmPerFrame": 0.9
+          "maxContactSpeedCmPerFrame": 17.87,
+          "minHeelCm": 0.3,
+          "minToeCm": 0.13,
+          "maxSlideVsSourceCmPerFrame": 0.0
         }
       },
       "sourcePerSide": {
@@ -359,7 +371,7 @@
           "minToeCm": 1.92
         },
         "right": {
-          "contactFrames": 5,
+          "contactFrames": 6,
           "maxContactSpeedCmPerFrame": 17.87,
           "minHeelCm": 2.39,
           "minToeCm": 1.69
@@ -376,7 +388,7 @@
   },
   "glb": {
     "file": "natalie_gnm_body_v4.glb",
-    "bytes": 76228268
+    "bytes": 76228548
   },
   "glbReimport": {
     "joints": 92,
@@ -388,18 +400,18 @@
       "frames": 32,
       "bonesCompared": 92,
       "maxRotationErrorDeg": 0.0,
-      "maxPositionErrorMm": 0.0078,
+      "maxPositionErrorMm": 0.0077,
       "loopRotationDeg": 0.0,
-      "loopPositionMm": 0.0011
+      "loopPositionMm": 0.0013
     },
     "Running": {
       "frames": 20,
       "bonesCompared": 92,
       "maxRotationErrorDeg": 0.0,
-      "maxPositionErrorMm": 0.0083,
+      "maxPositionErrorMm": 0.0084,
       "loopRotationDeg": 0.0,
-      "loopPositionMm": 0.001
+      "loopPositionMm": 0.0016
     }
   },
-  "seconds": 34.9
+  "seconds": 37.4
 }
