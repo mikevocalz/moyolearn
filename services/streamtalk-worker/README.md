@@ -36,6 +36,20 @@ streaming API. Keep the model process and CUDA device isolated from Expo.
 
 ## Runtime setup
 
+Download both official checkpoints into the mounted directory. The pinned
+upstream code supplies the release manifest and verifier; the worker creates a
+temporary verification directory with symlinks to the read-only mounted files.
+
+    pip install "huggingface_hub==0.36.0"
+    hf download X-Zhang/StreamTalk \\
+      streamtalk_speaker2_combined_e0946_cfg3.pt \\
+      streamtalk_speaker_all_e0940_cfg3.pt \\
+      --local-dir /secure/models/streamtalk
+
+The worker verifies both files against the pinned upstream
+`checkpoints/pretrained/manifest.json` before the first inference. Set
+`STREAMTALK_CHECKPOINT` to the all-speaker or speaker-2 file in that directory.
+
 Build the image from this directory:
 
     docker build -t moyo/streamtalk-worker:research .
