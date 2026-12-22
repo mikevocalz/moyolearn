@@ -9,7 +9,7 @@ eyes and lips. nat-two.glb is read, never written.
 
   blender -b --factory-startup --python blender_build_natalie_gnm.py -- \
     --reference nat-two.glb --pack gnm_body_v4_template.npz \
-    --transfer natalie_on_gnm.npz --out-dir OUT
+    --transfer natalie_on_gnm.npz --fit natalie_identity_fit.json --out-dir OUT
 
 SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
 SOT-KEYWORDS: gnm body v4 natalie blender build render glb
@@ -177,6 +177,12 @@ def main() -> None:
             renders[f"pose_{label}"] = h.render(os.path.join(out, f"natalie_pose_{label}.png"))
         h.apply_fixture(rig, nat, names, np.zeros((len(names), 3)), np.zeros(len(expr_names)))
 
+    if args.get("fit"):  # Walking and Running from nat-two.glb, doc 38 section 11
+        spec = importlib.util.spec_from_file_location("natalie_retarget", os.path.join(HERE, "blender_natalie_retarget.py"))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        clips = tool.add_clips_for_build(rig, nat, args["reference"], args["fit"], names)
+
     rig.hide_render = False
     for cam in [o for o in bpy.data.objects if o.type == "CAMERA"]:
         cam.hide_viewport = False
@@ -188,7 +194,8 @@ def main() -> None:
     bpy.context.view_layer.objects.active = rig
     glb = os.path.join(out, "natalie_gnm_body_v4.glb")
     bpy.ops.export_scene.gltf(
-        filepath=glb, export_format="GLB", use_selection=True, export_animations=False,
+        filepath=glb, export_format="GLB", use_selection=True, export_animations=bool(args.get("fit")),
+        export_animation_mode="NLA_TRACKS",
         export_morph=True, export_morph_normal=False, export_skins=True,
         export_def_bones=False, export_all_influences=True, export_apply=False,
     )
@@ -199,6 +206,7 @@ def main() -> None:
                      "deformGroups": len(nat.vertex_groups), "materials": [m.name for m in nat.data.materials]},
         "rigBones": len(rig.data.bones),
         "renders": renders,
+        "clips": clips["clips"] if args.get("fit") else None,
         "seconds": round(time.time() - started, 1),
     }
     with open(os.path.join(out, "natalie_report.json"), "w", encoding="utf-8") as stream:
