@@ -84,7 +84,7 @@ motion style. Never infer learner identity or personality from voice.
 
 The worker accepts POST /v1/motion/generate with multipart field audio. It
 normalizes to 16 kHz mono WAV, limits input size/duration, serializes GPU
-inference, requests StreamTalk's world-aligned global rotations (`--local 1`),
+inference, requests StreamTalk's local joint rotations (`--local 0`),
 validates 30 fps and the exact 55-joint SMPL-X order, and deletes its temporary
 directory after the request. The endpoint is batch/request oriented; it is not
 a zero-latency live streaming API.
@@ -108,8 +108,7 @@ audio, ground truth, WavLM, or model weights. The dataset card is marked
       --archive-name streamtalk-speaker2-e0946-cfg3 \\
       --checkpoint-sha256 07065d52e333cc48960e4e8fad5c0331f6b9e482f14aa1b78cb721904da5b075
 
-The adapter converts the NPZ's local SMPL-X axis-angle to world-aligned global
-rotations using the pinned SMPL-X parent order. Retarget the JSON against the
+The adapter converts the NPZ's local SMPL-X axis-angle to local axis-angle rotations unchanged; the GNM worker applies the target bone basis. Retarget the JSON against the
 final GLB/manifest and approved calibration using the GNM worker CLI. This
 validates motion conversion without running a GPU model, but it does not
 generate gestures for new audio or grant additional rights to the predictions.
