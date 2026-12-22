@@ -161,9 +161,9 @@ const walkFiles = (directory) => {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) return walkFiles(path);
-    return entry.isFile() && entry.name === 'ExpoImage' && path.includes('ExpoImage.framework')
-      ? [path]
-      : [];
+    const isExpoImage = entry.isFile() && entry.name === 'ExpoImage' && path.includes('ExpoImage.framework');
+    const isLibavif = entry.isFile() && entry.name === 'libavif' && path.includes('libavif.framework');
+    return isExpoImage || isLibavif ? [path] : [];
   });
 };
 const expoImageBinaries = walkFiles(precompiledRoot);
@@ -178,7 +178,7 @@ for (const binary of expoImageBinaries) {
     process.exit(linked.status ?? 1);
   }
   if (linked.stdout.includes('libdav1d.framework/libdav1d')) {
-    console.error(`ExpoImage still links missing libdav1d.framework: ${binary}`);
+    console.error(`ExpoImage/libavif still links missing libdav1d.framework: ${binary}`);
     process.exit(1);
   }
 }
