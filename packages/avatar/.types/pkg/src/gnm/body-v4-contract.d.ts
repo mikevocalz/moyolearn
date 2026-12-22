@@ -34,6 +34,9 @@ export interface GNMBodyV4MotionManifest {
     rootTranslationUnits: "meters";
     rootJointName: "hips";
     glbSha256: string;
+    identityDim: 352;
+    expressionDim: 383;
+    boneAlignedTemplateJointOrientations: readonly (readonly (readonly [number, number, number])[])[];
     controlJointNames: readonly string[];
     deformationBoneNames: readonly string[];
     deformationControlJointIndices: readonly number[];
