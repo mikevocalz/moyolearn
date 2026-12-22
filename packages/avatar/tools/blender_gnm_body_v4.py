@@ -35,6 +35,7 @@ SOT-KEYWORDS: gnm body v4 blender armature twist helpers render export
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import os
 import sys
@@ -91,6 +92,57 @@ def deform_bone_names(pack: dict[str, np.ndarray]) -> list[str]:
         self_driven = row < len(control) and driver[row] == control[row] == row
         result.append(name + SELF_TWIST_SUFFIX if self_driven else name)
     return result
+
+
+def motion_runtime_manifest(pack: dict[str, np.ndarray]) -> dict:
+    """Emit the exact control/deformation mapping consumed by the Three runtime."""
+    names = strings(pack["joint_names"])
+    orientations = pack["bone_aligned_template_joint_orientations"]
+    control = pack["deformation_control_joint_indices"]
+    driver = pack["deformation_twist_driver_indices"]
+    fraction = pack["deformation_twist_fractions"]
+    deformation_names = deform_bone_names(pack)
+    axes = []
+    scales = []
+    for row in range(len(deformation_names)):
+        k = int(driver[row])
+        if k < 0:
+            axes.append([0.0, 1.0, 0.0])
+            scales.append(0.0)
+            continue
+        followed = int(control[row])
+        # Same basis conversion as gnm_to_blender_bone_basis above.
+        orientation = orientations[k]
+        x, y, z = (Vector(orientation[:, i].tolist()) for i in range(3))
+        basis = Matrix((x, z, -y)).transposed()
+        axis_world = Vector(orientations[followed][:, 2].tolist())
+        axis_local = basis.transposed() @ axis_world
+        if axis_local.length < 1e-8:
+            raise RuntimeError(f"twist driver axis is degenerate at deformation row {row}")
+        axis_local.normalize()
+        is_self = k == followed == row
+        axes.append([float(axis_local.x), float(axis_local.y), float(axis_local.z)])
+        scales.append(2.0 * (float(fraction[row]) - float(is_self)))
+    if len(names) != 64 or len(deformation_names) != 88 or names[0] != "hips":
+        raise RuntimeError("GNM motion runtime manifest does not match the 64/88 rig contract")
+    return {
+        "schemaVersion": 1,
+        "version": "4.0",
+        "variant": "BODY",
+        "rotationFrame": "BONE_ALIGNED",
+        "coordinateFrame": "gltf-y-up",
+        "rootTranslationUnits": "meters",
+        "rootJointName": "hips",
+        "identityDim": int(len(pack["identity_names"])),
+        "expressionDim": int(len(pack["expression_names"])),
+        "boneAlignedTemplateJointOrientations": orientations.tolist(),
+        "controlJointNames": names,
+        "deformationBoneNames": deformation_names,
+        "deformationControlJointIndices": [int(value) for value in control],
+        "deformationTwistDriverIndices": [int(value) for value in driver],
+        "deformationTwistDriverAxes": axes,
+        "deformationTwistAngleScales": scales,
+    }
 
 
 def build_mesh(pack: dict[str, np.ndarray]) -> bpy.types.Object:
@@ -459,6 +511,17 @@ def main() -> None:
     )
     report["glb"] = {"path": glb, "bytes": os.path.getsize(glb)}
     all_bones = [b.name for b in rig.data.bones]
+    motion_manifest_path = os.path.join(out, "motion_runtime_manifest.json")
+    motion_manifest = motion_runtime_manifest(pack)
+    digest = hashlib.sha256()
+    with open(glb, "rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    motion_manifest["glbSha256"] = digest.hexdigest()
+    with open(motion_manifest_path, "w", encoding="utf-8") as stream:
+        json.dump(motion_manifest, stream, indent=2)
+    report["motionRuntimeManifest"] = motion_manifest_path
+
     report_path = os.path.join(out, "blender_report.json")
     with open(report_path, "w", encoding="utf-8") as stream:
         json.dump(report, stream, indent=2)

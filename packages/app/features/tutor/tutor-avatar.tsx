@@ -285,6 +285,7 @@ export function TutorAvatar({ tutorPresence, isSpeaking, tone, phase, ageBand }:
     touch the voice.
   */
   const sampleFace = useCallback(() => audioQueue.sampleFace(), []);
+  const sampleMotion = useCallback(() => audioQueue.sampleMotion(), []);
   const sampleOnset = useCallback(() => audioQueue.timeUntilOnset(), []);
   const sampleTurnCues = useCallback(() => sampleCues(), []);
   const emotion = useMemo(() => {
@@ -373,6 +374,7 @@ export function TutorAvatar({ tutorPresence, isSpeaking, tone, phase, ageBand }:
             sampleMouth={sampleMouth}
             sampleSpeaking={sampleSpeaking}
             sampleFace={sampleFace}
+            sampleMotion={sampleMotion}
             sampleOnset={sampleOnset}
             sampleCues={sampleTurnCues}
             emotion={emotion}

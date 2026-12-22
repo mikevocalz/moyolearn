@@ -12,6 +12,8 @@
  */
 /** Claims sole ownership of the neck/head bones. Invalidates prior claims. */
 export declare function claimNeckWriter(): symbol;
+/** Releases the neck/head token only when the caller still owns it. */
+export declare function releaseNeckWriter(token: symbol): void;
 /**
  * Marks the one permitted neck/head write for `frameId`. Throws in dev if
  * `token` is not the current owner or the frame was already written.

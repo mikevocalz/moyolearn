@@ -108,14 +108,22 @@ export declare const DEFAULT_GESTURE_LIMITS: GestureLimits;
  * the reach cap into a reach requirement, and the gate would then pass exactly
  * the tracks it exists to stop. `assertRigSemantics()` is the check.
  */
+export interface JointPitchSemantic {
+    /** Axis within this specific joint's three rotation values that moves toward camera. */
+    axis: 0 | 1 | 2;
+    /** +1 if positive rotation moves toward camera, -1 otherwise. */
+    sign: 1 | -1;
+}
 export interface RigSemantics {
     torsoJoints: readonly string[];
     shoulderJoints: readonly string[];
     headJoints: readonly string[];
-    /** Index within a joint's 3 rotation values that pitches forward. */
+    /** Fallback axis for rigs whose relevant joints share one coordinate basis. */
     pitchAxis: 0 | 1 | 2;
-    /** +1 if a positive pitch value leans toward the camera, -1 otherwise. */
+    /** Fallback sign for rigs whose relevant joints share one coordinate basis. */
     pitchSign: 1 | -1;
+    /** Per-joint calibration for rigs with bone-aligned local frames. */
+    jointPitch?: Readonly<Record<string, JointPitchSemantic>>;
 }
 export declare const DEFAULT_RIG_SEMANTICS: RigSemantics;
 export type ViolationKind = 'malformed-track' | 'torso-lean' | 'shoulder-reach' | 'joint-magnitude' | 'joint-speed' | 'sustained-gaze' | 'unknown-joint';

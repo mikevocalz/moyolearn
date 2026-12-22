@@ -261,6 +261,15 @@ export {
   copyGNMBodyV4Identity,
   createGNMBodyV4NeutralPose,
   gnmBodyV4RegionDimensions,
+  assertGNMBodyV4MotionManifest,
+  type GNMBodyV4MotionManifest,
   type GNMBodyV4Pose,
   type GNMBodyV4RuntimeMeta,
 } from './gnm/body-v4-contract.ts';
+
+export {
+  createGNMBodyV4MotionDriver,
+  createGNMBodyV4MotionPlayer,
+  type GNMBodyV4MotionDriver,
+  type GNMBodyV4MotionPlayer,
+} from './gnm/body-v4-motion.ts';

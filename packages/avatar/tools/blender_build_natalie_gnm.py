@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import hashlib
 import math
 import os
 import time
@@ -192,8 +193,19 @@ def main() -> None:
         export_morph=True, export_morph_normal=False, export_skins=True,
         export_def_bones=False, export_all_influences=True, export_apply=False,
     )
+    motion_manifest = h.motion_runtime_manifest(pack)
+    digest = hashlib.sha256()
+    with open(glb, "rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    motion_manifest["glbSha256"] = digest.hexdigest()
+    motion_manifest_path = os.path.join(out, "motion_runtime_manifest.json")
+    with open(motion_manifest_path, "w", encoding="utf-8") as stream:
+        json.dump(motion_manifest, stream, indent=2)
+
     report = {
         "blend": blend,
+        "motionRuntimeManifest": motion_manifest_path,
         "glb": {"path": glb, "bytes": os.path.getsize(glb)},
         "natalie": {"vertices": len(nat.data.vertices), "shapeKeys": len(nat.data.shape_keys.key_blocks) - 1,
                      "deformGroups": len(nat.vertex_groups), "materials": [m.name for m in nat.data.materials]},

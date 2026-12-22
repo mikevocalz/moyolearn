@@ -10,11 +10,14 @@
 // is a sentence the Safety Plane already passed on this server.
 //
 // The status codes ARE the contract:
-//   200 audio/mpeg stream — play it;
+//   200 audio/mpeg stream — play it; the opt-in research path buffers the
+//       generated TTS bytes only to attach an audio-bound motion token;
 //   200 application/json — a PERFORMANCE (ADR-112): `{ audio: base64,
 //         audioContentType, face: { fps, names, frames } }`, the audio and the
 //         Audio2Face frames computed from it, so the client schedules both on
-//         one clock. Only when a face host is configured;
+//         one clock. Research mode may add a short-lived HMAC motionToken;
+//         the client uses it for non-blocking GNM gesture inference. Only when
+//         a face host is configured;
 //   204 — text-only. Budget spent, voice unconfigured, vendor down: all the
 //         same silence, because a child keeps reading either way and none of
 //         those states is theirs to see (doc 32 §2, CONTRIBUTING.md §Children's
@@ -32,8 +35,17 @@ import { verifyUtteranceTag } from '@/lib/voice-utterance';
 import { speakSentenceViaEgress } from '@/lib/voice';
 import { auth } from '@/lib/auth';
 import { reportRouteError } from '@/lib/report-error';
+import { signVoiceMotionAudio } from '@/lib/voice-motion-token';
 
 export const dynamic = 'force-dynamic';
+
+function motionResearchEnabled(): boolean {
+  return process.env.NATALIE_MOTION_RESEARCH_ENABLED === 'true' &&
+    process.env.NATALIE_MOTION_USE_MODE === 'research' &&
+    Boolean(process.env.VOICE_MOTION_TOKEN_SECRET) &&
+    Boolean(process.env.MOTION_GATEWAY_URL) &&
+    Boolean(process.env.MOTION_GATEWAY_TOKEN);
+}
 
 function isVoiceBody(
   body: unknown,
@@ -87,22 +99,37 @@ export async function POST(request: NextRequest) {
     return new Response(null, { status: 204 });
   }
   if (outcome.kind === 'performance') {
+    const motionToken = motionResearchEnabled()
+      ? signVoiceMotionAudio(outcome.audio)
+      : null;
     return NextResponse.json(
       {
         audio: Buffer.from(outcome.audio).toString('base64'),
         audioContentType: outcome.contentType,
         face: { fps: outcome.face.fps, names: outcome.face.names, frames: outcome.face.frames },
+        ...(motionToken ? { motionToken } : {}),
       },
-      { headers: { 'Cache-Control': 'private, max-age=300' } },
+      { headers: { 'Cache-Control': 'private, no-store' } },
     );
+  }
+
+  if (motionResearchEnabled()) {
+    // Buffer only on the opt-in research path. The queue already decodes a
+    // complete sentence before playback; this does not add model latency.
+    const bytes = new Uint8Array(await new Response(outcome.stream).arrayBuffer());
+    const motionToken = signVoiceMotionAudio(bytes);
+    return new Response(bytes, {
+      headers: {
+        'Content-Type': outcome.contentType,
+        ...(motionToken ? { 'X-Natalie-Motion-Token': motionToken } : {}),
+        'Cache-Control': 'private, no-store',
+      },
+    });
   }
 
   return new Response(outcome.stream, {
     headers: {
       'Content-Type': outcome.contentType,
-      // Private: it is one child's tutoring audio. Short-lived: a replayed
-      // sentence within a session should not re-bill, but nothing should
-      // outlive the conversation it belongs to.
       'Cache-Control': 'private, max-age=300',
     },
   });

@@ -12,12 +12,14 @@ import { describe, it } from 'node:test';
 import {
   GNM_BODY_V4,
   assertGNMBodyV4Meta,
+  assertGNMBodyV4MotionManifest,
   assertGNMBodyV4Pose,
   copyGNMBodyV4Expression,
   copyGNMBodyV4Identity,
   createGNMBodyV4NeutralPose,
   gnmBodyV4RegionDimensions,
   type GNMBodyV4RuntimeMeta,
+  type GNMBodyV4MotionManifest,
 } from './body-v4-contract.ts';
 
 const validMeta: GNMBodyV4RuntimeMeta = {
@@ -120,6 +122,61 @@ describe('GNM Body v4 parameter spaces', () => {
         translation: new Float32Array(3),
       }),
       /rotations length 64 !== expected 192/
+    );
+  });
+});
+
+
+describe('GNM Body v4 motion manifest', () => {
+  const controls = ['hips', ...Array.from({ length: 63 }, (_, index) => 'joint_' + (index + 1))];
+  const deformation = [...controls, ...Array.from({ length: 24 }, (_, index) => 'helper_' + index)];
+  const identityMatrix = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
+  const manifest: GNMBodyV4MotionManifest = {
+    schemaVersion: 1,
+    version: '4.0' as const,
+    variant: 'BODY' as const,
+    rotationFrame: 'BONE_ALIGNED' as const,
+    coordinateFrame: 'gltf-y-up' as const,
+    rootTranslationUnits: 'meters' as const,
+    rootJointName: 'hips' as const,
+    glbSha256: 'a'.repeat(64),
+    identityDim: 352,
+    expressionDim: 383,
+    boneAlignedTemplateJointOrientations: Array.from({ length: 64 }, () => identityMatrix),
+    controlJointNames: controls,
+    deformationBoneNames: deformation,
+    deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
+    deformationTwistDriverIndices: Array.from({ length: 88 }, (_, index) => index < 64 ? -1 : index - 64),
+    deformationTwistDriverAxes: Array.from({ length: 88 }, () => [0, 1, 0] as const),
+    deformationTwistAngleScales: Array.from({ length: 88 }, (_, index) => index < 64 ? 0 : 0.5),
+  };
+
+  it('accepts the exact 64-control / 88-deformation manifest', () => {
+    assert.doesNotThrow(() => assertGNMBodyV4MotionManifest(manifest));
+  });
+
+  it('rejects reordered or missing control joints', () => {
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, controlJointNames: controls.slice(1) }),
+      /64 unique control joints/
+    );
+  });
+
+  it('rejects a non-orthonormal GNM bone basis', () => {
+    const orientations = [...manifest.boneAlignedTemplateJointOrientations];
+    orientations[0] = [[2, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, boneAlignedTemplateJointOrientations: orientations }),
+      /not orthonormal/
+    );
+  });
+
+  it('rejects non-normalized helper axes', () => {
+    const axes = [...manifest.deformationTwistDriverAxes];
+    axes[64] = [0, 2, 0];
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, deformationTwistDriverAxes: axes }),
+      /not normalized/
     );
   });
 });
