@@ -100,16 +100,29 @@ def main():
         points.extend(mesh.matrix_world @ Vector(corner) for corner in mesh.bound_box)
     center = sum(points, Vector()) / len(points) if points else armature.matrix_world.translation.copy()
     camera, target = make_camera_and_light(center)
+    side_data = bpy.data.cameras.new("NatalieAxisCalibrationSideCamera")
+    side_camera = bpy.data.objects.new("NatalieAxisCalibrationSideCamera", side_data)
+    bpy.context.scene.collection.objects.link(side_camera)
+    side_camera.location = center + Vector((5.5, 0.0, 1.4))
+    side_camera.rotation_euler = (target - side_camera.location).to_track_quat("-Z", "Y").to_euler()
+    side_data.type = "ORTHO"
+    side_data.ortho_scale = 3.0
     toward_camera = (camera.location - target).normalized()
     bpy.context.view_layer.update()
 
-    # A neutral baseline render is the reference for every axis image.
-    baseline_path = args.out_dir / "axis_baseline.png"
+    # Neutral front and side baselines are the reference for every axis image.
+    baseline_path = args.out_dir / "axis_baseline_front.png"
+    bpy.context.scene.camera = camera
     bpy.context.scene.render.filepath = str(baseline_path)
     bpy.ops.render.render(write_still=True)
+    baseline_side_path = args.out_dir / "axis_baseline_side.png"
+    bpy.context.scene.camera = side_camera
+    bpy.context.scene.render.filepath = str(baseline_side_path)
+    bpy.ops.render.render(write_still=True)
+    bpy.context.scene.camera = camera
 
     calibration = {}
-    render_paths = [str(baseline_path)]
+    render_paths = [str(baseline_path), str(baseline_side_path)]
     gnm_axes = (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
     for joint_name, target_name in REQUIRED.items():
         bone = armature.pose.bones.get(joint_name)
