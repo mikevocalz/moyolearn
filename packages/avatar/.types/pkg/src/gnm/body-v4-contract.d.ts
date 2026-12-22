@@ -25,6 +25,22 @@ export interface GNMBodyV4RuntimeMeta {
     rotationFrame: string;
     hasPoseCorrectives: boolean;
 }
+export interface GNMBodyV4MotionManifest {
+    schemaVersion: 1;
+    version: "4.0";
+    variant: "BODY";
+    rotationFrame: "BONE_ALIGNED";
+    coordinateFrame: "gltf-y-up";
+    rootTranslationUnits: "meters";
+    rootJointName: "hips";
+    controlJointNames: readonly string[];
+    deformationBoneNames: readonly string[];
+    deformationControlJointIndices: readonly number[];
+    deformationTwistDriverIndices: readonly number[];
+    deformationTwistDriverAxes: readonly (readonly [number, number, number])[];
+    deformationTwistAngleScales: readonly number[];
+}
+export declare function assertGNMBodyV4MotionManifest(manifest: GNMBodyV4MotionManifest): void;
 export interface GNMBodyV4Pose {
     rotations: Float32Array;
     translation: Float32Array;
