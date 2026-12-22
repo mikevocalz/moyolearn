@@ -71,9 +71,11 @@ TEETH_WIDEN = 1.25             # x scale of GNM's teeth at the incisors
 MOLAR_WIDEN = 0.86             # x scale at the back molars, so the back gums clear her jaw as it opens
 TAPER_FRONT, TAPER_BACK = 0.012, 0.045  # depth behind GNM's lip front over which the x scale tapers
 SHADE_BACK = 0.3               # colour left at the molars, relative to the incisors
-TONGUE_TIP_GAP = 0.0015        # tongue top below the lower incisor tips
+CUTAWAY_X = 0.012              # side cutaway keeps her face left of this x (m, bind frame)
+TONGUE_BAND = (0.001, 0.003)   # tongue dorsum eased into this depth below the lower incisor tips
 TONGUE_KEY_RANGE = 2.0         # tongue keys never push it into the teeth between -2 and +2
 TONGUE_CLEARANCE = 0.0005      # gap left when the tongue is moved out of the teeth
+CLOSED_PAST = 0.0005           # lower incisors raised this far above rest = jaw pushed past shut
 PENETRATION_REACH = 0.004      # how far find_nearest looks when testing for penetration
 TONGUE_NARROW = 0.9            # x scale of GNM's tongue about the mouth centre
 SOCK_SLACK = 1.15              # mouth bag width over the teeth's, so its walls clear the molars
@@ -887,6 +889,44 @@ def _rigid_fit(src, dst):
     return rot, cd - cs @ rot.T
 
 
+def lower_teeth(mouth):
+    """Vertex indices of each lower tooth: connected pieces of the lower
+    set's tooth triangles."""
+    tris = mouth["inner_triangles"]
+    bodies = mouth["inner_vertex_bodies"]
+    tris = tris[(mouth["inner_face_parts"] == 0) & np.all(bodies[tris] == 1, 1)]
+    parent = np.arange(len(bodies))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    for a, b, c in tris:
+        parent[find(a)] = find(b)
+        parent[find(b)] = find(c)
+    used = np.unique(tris)
+    roots = np.array([find(v) for v in used])
+    return [used[roots == r] for r in np.unique(roots) if (roots == r).sum() > 20]
+
+
+def occlusal_heights(inner, teeth_list):
+    """Top of each lower tooth in the current pose, mm relative to the
+    highest lower incisor, with the tooth's side and depth."""
+    graph = bpy.context.evaluated_depsgraph_get()
+    inner_eval = inner.evaluated_get(graph)
+    mesh = inner_eval.to_mesh()
+    co = np.empty(len(mesh.vertices) * 3)
+    mesh.vertices.foreach_get("co", co)
+    inner_eval.to_mesh_clear()
+    co = co.reshape(-1, 3)
+    rows = [(co[t, 0].mean(), co[t, 2].mean(), co[t, 1].max()) for t in teeth_list]
+    front = max(r[1] for r in rows)
+    tip = max(r[2] for r in rows if r[1] > front - 0.006)
+    return [{"xMm": round(x * 1000, 1), "depthMm": round((front - z) * 1000, 1),
+             "topAboveIncisorTipsMm": round((y - tip) * 1000, 2)} for x, z, y in sorted(rows)]
+
+
 def _penetration(tree, points):
     """Depth of each point inside the closed surfaces of `tree` (0 outside)."""
     depth = np.zeros(len(points))
@@ -929,21 +969,23 @@ def build_inner(nat, mouth, place, expr_names):
     verts, moved = place.place_inside(gnm)
     tris = mouth["inner_triangles"]
     mesh_pushed = set()
-    # GNM's tongue fills the mouth up to the palate. Flatten it from its floor
-    # so its top sits TONGUE_TIP_GAP below the lower incisor tips; it then
-    # rides with the jaw, so it stays there however far the jaw opens.
-    teeth_verts = np.zeros(len(verts), bool)
-    teeth_verts[tris[mouth["inner_face_parts"] == 0].ravel()] = True
-    incisors = lower & teeth_verts & (verts[:, 2] > verts[lower, 2].max() - 0.006)
-    tip = verts[incisors, 1].max()
-    floor, top = verts[tongue, 1].min(), verts[tongue, 1].max()
-    squash = min(1.0, (tip - TONGUE_TIP_GAP - floor) / (top - floor))
-    verts[tongue, 1] = floor + (verts[tongue, 1] - floor) * squash
-    gnm_floor = gnm[tongue, 1].min()
-    gnm[tongue, 1] = gnm_floor + (gnm[tongue, 1] - gnm_floor) * squash
+    # GNM's tongue fills the mouth up to the palate. Its dorsum is eased down
+    # into a band 1 to 3 mm below the lower incisor tips (the lower teeth's
+    # tops lie within 1.6 mm of that height at rest), so it fills the floor
+    # between the molar rows without rising over them. It rides with the
+    # jaw, so it keeps that height relative to the lower teeth.
+    teeth_list = lower_teeth(mouth)
+    tops = np.array([[verts[t, 2].mean(), verts[t, 1].max()] for t in teeth_list])
+    incisor_tip = tops[tops[:, 0] > tops[:, 0].max() - 0.006, 1].max()
+    base = np.full(tongue.sum(), incisor_tip - TONGUE_BAND[1])
+    band = TONGUE_BAND[1] - TONGUE_BAND[0]
+    above = verts[tongue, 1] > base
+    eased = verts[tongue, 1].copy()
+    eased[above] = base[above] + band * np.tanh((eased[above] - base[above]) / band)
+    verts[tongue, 1] = eased
     trees = {body: BVHTree.FromPolygons(verts.tolist(), tris[np.all(bodies[tris] == body, 1)].tolist())
              for body in (0, 1)}
-    # Flattened, the tongue tip dips behind the lower incisors and its sides
+    # Lowered, the tongue tip dips behind the lower incisors and its sides
     # into the lingual slope of the lower gums: move those vertices out.
     tongue_ids = np.flatnonzero(tongue)
     for _ in range(3):
@@ -987,13 +1029,16 @@ def build_inner(nat, mouth, place, expr_names):
     obj.shape_key_add(name="Basis", from_mix=False)
     moving = mouth["inner_moving_expressions"]
     rigid_error = 0.0
-    worst = {"rest": _penetration(trees[1], verts[tongue]).max(), "lower": 0.0, "upper": 0.0}
+    worst = {"rest": max(_penetration(trees[1], verts[tongue]).max(), _penetration(trees[0], verts[tongue]).max()),
+             "lower": 0.0, "upper": 0.0}
+    worst_key = None
+    closed_past = []
+    incisor_verts = np.concatenate([t for t in teeth_list if verts[t, 2].mean() > tops[:, 0].max() - 0.006])
     for e, name in enumerate(expr_names):
         if not moving[e]:
             continue
         delta = mouth["inner_deltas"][e].astype(np.float64)
         delta[tongue, 0] *= TONGUE_NARROW
-        delta[tongue, 1] *= squash
         moved_pts = verts.copy()
         # Lower teeth and gums: one rigid transform per key, fitted to where
         # GNM's own (slightly non-rigid) deltas put them in her mouth.
@@ -1015,17 +1060,27 @@ def build_inner(nat, mouth, place, expr_names):
             lower_frame = verts[tongue] + value * (moved_pts[tongue] - verts[tongue]) if name.startswith("tongue") \
                 else verts[tongue]
             worst["lower"] = max(worst["lower"], _penetration(trees[1], lower_frame).max())
-            worst["upper"] = max(worst["upper"], _penetration(trees[0], posed[tongue]).max())
+            # A key value that raises the lower incisors above rest pushes the
+            # jaw past shut, through the upper teeth; a real mouth cannot do
+            # that, so those poses are listed and skipped.
+            if (posed[incisor_verts, 1] - verts[incisor_verts, 1]).mean() > CLOSED_PAST:
+                closed_past.append([name, value])
+                continue
+            upper_depth = _penetration(trees[0], posed[tongue]).max()
+            if upper_depth > worst["upper"]:
+                worst["upper"], worst_key = upper_depth, (name, value)
         key = obj.shape_key_add(name=name, from_mix=False)
         key.data.foreach_set("co", moved_pts.reshape(-1).astype(np.float32))
         key.slider_min, key.slider_max = -5.0, 5.0
     obj["lower_jaw_rigid_fit_max_error_mm"] = round(rigid_error * 1000, 3)
     obj["tongue_report"] = json.dumps({
-        "squash": round(squash, 3),
+        "dorsumBandBelowIncisorTipsMm": [TONGUE_BAND[0] * 1000, TONGUE_BAND[1] * 1000],
         "restVerticesMovedOutOfTeeth": len(mesh_pushed),
-        "topBelowLowerIncisorTipsMm": round((tip - verts[tongue, 1].max()) * 1000, 2),
+        "topBelowLowerIncisorTipsMm": round((incisor_tip - verts[tongue, 1].max()) * 1000, 2),
         "maxPenetrationMm": {k: round(float(v) * 1000, 3) for k, v in worst.items()},
         "keysTestedAt": [-TONGUE_KEY_RANGE, TONGUE_KEY_RANGE],
+        "worstUpperKey": worst_key,
+        "skippedJawPastShut": closed_past,
     })
     return obj, moved
 
@@ -1152,11 +1207,31 @@ def build_mouth(args, out, rig, nat, tr, expr_names, renders, set_expression):
     faces = (nat, teeth)
     lower = np.flatnonzero(mouth["inner_vertex_bodies"] == 1)
     report["lowerJawVerticesOutsideSkin"] = {}
+    report["lowerTeethOcclusalHeights"] = {}
+    teeth_list = lower_teeth(mouth)
     for label, values in MOUTH_SHOTS.items():
         set_expression(faces, values)
         report["lowerJawVerticesOutsideSkin"][label] = count_outside_skin(nat, teeth, lower)
+        if label in ("neutral", "ah_front"):
+            report["lowerTeethOcclusalHeights"][label] = occlusal_heights(teeth, teeth_list)
         mouth_camera(target, 35.0 if label.endswith("three_quarter") else 0.0)
         renders[f"mouth_{label}"] = render_to(os.path.join(out, f"natalie_mouth_{label}.png"))
+    # Side cutaway at "ah": her near (+x) cheek hidden so the lower arch
+    # shows in profile.
+    set_expression(faces, MOUTH_SHOTS["ah_front"])
+    near = nat.vertex_groups.new(name="CutawayFar")
+    near.add([v.index for v in nat.data.vertices if v.co.x < CUTAWAY_X], 1.0, "REPLACE")
+    mask = nat.modifiers.new("Cutaway", "MASK")
+    mask.vertex_group = near.name
+    mouth_camera(target, 90.0, ortho=0.16)
+    culling = [(m, m.use_backface_culling) for m in nat.data.materials if m]
+    for m, _ in culling:
+        m.use_backface_culling = False  # show the inside of her far cheek
+    renders["mouth_ah_side_cutaway"] = render_to(os.path.join(out, "natalie_mouth_ah_side_cutaway.png"))
+    for m, flag in culling:
+        m.use_backface_culling = flag
+    nat.modifiers.remove(mask)
+    nat.vertex_groups.remove(near)
     set_expression(faces, {})
     peak, mean, over8 = max_pixel_delta(before, renders["mouth_neutral"], box)
     report["neutralLipRegion"] = {"box": list(box), "maxPixelDelta": peak, "meanPixelDelta": mean,

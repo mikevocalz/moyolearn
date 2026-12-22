@@ -47,9 +47,12 @@
   "innerShapeKeys": 182,
   "lowerJawRigidFitMaxErrorMm": 1.257,
   "tongue": {
-    "squash": 0.538,
-    "restVerticesMovedOutOfTeeth": 52,
-    "topBelowLowerIncisorTipsMm": 1.5,
+    "dorsumBandBelowIncisorTipsMm": [
+      1.0,
+      3.0
+    ],
+    "restVerticesMovedOutOfTeeth": 32,
+    "topBelowLowerIncisorTipsMm": 1.0,
     "maxPenetrationMm": {
       "rest": 0.0,
       "lower": 0.0,
@@ -58,6 +61,25 @@
     "keysTestedAt": [
       -2.0,
       2.0
+    ],
+    "worstUpperKey": null,
+    "skippedJawPastShut": [
+      [
+        "lower_face_region_000",
+        2.0
+      ],
+      [
+        "lower_face_region_001",
+        -2.0
+      ],
+      [
+        "lower_face_region_003",
+        2.0
+      ],
+      [
+        "lower_face_region_004",
+        2.0
+      ]
     ]
   },
   "mouthWidthScale": 1.323,
@@ -68,6 +90,172 @@
     "smile": 0,
     "ah_front": 0,
     "ah_three_quarter": 0
+  },
+  "lowerTeethOcclusalHeights": {
+    "neutral": [
+      {
+        "xMm": -25.3,
+        "depthMm": 48.2,
+        "topAboveIncisorTipsMm": 0.06
+      },
+      {
+        "xMm": -22.2,
+        "depthMm": 37.3,
+        "topAboveIncisorTipsMm": -0.37
+      },
+      {
+        "xMm": -20.7,
+        "depthMm": 26.2,
+        "topAboveIncisorTipsMm": -1.62
+      },
+      {
+        "xMm": -20.3,
+        "depthMm": 17.6,
+        "topAboveIncisorTipsMm": -1.59
+      },
+      {
+        "xMm": -18.9,
+        "depthMm": 10.8,
+        "topAboveIncisorTipsMm": -0.84
+      },
+      {
+        "xMm": -15.0,
+        "depthMm": 4.9,
+        "topAboveIncisorTipsMm": -0.16
+      },
+      {
+        "xMm": -9.1,
+        "depthMm": 1.0,
+        "topAboveIncisorTipsMm": -0.95
+      },
+      {
+        "xMm": -2.7,
+        "depthMm": 0.0,
+        "topAboveIncisorTipsMm": -1.13
+      },
+      {
+        "xMm": 3.5,
+        "depthMm": 0.0,
+        "topAboveIncisorTipsMm": -1.12
+      },
+      {
+        "xMm": 10.0,
+        "depthMm": 1.1,
+        "topAboveIncisorTipsMm": -0.85
+      },
+      {
+        "xMm": 15.9,
+        "depthMm": 5.0,
+        "topAboveIncisorTipsMm": 0.0
+      },
+      {
+        "xMm": 19.8,
+        "depthMm": 11.0,
+        "topAboveIncisorTipsMm": -0.62
+      },
+      {
+        "xMm": 21.2,
+        "depthMm": 17.8,
+        "topAboveIncisorTipsMm": -1.33
+      },
+      {
+        "xMm": 21.7,
+        "depthMm": 26.4,
+        "topAboveIncisorTipsMm": -1.3
+      },
+      {
+        "xMm": 23.4,
+        "depthMm": 37.6,
+        "topAboveIncisorTipsMm": -0.01
+      },
+      {
+        "xMm": 26.4,
+        "depthMm": 48.6,
+        "topAboveIncisorTipsMm": 0.44
+      }
+    ],
+    "ah_front": [
+      {
+        "xMm": -25.5,
+        "depthMm": 48.0,
+        "topAboveIncisorTipsMm": 8.94
+      },
+      {
+        "xMm": -22.3,
+        "depthMm": 37.1,
+        "topAboveIncisorTipsMm": 6.83
+      },
+      {
+        "xMm": -20.7,
+        "depthMm": 26.1,
+        "topAboveIncisorTipsMm": 3.17
+      },
+      {
+        "xMm": -20.3,
+        "depthMm": 17.5,
+        "topAboveIncisorTipsMm": 1.01
+      },
+      {
+        "xMm": -18.9,
+        "depthMm": 10.7,
+        "topAboveIncisorTipsMm": 0.55
+      },
+      {
+        "xMm": -15.0,
+        "depthMm": 4.8,
+        "topAboveIncisorTipsMm": -0.08
+      },
+      {
+        "xMm": -9.0,
+        "depthMm": 1.0,
+        "topAboveIncisorTipsMm": -1.62
+      },
+      {
+        "xMm": -2.6,
+        "depthMm": 0.0,
+        "topAboveIncisorTipsMm": -2.08
+      },
+      {
+        "xMm": 3.6,
+        "depthMm": 0.0,
+        "topAboveIncisorTipsMm": -2.06
+      },
+      {
+        "xMm": 10.0,
+        "depthMm": 1.2,
+        "topAboveIncisorTipsMm": -1.56
+      },
+      {
+        "xMm": 15.9,
+        "depthMm": 5.1,
+        "topAboveIncisorTipsMm": 0.0
+      },
+      {
+        "xMm": 19.8,
+        "depthMm": 11.0,
+        "topAboveIncisorTipsMm": 0.66
+      },
+      {
+        "xMm": 21.2,
+        "depthMm": 17.8,
+        "topAboveIncisorTipsMm": 1.16
+      },
+      {
+        "xMm": 21.7,
+        "depthMm": 26.3,
+        "topAboveIncisorTipsMm": 3.38
+      },
+      {
+        "xMm": 23.3,
+        "depthMm": 37.6,
+        "topAboveIncisorTipsMm": 7.07
+      },
+      {
+        "xMm": 26.2,
+        "depthMm": 48.5,
+        "topAboveIncisorTipsMm": 9.2
+      }
+    ]
   },
   "neutralLipRegion": {
     "box": [
