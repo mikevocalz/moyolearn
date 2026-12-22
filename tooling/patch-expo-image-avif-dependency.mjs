@@ -27,21 +27,23 @@ if (!product || !Array.isArray(product.spmPackages) || !Array.isArray(product.ta
 const libavif = product.spmPackages.find((item) => item.productName === 'libavif');
 if (!libavif) throw new Error(`ExpoImage SPM config is missing libavif: ${path}`);
 
+let changed = false;
 const beforeCount = product.spmPackages.length;
 product.spmPackages = product.spmPackages.filter((item) => item.productName !== 'libdav1d');
-const removedPackage = product.spmPackages.length !== beforeCount;
+changed ||= product.spmPackages.length !== beforeCount;
 
 if (libavif.manifestPatches?.some((patch) =>
   String(patch.find).includes('libdav1d') || String(patch.replace).includes('libdav1d')
 )) {
   delete libavif.manifestPatches;
+  changed = true;
 }
 
-let removedTargetDependency = false;
+
 for (const target of product.targets) {
   if (!Array.isArray(target.dependencies)) continue;
   const next = target.dependencies.filter((dependency) => dependency !== 'libdav1d');
-  removedTargetDependency ||= next.length !== target.dependencies.length;
+  changed ||= next.length !== target.dependencies.length;
   target.dependencies = next;
 }
 
@@ -49,7 +51,7 @@ const remaining = JSON.stringify(product);
 if (remaining.includes('libdav1d')) {
   throw new Error(`libdav1d reference remains in ExpoImage SPM config: ${path}`);
 }
-if (removedPackage || removedTargetDependency) {
+if (changed) {
   writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
   console.log(`Patched ExpoImage SPM config to use libavif's default libaom codec: ${path}`);
 } else {
