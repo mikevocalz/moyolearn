@@ -66,7 +66,7 @@ git -C "$EXPO" checkout -q --force FETCH_HEAD
 # ExpoImage's prebuild currently leaves a dynamic libdav1d dependency unembedded
 # in the app. Keep AVIF enabled through libavif's default libaom codec until
 # Expo publishes a correctly paired libdav1d framework artifact.
-node "$HERE/patch-expo-image-avif-dependency.mjs" "$EXPO/packages/expo-image/spm.config.json"
+node "$REPO_ROOT/tooling/patch-expo-image-avif-dependency.mjs" "$EXPO/packages/expo-image/spm.config.json"
 
 # expo-task-manager ships no spm.config.json; ours comes from the pnpm patch.
 cp "$REPO_ROOT/node_modules/expo-task-manager/spm.config.json" "$EXPO/packages/expo-task-manager/spm.config.json"
