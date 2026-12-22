@@ -39,4 +39,5 @@ export { DEFAULT_ORBIT_LIMITS, createOrbitControls, type OrbitControls, type Orb
 export { GOLDEN_BUDGET, GOLDEN_CAMERAS, GOLDEN_FRAME_MS, GOLDEN_SEED, GOLDEN_STOP_AT, WARMUP_FRAMES, assertCaptureInvariants, captureGoldens, formatReport, summarise, type CameraVerdict, type CaptureInvariants, type CaptureOptions, type GoldenCamera, type GoldenFrame, type GoldenReport, type GoldenTarget, } from './testing/golden.ts';
 export { GOLDEN_HEIGHT, GOLDEN_WIDTH, createOffscreenTarget, degToRad, describeCapture, type OffscreenTarget, type OffscreenTargetOptions, } from './testing/offscreen-target.ts';
 
-export { GNM_BODY_V4, assertGNMBodyV4Meta, assertGNMBodyV4Pose, copyGNMBodyV4Expression, copyGNMBodyV4Identity, createGNMBodyV4NeutralPose, gnmBodyV4RegionDimensions, type GNMBodyV4Pose, type GNMBodyV4RuntimeMeta, } from './gnm/body-v4-contract.ts';
+export { GNM_BODY_V4, assertGNMBodyV4Meta, assertGNMBodyV4MotionManifest, assertGNMBodyV4Pose, copyGNMBodyV4Expression, copyGNMBodyV4Identity, createGNMBodyV4NeutralPose, gnmBodyV4RegionDimensions, type GNMBodyV4MotionManifest, type GNMBodyV4Pose, type GNMBodyV4RuntimeMeta, } from './gnm/body-v4-contract.ts';
+export { createGNMBodyV4MotionDriver, createGNMBodyV4MotionPlayer, type GNMBodyV4MotionDriver, type GNMBodyV4MotionPlayer, } from './gnm/body-v4-motion.ts';
