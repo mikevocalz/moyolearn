@@ -46,6 +46,7 @@ SMPLX_JOINTS = (
 
 app = FastAPI(title="Natalie StreamTalk research worker", version="1.0.0")
 gpu_lock = asyncio.Lock()
+checkpoint_verified = False
 
 
 def env_path(name: str) -> Path:
@@ -95,18 +96,25 @@ def convert_audio(source: Path, target: Path) -> float:
 def configured_paths() -> dict[str, Path]:
     root = env_path("STREAMTALK_ROOT")
     checkpoint = env_path("STREAMTALK_CHECKPOINT")
+    checkpoint_dir = env_path("STREAMTALK_CHECKPOINT_DIR")
     beat2 = env_path("BEAT2_DATA_DIR")
     split_csv = env_path("BEAT2_SPLIT_CSV")
     smplx_model = env_path("SMPLX_MODEL_PATH")
     example_motion = env_path("STREAMTALK_REFERENCE_MOTION")
-    for path in (root, checkpoint, beat2, split_csv, smplx_model, example_motion):
+    for path in (root, checkpoint, checkpoint_dir, beat2, split_csv, smplx_model, example_motion):
         if not path.exists():
             raise RuntimeError("configured StreamTalk asset does not exist: " + str(path))
     script = root / "Scripts" / "FM" / "TestFixedExpressions_keyposes.py"
+    verifier = root / "tools" / "verify_pretrained.py"
+    if not checkpoint.is_relative_to(checkpoint_dir):
+        raise RuntimeError("STREAMTALK_CHECKPOINT must be inside STREAMTALK_CHECKPOINT_DIR")
+    if not (checkpoint_dir / "manifest.json").is_file() or not verifier.is_file():
+        raise RuntimeError("official StreamTalk checkpoint manifest/verifier is missing")
     if not script.is_file():
         raise RuntimeError("pinned StreamTalk inference script is missing: " + str(script))
     return {
-        "root": root, "checkpoint": checkpoint, "beat2": beat2,
+        "root": root, "checkpoint": checkpoint, "checkpoint_dir": checkpoint_dir,
+        "verifier": verifier, "beat2": beat2,
         "split_csv": split_csv, "smplx_model": smplx_model,
         "example_motion": example_motion, "script": script,
     }
@@ -169,6 +177,14 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--local", "0",
             ]
             async with gpu_lock:
+                global checkpoint_verified
+                if not checkpoint_verified:
+                    run_checked([python, str(paths["verifier"]), "--weights-dir", str(paths["checkpoint_dir"])], timeout=180)
+                    manifest = json.loads((paths["checkpoint_dir"] / "manifest.json").read_text(encoding="utf-8"))
+                    artifact_names = {item.get("file") for item in manifest.get("artifacts", [])}
+                    if paths["checkpoint"].name not in artifact_names:
+                        raise RuntimeError("selected checkpoint is not covered by the official release manifest")
+                    checkpoint_verified = True
                 run_checked(command, timeout=int(os.getenv("INFERENCE_TIMEOUT_SECONDS", "1200")))
             if not output.is_file():
                 raise RuntimeError("StreamTalk completed without writing its NPZ output")
