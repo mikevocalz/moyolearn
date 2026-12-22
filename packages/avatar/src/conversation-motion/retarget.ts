@@ -62,6 +62,7 @@ function transformVector(
 function profileError(profile: MotionRetargetProfile, sequence: SourceMotionSequence): string | null {
   if (!profile.id.trim() || !profile.sourceRig.trim()) return 'retarget profile requires an id and source rig';
   if (profile.safetySemanticsVerified !== true) return 'source/target safety axis and sign have not been verified against the exported GNM rig';
+  if (!profile.targetGlbSha256 || !/^[a-f0-9]{64}$/i.test(profile.targetGlbSha256)) return 'verified motion profile is not bound to a valid GNM GLB SHA-256';
   for (const semantics of [profile.sourceSafety, profile.targetSafety]) {
     for (const joint of [...semantics.torsoJoints, ...semantics.shoulderJoints]) {
       const calibrated = semantics.jointPitch?.[joint];
@@ -216,6 +217,7 @@ export function prepareConversationMotion(
       modelVersion: sequence.modelVersion,
       useMode: mode,
       targetRig: 'gnm-body-v4',
+      targetGlbSha256: profile.targetGlbSha256,
       track: targetTrack,
       ...(rootTranslations ? { rootTranslations } : {}),
     },
