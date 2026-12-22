@@ -25,7 +25,7 @@ jobs:
           swift --version
       - run: pnpm install --frozen-lockfile
       - name: Verify runtime acceptance contracts
-        run: node --test tooling/native-runtime-smoke.test.mjs
+        run: node --test tooling/native-runtime-smoke.test.mjs tooling/patch-expo-image-avif-dependency.test.mjs
       - name: Expo XCFramework cache key
         id: expo-key
         run: |
