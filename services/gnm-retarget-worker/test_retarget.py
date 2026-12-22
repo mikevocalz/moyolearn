@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from scipy.spatial.transform import Rotation
-from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, retarget_rotations, target_to_source_map
+from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, retarget_payload, retarget_rotations, target_to_source_map
 
 TARGETS = [
     "hips", "spine_1", "spine_2", "spine_3", "neck", "head", "left_eye", "right_eye",
@@ -57,6 +57,45 @@ class RetargetTests(unittest.TestCase):
         result = retarget_rotations(source, list(STREAMTALK_JOINTS), TARGETS, np.tile(np.eye(3), (64, 1, 1)))
         self.assertAlmostEqual(float(result[0, TARGETS.index("left_arm"), 0]), 0.3, places=5)
         self.assertAlmostEqual(float(result[0, TARGETS.index("right_arm"), 0]), 0.3, places=5)
+
+    def test_full_payload_returns_research_only_unverified_gnm_profile(self):
+        class FakeGNM:
+            joint_names = TARGETS
+            identity_dim = 352
+            expression_dim = 383
+            rotation_frame = "BONE_ALIGNED"
+            bone_aligned_template_joint_orientations = np.tile(np.eye(3), (64, 1, 1))
+
+        raw = {
+            "schemaVersion": 1,
+            "sourceId": "streamtalk",
+            "modelVersion": "streamtalk@fixture",
+            "licenseMode": "research",
+            "track": {
+                "fps": 30,
+                "rotationFrame": "SMPLX_LOCAL",
+                "coordinateFrame": "smplx-y-up",
+                "rotationUnit": "radians",
+                "joints": list(STREAMTALK_JOINTS),
+                "frames": np.zeros((2, 55, 3), dtype=np.float32).tolist(),
+            },
+            "rootTranslations": [[0, 0, 0], [0, 0, 0]],
+            "provenance": {"checkpointSha256": "fixture"},
+        }
+        result = retarget_payload(raw, FakeGNM())
+        self.assertEqual(result["sequence"]["track"]["fps"], 30)
+        self.assertEqual(len(result["sequence"]["track"]["joints"]), 64)
+        self.assertEqual(len(result["sequence"]["track"]["frames"]), 2)
+        self.assertFalse(result["profile"]["safetySemanticsVerified"])
+        self.assertIsNone(result["profile"]["targetGlbSha256"])
+        self.assertEqual(result["retarget"]["targetRotationFrame"], "GNM_BONE_ALIGNED")
+
+    def test_full_payload_rejects_nonresearch_license_mode(self):
+        class FakeGNM:
+            pass
+        raw = {"schemaVersion": 1, "sourceId": "streamtalk", "licenseMode": "commercial"}
+        with self.assertRaisesRegex(ValueError, "research-only"):
+            retarget_payload(raw, FakeGNM())
 
     def test_rejects_wrong_source_joint_order(self):
         source = np.zeros((1, 55, 3), dtype=np.float32)
