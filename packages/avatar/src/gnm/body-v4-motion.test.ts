@@ -13,6 +13,7 @@ import type { IdleInputs } from '../idle/engine.ts';
 
 function makeManifest(): GNMBodyV4MotionManifest {
   const controls = ['hips', ...Array.from({ length: 63 }, (_, index) => 'joint_' + (index + 1))];
+  const identityMatrix = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] as const;
   const deformation = [...controls, ...Array.from({ length: 24 }, (_, index) => 'helper_' + index)];
   return {
     schemaVersion: 1,
@@ -23,6 +24,9 @@ function makeManifest(): GNMBodyV4MotionManifest {
     rootTranslationUnits: 'meters',
     rootJointName: 'hips',
     glbSha256: 'a'.repeat(64),
+    identityDim: 352,
+    expressionDim: 383,
+    boneAlignedTemplateJointOrientations: Array.from({ length: 64 }, () => identityMatrix),
     controlJointNames: controls,
     deformationBoneNames: deformation,
     deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
