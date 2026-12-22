@@ -40,8 +40,9 @@ Required variables:
 - NATALIE_MOTION_USE_MODE=research
 - STREAMTALK_CHECKPOINT_DIR=/models/streamtalk
 - STREAMTALK_CHECKPOINT=/models/streamtalk/<verified-checkpoint-file>
-- BEAT2_DATA_DIR=/datasets/beat2
-- BEAT2_SPLIT_CSV=/datasets/beat2/<official-split-file>.csv
+- BEAT2_DATA_DIR=/datasets/beat2 (H-Liu1997/BEAT2 English snapshot)
+- BEAT2_REVISION=8689ecb43513ba31964fd60e0ca69be02d3b0872
+- BEAT2_SPLIT_CSV=/datasets/beat2/beat_english_v2.0.0/train_test_split.csv
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/<matching-reference>.npz
 - STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
