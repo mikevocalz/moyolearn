@@ -72,7 +72,6 @@
  *               config-plugin prebuild react_viro viro_renderer
  */
 const { mergeQuestImmersiveActivity } = require('./quest-immersive-activity');
-const { updateRendererPin, rendererPath, rendererSha256 } = require('./renderer-pin');
 const { scopePicoPlatformDependencies } = require('./pico-platform-dependencies');
 const { propagatePicoNativeArchitectures } = require('./pico-native-architectures');
 const { scopeViroNativeRegistration } = require('./viro-native-registration');
@@ -385,28 +384,6 @@ project(":expo") {
     }
 }
 `;
-const PRECISION_RENDERER = `
-// Moyo: pin the source-verified precision drawing renderer:0ea780701 atop82ad61e74
-// KHR simple-controller bindings; no Muse pressure/pose protocol.
-// (branch fix/moyo-right-eye-depth-clear) = 034d3b9 + 5926ef52 (depth writes
-// on before each eye's depth clear) + panel sharpness fixes:
-// 65227bc mipmapped, anisotropic sampling of external surfaces (Rive, views);
-// 8ff603b 1.3x eye buffers, LOW foveation; 872a2a2 premultiplied eye-buffer
-// alpha over passthrough; 9d6ab4e sRGB decode curve for OES/YCbCr.
-ext.moyoViroRendererAar = rootProject.file('${rendererPath}')
-if (!moyoViroRendererAar.isFile()) {
-    throw new GradleException('Pinned Moyo controller renderer is missing')
-}
-def rendererDigest = java.security.MessageDigest.getInstance('SHA-256')
-moyoViroRendererAar.withInputStream { stream ->
-    byte[] buffer = new byte[65536]
-    int count
-    while ((count = stream.read(buffer)) != -1) rendererDigest.update(buffer, 0, count)
-}
-if (rendererDigest.digest().encodeHex().toString() != '${rendererSha256}') {
-    throw new GradleException('Pinned Moyo controller renderer checksum mismatch')
-}
-`;
 function withExpoDeviceFlavors(config) {
   return withProjectBuildGradle(config, mod => {
     // Expo now owns this dimension; do not apply the no-dimension fallback.
@@ -419,12 +396,6 @@ function withExpoDeviceFlavors(config) {
       if (!mod.modResults.contents.includes(anchor)) throw new Error('Expo root plugin anchor missing');
       mod.modResults.contents = mod.modResults.contents.replace(anchor, EXPO_DEVICE_FLAVORS + '\n' + anchor);
     }
-    if (!mod.modResults.contents.includes('// Moyo: pin the source-verified precision drawing renderer')) {
-      const anchor = 'apply plugin: "expo-root-project"';
-      if (!mod.modResults.contents.includes(anchor)) throw new Error('Expo root plugin anchor missing');
-      mod.modResults.contents = mod.modResults.contents.replace(anchor, PRECISION_RENDERER + '\n' + anchor);
-    }
-    mod.modResults.contents = updateRendererPin(mod.modResults.contents);
     return mod;
   });
 }

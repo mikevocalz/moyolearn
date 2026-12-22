@@ -55,26 +55,6 @@ project(":expo") {
     }
 }
 
-// Moyo: pin the source-verified precision drawing renderer: virocore 9d6ab4e
-// (branch fix/moyo-right-eye-depth-clear) = 034d3b9 + 5926ef52 (depth writes
-// on before each eye's depth clear) + panel sharpness fixes:
-// 65227bc mipmapped, anisotropic sampling of external surfaces (Rive, views);
-// 8ff603b 1.3x eye buffers, LOW foveation; 872a2a2 premultiplied eye-buffer
-// alpha over passthrough; 9d6ab4e sRGB decode curve for OES/YCbCr.
-ext.moyoViroRendererAar = rootProject.file('../../../vendors/viro-renderer-1471b3faf.aar')
-if (!moyoViroRendererAar.isFile()) {
-    throw new GradleException('Pinned Moyo controller renderer is missing')
-}
-def rendererDigest = java.security.MessageDigest.getInstance('SHA-256')
-moyoViroRendererAar.withInputStream { stream ->
-    byte[] buffer = new byte[65536]
-    int count
-    while ((count = stream.read(buffer)) != -1) rendererDigest.update(buffer, 0, count)
-}
-if (rendererDigest.digest().encodeHex().toString() != 'a733a97e0f15f25eb42f384c749eb12906842a750527fac0e784cd69b8e0d762') {
-    throw new GradleException('Pinned Moyo controller renderer checksum mismatch')
-}
-
 // CI's 16 GiB runner cannot sustain multiple unbounded Ninja compiler pools.
 // This opt-in changes scheduling only; local builds retain their existing defaults.
 // SOT-KEYWORDS: android native ci memory ninja compile link pool

@@ -41,7 +41,7 @@
     "@legendapp/motion": "catalog:",
     "@nandorojo/galeria": "3.1.0",
     "@quickdrawjs/core": "catalog:",
-    "@reactvision/react-viro": "3.0.0-moyo.4",
+    "@reactvision/react-viro": "3.5.0-moyo.1",
     "@quickdrawjs/react": "catalog:",
     "@quickdrawjs/react-native": "catalog:",
     "@tanstack/react-form": "catalog:",
