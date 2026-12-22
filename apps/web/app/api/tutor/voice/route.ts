@@ -10,11 +10,14 @@
 // is a sentence the Safety Plane already passed on this server.
 //
 // The status codes ARE the contract:
-//   200 audio/mpeg stream — play it;
+//   200 audio/mpeg stream — play it; the opt-in research path buffers the
+//       generated TTS bytes only to attach an audio-bound motion token;
 //   200 application/json — a PERFORMANCE (ADR-112): `{ audio: base64,
 //         audioContentType, face: { fps, names, frames } }`, the audio and the
 //         Audio2Face frames computed from it, so the client schedules both on
-//         one clock. Only when a face host is configured;
+//         one clock. Research mode may add a short-lived HMAC motionToken;
+//         the client uses it for non-blocking GNM gesture inference. Only when
+//         a face host is configured;
 //   204 — text-only. Budget spent, voice unconfigured, vendor down: all the
 //         same silence, because a child keeps reading either way and none of
 //         those states is theirs to see (doc 32 §2, CONTRIBUTING.md §Children's
