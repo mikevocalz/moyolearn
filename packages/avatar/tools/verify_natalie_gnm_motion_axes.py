@@ -141,10 +141,17 @@ def main():
         blender_axis = Vector((gnm_axis.x, gnm_axis.z, -gnm_axis.y)).normalized()
         bone.rotation_quaternion = original @ Quaternion(blender_axis, ANGLE * sign)
         bpy.context.view_layer.update()
-        render_path = args.out_dir / ("axis_" + joint_name + ".png")
+        render_path = args.out_dir / ("axis_" + joint_name + "_front.png")
+        bpy.context.scene.camera = camera
         bpy.context.scene.render.filepath = str(render_path)
         bpy.ops.render.render(write_still=True)
         render_paths.append(str(render_path))
+        side_render_path = args.out_dir / ("axis_" + joint_name + "_side.png")
+        bpy.context.scene.camera = side_camera
+        bpy.context.scene.render.filepath = str(side_render_path)
+        bpy.ops.render.render(write_still=True)
+        render_paths.append(str(side_render_path))
+        bpy.context.scene.camera = camera
         bone.rotation_quaternion = original
         bone.rotation_mode = original_mode
         bpy.context.view_layer.update()
@@ -170,6 +177,7 @@ def main():
         "requiresHumanReview": not approved,
         "reviewedBy": args.reviewed_by.strip() if approved else None,
         "cameraPosition": list(camera.location),
+        "sideCameraPosition": list(side_camera.location),
         "towardCamera": list(toward_camera),
         "renders": render_paths,
         "approvalNote": (
