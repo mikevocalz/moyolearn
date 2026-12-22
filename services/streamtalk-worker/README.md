@@ -51,9 +51,9 @@ Required environment:
 - STREAMTALK_CHECKPOINT=/models/streamtalk/<official-checkpoint-file>
 - BEAT2_DATA_DIR=/datasets/beat2 (H-Liu1997/BEAT2 English snapshot)
 - BEAT2_REVISION=8689ecb43513ba31964fd60e0ca69be02d3b0872
-- BEAT2_SPLIT_CSV=/datasets/beat2/beat_english_v2.0.0/train_test_split.csv
+- BEAT2_SPLIT_CSV=/datasets/beat2/train_test_split.csv
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
-- STREAMTALK_REFERENCE_MOTION=/datasets/beat2/<matching-reference>.npz
+- STREAMTALK_REFERENCE_MOTION=/datasets/beat2/smplxflame_30/2_scott_0_1_1.npz
 - STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
 - WAVLM_MODEL_ID=/models/wavlm
 - WAVLM_MODEL_REVISION=<40-character-Hugging-Face-commit-SHA>
