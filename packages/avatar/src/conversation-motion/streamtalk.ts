@@ -1,6 +1,7 @@
 import type { MotionRetargetProfile, SourceMotionSequence } from './contracts.ts';
 import { prepareConversationMotion } from './retarget.ts';
-import type { MotionPreparationResult, MotionUseMode } from './contracts.ts';
+import type { MotionPreparationResult } from './contracts.ts';
+import type { MotionUseMode } from './catalog.ts';
 
 export interface RetargetedStreamTalkPayload {
   readonly schemaVersion: 1;
