@@ -172,3 +172,20 @@ Known limits:
 - Walking and Running are not retargeted yet.
 
 Renders are in `docs/verification/natalie-gnm-body-v4/natalie_*.png`.
+
+## 11. Defect sweep, Dec 22, 2026
+
+`tools/natalie_defect_sweep.py` measures the build in Blender: skin weights, a 17-pose battery (arms up, forward and crossed, deep squat, sit, torso twist ±60°, head up/down/left/right, wrist flex and extend, forearm, upper-arm and thigh twist, fist), self-intersections, collapsed and flipped triangles, thickness at each joint, face keys, mesh topology and a GLB re-import. `tools/blender_natalie_fixes.py` holds the fixes; the build calls `apply()` right after binding. Every number is in `docs/verification/natalie-gnm-body-v4/defects_report.json`, with before/after renders named `natalie_fix_<topic>_{before,after}.png`.
+
+Fixed:
+- Four influences per vertex. 414 vertices had a fifth, which went to `JOINTS_1`/`WEIGHTS_1`, where three.js does not read it; the GLB now has `JOINTS_0`/`WEIGHTS_0` only and every vertex sums to 1.
+- Normals across UV seams. The build cleared Nat's custom normals, so each of her 1,711 UV islands shaded on its own (18,330 seam pairs over 10°, now 1,787 kept as hard edges). This was the light/dark break along her jaw in three-quarter view.
+- Squares on her cheeks, chin and upper lip. The source normal map leans each UV island its own way (nat-two.glb shows the same squares). The base colour is clean. Per island, the build keeps normal-map detail finer than 12 texels and drops the lean (90th-percentile island tilt 17.7° to 6.3°).
+- Expressions no longer drag the hairline: 356 hair vertices moved up to 2.7 mm at slider 2.5, now 4 vertices and 1.3 mm. Left/right eye-key balance went from 0.77 to 0.93.
+- GLB size 76.1 MB to 11.4 MB: base colour 8192 to 4096 px, images exported as JPEG. All 383 morph targets stay.
+- Ground contact. With no clip playing her soles were 11.26 cm under the floor; now 0.00 cm. The build passes the Walking/Running retarget a copy of the fit with that shift removed from its translation, so the clips still bottom out at 0.00 cm.
+- Twist helpers at runtime. glTF drops Blender drivers, so the 24 twist helpers and four `_untwisted` joints stayed at rest in three.js. The driver table now ships in the rig's glTF extras as `gnm_twist_helpers`, and `parseGNMTwistTable`/`solveGNMTwistHelpers` in `src/gnm/body-v4-contract.ts` evaluate it. `tools/verify_gnm_twist_three.mjs` poses GNM's extreme fixture in three.js: 0.01 mm from Blender with the helpers, 99 mm without.
+
+Tried and not kept: moving the hips, spine_3 or clavicles (the fit's 37-53 mm joint errors are naming differences, and every offset made sitting and squatting worse), moving the shoulder pivot (fewer arm-forward intersections, but the upper arm collapsed under twist), and smoothing weights at the joints (no gain at elbows, hips or knees).
+
+Still open: linear blend skinning loses volume at the shoulder, hips and knees in deep poses (no corrective shapes yet); the painted iris moves about 5 mm under eye keys because she has no eyeball meshes; the jaw outline is the source mesh's polygons; one faint line remains on her right cheek at an island border. Braid weights and head-turn hair intersections belong to the braid lane and are listed there in the report.

@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "date": "2026-12-22",
+  "branch": "feat/natalie-rig-defects",
+  "measuredWith": {
+    "sweep": "packages/avatar/tools/natalie_defect_sweep.py",
+    "threeJs": "packages/avatar/tools/verify_gnm_twist_three.mjs (three@0.186.0)",
+    "before": "build at PR #171 head 4994a155 (natalie_defect_sweep_before.json)",
+    "after": "same build plus tools/blender_natalie_fixes.py (natalie_defect_sweep_after.json)"
+  },
+  "fixed": [
+    {
+      "id": "influences-over-4",
+      "area": "skin weights",
+      "what": "414 vertices carried 5 influences; the GLB wrote JOINTS_1/WEIGHTS_1, which three.js ignores, so 9 vertices summed to as little as 0.989 at runtime.",
+      "metric": {
+        "maxInfluences": {
+          "before": 5,
+          "after": 4
+        },
+        "verticesOver4": {
+          "before": 414,
+          "after": 0
+        },
+        "glbAttributes": {
+          "before": [
+            "JOINTS_0",
+            "JOINTS_1",
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0",
+            "WEIGHTS_0",
+            "WEIGHTS_1"
+          ],
+          "after": [
+            "JOINTS_0",
+            "NORMAL",
+            "POSITION",
+            "TEXCOORD_0",
+            "WEIGHTS_0"
+          ]
+        },
+        "threeJsTop4WeightSumMin": {
+          "before": 0.9890545289963484,
+          "after": 0.999999888241291
+        }
+      },
+      "fix": "limit_influences()"
+    },
+    {
+      "id": "seam-normals",
+      "area": "mesh / shading",
+      "what": "The build cleared Nat's custom normals, so Blender shaded each of 1,711 UV islands on its own: every seam showed as a crease, including the hard light/dark break along her jaw in three-quarter view.",
+      "metric": {
+        "seamPairsOver10deg": {
+          "before": 18330,
+          "after": 1787
+        },
+        "faceSeamPairsOver5deg": {
+          "before": 88,
+          "after": 2,
+          "reference": 2
+        }
+      },
+      "fix": "weld_normals(): coincident seam vertices share one normal; 1,775 pairs over 60 degrees stay split as hard edges",
+      "renders": [
+        "natalie_fix_jaw_shading_before.png",
+        "natalie_fix_jaw_shading_after.png"
+      ]
+    },
+    {
+      "id": "normal-map-island-squares",
+      "area": "texture",
+      "what": "Square light and dark patches on cheeks, chin and upper lip. Cause: the source normal map leans each UV island its own way (nat-two.glb shows the same squares in Blender). Base colour, padding, mip filtering and the expression/weight transfer were checked and are not the cause: the albedo-only render is clean and the bake already pads 48% of the gutter.",
+      "metric": {
+        "islandLowFrequencyTiltDegP90": {
+          "before": 17.67,
+          "after": 6.33
+        }
+      },
+      "fix": "level_normal_map(): per island, keep detail finer than 12 texels, drop the lean; padding gets its island's correction",
+      "renders": [
+        "natalie_fix_face_patches_before.png",
+        "natalie_fix_face_patches_after.png"
+      ]
+    },
+    {
+      "id": "expressions-drag-hairline",
+      "area": "face",
+      "what": "Brow, eye and jaw keys moved hairline braids and cornrows close to the scalp, which the transfer's 15 mm hair test missed; zeroing hair by UV island also zeroed half the face (island 294 holds the right face and braids).",
+      "metric": {
+        "hairVerticesMovedAt2.5": {
+          "before": 356,
+          "after": 4
+        },
+        "maxHairMotionMmAt2.5": {
+          "before": 2.71,
+          "after": 1.3
+        },
+        "leftRightEyeKeyBalanceMedian": {
+          "before": 0.767,
+          "after": 0.927
+        },
+        "belowNeckMotionMm": {
+          "before": 0.0,
+          "after": 0.0
+        }
+      },
+      "fix": "stop_expressions_at_hair()",
+      "renders": [
+        "natalie_fix_expression_hair_before.png",
+        "natalie_fix_expression_hair_after.png"
+      ]
+    },
+    {
+      "id": "glb-size",
+      "area": "export",
+      "what": "76 MB GLB, 68.6 MB of it PNG images including an 8192 px base colour (above many phone GPU limits). Morph targets were already sparse.",
+      "metric": {
+        "glbBytes": {
+          "before": 76060000,
+          "after": 11440112
+        },
+        "morphTargets": {
+          "before": 383,
+          "after": 383
+        },
+        "reimportedMorphs": {
+          "before": 383,
+          "after": 383
+        }
+      },
+      "fix": "shrink_textures() to 4096 px, JPEG export at quality 90"
+    },
+    {
+      "id": "rest-below-ground",
+      "area": "rig placement",
+      "what": "With no clip playing her soles sat 11.26 cm under the floor: the fit's translation (8.54 cm up) was never applied and unposing the fit's legs drops the feet another 2.72 cm. Reported by the retarget lane.",
+      "metric": {
+        "restSoleHeightCm": {
+          "before": -11.26,
+          "after": 0.0
+        },
+        "walkingMinFootHeightCm": {
+          "retargetBranchAlone": 0.0,
+          "withThisFix": 0.0
+        },
+        "runningMinFootHeightCm": {
+          "retargetBranchAlone": 0.0,
+          "withThisFix": 0.0
+        },
+        "clipHipsCorrectionCm": {
+          "walking": -2.08,
+          "running": -1.48,
+          "note": "identical with and without this fix"
+        }
+      },
+      "fix": "ground(): bones, mesh and shape keys move up 11.259 cm; the build hands blender_natalie_retarget.py a copy of the fit whose translation has that shift taken off, so clips are not raised twice (tested with feat/natalie-walk-run-retarget ed911e88 merged in a scratch copy, not committed here)",
+      "renders": [
+        "natalie_fix_ground_before.png",
+        "natalie_fix_ground_after.png"
+      ]
+    },
+    {
+      "id": "twist-helpers-missing-at-runtime",
+      "area": "export / runtime",
+      "what": "glTF cannot carry Blender drivers, so in three.js the 24 twist helpers and four _untwisted joints stayed at rest: forearm and thigh twist stopped at the elbow and knee.",
+      "metric": {
+        "threeJsVsBlenderMaxErrorMmOnExtremeFixture": {
+          "before": 99.293,
+          "after": 0.01
+        },
+        "meanErrorMm": {
+          "before": 5.5567,
+          "after": 0.0011
+        }
+      },
+      "fix": "twist_table() writes gnm_twist_helpers into the rig's glTF extras; parseGNMTwistTable/solveGNMTwistHelpers in src/gnm/body-v4-contract.ts evaluate it (2 new tests)",
+      "renders": [
+        "natalie_fix_twist_helpers_before.png",
+        "natalie_fix_twist_helpers_after.png"
+      ]
+    }
+  ],
+  "checkedClean": {
+    "zeroWeightVertices": 0,
+    "nonDeformingGroups": 0,
+    "leftRightWeightBleed": 0,
+    "armWeightOnTorso": 0,
+    "spineWeightOnSleeve": 0,
+    "nonManifoldEdges": 0,
+    "zeroAreaFaces": 0,
+    "wireEdges": 0,
+    "seamGapUnderEveryPoseMm": 0.0,
+    "glbJointRestErrorMm": 0.002,
+    "boundaryEdges": "39,368, all UV-island borders from the glTF split; welded positions match"
+  },
+  "triedAndRejected": [
+    {
+      "id": "hip-spine-clavicle-joint-offsets",
+      "what": "The fit reports 53 mm hips and spine_3 error and 37 mm shoulders. Moving GNM's hips by +-20/40 mm (y) and +-20 mm (z), the clavicles and spine_3 made sit/squat intersections equal or worse. The offsets are naming differences: Nat's auto-rig 'spine' root sits at the waist (1.006 m), GNM's hips at the pelvis (0.868 m)."
+    },
+    {
+      "id": "glenohumeral-move",
+      "what": "Moving the shoulder joint +1 cm up/+3 cm forward cut arms-forward intersections 410 to 196, but GNM's upper-arm helpers twist about the bone axis, and the moved pivot shrank the shoulder under a 90 degree upper-arm twist (p2 thickness 0.96 to 0.29). Reverted."
+    },
+    {
+      "id": "joint-weight-smoothing",
+      "what": "Laplacian smoothing of weights around elbows, shoulders, hips and knees (5 and 20 passes) cut arms-up intersections 56 to 20 but left elbow, hip and knee thickness within 0.03 and, at 20 passes, thinned the shoulder (p2 0.51 to 0.48). Not applied."
+    }
+  ],
+  "open": [
+    {
+      "id": "lbs-volume-loss",
+      "what": "Linear blend skinning with no pose correctives: p2 thickness ratio at the shoulder 0.13-0.16 under arms crossed, hips 0.44-0.45 seated, knees 0.49-0.52 in a deep squat, wrists 0.69-0.76 flexed. Needs corrective shapes or dual-quaternion skinning; GNM's preview has neither.",
+      "metric": {
+        "arms_crossed": {
+          "newIntersectingPairs": {
+            "before": 1291,
+            "after": 1291
+          },
+          "collapsedTriangles": {
+            "before": 21,
+            "after": 20
+          }
+        },
+        "deep_squat": {
+          "newIntersectingPairs": {
+            "before": 1489,
+            "after": 1489
+          },
+          "collapsedTriangles": {
+            "before": 88,
+            "after": 88
+          }
+        },
+        "sit": {
+          "newIntersectingPairs": {
+            "before": 651,
+            "after": 651
+          },
+          "collapsedTriangles": {
+            "before": 89,
+            "after": 89
+          }
+        },
+        "finger_fist": {
+          "newIntersectingPairs": {
+            "before": 2077,
+            "after": 2077
+          },
+          "collapsedTriangles": {
+            "before": 34,
+            "after": 34
+          }
+        }
+      }
+    },
+    {
+      "id": "painted-iris-moves",
+      "what": "Her eyes are painted on the face mesh. Eye keys at 2.5 move the painted iris 5.1 mm (left) and 5.5 mm (right); there are no eyeball meshes for GNM's eye joints to rotate."
+    },
+    {
+      "id": "jaw-silhouette",
+      "what": "The jaw outline in three-quarter view is the source mesh's polygon outline (57,469 vertices for body, clothes and braids); shading across it is smooth after the normals fix."
+    },
+    {
+      "id": "faint-cheek-line",
+      "what": "One faint line remains on her right cheek after the normal-map fix, at an island border; visible in natalie_fix_face_patches_after.png at close range."
+    },
+    {
+      "id": "native-embedded-images",
+      "what": "Hermes/native loaders in this repo read .gltf with external images (natalie-phone); this GLB embeds them."
+    }
+  ],
+  "routed": {
+    "braids": [
+      "Braid vertices mostly carry body weights (nat_hair marks 635 of 5,068 vertices in the largest braid island), so braids follow the shirt.",
+      "Head turns: look_left/right/up add 5,104/6,272/3,769 intersecting pairs, about 96% hair/hair; twists +-60 add 432/172, mostly hair."
+    ],
+    "retarget": [
+      "blender_build_natalie_gnm.py: this branch and feat/natalie-walk-run-retarget both edit the export call (export_extras/JPEG here, export_animations there); expect a small merge conflict. Keep both sets of arguments.",
+      "The build now replaces args['fit'] with natalie_identity_fit.grounded.json before add_clips_for_build runs; keep that order."
+    ],
+    "lipSeam": [
+      "natalie_mouth_smile.png / natalie_mouth_ah_three_quarter.png show the squares and jaw break measured and fixed here on this branch's build (normal map and seam normals); not re-rendered with the mouth geometry, which lands with the lip-seam merge."
+    ]
+  }
+}

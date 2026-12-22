@@ -150,3 +150,132 @@ export function gnmBodyV4RegionDimensions(): {
     expression: EXPRESSION_REGIONS,
   };
 }
+
+/**
+ * GNM's 24 swing/twist helpers plus the four `{left,right}_{arm,leg}_untwisted`
+ * rows. Blender drives them with drivers, which glTF cannot carry, so the
+ * Natalie build writes the driver table into the rig's glTF extras as
+ * `gnm_twist_helpers` (tools/blender_natalie_fixes.py). Without it the 28
+ * helper joints keep their rest rotation in three.js: forearm, upper-arm,
+ * thigh and shin twist stops at the elbow/knee and the `_untwisted` rows,
+ * which carry the upper arm and thigh skin, never untwist.
+ *
+ * Each helper turns about `rotationAxis` (its own bone axis) by
+ * `factor * atan2(axis . v, w)`, where (w, v) is the driver joint's rotation
+ * relative to its rest, all in the glTF joint-local frame.
+ */
+export interface GNMTwistHelper {
+  bone: string;
+  driver: string;
+  axis: readonly [number, number, number];
+  factor: number;
+}
+
+export interface GNMTwistTable {
+  version: 1;
+  frame: 'gltf';
+  rotationAxis: readonly [number, number, number];
+  helpers: readonly GNMTwistHelper[];
+}
+
+export const GNM_TWIST_HELPER_COUNT = 28;
+export const GNM_UNTWISTED_JOINTS = Object.freeze([
+  'left_arm_untwisted',
+  'left_leg_untwisted',
+  'right_arm_untwisted',
+  'right_leg_untwisted',
+] as const);
+
+function isVec3(value: unknown): value is [number, number, number] {
+  return (
+    Array.isArray(value) &&
+    value.length === 3 &&
+    value.every((v) => typeof v === 'number' && Number.isFinite(v))
+  );
+}
+
+/** Parses and validates `gnm_twist_helpers` from the rig node's glTF extras. */
+export function parseGNMTwistTable(extras: unknown): GNMTwistTable {
+  const raw =
+    extras && typeof extras === 'object'
+      ? (extras as Record<string, unknown>)['gnm_twist_helpers']
+      : undefined;
+  if (typeof raw !== 'string') {
+    throw new Error('GNM twist table missing: rig extras have no gnm_twist_helpers string');
+  }
+  const table = JSON.parse(raw) as Partial<GNMTwistTable>;
+  if (table.version !== 1 || table.frame !== 'gltf' || !isVec3(table.rotationAxis)) {
+    throw new Error('GNM twist table has an unknown version, frame or rotation axis');
+  }
+  const helpers = table.helpers;
+  if (!Array.isArray(helpers) || helpers.length !== GNM_TWIST_HELPER_COUNT) {
+    throw new Error(
+      `GNM twist table has ${String(Array.isArray(helpers) ? helpers.length : 0)} helpers, expected ${GNM_TWIST_HELPER_COUNT}`
+    );
+  }
+  for (const h of helpers) {
+    if (
+      typeof h.bone !== 'string' ||
+      typeof h.driver !== 'string' ||
+      !isVec3(h.axis) ||
+      typeof h.factor !== 'number' ||
+      !Number.isFinite(h.factor)
+    ) {
+      throw new Error('GNM twist table has a malformed helper');
+    }
+  }
+  const names = new Set(helpers.map((h) => h.bone));
+  for (const joint of GNM_UNTWISTED_JOINTS) {
+    if (!names.has(joint)) {
+      throw new Error(`GNM twist table is missing ${joint}`);
+    }
+  }
+  return table as GNMTwistTable;
+}
+
+/** Quaternion as x, y, z, w (three.js order). */
+export type Quat = readonly [number, number, number, number];
+
+function multiply(a: Quat, b: Quat): [number, number, number, number] {
+  const [ax, ay, az, aw] = a;
+  const [bx, by, bz, bw] = b;
+  return [
+    aw * bx + ax * bw + ay * bz - az * by,
+    aw * by - ax * bz + ay * bw + az * bx,
+    aw * bz + ax * by - ay * bx + az * bw,
+    aw * bw - ax * bx - ay * by - az * bz,
+  ];
+}
+
+function conjugate(q: Quat): Quat {
+  return [-q[0], -q[1], -q[2], q[3]];
+}
+
+/** Twist angle of one helper from its driver's rest-relative rotation. */
+export function gnmTwistAngle(helper: GNMTwistHelper, driverBasis: Quat): number {
+  const [x, y, z, w] = driverBasis;
+  const [ax, ay, az] = helper.axis;
+  return helper.factor * Math.atan2(ax * x + ay * y + az * z, w);
+}
+
+/**
+ * Local rotations for every helper joint, given each joint's current and
+ * rest local quaternions. Returns helper name -> rest * twist, ready to copy
+ * into `bone.quaternion`. Call after the control joints are posed and before
+ * `skeleton.update()`.
+ */
+export function solveGNMTwistHelpers(
+  table: GNMTwistTable,
+  current: (joint: string) => Quat,
+  rest: (joint: string) => Quat
+): Map<string, Quat> {
+  const out = new Map<string, Quat>();
+  const [rx, ry, rz] = table.rotationAxis;
+  for (const helper of table.helpers) {
+    const basis = multiply(conjugate(rest(helper.driver)), current(helper.driver));
+    const half = 0.5 * gnmTwistAngle(helper, basis);
+    const s = Math.sin(half);
+    out.set(helper.bone, multiply(rest(helper.bone), [rx * s, ry * s, rz * s, Math.cos(half)]));
+  }
+  return out;
+}

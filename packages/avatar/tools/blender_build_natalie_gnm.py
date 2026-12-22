@@ -40,6 +40,14 @@ def load_helpers():
     return module
 
 
+def load_fixes():
+    spec = importlib.util.spec_from_file_location(
+        "blender_natalie_fixes", os.path.join(HERE, "blender_natalie_fixes.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def add_shape_keys(obj, names, deltas_by_key, base):
     obj.shape_key_add(name="Basis", from_mix=False)
     flat = base.reshape(-1)
@@ -144,6 +152,7 @@ def main() -> None:
         obj.parent = rig
         modifier = obj.modifiers.new("Armature", "ARMATURE")
         modifier.object = rig
+    fixes = load_fixes().apply(rig, nat, args)
     rig.data.display_type = "STICK"
     rig.show_in_front = True
     bpy.context.view_layer.update()
@@ -191,6 +200,7 @@ def main() -> None:
         filepath=glb, export_format="GLB", use_selection=True, export_animations=False,
         export_morph=True, export_morph_normal=False, export_skins=True,
         export_def_bones=False, export_all_influences=True, export_apply=False,
+        export_extras=True, export_image_format="JPEG", export_image_quality=90,
     )
     report = {
         "blend": blend,
@@ -198,6 +208,7 @@ def main() -> None:
         "natalie": {"vertices": len(nat.data.vertices), "shapeKeys": len(nat.data.shape_keys.key_blocks) - 1,
                      "deformGroups": len(nat.vertex_groups), "materials": [m.name for m in nat.data.materials]},
         "rigBones": len(rig.data.bones),
+        "fixes": fixes,
         "renders": renders,
         "seconds": round(time.time() - started, 1),
     }

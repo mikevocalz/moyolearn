@@ -1,0 +1,14 @@
+{
+  "glb": "natalie_gnm_body_v4.glb",
+  "twistTable": 28,
+  "matchedSamples": 7834,
+  "samples": 8210,
+  "helpersSolved": {
+    "maxMm": 0.01,
+    "meanMm": 0.0011
+  },
+  "helpersAtRest": {
+    "maxMm": 99.293,
+    "meanMm": 5.5567
+  }
+}

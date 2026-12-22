@@ -17,7 +17,12 @@ import {
   copyGNMBodyV4Identity,
   createGNMBodyV4NeutralPose,
   gnmBodyV4RegionDimensions,
+  GNM_TWIST_HELPER_COUNT,
+  GNM_UNTWISTED_JOINTS,
+  parseGNMTwistTable,
+  solveGNMTwistHelpers,
   type GNMBodyV4RuntimeMeta,
+  type Quat,
 } from './body-v4-contract.ts';
 
 const validMeta: GNMBodyV4RuntimeMeta = {
@@ -121,5 +126,60 @@ describe('GNM Body v4 parameter spaces', () => {
       }),
       /rotations length 64 !== expected 192/
     );
+  });
+});
+
+describe('GNM twist helpers', () => {
+  const helper = (bone: string, factor: number) => ({
+    bone,
+    driver: 'left_hand',
+    axis: [0, 0, -1] as const,
+    factor,
+  });
+  const helpers = [
+    ...GNM_UNTWISTED_JOINTS.map((n) => helper(n, -2)),
+    ...Array.from({ length: GNM_TWIST_HELPER_COUNT - 4 }, (_, i) => helper(`twist_${i}`, 1)),
+  ];
+  const extras = {
+    gnm_twist_helpers: JSON.stringify({
+      version: 1,
+      frame: 'gltf',
+      rotationAxis: [0, 0, -1],
+      helpers,
+    }),
+  };
+
+  it('parses the table from rig extras and requires all four untwisted joints', () => {
+    const table = parseGNMTwistTable(extras);
+    assert.equal(table.helpers.length, GNM_TWIST_HELPER_COUNT);
+    const missing = JSON.parse(extras.gnm_twist_helpers);
+    missing.helpers[0].bone = 'renamed';
+    assert.throws(
+      () => parseGNMTwistTable({ gnm_twist_helpers: JSON.stringify(missing) }),
+      /left_arm_untwisted/
+    );
+    assert.throws(() => parseGNMTwistTable({}), /missing/);
+  });
+
+  it('turns a helper by factor times the driver twist about the helper axis', () => {
+    const table = parseGNMTwistTable(extras);
+    // Driver turned 0.6 rad about (0, 0, -1): basis (0, 0, -sin 0.3, cos 0.3).
+    const driver: Quat = [0, 0, -Math.sin(0.3), Math.cos(0.3)];
+    const identity: Quat = [0, 0, 0, 1];
+    const result = solveGNMTwistHelpers(
+      table,
+      (n) => (n === 'left_hand' ? driver : identity),
+      () => identity
+    );
+    // Driver twist is 0.6 rad. Factor 1 (twist fraction 0.5) gives
+    // 1 * atan2(sin 0.3, cos 0.3) = 0.3 rad.
+    const q = result.get('twist_0');
+    assert.ok(q);
+    assert.ok(Math.abs(q[2] + Math.sin(0.15)) < 1e-12);
+    assert.ok(Math.abs(q[3] - Math.cos(0.15)) < 1e-12);
+    // Untwisted rows cancel the joint's own twist: factor -2 gives -0.6 rad.
+    const u = result.get('left_arm_untwisted');
+    assert.ok(u);
+    assert.ok(Math.abs(u[2] - Math.sin(0.3)) < 1e-12);
   });
 });
