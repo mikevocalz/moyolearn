@@ -471,4 +471,6 @@ def main() -> None:
     print(json.dumps(report, indent=2))
 
 
-main()
+# blender_build_natalie_gnm.py loads this file for its helpers.
+if not os.environ.get("GNM_BLENDER_LIBRARY"):
+    main()

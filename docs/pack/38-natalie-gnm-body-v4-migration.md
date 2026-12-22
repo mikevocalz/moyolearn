@@ -154,3 +154,21 @@ The reference import confirmed section 1's figures for `nat-two.glb` (sha256 `d6
 Renders are in `docs/verification/natalie-gnm-body-v4/`: neutral beside the reference, face neutral and expression, hands, extreme front and side.
 
 Still open from section 8: gate 2 (identity fit), gate 5 (retargeting), gate 6 (appearance transfer), and gates 9-10.
+
+## 10. Natalie on the GNM rig, Dec 22, 2026
+
+Natalie keeps her own mesh, UVs, baked material, hair and clothes from `nat-two.glb`. The GNM body is the rig and the face-expression source, not her visible surface. Three tools do this, in order:
+
+1. `fit_gnm_body_v4_to_reference.py` fits the 352 Body identity values and a 64-joint pose to Nat's rest mesh (dumped from Blender as Y-up metres with per-vertex albedo). Skin is picked from her texture by HSV (hue 0.025-0.085, saturation 0.4-0.72, value 0.3-0.78), which separates face and hands from braids, sweater and jeans. GNM's head and hand skin is pulled onto that skin; the rest of GNM's skin is kept inside her clothes. 22 joints are matched by name (`JOINT_MAP`), never by index.
+2. `transfer_gnm_rig_to_reference.py` gives each Nat vertex the 88-row skin weights of the closest point on the fitted GNM skin. Braids (head-bound in her original rig and over 15 mm off GNM's skin) stay rigid on `head`, as before. It inverts the fitted pose's LBS so her mesh sits in GNM's bind pose, and copies the 383 expression deltas onto her face where GNM's face, mouth and eye masks are, fading out 15-30 mm from GNM's surface.
+3. `blender_build_natalie_gnm.py` builds the 92-bone rig at the fitted joint positions, binds her mesh, adds the 383 shape keys, renders and exports `natalie_gnm_body_v4.glb` (76 MB with all morph targets).
+
+Fit result (`docs/verification/natalie-gnm-body-v4/natalie_identity_fit.json`, 1,200 Adam steps): neck, head, arm, elbow, wrist, knee, ankle and toe joints within 0.6-4.9 mm of Nat's; hips 53 mm, spine 22-53 mm, clavicles 37 mm, hip joints 16-17 mm, where the two rigs put joints in different places inside the torso. GNM skin to her face skin: 7.1 mm median; to her hands: 3.7 mm median. 2,795 face vertices carry expressions.
+
+Known limits:
+- Her mouth is one closed surface with no interior, so jaw-open and mouth-open expressions stretch the lips instead of parting them. Opening the lip seam and adding a mouth bag is the fix.
+- GNM's eyeballs, teeth and tongue were left out. At the fitted identity they sit in front of her painted eyes and lips.
+- Braids are rigid on the head, with no secondary motion.
+- Walking and Running are not retargeted yet.
+
+Renders are in `docs/verification/natalie-gnm-body-v4/natalie_*.png`.
