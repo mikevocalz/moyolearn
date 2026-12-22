@@ -42,6 +42,7 @@ services:
       NATALIE_MOTION_USE_MODE: "research"
       GNM_SAFETY_CALIBRATION_PATH: /calibration/motion_axis_calibration.json
       GNM_BODY_V4_GLB: /assets/natalie_gnm_body_v4.glb
+      GNM_MOTION_MANIFEST_PATH: /assets/motion_runtime_manifest.json
     volumes:
       - ${NATALIE_GNM_ASSET_DIR_HOST:?mount the final Natalie GNM GLB}:/assets:ro
       - ${NATALIE_GNM_CALIBRATION_DIR_HOST:?mount the approved calibration}:/calibration:ro
