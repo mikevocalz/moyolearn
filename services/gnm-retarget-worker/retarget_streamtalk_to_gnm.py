@@ -108,19 +108,19 @@ def retarget_rotations(source_frames, source_joint_names, target_joint_names, bo
     validate_rotations(bone_orientations)
     source_index = {name: index for index, name in enumerate(source_joint_names)}
     mapping = target_to_source_map(target_joint_names)
-    global_matrices = Rotation.from_rotvec(source_frames.reshape(-1, 3)).as_matrix()
-    global_matrices = global_matrices.reshape(source_frames.shape[0], 55, 3, 3)
+    source_matrices = Rotation.from_rotvec(source_frames.reshape(-1, 3)).as_matrix()
+    source_matrices = source_matrices.reshape(source_frames.shape[0], 55, 3, 3)
     result = np.zeros((source_frames.shape[0], 64, 3), dtype=np.float32)
     for target_index, source_name in enumerate(mapping):
         if source_name is None:
             continue
         if source_name not in source_index:
             raise ValueError(f"retarget profile references unknown SMPL-X joint {source_name}")
-        source_global = global_matrices[:, source_index[source_name]]
+        source_local = source_matrices[:, source_index[source_name]]
         basis = bone_orientations[target_index].astype(np.float64)
-        # StreamTalk --local 1 preserves world-aligned global rotations.
-        # Convert those into the exact GNM bone-aligned frame.
-        target_matrix = np.einsum("ij,fjk,kl->fil", basis.T, source_global, basis)
+        # StreamTalk --local 0 returns per-joint local axis-angle. Convert
+        # its canonical local rotation axes into the exact GNM bone frame.
+        target_matrix = np.einsum("ij,fjk,kl->fil", basis.T, source_local, basis)
         result[:, target_index, :] = Rotation.from_matrix(target_matrix).as_rotvec().astype(np.float32)
     return result
 
@@ -181,8 +181,8 @@ def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
         raise ValueError("StreamTalk model/checkpoint provenance is required")
     if fps_value != 30.0:
         raise ValueError("StreamTalk fps must be exactly 30")
-    if track.get("rotationFrame") != "SMPLX_GLOBAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
-        raise ValueError("StreamTalk source track must declare SMPL-X world-aligned global axis-angle radians in Y-up coordinates")
+    if track.get("rotationFrame") != "SMPLX_LOCAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
+        raise ValueError("StreamTalk source track must declare SMPL-X local axis-angle radians in Y-up coordinates")
     if translations.shape != (frames.shape[0], 3) or not np.isfinite(translations).all():
         raise ValueError("StreamTalk root translations must be finite (frames,3) meters")
     target_names, orientations = validate_motion_manifest(motion_manifest, glb_path)
@@ -225,8 +225,8 @@ def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
             "sourceRig": "smplx2020", "targetRig": "gnm-body-v4",
             "sourceJointCount": 55, "targetControlJointCount": 64,
             "neutralTerminalFingerJoints": 10,
-            "coordinateTransform": "R_gnm_bone = B.T @ R_smplx_global @ B",
-            "sourceRotationFrame": "SMPLX_GLOBAL",
+            "coordinateTransform": "R_gnm_bone = B.T @ R_smplx_local @ B",
+            "sourceRotationFrame": "SMPLX_LOCAL",
             "targetRotationFrame": "GNM_BONE_ALIGNED",
             "rootTranslationFrame": "SMPLX_Y_UP_METERS_TO_GNM_Y_UP_METERS",
             "safetySemanticsVerified": calibration["verified"],
