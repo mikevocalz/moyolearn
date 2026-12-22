@@ -156,6 +156,9 @@ def main() -> None:
 
     lower_teeth = groups["lower_teeth_and_gums"] > 0.5
     upper_teeth = groups["upper_teeth_and_gums"] > 0.5
+    # Rigid bodies for Blender: 0 upper teeth and gums (never move in GNM's
+    # basis), 1 lower teeth and gums (move with the jaw), 2 tongue (deforms).
+    body = np.select([upper_teeth[mouth_vertices], lower_teeth[mouth_vertices]], [0, 1], 2)
     lip_front = np.max(bind[lips, 2])
 
     # GNM's mouth sock: the pouch behind its lips that holds teeth and tongue.
@@ -183,6 +186,7 @@ def main() -> None:
         inner_weight_values=top_w.T.astype(np.float32),
         inner_deltas=inner_deltas.astype(np.float32),
         inner_moving_expressions=moving,
+        inner_vertex_bodies=body.astype(np.int8),
         jaw_upper_deltas=basis[:, upper_teeth].mean(1).astype(np.float32),
         jaw_lower_deltas=basis[:, lower_teeth].mean(1).astype(np.float32),
         gnm_lip_corners=np.stack([corner_l, corner_r]).astype(np.float32),
@@ -201,6 +205,7 @@ def main() -> None:
         "innerTriangles": len(keep_faces),
         "innerPartTriangles": {p: int((face_parts == i).sum()) for i, (p, _) in enumerate(MOUTH_PARTS)},
         "innerMovingExpressions": int(moving.sum()),
+        "innerBodyVertices": {n: int((body == i).sum()) for i, n in enumerate(("upper", "lower", "tongue"))},
         "sockVertices": len(sock_vertices),
         "sockTriangles": len(sock_faces),
         "sockOpenLoop": len(sock_loop),

@@ -25,16 +25,22 @@ output of transfer_gnm_mouth_to_reference.py.
    mouth onto GNM's (corner to corner, lip line to lip line), so her painted
    mouth, 1.3 times GNM's width, parts along its full width.
 4. Mouth bag. GNM's mouth sock (its pouch behind the lips) is placed behind
-   her lips, its front widened to her corners, and bridged to her new lip
-   borders. It takes GNM's own deltas, so its floor drops with the jaw. It
-   uses a second material, a dark gradient from lip to throat.
-5. Teeth, gums and tongue. GNM's own meshes at GNM's size, moved so GNM's
-   lip front lands on hers at her lip line, then up to 4 mm back until they
-   sit 1.5 mm inside her skin (MouthPlacement). Skinned to `head` like GNM's
-   and driven by the same expression names: GNM moves the lower teeth with
-   expressions, it has no jaw joint. Before this, GNM's teeth sat in front of
-   her lips because her closed mouth surface was in the way at GNM's lip
-   position; with the bag in place they sit behind the lip line.
+   her lips, 1.15 times the teeth's width so its walls clear the molars, its
+   front widened to her corners, and bridged to her new lip borders. It
+   takes GNM's own deltas, so its floor drops with the jaw. Its second
+   material runs from her lip colour through dark-pink cheek tissue to a
+   deep red throat.
+5. Teeth, gums and tongue. GNM's own meshes, 1.25x wider at the incisors to
+   fill her mouth, tapering to 0.86x at the molars so the back gums stay
+   inside her jaw as it opens. They are placed so GNM's lip front lands on
+   hers at her lip line, then moved up to 4 mm back until they sit 1.5 mm
+   inside her skin (MouthPlacement). Skinned to `head` like GNM's. Upper
+   teeth and gums never move. Lower teeth and gums take one rigid transform
+   per expression key, fitted to GNM's jaw motion (GNM opens the jaw with
+   expressions; it has no jaw joint). The tongue, narrowed to 0.9x so it
+   sits inside the lower arch, rides with that transform and deforms only
+   under GNM's tongue keys. Colour darkens with depth (a MouthShade colour
+   attribute) so the back teeth read as inside the cavity.
 
 SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
 SOT-KEYWORDS: gnm body v4 natalie lip seam mouth bag teeth tongue blender
@@ -61,6 +67,12 @@ CORNER_PATIENCE = 25            # columns (5 mm) of faint line tolerated before 
 SNAP = 0.03                     # crossings this close to an edge end use the existing vertex
 FADE_START, FADE_END = 0.015, 0.03
 CLEARANCE = 0.0015              # teeth and bag stay this far inside her skin
+TEETH_WIDEN = 1.25             # x scale of GNM's teeth at the incisors
+MOLAR_WIDEN = 0.86             # x scale at the back molars, so the back gums clear her jaw as it opens
+TAPER_FRONT, TAPER_BACK = 0.012, 0.045  # depth behind GNM's lip front over which the x scale tapers
+SHADE_BACK = 0.3               # colour left at the molars, relative to the incisors
+TONGUE_NARROW = 0.9            # x scale of GNM's tongue about the mouth centre
+SOCK_SLACK = 1.15              # mouth bag width over the teeth's, so its walls clear the molars
 PUSH_LIMIT = 0.004              # teeth move back at most this far behind GNM's lip-relative spot
 HEAD_BONE = "head"
 
@@ -474,10 +486,12 @@ def _smoothstep(edge0, edge1, x):
 
 def interior_texture(name, lip_srgb):
     """A 256x4 gradient for the mouth bag (u = depth): her lip-line colour at
-    the lip border, so the bag's edge is invisible at rest, to near black."""
+    the lip border, so the bag's edge is invisible at rest, through dark-pink
+    cheek and gum tissue to a deep red throat."""
     lip = np.where(np.asarray(lip_srgb) <= 0.04045, np.asarray(lip_srgb) / 12.92,
                    ((np.asarray(lip_srgb) + 0.055) / 1.055) ** 2.4)
-    stops = np.array([[0.0, *(lip * 0.8)], [0.12, *(lip * 0.35)], [0.4, 0.04, 0.012, 0.012], [1.0, 0.012, 0.003, 0.003]])
+    stops = np.array([[0.0, *(lip * 0.8)], [0.12, 0.30, 0.085, 0.085], [0.5, 0.17, 0.042, 0.048],
+                      [1.0, 0.06, 0.012, 0.016]])
     u = np.linspace(0, 1, 256)
     rgb = np.stack([np.interp(u, stops[:, 0], stops[:, i]) for i in (1, 2, 3)], 1)
     px = np.concatenate([np.tile(rgb[None], (4, 1, 1)), np.ones((4, 256, 1))], 2).astype(np.float32)
@@ -512,17 +526,35 @@ def plain_material(name, rgb, roughness, subsurface=0.0):
     return mat
 
 
-class MouthPlacement:
-    """Rigid map from GNM's mouth to hers: x' = target + (x - origin), minus push.
+MOUTH_SHADE = "MouthShade"
 
-    GNM's teeth are already sized for her head: the identity fit made GNM's
-    skull match hers. Her painted mouth is 1.3 times GNM's, but scaling the
-    teeth to match puts GNM's back gums through her jaw (of 1,907 sampled
-    vertices: 1 outside at 1x, 7 at 1.05x, 12 at 1.1x), so the teeth keep
-    GNM's size. Centre: midway between the lip corners, at the lip line height, at
-    the lip front. The set then moves back, at most PUSH_LIMIT, until every
-    vertex sits CLEARANCE inside her skin; vertices still outside after that
-    are moved onto the inside of the closest skin.
+
+def shade_by_colour_attribute(mat):
+    """Multiply the base colour by the mesh's MOUTH_SHADE colour attribute."""
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    attr = nodes.new("ShaderNodeVertexColor")
+    attr.layer_name = MOUTH_SHADE
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs[0].default_value = 1.0
+    mix.inputs[6].default_value = bsdf.inputs["Base Color"].default_value
+    links.new(attr.outputs["Color"], mix.inputs[7])
+    links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+
+
+class MouthPlacement:
+    """Map from GNM's mouth to hers, widened in x only, then moved back.
+
+    Her painted mouth is 1.32 times GNM's width. The teeth widen by
+    TEETH_WIDEN in x at the incisors, tapering to GNM's own width at
+    TAPER_BACK behind GNM's lip front, so the front teeth fill her mouth
+    and the back gums stay inside her jaw. Height and depth keep GNM's
+    size; the identity fit already matched GNM's skull to hers. Centre:
+    midway between the lip corners, at the lip line height, at the lip
+    front. The set then moves back, at most PUSH_LIMIT, until every vertex
+    sits CLEARANCE inside her skin; vertices still outside after that are
+    moved onto the inside of the closest skin.
     """
 
     def __init__(self, mouth, line, skin_tree):
@@ -534,7 +566,6 @@ class MouthPlacement:
         mid = int(np.argmin(np.abs(line.p[:, 0] - nx)))
         self.target = np.array([nx, line.y_at(nx), float(line.p[mid, 2])])
         self.width_ratio = (line.p[-1, 0] - line.p[0, 0]) / (gr[0] - gl[0])
-        self.scale = 1.0
         self.push = 0.0
         self.tree = skin_tree
         inner = mouth["inner_vertices"].astype(np.float64)
@@ -543,8 +574,14 @@ class MouthPlacement:
                 break
             self.push += 0.0005
 
+    def widen(self, points):
+        depth = self.origin[2] - np.asarray(points, np.float64)[..., 2]
+        return MOLAR_WIDEN + (TEETH_WIDEN - MOLAR_WIDEN) * np.clip(1.0 - (depth - TAPER_FRONT) / (TAPER_BACK - TAPER_FRONT), 0.0, 1.0)
+
     def __call__(self, points):
-        out = self.target + self.scale * (np.asarray(points, np.float64) - self.origin)
+        points = np.asarray(points, np.float64)
+        out = self.target + (points - self.origin)
+        out[..., 0] = self.target[0] + (points[..., 0] - self.origin[0]) * self.widen(points)
         out[..., 2] -= self.push
         return out
 
@@ -555,7 +592,7 @@ class MouthPlacement:
         for i, p in enumerate(out):
             if _clearance_miss(self.tree, p) > 0:
                 loc, normal, _, _ = self.tree.find_nearest(Vector(p))
-                out[i] = np.array(loc - normal * (CLEARANCE * 2))
+                out[i] = np.array(loc - normal * (CLEARANCE * 4))  # room for the jaw to open
                 moved += 1
         return out, moved
 
@@ -648,20 +685,30 @@ def apply(nat, mouth, transfer, expr_names, debug_png=None):
     place = MouthPlacement(mouth, line, skin_tree)
     gnm_c, nat_c = place.origin, place.target
     sock = mouth["sock_vertices"].astype(np.float64)
-    sock_pos, moved_in = place.place_inside(sock)
-    # Widen the sock's front to her corners, fading to the plain scale 12 mm back.
+    # GNM's sock is narrower than GNM's back gums (its cheeks close the gap),
+    # so an opaque bag would cut through the molars. Widen it SOCK_SLACK past
+    # the teeth, and its front further to her lip corners, then pull any
+    # vertex that ends up outside her face back inside.
     depth = gnm_c[2] - sock[:, 2]
-    extra = place.width_ratio / place.scale
-    widen = 1.0 + (extra - 1.0) * np.clip(1.0 - (depth - 0.004) / 0.012, 0.0, 1.0)
+    extra = max(place.width_ratio / TEETH_WIDEN, SOCK_SLACK)
+    widen = SOCK_SLACK + (extra - SOCK_SLACK) * np.clip(1.0 - (depth - 0.004) / 0.012, 0.0, 1.0)
+    base_widen = place.widen(sock)
+    sock_pos = place(sock)
     sock_pos[:, 0] = nat_c[0] + (sock_pos[:, 0] - nat_c[0]) * widen
+    moved_in = 0
+    for i, p in enumerate(sock_pos):
+        if _clearance_miss(skin_tree, p) > 0:
+            loc, normal, _, _ = skin_tree.find_nearest(Vector(p))
+            sock_pos[i] = np.array(loc - normal * CLEARANCE)
+            moved_in += 1
     head_group = nat.vertex_groups[HEAD_BONE].index
     sock_verts = []
     for i, p in enumerate(sock_pos):
         v = bm.verts.new(Vector(p))
         v[deform][head_group] = 1.0
         v[nl] = Vector()
-        d = mouth["sock_deltas"][:, i].astype(np.float64) * place.scale
-        d[:, 0] *= widen[i]
+        d = mouth["sock_deltas"][:, i].astype(np.float64).copy()
+        d[:, 0] *= widen[i] * base_widen[i]
         new_deltas[v] = d
         sock_verts.append(v)
     bm.verts.ensure_lookup_table()
@@ -765,13 +812,14 @@ def apply(nat, mouth, transfer, expr_names, debug_png=None):
         "mouthBagFaces": len(bag_faces),
         "mouthBagBridgeFaces": len(bridge),
         "mouthBagVerticesMovedInside": moved_in,
-        "teethScale": round(place.scale, 3),
+        "teethWidenX": {"incisors": TEETH_WIDEN, "molars": MOLAR_WIDEN, "fadesOutMmBehindLipFront": TAPER_BACK * 1000},
         "teethPushBackMm": round(place.push * 1000, 1),
         "innerVerticesMovedInside": teeth_moved,
         "innerObject": teeth.name,
         "innerVertices": len(teeth.data.vertices),
         "innerTriangles": len(teeth.data.polygons),
         "innerShapeKeys": len(teeth.data.shape_keys.key_blocks) - 1,
+        "lowerJawRigidFitMaxErrorMm": teeth["lower_jaw_rigid_fit_max_error_mm"],
         "mouthWidthScale": round(1.0 / mapping.k, 3),
     }
     return teeth, report
@@ -825,9 +873,28 @@ def set_custom_normals(mesh, bag_material):
     mesh.normals_split_custom_set(custom.tolist())
 
 
+def _rigid_fit(src, dst):
+    """Least-squares rotation and translation taking src onto dst (Kabsch)."""
+    cs, cd = src.mean(0), dst.mean(0)
+    u, _, vt = np.linalg.svd((src - cs).T @ (dst - cd))
+    d = np.sign(np.linalg.det(vt.T @ u.T))
+    rot = vt.T @ np.diag([1.0, 1.0, d]) @ u.T
+    return rot, cd - cs @ rot.T
+
+
 def build_inner(nat, mouth, place, expr_names):
-    """GNM's teeth, gums and tongue as one skinned, shape-keyed object."""
-    verts, moved = place.place_inside(mouth["inner_vertices"])
+    """GNM's teeth, gums and tongue as one skinned, shape-keyed object.
+
+    Upper teeth and gums are rigid on `head` (no key moves them). Lower teeth
+    and gums move rigidly per key. Only the tongue deforms.
+    """
+    bodies = mouth["inner_vertex_bodies"]
+    lower, tongue = bodies == 1, bodies == 2
+    # GNM's tongue edges lie over the lingual cusps of its lower molars;
+    # narrowed, they sit inside the arch.
+    gnm = mouth["inner_vertices"].astype(np.float64)
+    gnm[tongue, 0] = place.origin[0] + (gnm[tongue, 0] - place.origin[0]) * TONGUE_NARROW
+    verts, moved = place.place_inside(gnm)
     tris = mouth["inner_triangles"]
     mesh = bpy.data.meshes.new("NatalieMouth")
     mesh.from_pydata(verts.tolist(), [], tris.tolist())
@@ -836,7 +903,17 @@ def build_inner(nat, mouth, place, expr_names):
                "tongue": ((0.45, 0.12, 0.12), 0.55, 0.1)}
     for part in parts:
         rgb, rough, sss = colours[part]
-        mesh.materials.append(plain_material(f"MAT_Natalie_{part.capitalize()}", rgb, rough, sss))
+        mat = plain_material(f"MAT_Natalie_{part.capitalize()}", rgb, rough, sss)
+        shade_by_colour_attribute(mat)
+        mesh.materials.append(mat)
+    # Light falls off into the mouth: full colour at the incisors, SHADE_BACK
+    # of it at the molars, so the back teeth read as inside a cavity.
+    depth = place.origin[2] - gnm[:, 2]
+    shade = 1.0 - (1.0 - SHADE_BACK) * np.clip((depth - 0.006) / 0.03, 0.0, 1.0)
+    colours_attr = mesh.color_attributes.new(MOUTH_SHADE, "FLOAT_COLOR", "POINT")
+    rgba = np.ones((len(shade), 4), np.float32)
+    rgba[:, :3] = shade[:, None]
+    colours_attr.data.foreach_set("color", rgba.ravel())
     mesh.polygons.foreach_set("material_index", mouth["inner_face_parts"].astype(np.int32))
     mesh.polygons.foreach_set("use_smooth", np.ones(len(tris), bool))
     obj = bpy.data.objects.new("NatalieMouth", mesh)
@@ -852,14 +929,30 @@ def build_inner(nat, mouth, place, expr_names):
                     groups[name] = obj.vertex_groups.new(name=name)
                 groups[name].add([v], float(w), "REPLACE")
     obj.shape_key_add(name="Basis", from_mix=False)
-    flat = verts.reshape(-1).astype(np.float32)
     moving = mouth["inner_moving_expressions"]
+    rigid_error = 0.0
     for e, name in enumerate(expr_names):
         if not moving[e]:
             continue
+        delta = mouth["inner_deltas"][e].astype(np.float64)
+        delta[tongue, 0] *= TONGUE_NARROW
+        moved_pts = verts.copy()
+        # Lower teeth and gums: one rigid transform per key, fitted to where
+        # GNM's own (slightly non-rigid) deltas put them in her mouth.
+        target = place(gnm[lower] + delta[lower]) - place(gnm[lower]) + verts[lower]
+        rot, trans = _rigid_fit(verts[lower], target)
+        moved_pts[lower] = verts[lower] @ rot.T + trans
+        rigid_error = max(rigid_error, float(np.abs(moved_pts[lower] - target).max()))
+        # Tongue: carried by the jaw in jaw and lip keys, so the jaw never
+        # drops out from under it; deformed by GNM's own tongue keys.
+        if name.startswith("tongue"):
+            moved_pts[tongue] = place(gnm[tongue] + delta[tongue]) - place(gnm[tongue]) + verts[tongue]
+        else:
+            moved_pts[tongue] = verts[tongue] @ rot.T + trans
         key = obj.shape_key_add(name=name, from_mix=False)
-        key.data.foreach_set("co", flat + place.scale * mouth["inner_deltas"][e].reshape(-1))
+        key.data.foreach_set("co", moved_pts.reshape(-1).astype(np.float32))
         key.slider_min, key.slider_max = -5.0, 5.0
+    obj["lower_jaw_rigid_fit_max_error_mm"] = round(rigid_error * 1000, 3)
     return obj, moved
 
 
@@ -936,6 +1029,33 @@ def render_to(path):
     return path
 
 
+def count_outside_skin(nat, inner, vertices):
+    """How many of `vertices` of `inner` sit outside her skin in the current pose.
+
+    The mouth bag is left out of the test surface, so an open mouth has a hole
+    at the lips; a vertex counts as outside only when the rays out through both
+    cheeks and down through the chin all fail to leave through her skin.
+    """
+    graph = bpy.context.evaluated_depsgraph_get()
+    skin_eval = nat.evaluated_get(graph)
+    skin = skin_eval.to_mesh()
+    bag = {i for i, m in enumerate(nat.data.materials) if m and m.name == "MAT_Natalie_MouthInterior"}
+    tree = BVHTree.FromPolygons([v.co.copy() for v in skin.vertices],
+                                [tuple(p.vertices) for p in skin.polygons if p.material_index not in bag])
+    skin_eval.to_mesh_clear()
+    inner_eval = inner.evaluated_get(graph)
+    mesh = inner_eval.to_mesh()
+    to_skin = nat.matrix_world.inverted() @ inner.matrix_world
+    outside = 0
+    for i in vertices:
+        p = to_skin @ mesh.vertices[int(i)].co
+        if all(hit is None or normal.dot(d) < 0
+               for d in PROBE_DIRECTIONS[1:] for hit, normal, _, _ in [tree.ray_cast(p, d)]):
+            outside += 1
+    inner_eval.to_mesh_clear()
+    return outside
+
+
 def build_mouth(args, out, rig, nat, tr, expr_names, renders, set_expression):
     """Called by blender_build_natalie_gnm.py: seam, bag, teeth, mouth renders, report."""
     mouth = dict(np.load(args["mouth"]))
@@ -956,8 +1076,11 @@ def build_mouth(args, out, rig, nat, tr, expr_names, renders, set_expression):
     modifier = teeth.modifiers.new("Armature", "ARMATURE")
     modifier.object = rig
     faces = (nat, teeth)
+    lower = np.flatnonzero(mouth["inner_vertex_bodies"] == 1)
+    report["lowerJawVerticesOutsideSkin"] = {}
     for label, values in MOUTH_SHOTS.items():
         set_expression(faces, values)
+        report["lowerJawVerticesOutsideSkin"][label] = count_outside_skin(nat, teeth, lower)
         mouth_camera(target, 35.0 if label.endswith("three_quarter") else 0.0)
         renders[f"mouth_{label}"] = render_to(os.path.join(out, f"natalie_mouth_{label}.png"))
     set_expression(faces, {})

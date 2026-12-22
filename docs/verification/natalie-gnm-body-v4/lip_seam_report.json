@@ -33,15 +33,28 @@
   "reDerivedDeltaVertices": 105,
   "mouthBagFaces": 836,
   "mouthBagBridgeFaces": 84,
-  "mouthBagVerticesMovedInside": 0,
-  "teethScale": 1.0,
+  "mouthBagVerticesMovedInside": 37,
+  "teethWidenX": {
+    "incisors": 1.25,
+    "molars": 0.86,
+    "fadesOutMmBehindLipFront": 45.0
+  },
   "teethPushBackMm": 4.0,
-  "innerVerticesMovedInside": 3,
+  "innerVerticesMovedInside": 8,
   "innerObject": "NatalieMouth",
   "innerVertices": 3813,
   "innerTriangles": 7480,
   "innerShapeKeys": 182,
+  "lowerJawRigidFitMaxErrorMm": 1.257,
   "mouthWidthScale": 1.323,
+  "lowerJawVerticesOutsideSkin": {
+    "neutral": 0,
+    "jaw_open": 0,
+    "open_wide": 0,
+    "smile": 0,
+    "ah_front": 0,
+    "ah_three_quarter": 0
+  },
   "neutralLipRegion": {
     "box": [
       242,
@@ -49,13 +62,9 @@
       958,
       694
     ],
-    "maxPixelDelta": 33.0,
-    "meanPixelDelta": 1.0077,
-    "pixelsOver8": 5321,
-    "compared": [
-      "natalie_mouth_neutral_before_seam.png",
-      "natalie_mouth_neutral.png"
-    ]
+    "maxPixelDelta": 41.0,
+    "meanPixelDelta": 1.023,
+    "pixelsOver8": 5409
   },
   "mouthShots": {
     "neutral": {},
