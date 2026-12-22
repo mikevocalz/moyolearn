@@ -28,6 +28,7 @@ const profile: MotionRetargetProfile = {
   })),
   sourceSafety: SAFETY,
   targetSafety: SAFETY,
+  safetySemanticsVerified: true,
   rootTranslationBasis: IDENTITY,
   rootTranslationScale: 1,
 };
@@ -106,4 +107,15 @@ test('rejects malformed source frames before retargeting', () => {
   const result = prepareConversationMotion(malformed, profile, 'research');
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.stage, 'source-safety');
+});
+
+
+test('rejects motion profiles until GNM safety axes are verified against the exported rig', () => {
+  const unverified = { ...profile, safetySemanticsVerified: false };
+  const result = prepareConversationMotion(sequence(), unverified, 'research');
+  assert.equal(result.ok, false);
+  if (!result.ok) {
+    assert.equal(result.stage, 'retarget');
+    assert.match(result.reason, /safety axis and sign have not been verified/);
+  }
 });
