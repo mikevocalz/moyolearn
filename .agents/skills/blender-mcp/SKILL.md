@@ -13,7 +13,7 @@ Official references:
 - https://github.com/dcc-mcp/dcc-mcp-blender
 - https://github.com/dcc-mcp/dcc-mcp-blender/blob/main/install.md
 
-## Connection verification
+## Codex agent skill installation\n\nThe upstream project publishes a Codex plugin marketplace and agent skill. Install it in the local Codex environment when available:\n\n```sh\ncodex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\ncodex plugin add dcc-mcp@dcc-mcp\n```\n\nThis installs agent guidance; it does not install Blender or start a Blender host.\n\n## Connection verification
 
 1. Require Blender 4.5 or newer; Blender 5.2+ is preferred where its bundled Python is compatible with GNM's Python 3.12+ requirement.
 2. Install the adapter into the selected Blender interpreter or install the Extension ZIP using Blender's Extensions UI. Do not mix the Extension ZIP path with the legacy pip/startup-hook path.
