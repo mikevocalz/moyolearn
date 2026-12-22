@@ -38,6 +38,7 @@ export const CONVERSATION_MOTION_SOURCES: Readonly<Record<MotionSourceId, Motion
       runtimeAssets: Object.freeze([
         'WavLM checkpoint: pin and retain the exact model revision and terms',
         'SMPL-X model/software: noncommercial scientific research license; commercial use requires a separate commercial license',
+        'Precomputed StreamTalk inference NPZ: dataset card is marked other; BEAT2 and SMPL-X terms remain applicable',
       ]),
       commercialReadiness: 'noncommercial-only',
       reason:
