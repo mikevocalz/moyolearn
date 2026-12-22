@@ -46,7 +46,7 @@ import {
 } from 'react-native-webgpu';
 import * as THREE from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { EmotionState, type EmotionCategory, type Shape } from '@acme/avatar';
+import { EmotionState, type EmotionCategory, type PreparedMotionSequence, type Shape } from '@acme/avatar';
 import {
   createHumanoPresence,
   dropInertVertexColors,
@@ -167,6 +167,8 @@ export interface TutorAvatar3DProps {
    * sentence has no face. Read-only, like `sampleMouth`.
    */
   sampleFace?: () => Shape | null;
+  /** Prepared GNM Body v4 motion sampled from the same audio queue; legacy SMPL-X stage ignores it. */
+  sampleMotion?: () => PreparedMotionSequence | null;
   /** Seconds until the next scheduled onset, or null. Feeds anticipation. */
   sampleOnset?: () => number | null;
   /** The learner's side of the turn — typing, recording, just sent. */
