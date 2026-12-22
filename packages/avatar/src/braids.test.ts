@@ -208,6 +208,134 @@ describe('braid solver', () => {
   });
 });
 
+interface ChainSpec {
+  root: THREE.Vector3;
+  restDirection: THREE.Vector3;
+}
+
+/** Many braids on one head, each five 6 cm bones plus a tip bone. */
+function buildBraids(
+  specs: readonly ChainSpec[],
+  colliders: readonly { bone: string; radius: number; a: number[]; b: number[] }[],
+  stiffness: number
+): Fixture & { chainRoots: THREE.Bone[] } {
+  const root = new THREE.Group();
+  const head = new THREE.Bone();
+  head.name = 'head';
+  head.position.set(0, 1.5, 0);
+  const chest = new THREE.Bone();
+  chest.name = 'spine2';
+  chest.position.set(0, 1.3, 0);
+  root.add(head, chest);
+  const chains = specs.map((spec, chainIndex) => {
+    const name = `braid_${String(chainIndex + 1).padStart(2, '0')}`;
+    let parent: THREE.Object3D = head;
+    const names: string[] = [];
+    for (let index = 0; index <= BONES; index += 1) {
+      const bone = new THREE.Bone();
+      bone.name = index === BONES ? `${name}_tip` : `${name}_${index}`;
+      if (index === 0) {
+        bone.position.copy(spec.root);
+        bone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), spec.restDirection.clone().normalize());
+      } else {
+        bone.position.set(0, SEGMENT, 0);
+      }
+      parent.add(bone);
+      names.push(bone.name);
+      parent = bone;
+    }
+    return { name, bones: names, radius: BRAID_RADIUS };
+  });
+  root.userData[NATALIE_BRAIDS_KEY] = {
+    version: 1,
+    chains,
+    colliders,
+    params: { stiffness, damping: 0.12, gravity: [0, -9.81, 0], substeps: 2 },
+  };
+  root.updateMatrixWorld(true);
+  return { root, head, bones: [], chainRoots: [] };
+}
+
+describe('braid against braid', () => {
+  it('keeps two braids swung into each other r_i + r_j apart on every frame', () => {
+    // The rest pose spreads them 34 mm apart at the first joint and more below
+    // it, so the bind distance never binds. With no stiffness, gravity drops
+    // both straight down from roots 4 mm apart and the head roll swings them
+    // through each other.
+    const fixture = buildBraids(
+      [
+        { root: new THREE.Vector3(-0.002, 0, 0.02), restDirection: new THREE.Vector3(-0.3, -1, 0) },
+        { root: new THREE.Vector3(0.002, 0, 0.02), restDirection: new THREE.Vector3(0.3, -1, 0) },
+      ],
+      [],
+      0
+    );
+    const rig = rigFor(fixture);
+    const minimum = 2 * BRAID_RADIUS;
+    let closest = Infinity;
+    run(
+      rig,
+      3,
+      (t) => {
+        fixture.head.rotation.set(0, 0, 0.6 * Math.sin(4 * t));
+        fixture.head.updateMatrixWorld(true);
+      },
+      () => {
+        for (let depth = 1; depth <= BONES; depth += 1) {
+          closest = Math.min(closest, joint(rig, depth).distanceTo(joint(rig, BONES + 1 + depth)));
+        }
+      }
+    );
+    assert.ok(closest < minimum + 1e-3, `the braids never met (closest ${closest * 1000} mm)`);
+    assert.ok(closest >= minimum - FLOAT_TOLERANCE_M, `the braids came within ${closest * 1000} mm`);
+  });
+
+  it('steps 93 braids within budget', (t) => {
+    const specs: ChainSpec[] = [];
+    for (let index = 0; index < 93; index += 1) {
+      // A half ring over the back of the head, roots 5 mm apart in angle.
+      const angle = Math.PI * (index / 92) - Math.PI / 2;
+      const outward = new THREE.Vector3(Math.sin(angle), 0, -Math.cos(angle));
+      specs.push({
+        root: outward.clone().multiplyScalar(0.08).setY(0.02 * Math.cos(index)),
+        restDirection: outward.clone().multiplyScalar(0.25).setY(-1),
+      });
+    }
+    const capsule = (bone: string, radius: number, a: number[], b: number[]) => ({ bone, radius, a, b });
+    const colliders = [
+      capsule('spine2', 0.14, [-0.08, 0, 0], [0.08, 0, 0]),
+      capsule('spine2', 0.11, [-0.18, 0.08, 0], [0.18, 0.08, 0]),
+      capsule('spine2', 0.06, [-0.2, 0.1, 0], [-0.25, -0.15, 0]),
+      capsule('spine2', 0.06, [0.2, 0.1, 0], [0.25, -0.15, 0]),
+      capsule('spine2', 0.05, [0, 0.1, 0], [0, 0.2, 0]),
+      capsule('head', 0.09, [0, 0, 0], [0, 0, 0]),
+      capsule('spine2', 0.13, [-0.06, -0.15, 0], [0.06, -0.15, 0]),
+      capsule('spine2', 0.12, [0, 0, -0.05], [0, -0.2, -0.05]),
+    ];
+    const fixture = buildBraids(specs, colliders, 0.08);
+    const rig = rigFor(fixture);
+    assert.equal(rig.chainCount, 93);
+    const swing = (time: number) => {
+      fixture.head.rotation.set(0.2 * Math.sin(3 * time), 0.6 * Math.sin(2 * time), 0.3 * Math.sin(5 * time));
+      fixture.head.updateMatrixWorld(true);
+    };
+    run(rig, 1, swing);
+    const frames = 600;
+    const started = process.hrtime.bigint();
+    for (let frame = 0; frame < frames; frame += 1) {
+      swing(1 + frame * BRAID_FIXED_STEP_S);
+      rig.step(BRAID_FIXED_STEP_S);
+    }
+    const msPerFrame = Number(process.hrtime.bigint() - started) / 1e6 / frames;
+    t.diagnostic(`93 braids, ${rig.jointCount} joints, 8 capsules, 2 substeps: ${msPerFrame.toFixed(3)} ms per frame`);
+    assert.ok(rig.joints.every(Number.isFinite));
+    // Generous on purpose: this guards against an accidental O(n^2) blow-up
+    // per joint, not against a slow or busy CI machine (1.96 ms in Node
+    // with the whole suite running in parallel).
+    assert.ok(msPerFrame < 10, `${msPerFrame} ms per frame`);
+  });
+});
+
 describe('natalieBraids extras', () => {
   const valid = () => ({
     version: 1,

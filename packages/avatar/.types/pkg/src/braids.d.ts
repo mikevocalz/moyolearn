@@ -6,15 +6,18 @@
  * braids ride the head rigidly and cut through the sweater when she turns.
  *
  * The solver is the one in BRAID-CONTRACT.md, and the Blender verification
- * bake runs the same steps, so change both or neither. Per chain, per fixed
- * substep, in world space, root to tip:
+ * bake runs the same steps, so change both or neither. Per fixed substep, in
+ * world space, one depth at a time from root to tip across every chain:
  *   1. the root joint follows the head bone;
  *   2. verlet with damping and gravity, then a blend by `stiffness` toward the
  *      rest direction in the parent segment's current frame;
+ *   3a. joints at the same depth in two braids are pushed apart, half each,
+ *      to at least min(bind distance, r_i + r_j), all pairs from the same
+ *      positions (Jacobi);
  *   3. push out of every capsule to collider radius + chain radius;
- *   4. restore the segment length from the parent joint, then run 3 and 4
- *      once more, so a joint the length restore pulled back under a capsule
- *      is pushed out again;
+ *   4. restore the segment length from the parent joint, then run 3a, 3 and
+ *      4 once more, so a joint the length restore pulled back under a
+ *      capsule or into another braid is pushed out again;
  *   5. the bone's local rotation is the one that takes its rest direction to
  *      the solved direction, in the parent's space.
  *
