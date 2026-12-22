@@ -162,6 +162,15 @@ describe('GNM Body v4 motion manifest', () => {
     );
   });
 
+  it('rejects a non-orthonormal GNM bone basis', () => {
+    const orientations = [...manifest.boneAlignedTemplateJointOrientations];
+    orientations[0] = [[2, 0, 0], [0, 1, 0], [0, 0, 1]];
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, boneAlignedTemplateJointOrientations: orientations }),
+      /not orthonormal/
+    );
+  });
+
   it('rejects non-normalized helper axes', () => {
     const axes = [...manifest.deformationTwistDriverAxes];
     axes[64] = [0, 2, 0];
