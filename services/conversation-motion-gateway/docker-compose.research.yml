@@ -1,0 +1,78 @@
+services:
+  streamtalk-worker:
+    build:
+      context: ../streamtalk-worker
+    image: moyo/streamtalk-worker:research
+    profiles: ["research"]
+    gpus: all
+    restart: unless-stopped
+    environment:
+      NATALIE_MOTION_RESEARCH_ENABLED: "true"
+      NATALIE_MOTION_USE_MODE: "research"
+      STREAMTALK_CHECKPOINT_DIR: /models/streamtalk
+      STREAMTALK_CHECKPOINT: /models/streamtalk/${STREAMTALK_CHECKPOINT_FILENAME:?set STREAMTALK_CHECKPOINT_FILENAME}
+      BEAT2_DATA_DIR: /datasets/beat2
+      BEAT2_SPLIT_CSV: /datasets/beat2/${BEAT2_SPLIT_CSV_FILENAME:?set BEAT2_SPLIT_CSV_FILENAME}
+      SMPLX_MODEL_PATH: /licensed-assets/${SMPLX_MODEL_FILENAME:?set SMPLX_MODEL_FILENAME}
+      STREAMTALK_REFERENCE_MOTION: /datasets/beat2/${STREAMTALK_REFERENCE_MOTION_FILENAME:?set STREAMTALK_REFERENCE_MOTION_FILENAME}
+      STREAMTALK_REFERENCE_PID: ${STREAMTALK_REFERENCE_PID:?set STREAMTALK_REFERENCE_PID}
+      WAVLM_MODEL_ID: ${WAVLM_MODEL_ID:-microsoft/wavlm-large}
+      STREAMTALK_CFG_SCALE: ${STREAMTALK_CFG_SCALE:-3}
+      STREAMTALK_SEED: ${STREAMTALK_SEED:-0}
+      MAX_AUDIO_SECONDS: ${MAX_AUDIO_SECONDS:-30}
+    volumes:
+      - ${STREAMTALK_CHECKPOINT_DIR_HOST:?mount verified StreamTalk weights}:/models/streamtalk:ro
+      - ${BEAT2_DATA_DIR_HOST:?mount BEAT2 research data}:/datasets/beat2:ro
+      - ${SMPLX_ASSET_DIR_HOST:?mount authorized SMPL-X asset}:/licensed-assets:ro
+      - streamtalk-hf-cache:/root/.cache/huggingface
+    expose:
+      - "8080"
+    networks: [motion-internal]
+
+  gnm-retarget-worker:
+    build:
+      context: ../gnm-retarget-worker
+    image: moyo/gnm-retarget-worker:research
+    profiles: ["research"]
+    restart: unless-stopped
+    environment:
+      NATALIE_MOTION_RESEARCH_ENABLED: "true"
+      NATALIE_MOTION_USE_MODE: "research"
+      GNM_SAFETY_CALIBRATION_PATH: /calibration/motion_axis_calibration.json
+      GNM_BODY_V4_GLB: /assets/natalie_gnm_body_v4.glb
+    volumes:
+      - ${NATALIE_GNM_ASSET_DIR_HOST:?mount the final Natalie GNM GLB}:/assets:ro
+      - ${NATALIE_GNM_CALIBRATION_DIR_HOST:?mount the approved calibration}:/calibration:ro
+      - gnm-hf-cache:/root/.cache/huggingface
+    expose:
+      - "8081"
+    networks: [motion-internal]
+
+  conversation-motion-gateway:
+    build:
+      context: .
+    image: moyo/conversation-motion-gateway:research
+    profiles: ["research"]
+    restart: unless-stopped
+    environment:
+      NATALIE_MOTION_RESEARCH_ENABLED: "true"
+      NATALIE_MOTION_USE_MODE: "research"
+      MOTION_GATEWAY_TOKEN: ${MOTION_GATEWAY_TOKEN:?set a long random gateway token}
+      STREAMTALK_WORKER_URL: http://streamtalk-worker:8080
+      GNM_RETARGET_WORKER_URL: http://gnm-retarget-worker:8081
+      MOTION_GATEWAY_TIMEOUT_SECONDS: ${MOTION_GATEWAY_TIMEOUT_SECONDS:-1200}
+      MAX_AUDIO_BYTES: ${MAX_AUDIO_BYTES:-20971520}
+    depends_on:
+      - streamtalk-worker
+      - gnm-retarget-worker
+    expose:
+      - "8082"
+    networks: [motion-internal]
+
+networks:
+  motion-internal:
+    internal: true
+
+volumes:
+  streamtalk-hf-cache:
+  gnm-hf-cache:
