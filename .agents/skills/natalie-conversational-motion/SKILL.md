@@ -14,12 +14,14 @@ description: Design, integrate, retarget, and validate natural conversation-driv
 5. `.agents/skills/blender-mcp/SKILL.md`
 6. `.agents/skills/natalie-motion-dataset-rights/SKILL.md`
 7. `.agents/skills/natalie-motion-evaluation/SKILL.md`
+8. `.agents/skills/natalie-streamtalk-worker/SKILL.md`
+9. `.agents/skills/natalie-gnm-motion-runtime/SKILL.md`
 
 Natalie remains the existing Moyo character. Do not create a second avatar, replace her model, overwrite `nat-two.glb`, or build a disconnected demo character.
 
 ## Model responsibilities
 
-- StreamTalk is the primary streaming co-speech motion candidate. Its key-pose anchoring and part-aware hand/body/root branches address long-horizon drift.
+- StreamTalk is the primary co-speech motion candidate. Its upstream inference processes overlapping windows with key-pose anchoring and part-aware hand/body/root branches. The current HTTP wrapper is batch/request oriented, not a zero-latency live stream.
 - Gesture Generation from Trimodal Context is a comparative speech/text/speaker-conditioned baseline. Its repository is governed by ETRI's AIR License and Service Agreement; commercial use requires an ETRI technology license.
 - PATS is a style-diversity research/evaluation source. Its dataset is CC BY-NC 2.0.
 - Talking With Hands is a spontaneous dyadic hand/finger-motion research source. Its dataset is CC BY-NC 4.0.
@@ -28,10 +30,10 @@ Natalie remains the existing Moyo character. Do not create a second avatar, repl
 ## Runtime boundary
 
 - Keep PyTorch, CUDA, model checkpoints, dataset readers, and GPU inference out of Expo/React Native bundles.
-- Run inference in a separately versioned worker/process. StreamTalk currently documents Python 3.9, PyTorch 2.0, CUDA 11.8, WavLM, BEAT2, and SMPL-X dependencies. GNM's fitting/export path requires Python 3.12+. Do not force these incompatible environments into one interpreter.
+- Run inference in a separately versioned worker/process. StreamTalk uses Python 3.9, PyTorch 2.0, CUDA 11.8, WavLM, BEAT2, and SMPL-X. GNM fitting/retargeting uses a separate Python 3.12+ process. Do not force these incompatible environments into one interpreter.
 - Exchange versioned, bounded motion chunks. Include provider ID, checkpoint hash, fps, joint names, coordinate convention, units, frame count, and model version.
 - Keep audio-clock ownership in the existing speech/audio pipeline. Motion sampling must use supplied timestamps, not its own competing playback clock.
-- Keep the face bus as the sole expression writer. Do not let a motion provider write morph targets directly.
+- Keep the face bus as the sole expression writer. Do not let a motion provider write morph targets directly. StreamTalk's expression output is ignored; Natalie's 383-value GNM expression space remains driven by the existing face bus.
 - Keep durable app state in Zustand. Use refs or the existing imperative frame pipeline for per-frame transient data; do not introduce React useState for motion state.
 
 ## Retargeting
