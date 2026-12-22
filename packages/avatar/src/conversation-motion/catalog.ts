@@ -36,12 +36,12 @@ export const CONVERSATION_MOTION_SOURCES: Readonly<Record<MotionSourceId, Motion
       checkpointLicense: 'MIT (X-Zhang/StreamTalk Hugging Face model card)',
       dataLicense: 'BEAT2: Apache-2.0 (H-Liu1997/BEAT2 dataset card)',
       runtimeAssets: Object.freeze([
-        'WavLM checkpoint: verify the exact downloaded model revision and terms',
-        'SMPL-X model assets: separate terms; audit the exact assets before use',
+        'WavLM checkpoint: pin and retain the exact model revision and terms',
+        'SMPL-X model/software: noncommercial scientific research license; commercial use requires a separate commercial license',
       ]),
-      commercialReadiness: 'review-required',
+      commercialReadiness: 'noncommercial-only',
       reason:
-        'Code and published checkpoint are permissively licensed, and BEAT2 declares Apache-2.0; the complete inference dependency chain still includes separately licensed WavLM/SMPL-X assets.',
+        'Although StreamTalk code/checkpoint declare MIT and BEAT2 declares Apache-2.0, the official inference path requires the SMPL-X model/software, whose license prohibits commercial products and services without a separate commercial license.'
     }),
     'trimodal-context': Object.freeze({
       id: 'trimodal-context',
