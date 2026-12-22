@@ -88,6 +88,20 @@ test('driver refuses writes after release', () => {
   assert.throws(() => driver.applyFrame(new Float32Array(192), [0, 0, 0], 0), /released/);
 });
 
+test('player rejects a sequence calibrated for a different GLB hash', () => {
+  const manifest = makeManifest();
+  const driver: GNMBodyV4MotionDriver = { applyFrame() {}, release() {} };
+  const sequence: PreparedMotionSequence = {
+    sourceId: 'streamtalk',
+    modelVersion: 'fixture',
+    useMode: 'research',
+    targetRig: 'gnm-body-v4',
+    targetGlbSha256: 'b'.repeat(64),
+    track: { fps: 30, joints: [...manifest.controlJointNames], frames: [Array(192).fill(0)] },
+  };
+  assert.throws(() => createGNMBodyV4MotionPlayer(driver, manifest, sequence), /calibration hash does not match/);
+});
+
 test('player rejects a sequence whose joint order differs from the exported manifest', () => {
   const manifest = makeManifest();
   const driver: GNMBodyV4MotionDriver = { applyFrame() {}, release() {} };
