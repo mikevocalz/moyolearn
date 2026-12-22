@@ -137,6 +137,7 @@ describe('GNM Body v4 motion manifest', () => {
     coordinateFrame: 'gltf-y-up' as const,
     rootTranslationUnits: 'meters' as const,
     rootJointName: 'hips' as const,
+    glbSha256: 'a'.repeat(64),
     controlJointNames: controls,
     deformationBoneNames: deformation,
     deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
