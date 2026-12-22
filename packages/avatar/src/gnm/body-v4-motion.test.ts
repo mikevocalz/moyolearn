@@ -22,6 +22,7 @@ function makeManifest(): GNMBodyV4MotionManifest {
     coordinateFrame: 'gltf-y-up',
     rootTranslationUnits: 'meters',
     rootJointName: 'hips',
+    glbSha256: 'a'.repeat(64),
     controlJointNames: controls,
     deformationBoneNames: deformation,
     deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
@@ -91,6 +92,7 @@ test('player rejects a sequence whose joint order differs from the exported mani
     modelVersion: 'fixture',
     useMode: 'research',
     targetRig: 'gnm-body-v4',
+    targetGlbSha256: manifest.glbSha256,
     track: { fps: 30, joints: [...manifest.controlJointNames].reverse(), frames: [Array(192).fill(0)] },
   };
   assert.throws(() => createGNMBodyV4MotionPlayer(driver, manifest, sequence), /joint order must exactly match/);
