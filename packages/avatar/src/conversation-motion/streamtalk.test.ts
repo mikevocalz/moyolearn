@@ -35,6 +35,7 @@ function payload() {
       sourceSafety: safety,
       targetSafety: safety,
       safetySemanticsVerified: false,
+      targetGlbSha256: null,
       rootTranslationBasis: identity,
       rootTranslationScale: 1,
     },
