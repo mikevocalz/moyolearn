@@ -25,7 +25,7 @@ For the pip/startup-hook path, install into Blender's bundled interpreter, not a
 
 Then run the upstream install/verify commands against the exact Blender executable and interpreter. Alternatively, install the current Extension ZIP through Blender 4.5+'s **Edit → Preferences → Extensions → Install from Disk** flow. Do not combine the Extension ZIP and pip/startup-hook installation paths.
 
-## Connect
+## Install the Codex agent skill\n\nThe upstream DCC Buddy project publishes an agent plugin marketplace. In the local Codex environment, run:\n\n```sh\ncodex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\ncodex plugin add dcc-mcp@dcc-mcp\n```\n\nThis installs the agent skill only; Blender and the Blender-side adapter still need to be installed and running.\n\n## Connect
 
 The adapter exposes the local gateway at:
 
