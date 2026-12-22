@@ -19,7 +19,7 @@ REQUIRED = {
     "spine_1": "head",
     "spine_2": "head",
     "spine_3": "head",
-    "neck": "head",
+    "neck": "left_eye",
     "head": "left_eye",
     "left_shoulder": "left_hand",
     "right_shoulder": "right_hand",
