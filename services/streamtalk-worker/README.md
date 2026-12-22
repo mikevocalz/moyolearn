@@ -54,10 +54,12 @@ Required environment:
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/<matching-reference>.npz
 - STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
+- WAVLM_MODEL_ID=/models/wavlm
+- WAVLM_MODEL_REVISION=<40-character-Hugging-Face-commit-SHA>
 
 The reference speaker ID and example-motion filename must match. Select the
 profile after listening to the reference voice and reviewing its motion style.
-Do not infer learner identity, age, gender, or personality from audio.
+Do not infer learner identity, age, gender, or personality from audio. WavLM must be a local model directory with config.json; the worker refuses remote floating model IDs and records a hash of the directory contents plus the pinned revision.
 
 On the first inference request, the worker runs the upstream
 tools/verify_pretrained.py against STREAMTALK_CHECKPOINT_DIR/manifest.json,
@@ -65,7 +67,6 @@ checks that the selected checkpoint is listed in the manifest, and records its
 SHA-256 in provenance. Keep the manifest beside all official checkpoint files.
 
 Optional:
-- WAVLM_MODEL_ID=microsoft/wavlm-large
 - STREAMTALK_CFG_SCALE=3
 - STREAMTALK_SEED=0
 - MAX_AUDIO_SECONDS=30
