@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 from scipy.spatial.transform import Rotation
-from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, load_safety_calibration, retarget_payload, retarget_rotations, target_to_source_map
+from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, load_safety_calibration, retarget_payload, retarget_rotations, target_to_source_map, validate_motion_manifest
 
 TARGETS = [
     "hips", "spine_1", "spine_2", "spine_3", "neck", "head", "left_eye", "right_eye",
@@ -104,6 +104,19 @@ class RetargetTests(unittest.TestCase):
         self.assertIsNone(result["profile"]["targetGlbSha256"])
         self.assertEqual(result["retarget"]["targetRotationFrame"], "GNM_BONE_ALIGNED")
 
+    def test_motion_manifest_is_bound_to_exact_glb_hash(self):
+        with TemporaryDirectory() as directory:
+            glb = Path(directory) / "natalie.glb"
+            glb.write_bytes(b"natalie-glb")
+            manifest = motion_manifest()
+            manifest["glbSha256"] = hashlib.sha256(b"natalie-glb").hexdigest()
+            names, orientations = validate_motion_manifest(manifest, glb)
+            self.assertEqual(names, TARGETS)
+            self.assertEqual(orientations.shape, (64, 3, 3))
+            manifest["glbSha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "does not match"):
+                validate_motion_manifest(manifest, glb)
+
     def test_safety_calibration_requires_review_and_exact_glb_hash(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -131,8 +144,6 @@ class RetargetTests(unittest.TestCase):
             self.assertFalse(mismatch["verified"])
 
     def test_full_payload_rejects_nonresearch_license_mode(self):
-        class FakeGNM:
-            pass
         raw = {"schemaVersion": 1, "sourceId": "streamtalk", "licenseMode": "commercial"}
         with self.assertRaisesRegex(ValueError, "research-only"):
             retarget_payload(raw, motion_manifest())
