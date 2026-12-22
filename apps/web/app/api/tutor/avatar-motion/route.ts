@@ -1,15 +1,12 @@
-// POST /api/tutor/avatar-motion — guardian-consented research motion generation.
+// POST /api/tutor/avatar-motion — retarget a signed, server-generated Natalie TTS clip.
 import { NextRequest, NextResponse } from 'next/server';
-import { protectedOperation, readGuardianConsent } from '@acme/app/server';
+import { protectedOperation } from '@acme/app/server';
 import { auth } from '@/lib/auth';
-import { consentVerificationStore } from '@/lib/consent.repository';
 import { reportRouteError } from '@/lib/report-error';
+import { verifyVoiceMotionAudio } from '@/lib/voice-motion-token';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
-
-const CONSENT_SCOPE = 'natalie-conversation-motion-research';
-const CONSENT_POLICY_VERSION = '2026-12-22';
 const MAX_AUDIO_BYTES = 20 * 1024 * 1024;
 
 class MotionRouteError extends Error {
@@ -21,64 +18,51 @@ class MotionRouteError extends Error {
 }
 
 export async function POST(request: NextRequest) {
-  if (process.env.NATALIE_MOTION_RESEARCH_ENABLED !== 'true') {
+  if (
+    process.env.NATALIE_MOTION_RESEARCH_ENABLED !== 'true' ||
+    process.env.NATALIE_MOTION_USE_MODE !== 'research'
+  ) {
     return NextResponse.json({ error: 'Natalie motion research is disabled' }, { status: 503 });
   }
-  if (process.env.NATALIE_MOTION_USE_MODE !== 'research') {
-    return NextResponse.json({ error: 'This motion provider stack is research-only' }, { status: 403 });
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.startsWith('audio/')) {
+    return NextResponse.json({ error: 'Expected server-generated audio bytes' }, { status: 415 });
   }
-
-  let form: FormData;
+  let bytes: Uint8Array;
   try {
-    form = await request.formData();
+    bytes = new Uint8Array(await request.arrayBuffer());
   } catch {
-    return NextResponse.json({ error: 'Expected multipart audio and consentId' }, { status: 400 });
+    return NextResponse.json({ error: 'Could not read audio bytes' }, { status: 400 });
   }
-  const audio = form.get('audio');
-  const consentId = form.get('consentId');
-  if (!(audio instanceof File) || audio.size < 1 || audio.size > MAX_AUDIO_BYTES || !audio.type.startsWith('audio/')) {
-    return NextResponse.json({ error: 'A supported audio file under 20 MB is required' }, { status: 400 });
+  if (bytes.length < 1 || bytes.length > MAX_AUDIO_BYTES) {
+    return NextResponse.json({ error: 'Audio is empty or exceeds the 20 MB limit' }, { status: 413 });
   }
-  if (typeof consentId !== 'string' || !/^\d+$/.test(consentId)) {
-    return NextResponse.json({ error: 'A verified guardian consentId is required' }, { status: 400 });
-  }
+  const token = request.headers.get('x-natalie-motion-token');
 
   try {
-    const result = await protectedOperation(
-      auth,
-      request.headers,
-      async (ctx) => {
-        if (ctx.isLearner) throw new MotionRouteError('Only a guardian can authorize research motion processing.', 403);
-        const consent = await readGuardianConsent(consentVerificationStore, ctx, consentId);
-        if (
-          !consent ||
-          consent.scope !== CONSENT_SCOPE ||
-          consent.policyVersion !== CONSENT_POLICY_VERSION
-        ) {
-          throw new MotionRouteError('A verified guardian consent for Natalie conversation-motion research is required.', 403);
-        }
-
-        const gatewayUrl = process.env.MOTION_GATEWAY_URL?.replace(/\/$/, '');
-        const gatewayToken = process.env.MOTION_GATEWAY_TOKEN;
-        if (!gatewayUrl || !gatewayToken) {
-          throw new MotionRouteError('The internal conversation-motion gateway is not configured.', 503);
-        }
-        const outgoing = new FormData();
-        outgoing.append('audio', audio, audio.name || 'conversation.wav');
-        const response = await fetch(gatewayUrl + '/v1/natalie/motion/generate', {
-          method: 'POST',
-          headers: { authorization: 'Bearer ' + gatewayToken },
-          body: outgoing,
-          cache: 'no-store',
-          signal: AbortSignal.timeout(20 * 60 * 1000),
-        });
-        if (!response.ok) {
-          throw new MotionRouteError('Conversation-motion generation failed (' + response.status + ').', 502);
-        }
-        return await response.json();
-      },
-      { telemetry: { op: 'tutor.avatarMotion.generate', resource: 'avatar-motion', action: 'read' } },
-    );
+    const result = await protectedOperation(auth, request.headers, async () => {
+      if (!verifyVoiceMotionAudio(bytes, token)) {
+        throw new MotionRouteError('Audio is not a valid, unexpired server-generated Natalie utterance.', 403);
+      }
+      const gatewayUrl = process.env.MOTION_GATEWAY_URL?.replace(/\/$/, '');
+      const gatewayToken = process.env.MOTION_GATEWAY_TOKEN;
+      if (!gatewayUrl || !gatewayToken) {
+        throw new MotionRouteError('The internal conversation-motion gateway is not configured.', 503);
+      }
+      const outgoing = new FormData();
+      outgoing.append('audio', new Blob([Buffer.from(bytes)], { type: contentType }), 'natalie-voice.audio');
+      const response = await fetch(gatewayUrl + '/v1/natalie/motion/generate', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + gatewayToken },
+        body: outgoing,
+        cache: 'no-store',
+        signal: AbortSignal.timeout(20 * 60 * 1000),
+      });
+      if (!response.ok) {
+        throw new MotionRouteError('Conversation-motion generation failed (' + response.status + ').', 502);
+      }
+      return await response.json();
+    });
     return NextResponse.json(result, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
     if (error instanceof Error) reportRouteError(error);
