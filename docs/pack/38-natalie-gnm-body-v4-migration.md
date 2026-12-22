@@ -166,9 +166,44 @@ Natalie keeps her own mesh, UVs, baked material, hair and clothes from `nat-two.
 Fit result (`docs/verification/natalie-gnm-body-v4/natalie_identity_fit.json`, 1,200 Adam steps): neck, head, arm, elbow, wrist, knee, ankle and toe joints within 0.6-4.9 mm of Nat's; hips 53 mm, spine 22-53 mm, clavicles 37 mm, hip joints 16-17 mm, where the two rigs put joints in different places inside the torso. GNM skin to her face skin: 7.1 mm median; to her hands: 3.7 mm median. 2,795 face vertices carry expressions.
 
 Known limits:
-- Her mouth is one closed surface with no interior, so jaw-open and mouth-open expressions stretch the lips instead of parting them. Opening the lip seam and adding a mouth bag is the fix.
-- GNM's eyeballs, teeth and tongue were left out. At the fitted identity they sit in front of her painted eyes and lips.
+- GNM's eyeballs are left out. At the fitted identity they sit in front of her painted eyes.
 - Braids are rigid on the head, with no secondary motion.
 - Walking and Running are not retargeted yet.
 
 Renders are in `docs/verification/natalie-gnm-body-v4/natalie_*.png`.
+
+## 11. Lip seam and mouth interior, Dec 22, 2026
+
+Nat's mouth in `nat-two.glb` is one closed surface with the lips painted on, so GNM's jaw-open and mouth-open expressions stretched the paint. The build now opens it. `transfer_gnm_mouth_to_reference.py` exports GNM's mouth at the fitted identity (skin around the mouth split into an upper and a lower side, the mouth sock, teeth, gums, tongue, lip corners and lip line) and `blender_natalie_lip_seam.py` applies it inside `blender_build_natalie_gnm.py --mouth`:
+
+1. Lip line. Her face around GNM's mouth is projected to the front at 0.2 mm and sampled from the baked texture. A dynamic-programming path follows the dark contact line between the lips, with a small pull toward the geometric crease. Corners are where the line's darkness against the lips fades to half its peak. The line runs 57.6 mm corner to corner (GNM's mouth: 43.5 mm). On her coarse mouth mesh the geometric crease sits a median 4.3 mm off the painted line, so texture decides. `natalie_lip_line.png` shows the traced line.
+2. Seam. The corner triangles are poked, every edge the line crosses is split, the crossed triangles are cut along it, and the 13 seam edges are ripped with the corners left joined: 15 seam vertices, 12 split into upper/lower pairs. New vertices interpolate position, UV, skin weights and normal; seam vertices keep their old normal as a custom normal.
+3. Expressions. The 105 face vertices around the mouth get their 383 deltas again. Vertices above the line read GNM's upper skin (upper lip and everything above GNM's lip line), vertices below read GNM's lower skin (lower lip, chin), after mapping her mouth onto GNM's corner to corner and lip line to lip line. The two sides of the seam follow different GNM surfaces, so they part.
+4. Mouth bag. GNM's 752-triangle mouth sock goes behind her lips at 1.15 times the teeth's width, so its walls clear the molars, with its front widened to her corners. It is bridged to the new lip borders with 84 triangles: 836 faces on a second material slot, `MAT_Natalie_MouthInterior`. The material is a gradient from her lip-line colour through dark-pink cheek tissue to a deep red throat; until Dec 22 it ran to near black, which left black wedges at her mouth corners. The bag takes GNM's own sock deltas, so its floor drops with the jaw.
+5. Teeth, gums and tongue. GNM's own meshes (3,813 vertices, 7,480 triangles) become `NatalieMouth`, skinned to `head` as in GNM. GNM's dentition is 43.5 mm wide at the lips and hers is 57.6 mm, so the set is scaled in x only: 1.25x at the incisors, tapering over 12-45 mm of depth to 0.86x at the molars. Height and depth keep GNM's size. The set sits at her lip line, 4 mm back, 1.5 mm inside her skin; 8 vertices still outside after that are moved 6 mm inside. The parts move differently:
+   - Upper teeth and gums have no shape keys, so they stay rigid on `head`.
+   - Lower teeth and gums get one rigid transform per expression key, a least-squares (Kabsch) fit to GNM's lower teeth motion in that key. The largest gap between the fit and GNM's per-vertex motion is 1.3 mm. GNM opens the jaw with expressions and has no jaw joint.
+   - The tongue is narrowed to 0.9x so its edges sit inside the lower arch. Its dorsum is eased (tanh) into a band 1 to 3 mm below the lower incisor tips, so it fills the floor between the molar rows without rising over them; 32 vertices this put inside the incisors or the lingual gums are moved out to 0.5 mm clear. In jaw and lip keys it rides with the jaw transform, so it keeps that height relative to the lower teeth at any opening. Only GNM's 32 tongue keys deform it, and each tongue-key vertex's delta is scaled down until the key, from -2 to +2, keeps it out of the teeth and gums.
+   - Penetration, tested on every tongue vertex for all 182 keys that move the mouth at -2 and +2 (nearest point on the teeth and gums, inside when it lies behind that surface, within 4 mm): 0 mm against the lower set, 0 mm against the upper set, 0 mm at rest (`tongue.maxPenetrationMm`). Four key values that raise the lower incisors above rest, pushing the jaw past shut and the lower teeth through the upper ones, are skipped and listed (`tongue.skippedJawPastShut`). The test checks vertices, not edges crossing a tooth.
+   - Lower occlusal heights (`lowerTeethOcclusalHeights`): at rest every lower crown top is within -1.6 to +0.4 mm of the incisor tips. At "ah" the back molars stand 9 mm above the incisor tips in head space, because GNM opens the jaw as a pitch of about 11 degrees around a hinge 65 mm behind the incisors: the incisors drop 13 mm and the back molars 3 mm. The rigid fit reproduces that pitch with no roll (left and right rows match within 0.3 mm), and the 0.86x molar scale moves the rows only sideways. In the 35-degree "ah" shot, the far molar row seen across the open mouth is that tilted row. `natalie_mouth_ah_side_cutaway.png` shows the arch in profile at "ah" with her near cheek removed.
+   - Colour darkens with depth to 30% at the molars, through a `MouthShade` colour attribute, so the back teeth read as being inside the mouth.
+
+   For each mouth shot the build counts lower teeth and gum vertices outside her skin: rays out through both cheeks and down through the chin, with the bag left out of the test surface. The count is 0 in every shot (`lowerJawVerticesOutsideSkin` in the report). Before the x scale tapered below 1, up to 8 back-gum vertices came through her jaw in `jaw_open`.
+
+Neutral check: the mouth close-up at rest before and after the seam differ by at most 41 of 255 in any channel inside the lip box (716 x 188 px), mean 1.0. The largest differences are single pixels along the seam line; 4% of the box changes by more than 8.
+
+Expressions used for the renders, picked by what each does to GNM's own lips and teeth: `lower_face_region_000` at -1 drops GNM's lower teeth 3.6 mm and parts its lips 3.0 mm (jaw open); `lower_face_region_003` at -1 parts the lips 3.3 mm with the teeth still (mouth open); `lower_face_region_001` at -1 lifts the lip corners 2.8 mm and widens the mouth 6.3 mm (smile). Shots: jaw open `000` -3; open wide `000` -4 with `003` -2; smile `001` -2.5; "ah" `000` -2.5 with `003` -1, front and 35 degrees to the side.
+
+Reproduce (GNM Python 3.12+ environment, then Blender 5.2):
+
+```sh
+python packages/avatar/tools/transfer_gnm_mouth_to_reference.py \
+  --fit natalie_identity_fit.json --out natalie_mouth.npz
+blender -b --factory-startup --python packages/avatar/tools/blender_build_natalie_gnm.py -- \
+  --reference nat-two.glb --pack gnm_body_v4_template.npz \
+  --transfer natalie_on_gnm.npz --mouth natalie_mouth.npz --out-dir OUT
+```
+
+The GLB re-imports with `Natalie` (2 materials, 383 morph targets) and `NatalieMouth` (3 materials, 182 morph targets), both skinned to `NatalieRig`. Figures are in `docs/verification/natalie-gnm-body-v4/lip_seam_report.json`; renders are `natalie_mouth_*.png` there.
+
+Not fixed here: light and dark patches on her cheeks in the close-ups. They show at the same places in renders of the pre-seam build with the same expressions, so the seam did not cause them. They line up with her texture's UV island edges; that cause is not confirmed.
