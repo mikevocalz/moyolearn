@@ -541,11 +541,13 @@ export class TutorAudioQueue {
       */
       const contentType = response.headers?.get?.('content-type') ?? '';
       let bytes: ArrayBuffer;
+      let audioContentType = contentType;
       let face: FaceFrames | null = null;
       let motionToken: string | null = response.headers?.get?.('x-natalie-motion-token') ?? null;
       if (contentType.startsWith('application/json')) {
         const envelope = (await response.json()) as PerformanceEnvelope;
         bytes = decodeBase64(envelope.audio);
+        audioContentType = envelope.audioContentType ?? 'audio/mpeg';
         face = isFaceFrames(envelope.face) ? envelope.face : null;
         motionToken = envelope.motionToken ?? motionToken;
       } else {
@@ -553,15 +555,38 @@ export class TutorAudioQueue {
       }
       const decoded = await this.audio.decode(bytes);
       item.renderedAt = Date.now();
-      const audioContentType = contentType.startsWith('application/json')
-        ? ((JSON.parse('null') as unknown) as string)
-        : contentType;
       const motion = motionToken
         ? this.generateMotion(bytes, audioContentType, motionToken, signal)
         : null;
       return { decoded, face, motion };
     } catch {
       // An abort from `stop()` arrives here too, and is the same nothing.
+      return null;
+    }
+  }
+
+  private async generateMotion(
+    bytes: ArrayBuffer,
+    contentType: string,
+    token: string,
+    signal: AbortSignal,
+  ): Promise<PreparedMotionSequence | null> {
+    try {
+      const response = await this.transport(`${API_URL}/api/tutor/avatar-motion`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': contentType || 'audio/mpeg',
+          'X-Natalie-Motion-Token': token,
+        },
+        credentials: 'include',
+        signal,
+        body: bytes,
+      });
+      if (!response.ok) return null;
+      const prepared = prepareRetargetedStreamTalkMotion(await response.json(), 'research');
+      return prepared.result.ok ? prepared.result.sequence : null;
+    } catch {
+      // Motion is an optional garnish. Audio playback must never wait on it.
       return null;
     }
   }
@@ -629,6 +654,16 @@ export class TutorAudioQueue {
       this.activeSource = source;
       this.activeDuration = decoded.duration;
       this.activeFace = rendered.face;
+      this.activeMotion = null;
+      this.activeMotionOwner = item;
+      this.playingItem = item;
+      if (rendered.motion) {
+        void rendered.motion.then((motion) => {
+          if (generation === this.generation && this.activeMotionOwner === item && this.playingItem === item) {
+            this.activeMotion = motion;
+          }
+        });
+      }
       /*
         THE MOUTH COMES FROM THE AUDIO, NOT THE SPELLING.
 
@@ -656,6 +691,10 @@ export class TutorAudioQueue {
         if (generation !== this.generation) return;
         this.activeSource = null;
         this.playbackStartAt = 0;
+        this.activeMotion = null;
+        this.activeMotionOwner = null;
+        this.playingItem = null;
+        this.abandon(item);
         this.lastEndedAt = Date.now();
         this.advance();
       });
@@ -674,6 +713,10 @@ export class TutorAudioQueue {
       if (generation !== this.generation) return;
       this.active = null;
       this.activeSource = null;
+      this.activeMotion = null;
+      this.activeMotionOwner = null;
+      this.playingItem = null;
+      this.abandon(item);
       this.advance();
     }
   }
