@@ -33,6 +33,8 @@ if (process.argv.includes('--jsdom')) {
   const { JSDOM } = await import('jsdom');
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', {
     pretendToBeVisual: true,
+    // A real origin so fragment navigation (an <a href="#…"> click) works.
+    url: 'http://localhost/',
   });
   globalThis.window = dom.window;
   for (const key of Object.getOwnPropertyNames(dom.window)) {

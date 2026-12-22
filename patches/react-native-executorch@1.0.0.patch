@@ -3,7 +3,7 @@ new file mode 100644
 index 0000000..d30e35c
 --- /dev/null
 +++ b/Package.swift
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,121 @@
 +// swift-tools-version: 6.0
 +// SwiftPM manifest for react-native-executorch 1.0.0, for React Native's SwiftPM
 +// autolinking. The package ships only react-native-executorch.podspec; this
@@ -41,6 +41,8 @@ index 0000000..d30e35c
 +let perSdkLibs = "\(packageDir)/third-party/ios/spm-libs/${PLATFORM_NAME}"
 +
 +let headerPaths = [
++    // Package root: holds react-native-spm-prefix.h for the -include flag.
++    ".",
 +    "cpp",
 +    "third-party/include",
 +    "third-party/include/cpuinfo",

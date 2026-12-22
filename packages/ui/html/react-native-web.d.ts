@@ -54,3 +54,20 @@ declare module 'react-native-web/dist/modules/useResponderEvents' {
     config: Record<string, unknown>,
   ): void;
 }
+declare module 'react-native-web/dist/modules/createDOMProps' {
+  export default function createDOMProps(
+    elementType: string,
+    props: Record<string, unknown>,
+    options?: Record<string, unknown>,
+  ): Record<string, unknown>;
+}
+declare module 'react-native-web/dist/modules/useLocale' {
+  export const LocaleProvider: import('react').ComponentType<{
+    direction?: unknown;
+    locale?: unknown;
+    children?: import('react').ReactNode;
+  }>;
+}
+declare module 'react-native-web/dist/modules/AccessibilityUtil/propsToAccessibilityComponent' {
+  export default function propsToAccessibilityComponent(props?: Record<string, unknown>): string | undefined;
+}

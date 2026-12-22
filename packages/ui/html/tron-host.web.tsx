@@ -62,6 +62,8 @@ import {
   View as RNView,
   unstable_createElement as createElement,
 } from 'react-native-web';
+import propsToAccessibilityComponent from 'react-native-web/dist/modules/AccessibilityUtil/propsToAccessibilityComponent';
+import createDOMProps from 'react-native-web/dist/modules/createDOMProps';
 import * as forwardedProps from 'react-native-web/dist/modules/forwardedProps';
 import pick from 'react-native-web/dist/modules/pick';
 import useElementLayout from 'react-native-web/dist/modules/useElementLayout';
@@ -71,6 +73,7 @@ import usePlatformMethods from 'react-native-web/dist/modules/usePlatformMethods
 import usePressEvents from 'react-native-web/dist/modules/usePressEvents';
 import useResponderEvents from 'react-native-web/dist/modules/useResponderEvents';
 import TextAncestorContext from 'react-native-web/dist/exports/Text/TextAncestorContext';
+import { LocaleProvider } from 'react-native-web/dist/modules/useLocale';
 
 export * from 'react-native-web';
 
@@ -172,11 +175,28 @@ const baseText = {
   wordWrap: 'break-word',
 };
 
+/**
+ * The resets are compiled as RNW "$raw" rules (one low-precedence class, like
+ * RNW's own `css-view-*` / `css-text-*`) so Tron's utility classes override
+ * them. They are referenced by the OBJECT, never by `StyleSheet.create`'s
+ * return keys: RNW resolves a style through an identity map from the object it
+ * compiled, and the key shape it hands back (`root$raw`, not `root`) is an
+ * implementation detail that silently dropped the reset once already.
+ */
+// Root text keeps RNW's reset (colour and font stated, not inherited) so a
+// Tron label looks the same as before; nested text inherits.
+const textRootReset = { ...baseText, color: 'inherit', font: 'inherit', textAlign: 'start' };
+const textNestedReset = {
+  ...baseText,
+  color: 'inherit',
+  font: 'inherit',
+  textAlign: 'inherit',
+  whiteSpace: 'inherit',
+};
+
 const textStyles = StyleSheet.create({
-  // Root text keeps RNW's reset (colour and font stated, not inherited) so a
-  // Tron label looks the same as before; nested text inherits.
-  root$raw: { ...baseText, color: 'inherit', font: 'inherit', textAlign: 'start' },
-  nested$raw: { ...baseText, color: 'inherit', font: 'inherit', textAlign: 'inherit', whiteSpace: 'inherit' },
+  root$raw: textRootReset,
+  nested$raw: textNestedReset,
   oneLine: {
     maxWidth: '100%',
     overflow: 'hidden',
@@ -230,7 +250,7 @@ export const Text = React.forwardRef<unknown, TextProps>(function TronText(props
   if (onClick || onPress) supported.onClick = handleClick;
   supported.style = [
     numberOfLines != null && numberOfLines > 1 && { WebkitLineClamp: numberOfLines },
-    hasTextAncestor ? textStyles.nested : textStyles.root,
+    hasTextAncestor ? textNestedReset : textRootReset,
     numberOfLines === 1 && textStyles.oneLine,
     numberOfLines != null && numberOfLines > 1 && textStyles.multiLine,
     style,
@@ -266,33 +286,35 @@ const pressForwardList = Object.assign(
   { href: true, lang: true, onScroll: true, onWheel: true, pointerEvents: true, hrefAttrs: true },
 );
 
+// A <button> carries user-agent chrome (font, colour, centring, padding,
+// appearance). Reset it to the RN View box model so Tron's classes describe
+// the whole look, as they do on native. Referenced by object (see textRootReset).
+const pressBoxReset = {
+  alignContent: 'flex-start',
+  alignItems: 'stretch',
+  appearance: 'none',
+  backgroundColor: 'transparent',
+  border: '0 solid black',
+  boxSizing: 'border-box',
+  color: 'inherit',
+  display: 'flex',
+  flexBasis: 'auto',
+  flexDirection: 'column',
+  flexShrink: 0,
+  font: 'inherit',
+  listStyle: 'none',
+  margin: 0,
+  minHeight: 0,
+  minWidth: 0,
+  padding: 0,
+  position: 'relative',
+  textAlign: 'inherit',
+  textDecoration: 'none',
+  zIndex: 0,
+};
+
 const pressStyles = StyleSheet.create({
-  // A <button> carries user-agent chrome (font, colour, centring, padding,
-  // appearance). Reset it to the RN View box model so Tron's classes describe
-  // the whole look, as they do on native.
-  box$raw: {
-    alignContent: 'flex-start',
-    alignItems: 'stretch',
-    appearance: 'none',
-    backgroundColor: 'transparent',
-    border: '0 solid black',
-    boxSizing: 'border-box',
-    color: 'inherit',
-    display: 'flex',
-    flexBasis: 'auto',
-    flexDirection: 'column',
-    flexShrink: 0,
-    font: 'inherit',
-    listStyle: 'none',
-    margin: 0,
-    minHeight: 0,
-    minWidth: 0,
-    padding: 0,
-    position: 'relative',
-    textAlign: 'inherit',
-    textDecoration: 'none',
-    zIndex: 0,
-  },
+  box$raw: pressBoxReset,
   active: { cursor: 'pointer', touchAction: 'manipulation' },
   disabled: { pointerEvents: 'box-none' },
 } as never) as Record<string, object>;
@@ -391,8 +413,17 @@ export const Pressable = React.memo(
       (e.nativeEvent?.target ?? e.target) === hostRef.current;
 
     const href = typeof rest.href === 'string' ? rest.href : undefined;
-    const component = href != null ? 'a' : nested ? 'div' : 'button';
     const supported = pick(rest, pressForwardList) as Record<string, unknown>;
+    // The element is chosen HERE and kept: `href` → <a>, a landmark role RNW
+    // maps (listitem → <li>, article → <article> …) → that element, otherwise
+    // <button> — or a focusable <div> when nested inside another Pressable,
+    // because the HTML parser re-parents a <button> inside a <button>.
+    // RNW's `createElement` would re-derive the tag from the role and turn
+    // Tron's accessibilityRole="button" back into <button> (nested) or drop
+    // the <a> for an href, so the DOM props are built with `createDOMProps`.
+    const landmark = propsToAccessibilityComponent(supported) as string | undefined;
+    const component: string =
+      href != null ? 'a' : landmark != null && landmark !== 'button' ? landmark : nested ? 'div' : 'button';
     Object.assign(supported, domPressHandlers);
     supported['aria-disabled'] = off || (rest['aria-disabled'] as boolean | undefined) || undefined;
     // A press target with no role is a button; <button>/<a> say so themselves,
@@ -400,6 +431,12 @@ export const Pressable = React.memo(
     if (component === 'div' && supported.role == null && supported.accessibilityRole == null) {
       supported.role = 'button';
     }
+    // A disabled link must not navigate: `pointer-events` alone leaves its
+    // children clickable and a scripted/keyboard click still follows the href.
+    supported.onClick = (e: { preventDefault(): void }) => {
+      if (off && component === 'a') e.preventDefault();
+      domPressHandlers.onClick?.(e);
+    };
     supported.onFocus = (e: never) => {
       if (isSelf(e)) {
         setFocused(true);
@@ -430,23 +467,26 @@ export const Pressable = React.memo(
       }
     }
     supported.style = [
-      pressStyles.box,
+      pressBoxReset,
       off ? pressStyles.disabled : pressStyles.active,
       typeof style === 'function' ? (style as (s: PressState) => unknown)(state) : style,
       asClass(className),
     ];
     const platformMethodsRef = usePlatformMethods({ pointerEvents: supported.pointerEvents, style: supported.style });
     const ref = useMergeRefs(hostRef, platformMethodsRef, forwardedRef);
-    // The role mapping inside createElement can pick a landmark tag for some
-    // roles (e.g. role="listitem" → <li>); only plain press roles stay buttons.
     // The handlers in `supported` read hostRef in events only (RNW's own
     // Pressable does the same); the compiler cannot see that through a call.
     // eslint-disable-next-line react-hooks/refs
-    const element = createElement(component, {
-      ...supported,
-      ref,
-      children: typeof children === 'function' ? children(state) : children,
-    });
+    const domProps = createDOMProps(component, supported) as Record<string, unknown>;
+    let element: React.ReactElement = React.createElement(
+      component,
+      { ...domProps, ref },
+      typeof children === 'function' ? children(state) : children,
+    );
+    // As RNW's createElement does: a writing direction re-scopes the locale.
+    if (domProps.dir) {
+      element = <LocaleProvider direction={domProps.dir} locale={domProps.lang}>{element}</LocaleProvider>;
+    }
     return <InsidePressable.Provider value={true}>{element}</InsidePressable.Provider>;
   }),
 );

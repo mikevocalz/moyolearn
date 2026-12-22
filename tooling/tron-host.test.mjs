@@ -1,7 +1,9 @@
 // The importer-scoped `react-native` → Tron web host rule (tooling/tron-host).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { shouldUseHost, rewriteSource, withClientDirective, HOST } = require('./tron-host/shared.cjs');
@@ -53,4 +55,55 @@ test('the Metro resolver redirects on web only', () => {
   assert.equal(resolve({ originModulePath: TRON }, 'react-native', 'web'), HOST);
   assert.equal(resolve({ originModulePath: TRON }, 'react-native', 'ios'), 'react-native');
   assert.equal(resolve({ originModulePath: APP }, 'react-native', 'web'), 'react-native');
+});
+
+// The host itself, rendered through the real Vite + Tron-host pipeline under
+// jsdom (tron-host/fixtures/host-fixture.tsx reports facts as JSON).
+test('the web host renders resets, keeps its element, and guards disabled links', () => {
+  const out = execFileSync(
+    process.execPath,
+    [
+      fileURLToPath(new URL('./tron-host/dom-check.mjs', import.meta.url)),
+      fileURLToPath(new URL('./tron-host/fixtures/host-fixture.tsx', import.meta.url)),
+      '--jsdom',
+    ],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  const facts = JSON.parse(out.trim().split('\n').at(-1));
+
+  // The <button> and <span> resets reach the DOM (they were keyed wrongly and
+  // silently dropped: StyleSheet.create keeps `box$raw`, not `box`).
+  assert.equal(facts.buttonTag, 'BUTTON');
+  assert.equal(facts.buttonDisplay, 'flex');
+  assert.equal(facts.buttonAppearance, 'none');
+  assert.equal(facts.rootTextTag, 'SPAN');
+  assert.equal(facts.rootTextWhiteSpace, 'pre-wrap');
+  assert.equal(facts.nestedTextHasClass, true);
+
+  // A Tron Button (accessibilityRole="button") inside a host Pressable is a
+  // <div role="button">, on the server and the client, and still presses alone.
+  assert.equal(facts.ssrInnerTag, 'DIV');
+  assert.equal(facts.nestedButtons, 0);
+  assert.equal(facts.innerTag, 'DIV');
+  assert.equal(facts.innerRole, 'button');
+  assert.deepEqual(facts.pressesAfterInner, { outer: 0, inner: 1, link: 0, off: 0 });
+
+  // href → <a href> that navigates; an explicit role is kept.
+  assert.equal(facts.ssrHrefTag, 'A');
+  assert.equal(facts.ssrHrefRole, 'button');
+  assert.equal(facts.linkTag, 'A');
+  assert.equal(facts.linkHref, '#moved');
+  assert.equal(facts.linkRole, 'button');
+  assert.equal(facts.linkNotPrevented, true);
+  assert.equal(facts.hashAfterLink, '#moved');
+
+  // A disabled link prevents the navigation, from itself and its label.
+  assert.equal(facts.offLinkTag, 'A');
+  assert.equal(facts.offLinkNotPrevented, false);
+  assert.equal(facts.offLabelNotPrevented, false);
+  assert.equal(facts.hashAfterOffLink, '#moved');
+  assert.equal(facts.presses.off, 0);
+
+  // A landmark role still picks its element.
+  assert.equal(facts.itemTag, 'LI');
 });
