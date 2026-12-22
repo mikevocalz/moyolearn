@@ -7,13 +7,24 @@ description: Use DCC Buddy's Blender MCP adapter for inspectable, reproducible c
 
 ## Preferred adapter
 
-Use `dcc-mcp-blender` (DCC Buddy) as the production Blender MCP adapter. It runs inside Blender and exposes typed, schema-validated operations. Do not assume a Blender MCP server is connected merely because the package or configuration exists.
+Use `dcc-mcp-blender` (DCC Buddy) as the production Blender MCP adapter. The Blender Authors' `blender_mcp` also works: its `execute_blender_code_for_cli` tool runs a script in `blender --background`, which is how doc 38 section 9 was verified. If its live-GUI tools time out, the add-on's socket listener is stuck; restart Blender or use the `_for_cli` tools. It runs inside Blender and exposes typed, schema-validated operations. Do not assume a Blender MCP server is connected merely because the package or configuration exists.
 
 Official references:
 - https://github.com/dcc-mcp/dcc-mcp-blender
 - https://github.com/dcc-mcp/dcc-mcp-blender/blob/main/install.md
 
-## Codex agent skill installation\n\nThe upstream project publishes a Codex plugin marketplace and agent skill. Install it in the local Codex environment when available:\n\n```sh\ncodex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins\ncodex plugin add dcc-mcp@dcc-mcp\n```\n\nThis installs agent guidance; it does not install Blender or start a Blender host.\n\n## Connection verification
+## Codex agent skill installation
+
+The upstream project publishes a Codex plugin marketplace and agent skill. Install it in the local Codex environment when available:
+
+```sh
+codex plugin marketplace add dcc-mcp/dcc-mcp-agent-plugins
+codex plugin add dcc-mcp@dcc-mcp
+```
+
+This installs agent guidance; it does not install Blender or start a Blender host.
+
+## Connection verification
 
 1. Require Blender 4.5 or newer; Blender 5.2+ is preferred where its bundled Python is compatible with GNM's Python 3.12+ requirement.
 2. Install the adapter into the selected Blender interpreter or install the Extension ZIP using Blender's Extensions UI. Do not mix the Extension ZIP path with the legacy pip/startup-hook path.

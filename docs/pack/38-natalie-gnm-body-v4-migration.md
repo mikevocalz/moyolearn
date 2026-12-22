@@ -71,7 +71,7 @@ Prediction source: https://github.com/google/GNM/blob/main/gnm/prediction/README
 
 ## 5. Blender MCP is a required authoring and verification tool
 
-Use DCC Buddy's `dcc-mcp-blender` adapter, not an assumed or unverified Blender server. Setup and verification are in `docs/runbooks/blender-mcp-setup.md`; project instructions are in `.agents/skills/blender-mcp/SKILL.md`.
+Use a Blender MCP that runs code in a live or background Blender: DCC Buddy's `dcc-mcp-blender`, or the Blender Authors' `blender_mcp` (its `execute_blender_code_for_cli` tool runs `blender --background`). Never rely on an assumed or unverified server. Setup and verification are in `docs/runbooks/blender-mcp-setup.md`; project instructions are in `.agents/skills/blender-mcp/SKILL.md`.
 
 Blender MCP must be used for scene inspection, rig and animation authoring, visual QA, rendering, export, and re-import verification. A file parser is not a substitute for live Blender validation.
 
@@ -118,3 +118,39 @@ A migration is complete only when:
 10. Phone/tablet/studio performance and fallback behavior are measured.
 
 No stubs, guessed identity coefficients, index-based joint mapping, or completion claims based only on successful model download.
+
+## 9. Blender verification, Dec 22, 2026
+
+Run through the Blender Authors' MCP (`execute_blender_code_for_cli`, Blender 5.2.3 LTS) against upstream google/GNM at `69a73d4e`, with the generic template identity (`--allow-template`). Natalie's fitted identity does not exist yet, so none of this is a fit result.
+
+Reproduce:
+
+```sh
+python packages/avatar/tools/export_gnm_body_v4.py --out OUT/gnm_body_v4_template.npz \
+  --reference-glb nat-two.glb --allow-template
+python packages/avatar/tools/gnm_body_v4_fixtures.py --out OUT/gnm_body_v4_fixtures.npz
+blender -b --factory-startup --python packages/avatar/tools/blender_gnm_body_v4.py -- \
+  --pack OUT/gnm_body_v4_template.npz --fixtures OUT/gnm_body_v4_fixtures.npz \
+  --reference nat-two.glb --out-dir OUT/blender-out
+```
+
+`blender_gnm_body_v4.py` builds the mesh (37,105 vertices, 37,000 quads, UDIM tiles 1001-1007, 53 semantic groups prefixed `gnm_region_`, 383 expression shape keys) and a 92-bone armature: the 64 control bones, the 24 twist helpers, and `{left,right}_{arm,leg}_untwisted`. The last four carry the deformation rows where a joint drives its own twist with fraction 0; their control bones do not deform. Each helper's twist is a driver computing GNM's `2 * atan2(v . a, w)` from the driver bone's local quaternion and the followed joint's bone axis, so it runs without Python auto-run.
+
+Vertex error of the Blender rig against GNM's own evaluation (88-joint swing/twist LBS):
+
+| Fixture | Inputs | Max | Mean |
+|---|---|---:|---:|
+| neutral | zero pose and expression | 0.000 mm | 0.0001 mm |
+| expression | 3 components at +2.5 | 0.000 mm | 0.0001 mm |
+| hands | 32 finger and elbow rotations | 0.001 mm | 0.0001 mm |
+| extreme | deep knee/elbow bends, 1.2 rad forearm and 0.8 rad thigh twist | 0.012 mm | 0.0006 mm |
+
+An earlier driver that read the twist about the driver bone's own axis (hand, foot) instead of the followed joint's axis (elbow, knee) missed by 17.3 mm on the extreme fixture. Keep the projection onto the followed axis.
+
+GLB export and re-import: 92 joints with matching names, 383 morph targets with matching names, skin weight sums 1.0 ± 1.2e-7, all 7 UDIM tiles, rest positions within 0.0034 mm of the pack. glTF splits vertices along UV seams, so the GLB holds 38,984 vertices for the 37,105 source vertices. The GLB is 24.5 MB without morph normals. The runtime loader must map the four `_untwisted` joints back to their deformation rows.
+
+The reference import confirmed section 1's figures for `nat-two.glb` (sha256 `d60d11a0…5893ca`): 57,469 vertices, 72,548 triangles, 28 joints, Walking and Running, an 8192² albedo. Its skeleton has no finger, eye or jaw joints, so retargeting covers body and limbs; fingers and face come only from GNM. The `Icosphere` that appears on import is the glTF importer's bone display shape, not part of the file.
+
+Renders (neutral beside the reference, face neutral and expression, hands, extreme front and side) stay out of the repository: the comparison render contains `nat-two.glb`, whose redistribution rights are unconfirmed.
+
+Still open from section 8: gate 2 (identity fit), gate 5 (retargeting), gate 6 (appearance transfer), and gates 9-10.

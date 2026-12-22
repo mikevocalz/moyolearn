@@ -100,7 +100,6 @@ def main() -> None:
     )
 
     rig = gnm.deformation_rig
-    flat_rig = rig.to_flat_dict()
     identity_regions = gnm_utils.region_to_component_indices_map(
         gnm_utils.BasisType.IDENTITY, gnm
     )
@@ -111,6 +110,11 @@ def main() -> None:
         "quads": to_numpy(gnm.quads, np.uint32),
         "template_joint_positions": to_numpy(gnm.template_joint_positions, np.float32),
         "joint_parent_indices": to_numpy(gnm.joint_parent_indices, np.int32),
+        # Third column is each control joint's bone axis; the swing/twist
+        # helpers twist about it, and Blender bone rolls are built from it.
+        "bone_aligned_template_joint_orientations": to_numpy(
+            gnm.bone_aligned_template_joint_orientations, np.float32
+        ),
         "skinning_weights_control": to_numpy(gnm.skinning_weights, np.float32),
         "expression_basis": to_numpy(gnm.expression_basis, np.float32),
         "identity": identity,

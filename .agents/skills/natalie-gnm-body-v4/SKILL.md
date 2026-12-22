@@ -57,6 +57,10 @@ GNM Prediction currently documents GNM Head targets. Its 253-dimensional identit
 - Preserve original Walking and Running clips as reference inputs; generate/validate retargeted clips independently.
 - Verify rest-pose identity, joint hierarchy, weight sums, twist behavior, hand/finger motion, foot contact, and extreme-pose deformation.
 
+## Blender build and rig verification
+
+`packages/avatar/tools/blender_gnm_body_v4.py` builds the mesh, 383 shape keys and the 92-bone armature from the exporter's pack, poses it with `gnm_body_v4_fixtures.py` output, measures vertex error against GNM, renders evidence and round-trips a GLB. Any rig change must keep every fixture under 0.1 mm. Results are in doc 38 section 9.
+
 ## Blender MCP is required for asset authoring
 
 Use the DCC Buddy Blender adapter (`dcc-mcp-blender`) with typed MCP operations. Confirm a live Blender host is registered before claiming scene inspection or asset authoring. See `docs/runbooks/blender-mcp-setup.md`.
