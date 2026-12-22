@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { IdleInputs } from '../idle/engine.ts';
-import type { PreparedMotionSequence } from '../conversation-motion/contracts.ts';
+import type { PreparedMotionSequence } from '../conversation-motion/index.ts';
 import type { GNMBodyV4MotionManifest } from './body-v4-contract.ts';
 export interface GNMBodyV4MotionDriver {
   applyFrame(rotations: ArrayLike<number>, translation: ArrayLike<number>, frameId: number): void;
