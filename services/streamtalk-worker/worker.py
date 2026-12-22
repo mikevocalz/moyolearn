@@ -47,6 +47,7 @@ SMPLX_JOINTS = (
 app = FastAPI(title="Natalie StreamTalk research worker", version="1.0.0")
 gpu_lock = asyncio.Lock()
 checkpoint_verified = False
+wavlm_model_sha256: str | None = None
 
 
 def env_path(name: str) -> Path:
@@ -101,7 +102,13 @@ def configured_paths() -> dict[str, Path]:
     split_csv = env_path("BEAT2_SPLIT_CSV")
     smplx_model = env_path("SMPLX_MODEL_PATH")
     example_motion = env_path("STREAMTALK_REFERENCE_MOTION")
-    for path in (root, checkpoint, checkpoint_dir, beat2, split_csv, smplx_model, example_motion):
+    wavlm_model = env_path("WAVLM_MODEL_ID")
+    wavlm_revision = os.getenv("WAVLM_MODEL_REVISION", "").strip()
+    if not wavlm_revision or len(wavlm_revision) != 40 or any(ch not in "0123456789abcdefABCDEF" for ch in wavlm_revision):
+        raise RuntimeError("WAVLM_MODEL_REVISION must be the pinned 40-character Hugging Face commit SHA")
+    if not (wavlm_model / "config.json").is_file():
+        raise RuntimeError("WAVLM_MODEL_ID must point to a locally mounted model directory containing config.json")
+    for path in (root, checkpoint, checkpoint_dir, beat2, split_csv, smplx_model, example_motion, wavlm_model):
         if not path.exists():
             raise RuntimeError("configured StreamTalk asset does not exist: " + str(path))
     script = root / "Scripts" / "FM" / "TestFixedExpressions_keyposes.py"
@@ -116,7 +123,8 @@ def configured_paths() -> dict[str, Path]:
         "root": root, "checkpoint": checkpoint, "checkpoint_dir": checkpoint_dir,
         "verifier": verifier, "beat2": beat2,
         "split_csv": split_csv, "smplx_model": smplx_model,
-        "example_motion": example_motion, "script": script,
+        "example_motion": example_motion, "wavlm_model": wavlm_model,
+        "wavlm_revision": wavlm_revision, "script": script,
     }
 
 
@@ -172,7 +180,7 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--example_motion_npz", str(paths["example_motion"]),
                 "--output_file", str(output),
                 "--pid", reference_pid,
-                "--wavlm_model", os.getenv("WAVLM_MODEL_ID", "microsoft/wavlm-large"),
+                "--wavlm_model", str(paths["wavlm_model"]),
                 "--smplx_model", str(paths["smplx_model"]),
                 "--retrieval_data_folder", str(paths["beat2"]),
                 "--retrieval_csv_file", str(paths["split_csv"]),
@@ -181,7 +189,16 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--local", "0",
             ]
             async with gpu_lock:
-                global checkpoint_verified
+                global checkpoint_verified, wavlm_model_sha256
+                if wavlm_model_sha256 is None:
+                    digest = hashlib.sha256()
+                    for file_path in sorted(paths["wavlm_model"].rglob("*")):
+                        if file_path.is_file():
+                            digest.update(file_path.relative_to(paths["wavlm_model"]).as_posix().encode("utf-8"))
+                            with file_path.open("rb") as stream:
+                                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                                    digest.update(block)
+                    wavlm_model_sha256 = digest.hexdigest()
                 if not checkpoint_verified:
                     run_checked([python, str(paths["verifier"]), "--weights-dir", str(paths["checkpoint_dir"])], timeout=180)
                     manifest = json.loads((paths["checkpoint_dir"] / "manifest.json").read_text(encoding="utf-8"))
@@ -226,6 +243,8 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                     "checkpointSha256": checkpoint_hash,
                     "audioSha256": sha256(raw),
                     "referenceSpeakerId": reference_pid,
+                    "wavlmRevision": paths["wavlm_revision"],
+                    "wavlmModelSha256": wavlm_model_sha256,
                     "cfgScale": cfg_scale,
                     "seed": seed,
                     "audioDurationSeconds": duration,
