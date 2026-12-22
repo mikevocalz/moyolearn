@@ -1,63 +1,169 @@
 # Natalie conversational-motion runbook
 
-## Before running a provider
+## 1. Read the required skills
 
-1. Read doc 39 and the three Natalie motion skills.
-2. Check the source catalog for the requested use mode.
-3. Record the exact source revision, model-card revision, checkpoint SHA-256, dataset split, and dependency versions.
-4. Keep source datasets and checkpoints outside the Git repository.
-5. Keep StreamTalk's Python 3.9 / PyTorch 2.0 / CUDA 11.8 environment separate from GNM's Python 3.12+ fitting/export environment.
-6. Confirm the exact WavLM and SMPL-X assets and their terms before downloading them.
+- .agents/skills/natalie-conversational-motion/SKILL.md
+- .agents/skills/natalie-motion-dataset-rights/SKILL.md
+- .agents/skills/natalie-streamtalk-worker/SKILL.md
+- .agents/skills/natalie-gnm-motion-runtime/SKILL.md
+- .agents/skills/natalie-motion-evaluation/SKILL.md
+- .agents/skills/natalie-gnm-body-v4/SKILL.md
+- .agents/skills/blender-mcp/SKILL.md
+- .agents/skills/no-ai-slop/SKILL.md
 
-## StreamTalk candidate
+## 2. Research-only rights gate
 
-Upstream project: https://github.com/Xiangyue-Zhang/StreamTalk  
-Checkpoint repository: https://huggingface.co/X-Zhang/StreamTalk
+The complete StreamTalk worker is noncommercial-only because the official
+inference path requires SMPL-X model/software assets under noncommercial
+scientific research terms. StreamTalk code/checkpoint MIT and BEAT2 Apache-2.0
+do not override that dependency license.
 
-The upstream README documents:
-- Python 3.9 and PyTorch 2.0.
-- CUDA 11.8 and a CUDA-capable NVIDIA GPU.
-- WavLM Large audio features.
-- BEAT2 motion database and train/test split.
-- SMPL-X neutral model for forward kinematics and pose retrieval.
-- Two official checkpoint files and a SHA-256 verification script.
+Trimodal Context requires an ETRI commercial agreement. PATS is CC BY-NC 2.0.
+Talking With Hands is CC BY-NC 4.0. Keep all four sources in research mode;
+the runtime rejects commercial mode. Do not put source archives, audio,
+checkpoints, WavLM weights, or SMPL-X assets in Git.
 
-Do not assume the checkpoint alone is a complete runnable package. Fetch only after the exact model card and each external asset's terms have been checked. Use the upstream `tools/verify_pretrained.py` before evaluating a checkpoint.
+## 3. StreamTalk worker (Python 3.9 / PyTorch 2.0 / CUDA 11.8)
 
-## Comparative sources
+Pinned upstream:
+- https://github.com/Xiangyue-Zhang/StreamTalk
+- Commit: eab85b9defa3dd18697de76198c996c7ac0f4d45
+- Entry point: Scripts/FM/TestFixedExpressions_keyposes.py
 
-- Trimodal Context is a legacy Python/PyTorch implementation (README references PyTorch 1.3-era dependencies and Blender 2.79B rendering). Keep it in an isolated research environment; do not transplant its old Blender renderer into the Moyo Blender 5.x pipeline.
-- PATS is a research dataset with CC BY-NC 2.0 terms.
-- Talking With Hands is a research dataset with CC BY-NC 4.0 terms; the archived repository's released data is a subset of the paper dataset.
+Build the worker image from services/streamtalk-worker. Run it only on a GPU
+host with NVIDIA Container Toolkit. Mount locally acquired assets under their
+official terms. The service is disabled unless both research environment flags
+are set.
 
-These sources can inform noncommercial experiments and evaluation. They are not commercial training inputs.
+Required variables:
+- NATALIE_MOTION_RESEARCH_ENABLED=true
+- NATALIE_MOTION_USE_MODE=research
+- STREAMTALK_CHECKPOINT_DIR=/models/streamtalk
+- STREAMTALK_CHECKPOINT=/models/streamtalk/<verified-checkpoint-file>
+- BEAT2_DATA_DIR=/datasets/beat2
+- BEAT2_SPLIT_CSV=/datasets/beat2/<official-split-file>.csv
+- SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
+- STREAMTALK_REFERENCE_MOTION=/datasets/beat2/<matching-reference>.npz
+- STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
 
-## Motion interchange
+The worker runs the upstream tools/verify_pretrained.py against the official
+manifest.json on first inference and confirms that the selected checkpoint is
+listed. It records the checkpoint SHA-256 in the result provenance. The
+reference speaker ID and reference motion filename must match; the worker
+refuses a missing/mismatched pair. Select the profile after reviewing the
+reference voice and motion style. Never infer learner identity or personality
+from voice.
 
-Every output chunk must declare:
-- source ID and model version;
-- checkpoint hash and dataset/split provenance;
-- fps and frame count;
-- exact joint names and order;
-- axis-angle/radian convention and coordinate frame;
-- root translation units and basis;
-- audio start/end timestamps and conversation turn ID.
+The worker accepts POST /v1/motion/generate with multipart field audio. It
+normalizes to 16 kHz mono WAV, limits input size/duration, serializes GPU
+inference, validates 30 fps and the exact 55-joint SMPL-X order, and deletes
+its temporary directory after the request. The endpoint is batch/request
+oriented; it is not a zero-latency live streaming API.
 
-Run `prepareConversationMotion` with an explicit retarget profile. A missing joint, wrong order, non-finite value, invalid basis, or safety violation rejects the entire chunk. Do not patch a bad chunk in place.
+## 4. GNM retarget worker (Python 3.12+)
 
-## Blender verification
+Build services/gnm-retarget-worker separately. It loads the pinned Apache-2.0
+GNM Body v4 model and reads the actual model's 64 joint names and
+bone_aligned_template_joint_orientations.
 
-Use the existing DCC Buddy Blender MCP skill and the live host. Inspect the exact GNM asset, confirm the named control joints and rest transforms, apply the profile, render deterministic scenarios, and re-import the exported GLB. Save the .blend checkpoint and evidence. A static parser or a successful MCP package install is not proof of a live Blender validation.
+The retargeter:
+- Validates the exact StreamTalk 55-joint order.
+- Maps pelvis/spine/neck/head/eyes/limbs/hands/fingers by semantic names.
+- Maps three SMPL-X finger joints to the first three GNM controls and keeps the
+  ten extra terminal finger controls neutral.
+- Converts each local rotation using R_gnm_bone = B.T @ R_smplx_local @ B.
+- Preserves root translation in meters with the explicit Y-up basis.
+- Emits the target track, retarget profile, and source/checkpoint provenance.
 
-## Required scenario set
+The worker returns safetySemanticsVerified=false unless it receives a
+calibration file whose verified flag is true and whose GLB SHA-256 matches the
+exact mounted GNM GLB. It does not trust an environment flag as proof.
 
+## 5. Gateway and app path
+
+The internal conversation-motion gateway calls the StreamTalk worker and then
+the GNM retarget worker. It requires a server-to-server bearer token and is
+disabled by default.
+
+The existing tutor voice route signs the exact generated Natalie TTS bytes
+with a short-lived HMAC token when research mode is enabled. The client starts
+POST /api/tutor/avatar-motion asynchronously after decoding the TTS audio.
+The motion request is bound to the exact audio bytes and expiry; arbitrary
+learner microphone audio cannot be substituted. Motion inference never blocks
+the voice response or the start of playback.
+
+The audio queue exposes sampleMotion() alongside its existing face/speech
+samplers. It resolves motion against the same playback clock. The avatar stage
+receives that clip through its props contract, but the currently shipped stage
+still renders the legacy SMPL-X asset. Switch the stage only after the GNM GLB
+and manifest have been built, published, and validated.
+
+## 6. Build and calibrate the GNM GLB in Blender
+
+1. Run the existing Natalie GNM Body v4 build using the approved body source
+   and the Blender MCP skill.
+2. Ensure the build outputs both natalie_gnm_body_v4.glb and
+   motion_runtime_manifest.json. The manifest is emitted from the same GNM
+   deformation pack and contains the exact 64 control names, 88 deformation
+   bone names, control indices, twist-driver indices, axes, and angle scales.
+3. Import the exported GLB and manifest in Blender 4.5+ / 5.2+ and run:
+
+   blender --background --python packages/avatar/tools/verify_natalie_gnm_motion_axes.py -- --glb <path-to-glb> --manifest <path-to-motion_runtime_manifest.json> --out-dir <calibration-output>
+
+4. Inspect axis_baseline.png and all axis_spine_*.png / axis_*_shoulder.png
+   renders. The script tests each GNM local axis, applies the exact runtime
+   basis conversion, measures the head/hand landmark displacement toward the
+   camera, and saves one selected positive-forward render per safety joint.
+5. If the images show the intended forward torso lean and shoulder reach,
+   explicitly approve the visual review:
+
+   blender --background --python packages/avatar/tools/verify_natalie_gnm_motion_axes.py -- --glb <path-to-glb> --manifest <path-to-motion_runtime_manifest.json> --out-dir <calibration-output> --approve-after-visual-review --reviewed-by <reviewer>
+
+6. Mount the approved motion_axis_calibration.json and the exact matching GLB
+   in the GNM worker. The service recomputes the GLB hash and rejects a
+   calibration bound to any other asset.
+
+Never set safetySemanticsVerified=true by editing a request, changing an
+environment variable, or copying a calibration from another GLB.
+
+## 7. Runtime and animation clock
+
+The TypeScript body runtime:
+- Validates all 64 control and 88 deformation bone names.
+- Claims the shared neck/head writer token; the old body frame must not run at
+  the same time.
+- Applies bone-aligned rotations with the same GNM-to-Blender local mapping.
+- Drives all swing/twist helpers from the exported axis/scale manifest.
+- Samples the clip on the caller's audio/render clock; it owns no timer.
+- Composes the existing deterministic IdleEngine for breathing, posture,
+  gaze, listening nods, shoulders, wrists, and restrained hand settling.
+- Applies root translation in meters.
+- Restores the rest pose and releases writer ownership on teardown.
+- Never writes facial morphs; the existing face bus remains the only writer.
+- Sends a neutral pose in reduced-motion mode.
+
+The player must receive the exact manifest control-joint order. A missing,
+reordered, non-finite, unsafe, commercially disallowed, or uncalibrated clip
+must be rejected before playback. Fall back to calm idle.
+
+## 8. Evaluation scenarios
+
+Run the same pinned audio/seed fixtures for:
 1. Neutral idle with no speech.
 2. Tutor explanation with semantic beats.
 3. Count-on-fingers and trace-shape.
-4. Learner speaking with subtle backchannel response.
+4. Learner turn with subtle listener backchannel.
 5. Thinking pause and turn-yield.
 6. Long utterance with multiple chunks and no seam drift.
 7. Reduced-motion mode.
 8. Malformed provider chunk rejected to calm idle.
+9. Commercial mode rejected for every current source.
+10. Wrong GLB hash rejects safety calibration.
 
-Record the provider/checkpoint hash, retarget profile ID, safety result, metrics, and render paths for every scenario.
+Record provider/checkpoint hash, reference speaker, retarget profile ID, exact
+GLB hash, safety result, FGD, beat alignment, diversity, joint velocity/jerk,
+root drift, hand articulation, stillness ratio, render paths, and device tier.
+
+FGD alone is not a naturalness score. Include synchronized human review.
+Do not claim inference, Blender, or physical-device validation unless the
+actual run completed and its evidence is attached.
