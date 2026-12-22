@@ -45,6 +45,7 @@ export interface MotionRetargetProfile {
   readonly sourceSafety: RigSemantics;
   readonly targetSafety: RigSemantics;
   readonly safetySemanticsVerified: boolean;
+  readonly targetGlbSha256: string | null;
   readonly rootTranslationBasis?: RotationBasis3;
   readonly rootTranslationScale?: number;
 }
@@ -59,6 +60,7 @@ export interface PreparedMotionSequence {
   readonly modelVersion: string;
   readonly useMode: MotionUseMode;
   readonly targetRig: 'gnm-body-v4';
+  readonly targetGlbSha256: string;
   readonly track: GestureTrack;
   readonly rootTranslations?: readonly (readonly [number, number, number])[];
 }
