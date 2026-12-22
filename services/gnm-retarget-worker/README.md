@@ -38,6 +38,43 @@ The safety profile is fail-closed. It remains
 a GLB SHA-256 matching the exact mounted GNM asset. The TypeScript player also
 compares the prepared sequence hash with the loaded runtime manifest.
 
+## Offline smoke test (no GPU / WavLM / SMPL-X model download)
+
+StreamTalk publishes prediction-only NPZ archives for 15 Speaker 2 clips and
+265 all-speaker clips. They contain local SMPL-X poses and root translations,
+but no audio, BEAT2 ground truth, training cache, or checkpoint. The dataset
+card is marked `other`; it explicitly leaves BEAT2 and SMPL-X terms applicable.
+Use this only in research mode and retain the archive/checkpoint provenance.
+
+Download and verify the Speaker 2 archive:
+
+    wget https://huggingface.co/datasets/X-Zhang/StreamTalk-Inference-Data/resolve/main/streamtalk_speaker2_e0946_cfg3_npz.tar.gz
+    echo "859cb968c04804a797e3f8eb17aeba1f91bda29305f970564c9be481e41fa452  streamtalk_speaker2_e0946_cfg3_npz.tar.gz" | sha256sum -c -
+    tar -xzf streamtalk_speaker2_e0946_cfg3_npz.tar.gz
+
+Convert one prediction to the worker's global-rotation contract:
+
+    python import_streamtalk_inference_npz.py \\
+      --input <extracted>/res_2_scott_0_1_1.npz \\
+      --output /tmp/natalie-motion-input.json \\
+      --model-version streamtalk-e0946-cfg3 \\
+      --archive-name streamtalk-speaker2-e0946-cfg3 \\
+      --checkpoint-sha256 07065d52e333cc48960e4e8fad5c0331f6b9e482f14aa1b78cb721904da5b075
+
+Retarget against the final Natalie GLB and its exact manifest:
+
+    python retarget_streamtalk_to_gnm.py \\
+      --input-json /tmp/natalie-motion-input.json \\
+      --motion-manifest /assets/motion_runtime_manifest.json \\
+      --body-glb /assets/natalie_gnm_body_v4.glb \\
+      --safety-calibration /calibration/motion_axis_calibration.json \\
+      --output-json /tmp/natalie-motion-gnm.json
+
+This path lets the team validate NPZ parsing, SMPL-X local-to-global conversion,
+GNM bone-frame retargeting, calibration binding, and Blender playback before
+running the live GPU worker. It does not generate gestures for new audio and
+does not grant additional rights to the predictions.
+
 ## Build
 
     docker build -t moyo/gnm-retarget-worker:research .
