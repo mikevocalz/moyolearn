@@ -35,6 +35,7 @@ SOT-KEYWORDS: gnm body v4 blender armature twist helpers render export
 from __future__ import annotations
 
 import json
+import hashlib
 import math
 import os
 import sys
@@ -508,8 +509,14 @@ def main() -> None:
     report["glb"] = {"path": glb, "bytes": os.path.getsize(glb)}
     all_bones = [b.name for b in rig.data.bones]
     motion_manifest_path = os.path.join(out, "motion_runtime_manifest.json")
+    motion_manifest = motion_runtime_manifest(pack)
+    digest = hashlib.sha256()
+    with open(glb, "rb") as source:
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+    motion_manifest["glbSha256"] = digest.hexdigest()
     with open(motion_manifest_path, "w", encoding="utf-8") as stream:
-        json.dump(motion_runtime_manifest(pack), stream, indent=2)
+        json.dump(motion_manifest, stream, indent=2)
     report["motionRuntimeManifest"] = motion_manifest_path
 
     report_path = os.path.join(out, "blender_report.json")
