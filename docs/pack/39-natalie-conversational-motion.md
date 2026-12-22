@@ -70,7 +70,7 @@ The implementation now includes isolated StreamTalk and GNM retarget services, a
 
 Use the existing gesture vocabulary and structural gate. Permitted functions are attention, illustrative, and regulatory. Examples include backchannel nods, pre-speech anticipation, beats, turn-yield, thinking pauses, count-on-fingers, trace-shape, indicate-board, and open-palm-offer.
 
-Reject reaching toward camera, lean-in intimacy, sustained staring, simulated affection, beckoning, attention-seeking waves, and disappointed/sulking gestures. Reject the whole chunk if any frame fails; do not splice around the bad frame. The GNM profile must include per-joint pitch axis/sign calibration for torso and shoulders. A Blender script generates front/side evidence renders and a calibration JSON bound to the exact GLB SHA-256. It writes verified=false by default; an explicit approval flag is allowed only after visual review. Fall back to the existing calm idle behavior.
+Reject reaching toward camera, lean-in intimacy, sustained staring, simulated affection, beckoning, attention-seeking waves, and disappointed/sulking gestures. Reject the whole chunk if any frame fails; do not splice around the bad frame. The GNM profile must include per-joint pitch axis/sign calibration for torso, neck, head, and shoulders. A Blender script generates front/side evidence renders and a calibration JSON bound to the exact GLB SHA-256. It writes verified=false by default; an explicit approval flag is allowed only after visual review. Fall back to the existing calm idle behavior.
 
 Silence is a valid motion output. No motion model should fill every pause. Reduced motion remains a hard render policy.
 
