@@ -149,9 +149,20 @@ def checkpoint_sha256(path: Path) -> str:
 @app.get("/health")
 async def health() -> dict[str, Any]:
     enabled = os.getenv("NATALIE_MOTION_RESEARCH_ENABLED", "").lower() == "true"
+    assets_ready = False
+    if enabled:
+        try:
+            configured_paths()
+            assets_ready = True
+        except (RuntimeError, OSError, ValueError):
+            assets_ready = False
+    cuda_available = Path("/dev/nvidia0").exists() or Path("/dev/nvidiactl").exists()
     return {
         "service": "streamtalk-worker",
         "enabled": enabled,
+        "assetsReady": assets_ready,
+        "cudaDeviceAvailable": cuda_available,
+        "readyForInference": enabled and assets_ready and cuda_available,
         "useMode": os.getenv("NATALIE_MOTION_USE_MODE", "research"),
         "upstreamCommit": STREAMTALK_COMMIT,
         "fps": FPS,
