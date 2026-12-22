@@ -86,5 +86,9 @@ Required environment:
 - GNM_MOTION_MANIFEST_PATH=/assets/motion_runtime_manifest.json
 - GNM_SAFETY_CALIBRATION_PATH=/calibration/motion_axis_calibration.json
 
-The worker returns HTTP 503 when the research feature is disabled or the
-manifest/GLB has not loaded. It never writes audio or motion data to disk.
+The worker returns HTTP 503 when the research feature is disabled, the
+manifest/GLB has not loaded, or the per-joint calibration is not approved for
+the exact mounted GLB. `GET /health` exposes `calibrationApproved` and
+`readyForPlayback`. The offline CLI can still produce an unapproved diagnostic
+sequence, but the HTTP path will not serve it. The worker never writes audio or
+motion data to disk.
