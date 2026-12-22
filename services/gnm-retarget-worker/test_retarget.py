@@ -1,7 +1,11 @@
 import unittest
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import numpy as np
 from scipy.spatial.transform import Rotation
-from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, retarget_payload, retarget_rotations, target_to_source_map
+from retarget_streamtalk_to_gnm import STREAMTALK_JOINTS, load_safety_calibration, retarget_payload, retarget_rotations, target_to_source_map
 
 TARGETS = [
     "hips", "spine_1", "spine_2", "spine_3", "neck", "head", "left_eye", "right_eye",
@@ -89,6 +93,32 @@ class RetargetTests(unittest.TestCase):
         self.assertFalse(result["profile"]["safetySemanticsVerified"])
         self.assertIsNone(result["profile"]["targetGlbSha256"])
         self.assertEqual(result["retarget"]["targetRotationFrame"], "GNM_BONE_ALIGNED")
+
+    def test_safety_calibration_requires_review_and_exact_glb_hash(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            glb = root / "natalie.glb"
+            calibration_file = root / "motion_axis_calibration.json"
+            glb.write_bytes(b"fixture-glb")
+            digest = hashlib.sha256(b"fixture-glb").hexdigest()
+            calibration = {
+                "schemaVersion": 1,
+                "rotationFrame": "BONE_ALIGNED",
+                "verified": True,
+                "reviewedBy": "reviewer",
+                "glbSha256": digest,
+                "jointPitch": {
+                    name: {"axis": 0, "sign": 1}
+                    for name in ("spine_1", "spine_2", "spine_3", "left_shoulder", "right_shoulder")
+                },
+            }
+            calibration_file.write_text(json.dumps(calibration), encoding="utf-8")
+            verified = load_safety_calibration(calibration_file, glb)
+            self.assertTrue(verified["verified"])
+            self.assertEqual(verified["glbSha256"], digest)
+            glb.write_bytes(b"different-glb")
+            mismatch = load_safety_calibration(calibration_file, glb)
+            self.assertFalse(mismatch["verified"])
 
     def test_full_payload_rejects_nonresearch_license_mode(self):
         class FakeGNM:
