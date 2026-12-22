@@ -49,6 +49,9 @@ export interface GNMBodyV4MotionManifest {
   rootJointName: 'hips';
   /** SHA-256 of the exact GLB from which this runtime manifest was emitted. */
   glbSha256: string;
+  identityDim: 352;
+  expressionDim: 383;
+  boneAlignedTemplateJointOrientations: readonly (readonly (readonly [number, number, number])[])[];
   controlJointNames: readonly string[];
   deformationBoneNames: readonly string[];
   deformationControlJointIndices: readonly number[];
@@ -70,7 +73,10 @@ export function assertGNMBodyV4MotionManifest(
     manifest.coordinateFrame !== 'gltf-y-up' ||
     manifest.rootTranslationUnits !== 'meters' ||
     manifest.rootJointName !== 'hips' ||
-    !/^[a-f0-9]{64}$/i.test(manifest.glbSha256)
+    !/^[a-f0-9]{64}$/i.test(manifest.glbSha256) ||
+    manifest.identityDim !== 352 ||
+    manifest.expressionDim !== 383 ||
+    manifest.boneAlignedTemplateJointOrientations.length !== 64
   ) {
     throw new Error('GNM Body v4 motion manifest metadata mismatch');
   }
