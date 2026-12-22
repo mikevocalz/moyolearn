@@ -168,7 +168,35 @@ Fit result (`docs/verification/natalie-gnm-body-v4/natalie_identity_fit.json`, 1
 Known limits:
 - Her mouth is one closed surface with no interior, so jaw-open and mouth-open expressions stretch the lips instead of parting them. Opening the lip seam and adding a mouth bag is the fix.
 - GNM's eyeballs, teeth and tongue were left out. At the fitted identity they sit in front of her painted eyes and lips.
-- Braids are rigid on the head, with no secondary motion.
 - Walking and Running are not retargeted yet.
 
 Renders are in `docs/verification/natalie-gnm-body-v4/natalie_*.png`.
+
+## 11. Braid dynamics, Dec 22, 2026
+
+Each braid is a bone chain that swings, falls back and collides with her body. `blender_natalie_braids.py` builds it inside `blender_build_natalie_gnm.py` when the build gets `reference_dump` (the rest-mesh dump from `blender_dump_reference.py`); it runs after the armature modifier and before any render or export, and overrides the transfer step's braid weights. The contract is `BRAID-CONTRACT.md`; the runtime solver is `src/braids.ts`.
+
+What it builds on her mesh:
+- 93 chains, `braid_{ii}_0` … `braid_{ii}_{n}` with 3-8 segments of 5-8 cm (492 deforming bones), the root parented to `head`, plus a non-deforming leaf `braid_{ii}_tip` at each tip. The tips survive `export_def_bones=False`, so the extras list them last in `chains[].bones` and `chains[].tip` is not used.
+- Weights: braid vertices carry only `head` and their own chain, at most two influences each. The first 1.5 cm below the root stays on `head`; below that, a linear blend between the two segments that bracket the vertex's arc length. 447 sweater and collar vertices that had been labelled hair take the nearest body vertex's top four weights.
+- 20 capsule colliders fitted to her clothed surface (head, neck, the three spine bones in 5 cm rows front and back, shoulders, arms, forearms), radius = 95th-percentile distance + 4 mm, in bone-local space. They go in the armature node's extras as `natalieBraids` with stiffness 0.08, damping 0.12, gravity -9.81 and 2 substeps.
+- Rest pose = settled pose. The source braids started up to 62 mm inside her sweater. The build runs the solver for 4 s with her body still and makes the hanging chains the bind pose: rest penetration drops to 3.0 mm.
+- Chains keep apart. In each of the two push-out passes, joints at the same depth in different chains are pushed apart, half each, to at least the smaller of their bind-pose distance and the sum of the two braid radii. Most head-turn hair intersections were braid against braid.
+
+The source needed surgery first. `nat-two.glb` welds braids into the sweater, collar and jeans, so 1,050 hair/body and braid/braid edges are split, and 4,109 hair faces painted with sweater colour get a hair texel. Under the braids there was no sweater at all: the braids were her back, and part of her chest under the front bundle. The build adds a panel there (1,149 cells on the back, 393 on the front, 1 cm quads) that sits 3 mm inside the sweater, samples one sweater swatch, takes skin from her neck above the collar, and copies the nearest body vertex's weights.
+
+Verification (`docs/verification/natalie-gnm-body-v4/braids_report.json`, 4 s at 60 fps: head turn ±45°, bend forward and sideways 30°, arms up 75°, hip turn 70°):
+
+| per frame | braids solved | braids rigid on head |
+| --- | --- | --- |
+| deepest joint inside a capsule | 3.9 mm max, 1.6 mm mean | 83.7 mm max, 13.8 mm mean |
+| braid vertices inside her body | 2,218 max, 903 mean | 5,794 max, 1,027 mean |
+
+The rest frame has 751 vertices inside; most are photogrammetry fragments in the braid layer. Same-depth joints of different chains fall short of their minimum distance by 9.0 mm at worst (1.9 mm mean per frame). The exported GLB was checked by parsing it and by re-importing it in Blender: 492 braid joints, 93 tips, extras with 93 chains and 20 colliders on `NatalieRig`, joint frames within 8e-7 of Blender's, weight sums 1.0.
+
+Renders: `natalie_braids_rest_back.png`, `natalie_braids_turn_{a,b}_{front,side}.png` (hip turn), `natalie_braids_bend_side.png`, and `natalie_braids_worst_rigid.png` against `natalie_braids_worst_solved.png` at t = 0.5 s, the frame where rigid braids sink deepest into her back.
+
+Known limits:
+- The bake painted the braids' shadows onto her sweater, so dark streaks stay where the braids used to lie.
+- Some body vertices from the transfer step carry five influences. Braid and panel vertices carry four or fewer.
+- Small hair fragments that belonged to no clear braid ride on the nearest chain and can look like flakes when it swings.
