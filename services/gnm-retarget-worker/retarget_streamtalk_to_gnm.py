@@ -181,7 +181,7 @@ def retarget_payload(raw: dict[str, Any], motion_manifest: dict[str, Any],
     if fps != 30:
         raise ValueError("StreamTalk fps must be 30")
     if track.get("rotationFrame") != "SMPLX_GLOBAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
-        raise ValueError("StreamTalk source track must declare SMPL-X local axis-angle radians in Y-up coordinates")
+        raise ValueError("StreamTalk source track must declare SMPL-X world-aligned global axis-angle radians in Y-up coordinates")
     if translations.shape != (frames.shape[0], 3) or not np.isfinite(translations).all():
         raise ValueError("StreamTalk root translations must be finite (frames,3) meters")
     target_names, orientations = validate_motion_manifest(motion_manifest, glb_path)
