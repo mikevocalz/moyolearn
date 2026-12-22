@@ -24,6 +24,7 @@ MAX_AUDIO_BYTES = int(os.getenv("MAX_AUDIO_BYTES", str(20 * 1024 * 1024)))
 MAX_AUDIO_SECONDS = float(os.getenv("MAX_AUDIO_SECONDS", "30"))
 MAX_OUTPUT_FRAMES = int(os.getenv("MAX_OUTPUT_FRAMES", "900"))
 FPS = 30
+BEAT2_PINNED_REVISION = "8689ecb43513ba31964fd60e0ca69be02d3b0872"
 
 # Exact 55-joint order used by Scripts/Common/SMPLX_Util.py and the
 # StreamTalk 55*6+3 inference tensor.
@@ -122,13 +123,14 @@ def configured_paths() -> dict[str, Path]:
     verifier = root / "tools" / "verify_pretrained.py"
     if not checkpoint.is_relative_to(checkpoint_dir):
         raise RuntimeError("STREAMTALK_CHECKPOINT must be inside STREAMTALK_CHECKPOINT_DIR")
-    if not (checkpoint_dir / "manifest.json").is_file() or not verifier.is_file():
-        raise RuntimeError("official StreamTalk checkpoint manifest/verifier is missing")
+    manifest = root / "checkpoints" / "pretrained" / "manifest.json"
+    if not manifest.is_file() or not verifier.is_file():
+        raise RuntimeError("pinned upstream StreamTalk checkpoint manifest/verifier is missing")
     if not script.is_file():
         raise RuntimeError("pinned StreamTalk inference script is missing: " + str(script))
     return {
         "root": root, "checkpoint": checkpoint, "checkpoint_dir": checkpoint_dir,
-        "verifier": verifier, "beat2": beat2,
+        "verifier": verifier, "manifest": manifest, "beat2": beat2,
         "split_csv": split_csv, "smplx_model": smplx_model,
         "example_motion": example_motion, "wavlm_model": wavlm_model,
         "beat2_revision": beat2_revision,
@@ -212,11 +214,22 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                                     digest.update(block)
                     wavlm_model_sha256 = digest.hexdigest()
                 if not checkpoint_verified:
-                    run_checked([python, str(paths["verifier"]), "--weights-dir", str(paths["checkpoint_dir"])], timeout=180)
-                    manifest = json.loads((paths["checkpoint_dir"] / "manifest.json").read_text(encoding="utf-8"))
+                    manifest = json.loads(paths["manifest"].read_text(encoding="utf-8"))
                     artifact_names = {item.get("file") for item in manifest.get("artifacts", [])}
                     if paths["checkpoint"].name not in artifact_names:
                         raise RuntimeError("selected checkpoint is not covered by the official release manifest")
+                    with tempfile.TemporaryDirectory(prefix="streamtalk-verify-") as verify_tmp:
+                        verify_dir = Path(verify_tmp)
+                        shutil.copy2(paths["manifest"], verify_dir / "manifest.json")
+                        for artifact in manifest.get("artifacts", []):
+                            filename = artifact.get("file")
+                            if not isinstance(filename, str) or Path(filename).name != filename:
+                                raise RuntimeError("official StreamTalk manifest contains an invalid artifact filename")
+                            source = paths["checkpoint_dir"] / filename
+                            if not source.is_file():
+                                raise RuntimeError("missing official StreamTalk checkpoint artifact: " + str(source))
+                            (verify_dir / filename).symlink_to(source)
+                        run_checked([python, str(paths["verifier"]), "--weights-dir", str(verify_dir)], timeout=180)
                     verified_checkpoint_sha256 = checkpoint_sha256(paths["checkpoint"])
                     checkpoint_verified = True
                 run_checked(command, timeout=int(os.getenv("INFERENCE_TIMEOUT_SECONDS", "1200")))
