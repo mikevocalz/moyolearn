@@ -12,6 +12,7 @@ import { describe, it } from 'node:test';
 import {
   GNM_BODY_V4,
   assertGNMBodyV4Meta,
+  assertGNMBodyV4MotionManifest,
   assertGNMBodyV4Pose,
   copyGNMBodyV4Expression,
   copyGNMBodyV4Identity,
@@ -120,6 +121,47 @@ describe('GNM Body v4 parameter spaces', () => {
         translation: new Float32Array(3),
       }),
       /rotations length 64 !== expected 192/
+    );
+  });
+});
+
+
+describe('GNM Body v4 motion manifest', () => {
+  const controls = ['hips', ...Array.from({ length: 63 }, (_, index) => 'joint_' + (index + 1))];
+  const deformation = [...controls, ...Array.from({ length: 24 }, (_, index) => 'helper_' + index)];
+  const manifest = {
+    schemaVersion: 1 as const,
+    version: '4.0' as const,
+    variant: 'BODY' as const,
+    rotationFrame: 'BONE_ALIGNED' as const,
+    coordinateFrame: 'gltf-y-up' as const,
+    rootTranslationUnits: 'meters' as const,
+    rootJointName: 'hips' as const,
+    controlJointNames: controls,
+    deformationBoneNames: deformation,
+    deformationControlJointIndices: Array.from({ length: 88 }, (_, index) => index % 64),
+    deformationTwistDriverIndices: Array.from({ length: 88 }, (_, index) => index < 64 ? -1 : index - 64),
+    deformationTwistDriverAxes: Array.from({ length: 88 }, () => [0, 1, 0] as const),
+    deformationTwistAngleScales: Array.from({ length: 88 }, (_, index) => index < 64 ? 0 : 0.5),
+  };
+
+  it('accepts the exact 64-control / 88-deformation manifest', () => {
+    assert.doesNotThrow(() => assertGNMBodyV4MotionManifest(manifest));
+  });
+
+  it('rejects reordered or missing control joints', () => {
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, controlJointNames: controls.slice(1) }),
+      /64 unique control joints/
+    );
+  });
+
+  it('rejects non-normalized helper axes', () => {
+    const axes = [...manifest.deformationTwistDriverAxes];
+    axes[64] = [0, 2, 0];
+    assert.throws(
+      () => assertGNMBodyV4MotionManifest({ ...manifest, deformationTwistDriverAxes: axes }),
+      /not normalized/
     );
   });
 });
