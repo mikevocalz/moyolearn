@@ -66,7 +66,9 @@ export function parseRetargetedStreamTalkPayload(value: unknown): RetargetedStre
       profile.targetJointOrder.some((joint, index) => joint !== joints[index]) ||
       profile.sourceJointOrder.length !== 64 ||
       profile.sourceJointOrder.some((joint, index) => joint !== joints[index]) ||
-      typeof profile.safetySemanticsVerified !== 'boolean') {
+      typeof profile.safetySemanticsVerified !== 'boolean' ||
+      !(profile.targetGlbSha256 === null || typeof profile.targetGlbSha256 === 'string') ||
+      (profile.safetySemanticsVerified && !/^[a-f0-9]{64}$/i.test(profile.targetGlbSha256 ?? ''))) {
     throw new Error('retarget profile does not match the GNM Body v4 sequence');
   }
   return {
