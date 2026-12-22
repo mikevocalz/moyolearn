@@ -188,6 +188,10 @@ export function createGNMBodyV4MotionPlayer(
   seed = 17,
 ): GNMBodyV4MotionPlayer {
   if (sequence.targetRig !== 'gnm-body-v4') throw new Error('motion sequence target is not GNM Body v4');
+  if (sequence.targetGlbSha256 !== manifest.glbSha256) {
+    throw new Error('motion sequence calibration hash does not match the loaded GNM GLB');
+  }
+  assertGNMBodyV4MotionManifest(manifest);
   const joints = sequence.track.joints;
   if (joints.length !== 64 || joints.some((name, index) => name !== manifest.controlJointNames[index])) {
     throw new Error('retargeted GNM Body v4 joint order must exactly match the runtime manifest');
@@ -224,7 +228,9 @@ export function createGNMBodyV4MotionPlayer(
     }
   }
   const translations = sequence.rootTranslations;
-  if (translations && translations.length !== frameCount) throw new Error('root translation count must match frame count');
+  if (translations && (translations.length !== frameCount || translations.some((row) => row.length !== 3 || row.some((value) => !Number.isFinite(value))))) {
+    throw new Error('root translations must be finite (frames,3) values');
+  }
   const idle = new IdleEngine(seed);
   const qA = new THREE.Quaternion();
   const qB = new THREE.Quaternion();
