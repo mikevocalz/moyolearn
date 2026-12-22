@@ -30,6 +30,7 @@ This is a motion-generation layer for the existing Natalie model. It does not cr
 The four sources stay visible in the source catalog, but all four are currently noncommercial-only. StreamTalk's official inference path requires SMPL-X model/software, whose license does not permit commercial products/services without separate authorization. Trimodal Context requires an ETRI commercial agreement; PATS and Talking With Hands are CC BY-NC. The runtime gate rejects all four in commercial mode. Do not remove or bypass that gate.
 
 Primary references:
+- [StreamTalk precomputed inference data](https://huggingface.co/datasets/X-Zhang/StreamTalk-Inference-Data) provides prediction-only NPZ archives for an offline retarget smoke test; its card explicitly retains BEAT2 and SMPL-X terms.
 - StreamTalk README and model card: https://github.com/Xiangyue-Zhang/StreamTalk and https://huggingface.co/X-Zhang/StreamTalk
 - BEAT2 model card: https://huggingface.co/datasets/H-Liu1997/BEAT2
 - ETRI license: https://github.com/ai4r/Gesture-Generation-from-Trimodal-Context/blob/master/LICENSE.md
