@@ -183,13 +183,14 @@ function quaternionToAxisAngle(q: THREE.Quaternion, target: Float32Array, offset
  */
 export function createGNMBodyV4MotionPlayer(
   driver: GNMBodyV4MotionDriver,
+  manifest: GNMBodyV4MotionManifest,
   sequence: PreparedMotionSequence,
   seed = 17,
 ): GNMBodyV4MotionPlayer {
   if (sequence.targetRig !== 'gnm-body-v4') throw new Error('motion sequence target is not GNM Body v4');
   const joints = sequence.track.joints;
-  if (joints.length !== 64 || new Set(joints).size !== 64) {
-    throw new Error('retargeted GNM Body v4 sequence must contain 64 unique joints');
+  if (joints.length !== 64 || joints.some((name, index) => name !== manifest.controlJointNames[index])) {
+    throw new Error('retargeted GNM Body v4 joint order must exactly match the runtime manifest');
   }
   const fps = sequence.track.fps;
   const frameCount = sequence.track.frames.length;
