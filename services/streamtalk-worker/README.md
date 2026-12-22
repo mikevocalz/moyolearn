@@ -36,6 +36,22 @@ streaming API. Keep the model process and CUDA device isolated from Expo.
 
 ## Runtime setup
 
+Download the pinned BEAT2 English snapshot:
+
+    hf download H-Liu1997/BEAT2 --repo-type dataset \\
+      --revision 8689ecb43513ba31964fd60e0ca69be02d3b0872 \\
+      --include "beat_english_v2.0.0/**" \\
+      --local-dir /secure/datasets/beat2
+
+Mount `/secure/datasets/beat2/beat_english_v2.0.0` as
+`BEAT2_DATA_DIR_HOST`.
+
+Download the pinned WavLM Large model:
+
+    hf download microsoft/wavlm-large --revision c1423ed --local-dir /secure/models/wavlm-large
+
+Mount that directory read-only as `/models/wavlm`.
+
 Download both official checkpoints into the mounted directory. The pinned
 upstream code supplies the release manifest and verifier; the worker creates a
 temporary verification directory with symlinks to the read-only mounted files.
@@ -76,10 +92,12 @@ The reference speaker ID and example-motion filename must match. Select the
 profile after listening to the reference voice and reviewing its motion style.
 Do not infer learner identity, age, gender, or personality from audio. WavLM must be a local model directory with config.json; the worker refuses remote floating model IDs and records a hash of the directory contents plus the pinned revision.
 
-On the first inference request, the worker runs the upstream
-tools/verify_pretrained.py against STREAMTALK_CHECKPOINT_DIR/manifest.json,
-checks that the selected checkpoint is listed in the manifest, and records its
-SHA-256 in provenance. Keep the manifest beside all official checkpoint files.
+On the first inference request, the worker reads the pinned upstream
+`checkpoints/pretrained/manifest.json`, creates a temporary verification
+directory with symlinks to both read-only mounted checkpoint files, and runs
+the official `tools/verify_pretrained.py`. It checks that the selected
+checkpoint is listed and records its SHA-256 in provenance. The manifest does
+not need to be copied into the mounted checkpoint directory.
 
 Optional:
 - STREAMTALK_CFG_SCALE=3
