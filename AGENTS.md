@@ -4,6 +4,18 @@
 
 Load relevant skills before implementation, debugging, review, testing, documentation or PR work. Preserve the existing baseline: expo/skills, mattpocock/skills, Argent/agent-device, coreyhaines31/marketingskills, pbakaus/impeccable and petergyang/no-ai-slop.
 
+## Natalie conversational motion skills
+
+For work on Natalie's co-speech gestures, listening behavior, motion datasets, model providers, or retargeting, load these repository skills before changing code:
+
+1. `.agents/skills/natalie-conversational-motion/SKILL.md`
+2. `.agents/skills/natalie-motion-dataset-rights/SKILL.md`
+3. `.agents/skills/natalie-motion-evaluation/SKILL.md`
+4. `.agents/skills/natalie-gnm-body-v4/SKILL.md`
+5. `.agents/skills/blender-mcp/SKILL.md`
+
+Use `.agents/skills/no-ai-slop/SKILL.md` for human-facing prose and PR/docs copy. It is not a code-style linter. Keep its `eval.md` and MIT attribution/license with the skill.
+
 ## Required tailored foldable skill
 
 Before work on foldables, dual screens, tablets, adaptive panes, resizing, Inspector or shared XR layouts, read **mikevocalz-foldable-layouts** in full:
