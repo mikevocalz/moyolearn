@@ -19,7 +19,9 @@ import {
   gnmBodyV4RegionDimensions,
   GNM_TWIST_HELPER_COUNT,
   GNM_UNTWISTED_JOINTS,
+  parseGNMPoseCorrectives,
   parseGNMTwistTable,
+  solveGNMPoseCorrectives,
   solveGNMTwistHelpers,
   type GNMBodyV4RuntimeMeta,
   type Quat,
@@ -181,5 +183,47 @@ describe('GNM twist helpers', () => {
     const u = result.get('left_arm_untwisted');
     assert.ok(u);
     assert.ok(Math.abs(u[2] - Math.sin(0.3)) < 1e-12);
+  });
+});
+
+describe('GNM pose correctives', () => {
+  const extras = {
+    gnm_pose_correctives: JSON.stringify({
+      version: 1,
+      frame: 'gltf',
+      swingPlane: 'xz',
+      coneCos: 0.5,
+      correctives: [
+        { morph: 'bend', driver: 'left_knee', direction: [1, 0], start: 0, end: Math.PI / 2 },
+        { morph: 'deep', driver: 'left_knee', direction: [1, 0], start: Math.PI / 2, end: Math.PI },
+      ],
+    }),
+  };
+  const identity: Quat = [0, 0, 0, 1];
+  const about = (ax: number, ay: number, az: number, angle: number): Quat => [
+    ax * Math.sin(angle / 2),
+    ay * Math.sin(angle / 2),
+    az * Math.sin(angle / 2),
+    Math.cos(angle / 2),
+  ];
+
+  it('ramps the key and its in-between on the swing angle', () => {
+    const table = parseGNMPoseCorrectives(extras);
+    const at = (q: Quat) => solveGNMPoseCorrectives(table, () => q, () => identity);
+    const half = at(about(1, 0, 0, Math.PI / 4));
+    assert.ok(Math.abs((half.get('bend') ?? 0) - 0.5) < 1e-9);
+    assert.equal(half.get('deep'), 0);
+    const deep = at(about(1, 0, 0, (3 * Math.PI) / 4));
+    assert.equal(deep.get('bend'), 1);
+    assert.ok(Math.abs((deep.get('deep') ?? 0) - 0.5) < 1e-9);
+  });
+
+  it('ignores twist about the bone axis and swings the other way', () => {
+    const table = parseGNMPoseCorrectives(extras);
+    const twist = solveGNMPoseCorrectives(table, () => about(0, 1, 0, 1.2), () => identity);
+    assert.equal(twist.get('bend'), 0);
+    const opposite = solveGNMPoseCorrectives(table, () => about(-1, 0, 0, 1.0), () => identity);
+    assert.equal(opposite.get('bend'), 0);
+    assert.throws(() => parseGNMPoseCorrectives({}), /missing/);
   });
 });

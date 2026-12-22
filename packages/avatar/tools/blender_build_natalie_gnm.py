@@ -152,7 +152,8 @@ def main() -> None:
         obj.parent = rig
         modifier = obj.modifiers.new("Armature", "ARMATURE")
         modifier.object = rig
-    fixes = load_fixes().apply(rig, nat, args)
+    fix_tool = load_fixes()
+    fixes = fix_tool.apply(rig, nat, args)
     rig.data.display_type = "STICK"
     rig.show_in_front = True
     bpy.context.view_layer.update()
@@ -186,6 +187,7 @@ def main() -> None:
             renders[f"pose_{label}"] = h.render(os.path.join(out, f"natalie_pose_{label}.png"))
         h.apply_fixture(rig, nat, names, np.zeros((len(names), 3)), np.zeros(len(expr_names)))
 
+    fixes.update(fix_tool.finish(rig, nat, args))
     rig.hide_render = False
     for cam in [o for o in bpy.data.objects if o.type == "CAMERA"]:
         cam.hide_viewport = False

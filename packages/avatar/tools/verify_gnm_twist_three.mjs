@@ -11,7 +11,8 @@
  * the GLB with three's GLTFLoader (images dropped: Node has no image
  * decoder), sets the 64 control joints, solves the 28 helpers with
  * solveGNMTwistHelpers, skins on the CPU and reports the error twice: with
- * the helpers solved, and with them left at rest as a plain glTF load would.
+ * the helpers and pose correctives solved, and with both left at rest as a
+ * plain glTF load would.
  *
  * SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
  * SOT-KEYWORDS: verify gnm twist helpers three.js gltf skinning parity untwisted
@@ -19,7 +20,12 @@
 import { readFileSync } from 'node:fs';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Quaternion, Vector3 } from 'three';
-import { parseGNMTwistTable, solveGNMTwistHelpers } from '../src/gnm/body-v4-contract.ts';
+import {
+  parseGNMPoseCorrectives,
+  parseGNMTwistTable,
+  solveGNMPoseCorrectives,
+  solveGNMTwistHelpers,
+} from '../src/gnm/body-v4-contract.ts';
 
 const [glbPath, fixturePath] = process.argv.slice(2);
 if (!glbPath || !fixturePath) {
@@ -67,6 +73,7 @@ const fixture = JSON.parse(readFileSync(fixturePath, 'utf8'));
 
 const rigNode = json.nodes.find((n) => n.extras && n.extras.gnm_twist_helpers);
 const table = rigNode ? parseGNMTwistTable(rigNode.extras) : null;
+const correctives = rigNode && rigNode.extras.gnm_pose_correctives ? parseGNMPoseCorrectives(rigNode.extras) : null;
 
 let mesh = null;
 gltf.scene.traverse((o) => {
@@ -79,6 +86,7 @@ const rest = new Map([...bones].map(([n, b]) => [n, b.quaternion.toArray()]));
 
 function pose(solveHelpers) {
   for (const [n, b] of bones) b.quaternion.fromArray(rest.get(n));
+  if (mesh.morphTargetInfluences) mesh.morphTargetInfluences.fill(0);
   fixture.jointNames.forEach((name, j) => {
     const [r0, r1, r2] = fixture.rotations[j];
     // GNM bone-aligned axis-angle in the Blender bone frame, which glTF
@@ -96,6 +104,18 @@ function pose(solveHelpers) {
       (n) => rest.get(n)
     );
     for (const [n, q] of solved) bones.get(n).quaternion.fromArray(q);
+    if (correctives) {
+      const weights = solveGNMPoseCorrectives(
+        correctives,
+        (n) => bones.get(n).quaternion.toArray(),
+        (n) => rest.get(n)
+      );
+      for (const [name, value] of weights) {
+        const index = mesh.morphTargetDictionary[name];
+        if (index === undefined) throw new Error(`GLB has no morph ${name}`);
+        mesh.morphTargetInfluences[index] = value;
+      }
+    }
   }
   gltf.scene.updateMatrixWorld(true);
   mesh.skeleton.update();
@@ -137,6 +157,7 @@ function error(solveHelpers) {
 const report = {
   glb: glbPath,
   twistTable: table ? table.helpers.length : 0,
+  poseCorrectives: correctives ? correctives.correctives.length : 0,
   matchedSamples: pairs.length,
   samples: fixture.rest.length,
   helpersSolved: error(true),

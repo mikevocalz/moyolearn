@@ -279,3 +279,90 @@ export function solveGNMTwistHelpers(
   }
   return out;
 }
+
+/**
+ * Pose-driven corrective morphs (tools/blender_natalie_correctives.py). Each
+ * one turns on from its driver joint's swing, the joint's rest-relative
+ * rotation with the twist about its bone axis (local +Y) removed:
+ *
+ *   swing axis (sx, sz) = (x*w + z*y, z*w - x*y), angle a = 2*atan2(|s|, w^2 + y^2)
+ *   c = (sx*dx + sz*dz) / |s|
+ *   weight = clamp((a*c - start) / (end - start), 0, 1) * clamp((c - coneCos) / (1 - coneCos), 0, 1)
+ *
+ * The rig's glTF extras carry the table as `gnm_pose_correctives`.
+ */
+export interface GNMPoseCorrective {
+  morph: string;
+  driver: string;
+  direction: readonly [number, number];
+  start: number;
+  end: number;
+}
+
+export interface GNMPoseCorrectiveTable {
+  version: 1;
+  frame: 'gltf';
+  swingPlane: 'xz';
+  coneCos: number;
+  correctives: readonly GNMPoseCorrective[];
+}
+
+export function parseGNMPoseCorrectives(extras: unknown): GNMPoseCorrectiveTable {
+  const raw =
+    extras && typeof extras === 'object'
+      ? (extras as Record<string, unknown>)['gnm_pose_correctives']
+      : undefined;
+  if (typeof raw !== 'string') {
+    throw new Error('GNM pose correctives missing: rig extras have no gnm_pose_correctives string');
+  }
+  const table = JSON.parse(raw) as Partial<GNMPoseCorrectiveTable>;
+  if (
+    table.version !== 1 ||
+    table.frame !== 'gltf' ||
+    table.swingPlane !== 'xz' ||
+    typeof table.coneCos !== 'number' ||
+    !Array.isArray(table.correctives) ||
+    table.correctives.length === 0
+  ) {
+    throw new Error('GNM pose correctives have an unknown version, frame or layout');
+  }
+  for (const c of table.correctives) {
+    if (
+      typeof c.morph !== 'string' ||
+      typeof c.driver !== 'string' ||
+      !Array.isArray(c.direction) ||
+      c.direction.length !== 2 ||
+      !(c.end > c.start)
+    ) {
+      throw new Error('GNM pose correctives have a malformed row');
+    }
+  }
+  return table as GNMPoseCorrectiveTable;
+}
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+/** Morph name -> weight for every corrective, from rest-relative joint rotations. */
+export function solveGNMPoseCorrectives(
+  table: GNMPoseCorrectiveTable,
+  current: (joint: string) => Quat,
+  rest: (joint: string) => Quat
+): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const c of table.correctives) {
+    const [x, y, z, w] = multiply(conjugate(rest(c.driver)), current(c.driver));
+    const sx = x * w + z * y;
+    const sz = z * w - x * y;
+    const r = Math.hypot(sx, sz);
+    const angle = 2 * Math.atan2(r, w * w + y * y);
+    const cos = (sx * c.direction[0] + sz * c.direction[1]) / Math.max(r, 1e-9);
+    out.set(
+      c.morph,
+      clamp01((angle * cos - c.start) / (c.end - c.start)) *
+        clamp01((cos - table.coneCos) / (1 - table.coneCos))
+    );
+  }
+  return out;
+}

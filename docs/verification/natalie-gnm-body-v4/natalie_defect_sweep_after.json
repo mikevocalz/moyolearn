@@ -2,8 +2,8 @@
  "weights": {
   "vertices": 57469,
   "weightSum": {
-   "min": 0.9999998640269041,
-   "max": 1.0000001648440957
+   "min": 0.999999888241291,
+   "max": 1.0000001434236765
   },
   "zeroWeightVertices": 0,
   "nonDeformingGroups": [],
@@ -27,24 +27,25 @@
   "spineOnSleeveMaxWeight": 0.0
  },
  "mesh": {
-  "vertices": 57469,
-  "triangles": 72548,
+  "vertices": 58551,
+  "originalVertices": 57469,
+  "triangles": 74395,
   "uvIslands": 1711,
   "coincidentSeamVertices": 37603,
   "nonManifoldEdges": 0,
-  "boundaryEdges": 39368,
+  "boundaryEdges": 39685,
   "wireEdges": 0,
   "zeroAreaFaces": 0,
   "hasCustomNormals": true,
   "seamNormalAngleDeg": {
    "max": 180.0,
-   "over10deg": 1787
+   "over10deg": 1304
   },
   "referenceSeamNormalAngleDegMax": 180.0
  },
  "face": {
   "shapeKeys": 383,
-  "movedVertices": 555,
+  "movedVertices": 542,
   "headHairVertices": 11984,
   "hairMotionMmAt2.5": {
    "max": 1.3,
@@ -55,19 +56,20 @@
   "seamSplitMmAt2.5": 0.0,
   "edgeStrainP9999At2.5": 0.611,
   "leftRightEyeKeyBalance": {
-   "median": 0.927,
-   "min": 0.835
+   "median": 0.913,
+   "min": 0.782
   },
   "paintedIris": {
    "left": {
     "irisVertices": 2,
-    "maxIrisMotionMmAt2.5": 5.09
+    "maxIrisMotionMmAt2.5": 0.0
    },
    "right": {
     "irisVertices": 3,
-    "maxIrisMotionMmAt2.5": 5.54
+    "maxIrisMotionMmAt2.5": 0.0
    }
-  }
+  },
+  "correctiveSeamSplitMm": 0.0
  },
  "poses": {
   "rest": {
@@ -86,23 +88,23 @@
    "seamGapMm": 0.0
   },
   "arms_up": {
-   "newIntersectingPairs": 56,
+   "newIntersectingPairs": 83,
    "newKinds": {
-    "sweater/sweater": 40,
-    "hair/hair": 13,
-    "hair/sweater": 3
+    "sweater/sweater": 38,
+    "hair/hair": 36,
+    "hair/sweater": 9
    },
-   "flippedTriangles": 32,
-   "collapsedTriangles": 15,
-   "stretchedTriangles": 22,
+   "flippedTriangles": 26,
+   "collapsedTriangles": 0,
+   "stretchedTriangles": 27,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.509,
-     1.112
+     0.703,
+     1.057
     ],
     "right_shoulder": [
-     0.442,
-     1.052
+     0.712,
+     1.085
     ],
     "left_elbow": [
      1.0,
@@ -148,25 +150,26 @@
    "seamGapMm": 0.0
   },
   "arms_forward": {
-   "newIntersectingPairs": 410,
+   "newIntersectingPairs": 478,
    "newKinds": {
-    "sweater/sweater": 235,
+    "sweater/sweater": 253,
     "hair/sweater": 99,
-    "dark/sweater": 72,
+    "dark/sweater": 92,
+    "hair/hair": 30,
     "other/sweater": 2,
     "skin/sweater": 2
    },
-   "flippedTriangles": 36,
-   "collapsedTriangles": 6,
-   "stretchedTriangles": 12,
+   "flippedTriangles": 55,
+   "collapsedTriangles": 2,
+   "stretchedTriangles": 31,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.461,
-     1.025
+     0.616,
+     1.255
     ],
     "right_shoulder": [
-     0.441,
-     1.007
+     0.644,
+     1.196
     ],
     "left_elbow": [
      1.0,
@@ -212,38 +215,38 @@
    "seamGapMm": 0.0
   },
   "arms_crossed": {
-   "newIntersectingPairs": 1291,
+   "newIntersectingPairs": 1336,
    "newKinds": {
-    "sweater/sweater": 616,
-    "hair/sweater": 344,
-    "dark/sweater": 171,
+    "sweater/sweater": 609,
+    "hair/sweater": 339,
+    "dark/sweater": 190,
     "dark/hair": 101,
-    "hair/hair": 30,
-    "skin/sweater": 16,
+    "hair/hair": 60,
+    "skin/sweater": 22,
+    "hair/skin": 5,
     "hair/other": 5,
     "other/sweater": 4,
-    "hair/skin": 3,
     "dark/dark": 1
    },
-   "flippedTriangles": 128,
+   "flippedTriangles": 165,
    "collapsedTriangles": 20,
-   "stretchedTriangles": 8,
+   "stretchedTriangles": 27,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.156,
-     1.011
+     0.081,
+     1.256
     ],
     "right_shoulder": [
-     0.128,
-     1.013
+     0.154,
+     1.198
     ],
     "left_elbow": [
-     0.677,
-     1.004
+     0.723,
+     1.017
     ],
     "right_elbow": [
-     0.713,
-     1.003
+     0.736,
+     1.013
     ],
     "left_wrist": [
      1.0,
@@ -280,24 +283,23 @@
    },
    "seamGapMm": 0.0,
    "forearmRadiusP2": {
-    "left": 0.8634,
-    "right": 0.8907
+    "left": 0.9017,
+    "right": 0.9032
    }
   },
   "deep_squat": {
-   "newIntersectingPairs": 1489,
+   "newIntersectingPairs": 1929,
    "newKinds": {
-    "jeans/jeans": 1318,
-    "jeans/other": 72,
-    "jeans/sweater": 64,
-    "dark/jeans": 25,
-    "jeans/skin": 7,
-    "hair/hair": 2,
-    "other/other": 1
+    "jeans/jeans": 1763,
+    "jeans/sweater": 68,
+    "jeans/other": 55,
+    "dark/jeans": 33,
+    "jeans/skin": 8,
+    "hair/hair": 2
    },
-   "flippedTriangles": 339,
-   "collapsedTriangles": 88,
-   "stretchedTriangles": 81,
+   "flippedTriangles": 585,
+   "collapsedTriangles": 107,
+   "stretchedTriangles": 192,
    "thicknessRatioP2P98": {
     "left_shoulder": [
      1.0,
@@ -324,24 +326,24 @@
      1.0
     ],
     "left_hip": [
-     0.577,
-     1.005
+     0.725,
+     1.036
     ],
     "right_hip": [
-     0.567,
-     1.003
+     0.7,
+     1.035
     ],
     "left_knee": [
-     0.518,
-     1.003
+     0.886,
+     1.196
     ],
     "right_knee": [
-     0.494,
-     1.003
+     0.822,
+     1.205
     ],
     "spine": [
-     0.877,
-     1.128
+     0.946,
+     1.006
     ],
     "neck": [
      1.0,
@@ -351,17 +353,17 @@
    "seamGapMm": 0.0
   },
   "sit": {
-   "newIntersectingPairs": 651,
+   "newIntersectingPairs": 937,
    "newKinds": {
-    "jeans/jeans": 514,
-    "jeans/sweater": 90,
-    "jeans/other": 29,
-    "dark/jeans": 9,
-    "jeans/skin": 9
+    "jeans/jeans": 780,
+    "jeans/sweater": 91,
+    "jeans/other": 26,
+    "jeans/skin": 24,
+    "dark/jeans": 16
    },
-   "flippedTriangles": 357,
-   "collapsedTriangles": 89,
-   "stretchedTriangles": 48,
+   "flippedTriangles": 500,
+   "collapsedTriangles": 134,
+   "stretchedTriangles": 161,
    "thicknessRatioP2P98": {
     "left_shoulder": [
      1.0,
@@ -388,20 +390,20 @@
      1.0
     ],
     "left_hip": [
-     0.452,
-     0.998
+     0.592,
+     1.014
     ],
     "right_hip": [
-     0.441,
-     0.998
+     0.563,
+     1.018
     ],
     "left_knee": [
-     0.788,
-     1.027
+     0.962,
+     1.118
     ],
     "right_knee": [
-     0.781,
-     1.026
+     0.958,
+     1.133
     ],
     "spine": [
      1.0,
@@ -439,10 +441,10 @@
    "thicknessRatioP2P98": {
     "left_shoulder": [
      1.0,
-     1.115
+     1.0
     ],
     "right_shoulder": [
-     0.951,
+     1.0,
      1.0
     ],
     "left_elbow": [
@@ -479,7 +481,7 @@
     ],
     "spine": [
      0.978,
-     0.994
+     0.984
     ],
     "neck": [
      1.0,
@@ -503,12 +505,12 @@
    "stretchedTriangles": 78,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.924,
+     1.0,
      1.0
     ],
     "right_shoulder": [
      1.0,
-     1.058
+     1.0
     ],
     "left_elbow": [
      1.0,
@@ -544,7 +546,7 @@
     ],
     "spine": [
      0.978,
-     0.996
+     0.984
     ],
     "neck": [
      1.0,
@@ -570,11 +572,11 @@
    "stretchedTriangles": 337,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.984,
+     0.983,
      1.0
     ],
     "right_shoulder": [
-     0.981,
+     0.98,
      1.0
     ],
     "left_elbow": [
@@ -615,7 +617,7 @@
     ],
     "neck": [
      0.971,
-     1.1
+     1.104
     ]
    },
    "seamGapMm": 0.0
@@ -632,8 +634,8 @@
    "stretchedTriangles": 508,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.997,
-     1.007
+     0.996,
+     1.008
     ],
     "right_shoulder": [
      0.996,
@@ -676,7 +678,7 @@
      1.0
     ],
     "neck": [
-     0.862,
+     0.85,
      1.024
     ]
    },
@@ -697,11 +699,11 @@
    "thicknessRatioP2P98": {
     "left_shoulder": [
      0.984,
-     1.062
+     1.064
     ],
     "right_shoulder": [
      0.926,
-     1.03
+     1.034
     ],
     "left_elbow": [
      1.0,
@@ -740,7 +742,7 @@
      1.0
     ],
     "neck": [
-     0.942,
+     0.943,
      1.0
     ]
    },
@@ -759,12 +761,12 @@
    "stretchedTriangles": 519,
    "thicknessRatioP2P98": {
     "left_shoulder": [
-     0.949,
+     0.944,
      1.015
     ],
     "right_shoulder": [
      0.974,
-     1.075
+     1.078
     ],
     "left_elbow": [
      1.0,
@@ -803,19 +805,17 @@
      1.0
     ],
     "neck": [
-     0.941,
-     1.003
+     0.94,
+     1.001
     ]
    },
    "seamGapMm": 0.0
   },
   "wrist_flex": {
-   "newIntersectingPairs": 7,
-   "newKinds": {
-    "sweater/sweater": 7
-   },
+   "newIntersectingPairs": 0,
+   "newKinds": {},
    "flippedTriangles": 1,
-   "collapsedTriangles": 17,
+   "collapsedTriangles": 6,
    "stretchedTriangles": 0,
    "thicknessRatioP2P98": {
     "left_shoulder": [
@@ -835,12 +835,12 @@
      1.0
     ],
     "left_wrist": [
-     0.687,
-     1.013
+     0.797,
+     1.057
     ],
     "right_wrist": [
-     0.761,
-     1.017
+     0.865,
+     1.092
     ],
     "left_hip": [
      1.0,
@@ -1181,7 +1181,7 @@
   "maxDisplacementMm": 898.8
  },
  "glb": {
-  "bytes": 11440112,
+  "bytes": 13041052,
   "attributes": [
    "JOINTS_0",
    "NORMAL",
@@ -1189,13 +1189,13 @@
    "TEXCOORD_0",
    "WEIGHTS_0"
   ],
-  "morphTargets": 383,
-  "sparseMorphTargets": 383,
+  "morphTargets": 399,
+  "sparseMorphTargets": 399,
   "images": [
    {
     "name": "texture_0_normal",
     "mime": "image/jpeg",
-    "bytes": 2604382,
+    "bytes": 2930489,
     "size": [
      null,
      null
@@ -1229,14 +1229,14 @@
   ],
   "nodeExtrasWithTwistTable": true,
   "reimport": {
-   "morphs": 383,
+   "morphs": 399,
    "jointRestMaxErrMm": 0.002,
    "weightSum": [
-    0.999999888241291,
-    1.0000001178850653
+    0.9999998729908839,
+    1.0000001341104507
    ],
    "threeJsTop4Sum": {
-    "min": 0.999999888241291,
+    "min": 0.9999998729908839,
     "verticesUnder0.99": 0
    }
   }

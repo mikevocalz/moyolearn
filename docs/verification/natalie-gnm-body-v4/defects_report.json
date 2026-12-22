@@ -180,6 +180,370 @@
         "natalie_fix_twist_helpers_before.png",
         "natalie_fix_twist_helpers_after.png"
       ]
+    },
+    {
+      "id": "lbs-volume-loss",
+      "area": "deformation",
+      "what": "Linear blend skinning thinned shoulders, hips and knees in deep poses.",
+      "fix": "blender_natalie_correctives.add(): 16 pose-driven corrective shape keys (shoulder up/forward/across, elbow, hip flex, knee bend plus a deep in-between, wrist flex, both sides). Each delta is dual-quaternion skinning minus linear skinning at the target pose, moved to rest space and masked to the joint's own skin. Blender drives them from the joint's swing angle; the table ships in rig extras as gnm_pose_correctives and solveGNMPoseCorrectives() in body-v4-contract.ts evaluates it.",
+      "metric": {
+        "chainWeightedThicknessP2": {
+          "arms_up": {
+            "left_shoulder": {
+              "before": 0.506,
+              "after": 0.703
+            },
+            "right_shoulder": {
+              "before": 0.439,
+              "after": 0.712
+            },
+            "left_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "spine": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          },
+          "arms_forward": {
+            "left_shoulder": {
+              "before": 0.459,
+              "after": 0.616
+            },
+            "right_shoulder": {
+              "before": 0.441,
+              "after": 0.644
+            },
+            "left_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "spine": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          },
+          "arms_crossed": {
+            "left_shoulder": {
+              "before": 0.15,
+              "after": 0.081
+            },
+            "right_shoulder": {
+              "before": 0.124,
+              "after": 0.154
+            },
+            "left_elbow": {
+              "before": 0.676,
+              "after": 0.723
+            },
+            "right_elbow": {
+              "before": 0.713,
+              "after": 0.736
+            },
+            "left_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "spine": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          },
+          "deep_squat": {
+            "left_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_hip": {
+              "before": 0.577,
+              "after": 0.725
+            },
+            "right_hip": {
+              "before": 0.567,
+              "after": 0.7
+            },
+            "left_knee": {
+              "before": 0.518,
+              "after": 0.886
+            },
+            "right_knee": {
+              "before": 0.494,
+              "after": 0.822
+            },
+            "spine": {
+              "before": 0.946,
+              "after": 0.946
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          },
+          "sit": {
+            "left_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_wrist": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_hip": {
+              "before": 0.452,
+              "after": 0.592
+            },
+            "right_hip": {
+              "before": 0.441,
+              "after": 0.563
+            },
+            "left_knee": {
+              "before": 0.788,
+              "after": 0.962
+            },
+            "right_knee": {
+              "before": 0.781,
+              "after": 0.958
+            },
+            "spine": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          },
+          "wrist_flex": {
+            "left_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_shoulder": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_elbow": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_wrist": {
+              "before": 0.686,
+              "after": 0.797
+            },
+            "right_wrist": {
+              "before": 0.761,
+              "after": 0.865
+            },
+            "left_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_hip": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "left_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "right_knee": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "spine": {
+              "before": 1.0,
+              "after": 1.0
+            },
+            "neck": {
+              "before": 1.0,
+              "after": 1.0
+            }
+          }
+        },
+        "seamSplitMm": 0.0
+      },
+      "renders": "natalie_fix_correctives_{before,after}.png (squat knee, sit hip, arms-up armpit, wrist flex)",
+      "residual": "Arms crossed: left shoulder thickness 0.08 because the forearm presses into the chest; intersecting pairs rise in squat (1489 to 1929) and sit (651 to 937) where restored volume now meets the opposing thigh or calf."
+    },
+    {
+      "id": "painted-iris-moves",
+      "area": "face",
+      "what": "Eye keys at 2.5 moved the painted iris 5.1 mm (left) and 5.5 mm (right).",
+      "fix": "hold_painted_eyes(): vertices of sclera-coloured triangles and the iris in front of each eye joint hold still in all 200 eye-region keys and pupils; one ring around them takes half the motion. Chosen over eyeball meshes because her lids and lashes are painted on the same triangles: a separate eyeball would show the painted iris twice in the close-up.",
+      "metric": {
+        "maxIrisMotionMmAt2.5": {
+          "before": {
+            "left": {
+              "irisVertices": 2,
+              "maxIrisMotionMmAt2.5": 5.09
+            },
+            "right": {
+              "irisVertices": 3,
+              "maxIrisMotionMmAt2.5": 5.54
+            }
+          },
+          "after": {
+            "left": {
+              "irisVertices": 2,
+              "maxIrisMotionMmAt2.5": 0.0
+            },
+            "right": {
+              "irisVertices": 3,
+              "maxIrisMotionMmAt2.5": 0.0
+            }
+          }
+        }
+      },
+      "renders": "natalie_fix_eye_keys_{before,after}.png"
+    },
+    {
+      "id": "jaw-silhouette",
+      "area": "mesh",
+      "what": "Her jaw outline in three-quarter view showed the source mesh's 10-12 mm polygons.",
+      "fix": "smooth_jaw() in finish(): 1,082 edges in the jaw and chin band split once, midpoints on the Hermite curve of the welded normals so seam copies stay together; UVs, weights and all shape keys interpolated. Runs after every bind-frame step so the lip-seam lane still sees her original vertices.",
+      "metric": {
+        "vertices": {
+          "before": 57469,
+          "after": 58551
+        }
+      },
+      "renders": "natalie_fix_jaw_silhouette_{before,after}.png"
+    },
+    {
+      "id": "faint-cheek-line",
+      "area": "normal map",
+      "what": "One line stayed on her right cheek at a UV island border after the per-island high-pass.",
+      "fix": "level_normal_map() rewritten: texels decode to world normals in the frames the bake used, a per-vertex rotation takes the low-frequency normal onto the welded normal, interpolated across each triangle, and the result re-encodes against the welded frames. Island borders get the same rotation on both sides.",
+      "renders": "natalie_fix_face_patches_{before,after}.png"
     }
   ],
   "checkedClean": {
@@ -211,64 +575,6 @@
   ],
   "open": [
     {
-      "id": "lbs-volume-loss",
-      "what": "Linear blend skinning with no pose correctives: p2 thickness ratio at the shoulder 0.13-0.16 under arms crossed, hips 0.44-0.45 seated, knees 0.49-0.52 in a deep squat, wrists 0.69-0.76 flexed. Needs corrective shapes or dual-quaternion skinning; GNM's preview has neither.",
-      "metric": {
-        "arms_crossed": {
-          "newIntersectingPairs": {
-            "before": 1291,
-            "after": 1291
-          },
-          "collapsedTriangles": {
-            "before": 21,
-            "after": 20
-          }
-        },
-        "deep_squat": {
-          "newIntersectingPairs": {
-            "before": 1489,
-            "after": 1489
-          },
-          "collapsedTriangles": {
-            "before": 88,
-            "after": 88
-          }
-        },
-        "sit": {
-          "newIntersectingPairs": {
-            "before": 651,
-            "after": 651
-          },
-          "collapsedTriangles": {
-            "before": 89,
-            "after": 89
-          }
-        },
-        "finger_fist": {
-          "newIntersectingPairs": {
-            "before": 2077,
-            "after": 2077
-          },
-          "collapsedTriangles": {
-            "before": 34,
-            "after": 34
-          }
-        }
-      }
-    },
-    {
-      "id": "painted-iris-moves",
-      "what": "Her eyes are painted on the face mesh. Eye keys at 2.5 move the painted iris 5.1 mm (left) and 5.5 mm (right); there are no eyeball meshes for GNM's eye joints to rotate."
-    },
-    {
-      "id": "jaw-silhouette",
-      "what": "The jaw outline in three-quarter view is the source mesh's polygon outline (57,469 vertices for body, clothes and braids); shading across it is smooth after the normals fix."
-    },
-    {
-      "id": "faint-cheek-line",
-      "what": "One faint line remains on her right cheek after the normal-map fix, at an island border; visible in natalie_fix_face_patches_after.png at close range."
-    },
-    {
       "id": "native-embedded-images",
       "what": "Hermes/native loaders in this repo read .gltf with external images (natalie-phone); this GLB embeds them."
     }
@@ -285,5 +591,9 @@
     "lipSeam": [
       "natalie_mouth_smile.png / natalie_mouth_ah_three_quarter.png show the squares and jaw break measured and fixed here on this branch's build (normal map and seam normals); not re-rendered with the mouth geometry, which lands with the lip-seam merge."
     ]
+  },
+  "tests": {
+    "localFailures": "18 avatar test files fail locally with ERR_MODULE_NOT_FOUND for three (clone has no node_modules); CI turbo build/typecheck/lint/test passes on #171.",
+    "verifyJob": "#171 'verify' fails in 'Business studio latest npm': lockfile holds react-native-gesture-handler@3.5.0, not latest. Unrelated to avatar."
   }
 }

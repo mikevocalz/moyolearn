@@ -42,7 +42,16 @@ RIG = bpy.data.objects["NatalieRig"]
 NAT = bpy.data.objects["Natalie"]
 REST = np.load(ARGS["rest_dump"])
 TRI = REST["triangles"].astype(np.int64)
-N = len(NAT.data.vertices)
+# blender_natalie_fixes.smooth_jaw() appends its new vertices after Nat's
+# original ones; every per-vertex measure here reads the originals.
+N = len(REST["vertices"])
+NV = len(NAT.data.vertices)
+
+
+def _get(collection, attr: str = "co") -> np.ndarray:
+    out = np.empty(NV * 3, np.float32)
+    collection.foreach_get(attr, out)
+    return out.reshape(-1, 3)[:N]
 
 # ---------------------------------------------------------------- labels
 
@@ -79,8 +88,7 @@ ISLAND = islands()
 
 
 def rest_coords() -> np.ndarray:
-    co = np.empty(N * 3, np.float32)
-    NAT.data.vertices.foreach_get("co", co)
+    co = _get(NAT.data.vertices)
     return co.reshape(-1, 3).astype(np.float64)
 
 
@@ -137,7 +145,7 @@ SEAM_B = np.concatenate([s[1:] for s in SEAMS]) if SEAMS else np.zeros(0, int)
 def weight_matrix() -> tuple[np.ndarray, list[str]]:
     names = [vg.name for vg in NAT.vertex_groups]
     w = np.zeros((N, len(names)), np.float64)
-    for v in NAT.data.vertices:
+    for v in NAT.data.vertices[:N]:
         for ge in v.groups:
             w[v.index, ge.group] = ge.weight
     return w, names
@@ -329,7 +337,13 @@ def _heads(posed: bool, names) -> list[np.ndarray]:
 REGION_VERTS = {}
 for label, (centre, radius, s1, s2) in JOINT_REGIONS.items():
     head = np.array(RIG.data.bones[centre].head_local)
-    REGION_VERTS[label] = (np.linalg.norm(REST_CO - head, axis=1) < radius) & ~HAIR
+    # Only skin the joint's own bones move: chest skin near a crossed arm
+    # is not shoulder volume.
+    stems = set(s1 + s2)
+    cols = [i for i, n in enumerate(WNAMES)
+            if any(n == st or n.startswith(st + "_twist") or n == st + "_untwisted" for st in stems)]
+    REGION_VERTS[label] = ((np.linalg.norm(REST_CO - head, axis=1) < radius) & ~HAIR
+                           & (W[:, cols].sum(1) > 0.5))
 
 
 def thickness(co: np.ndarray, posed: bool, label: str) -> np.ndarray:
@@ -360,7 +374,7 @@ def evaluated() -> np.ndarray:
     co = np.empty(len(mesh.vertices) * 3, np.float32)
     mesh.vertices.foreach_get("co", co)
     ev.to_mesh_clear()
-    return co.reshape(-1, 3).astype(np.float64)
+    return co.reshape(-1, 3)[:N].astype(np.float64)
 
 
 def tri_normals(co: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -478,10 +492,11 @@ def pose_battery(render_dir: str | None, tag: str) -> dict:
 
 def face_report() -> dict:
     keys = NAT.data.shape_keys.key_blocks
-    basis = np.empty(N * 3, np.float32)
-    keys[0].data.foreach_get("co", basis)
+    basis = _get(keys[0].data).reshape(-1)
     basis = basis.reshape(-1, 3)
-    names = [k.name for k in keys[1:]]
+    # Expression keys only; pose correctives are body keys, measured below.
+    face_keys = [k for k in keys[1:] if not k.name.startswith("corrective_")]
+    names = [k.name for k in face_keys]
     edges = np.unique(np.sort(np.concatenate([TRI[:, [0, 1]], TRI[:, [1, 2]], TRI[:, [2, 0]]]), 1), axis=0)
     elen = np.linalg.norm(REST_CO[edges[:, 0]] - REST_CO[edges[:, 1]], axis=1)
     hair_max, neck_max, seam_max, strain_max = 0.0, 0.0, 0.0, 0.0
@@ -490,9 +505,8 @@ def face_report() -> dict:
     lr = []
     deltas_by_name = {}
     head_y = RIG.data.bones["neck"].head_local[1]
-    for k, name in zip(keys[1:], names):
-        co = np.empty(N * 3, np.float32)
-        k.data.foreach_get("co", co)
+    for k, name in zip(face_keys, names):
+        co = _get(k.data).reshape(-1)
         d = co.reshape(-1, 3) - basis
         mag = np.linalg.norm(d, axis=1) * 2.5  # renders and rigs drive keys to 2.5
         moved_any |= mag > 1e-5
@@ -518,8 +532,7 @@ def face_report() -> dict:
         for k in keys[1:]:
             if not k.name.startswith(side + "_eye_region"):
                 continue
-            co = np.empty(N * 3, np.float32)
-            k.data.foreach_get("co", co)
+            co = _get(k.data).reshape(-1)
             d = co.reshape(-1, 3) - basis
             worst = max(worst, float(np.linalg.norm(d[front], axis=1).max(initial=0) * 2.5))
         eye_iris[side] = {"irisVertices": int(front.sum()), "maxIrisMotionMmAt2.5": round(worst * 1000, 2)}
@@ -535,7 +548,19 @@ def face_report() -> dict:
         "leftRightEyeKeyBalance": {"median": round(float(np.median(lr)), 3) if lr else None,
                                    "min": round(float(np.min(lr)), 3) if lr else None},
         "paintedIris": eye_iris,
+        "correctiveSeamSplitMm": round(corrective_seam_split(keys) * 1000, 3),
     }
+
+
+def corrective_seam_split(keys) -> float:
+    """Largest gap a pose corrective opens between coincident seam copies."""
+    basis = _get(keys[0].data)
+    worst = 0.0
+    for k in keys[1:]:
+        if k.name.startswith("corrective_") and len(SEAM_A):
+            d = _get(k.data) - basis
+            worst = max(worst, float(np.linalg.norm(d[SEAM_A] - d[SEAM_B], axis=1).max()))
+    return worst
 
 # ---------------------------------------------------------------- mesh
 
@@ -548,20 +573,20 @@ def mesh_report() -> dict:
     wire = sum(1 for e in bm.edges if not e.link_faces)
     zero = sum(1 for f in bm.faces if f.calc_area() < 1e-12)
     bm.free()
-    normals = np.empty(N * 3, np.float32)
-    NAT.data.vertices.foreach_get("normal", normals)
+    normals = _get(NAT.data.vertices, "normal").reshape(-1)
     normals = normals.reshape(-1, 3)
     corner = np.empty(len(NAT.data.loops) * 3, np.float32)
     NAT.data.corner_normals.foreach_get("vector", corner)
     loop_v = np.empty(len(NAT.data.loops), np.int32)
     NAT.data.loops.foreach_get("vertex_index", loop_v)
-    vn = np.zeros((N, 3))
+    vn = np.zeros((NV, 3))
     np.add.at(vn, loop_v, corner.reshape(-1, 3))
+    vn = vn[:N]
     vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-9)
     seam_dot = np.einsum("ij,ij->i", vn[SEAM_A], vn[SEAM_B]) if len(SEAM_A) else np.ones(1)
     ref_n = REST["normals"]
     return {
-        "vertices": N, "triangles": len(TRI), "uvIslands": int(ISLAND.max() + 1),
+        "vertices": NV, "originalVertices": N, "triangles": len(NAT.data.polygons), "uvIslands": int(ISLAND.max() + 1),
         "coincidentSeamVertices": int(sum(len(s) for s in SEAMS)),
         "nonManifoldEdges": non_manifold, "boundaryEdges": boundary, "wireEdges": wire,
         "zeroAreaFaces": zero,
