@@ -95,20 +95,35 @@ def retarget_rotations(source_frames, source_joint_names, target_joint_names, bo
         result[:, target_index, :] = Rotation.from_matrix(target_matrix).as_rotvec().astype(np.float32)
     return result
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
 def load_safety_calibration(path: Path | None, glb_path: Path | None) -> dict[str, Any]:
-    fallback = {"verified": False, "pitchAxis": 0, "pitchSign": 1,
-                "reason": "No approved axis calibration bound to the exact exported GLB."}
+    fallback = {"verified": False, "pitchAxis": 0, "pitchSign": 1, "jointPitch": {},
+                "reason": "No approved per-joint axis calibration bound to the exact exported GLB."}
     if path is None or glb_path is None or not path.is_file() or not glb_path.is_file():
         return fallback
     calibration = json.loads(path.read_text(encoding="utf-8"))
-    digest = hashlib.sha256(glb_path.read_bytes()).hexdigest()
+    digest = file_sha256(glb_path)
+    required = {"spine_1", "spine_2", "spine_3", "left_shoulder", "right_shoulder"}
+    joint_pitch = calibration.get("jointPitch")
     if calibration.get("verified") is not True or calibration.get("glbSha256") != digest:
         return fallback
-    axis, sign = calibration.get("pitchAxis"), calibration.get("pitchSign")
-    if axis not in (0, 1, 2) or sign not in (-1, 1):
+    if not isinstance(joint_pitch, dict) or not required.issubset(joint_pitch):
         return fallback
-    return {"verified": True, "pitchAxis": axis, "pitchSign": sign,
-            "glbSha256": digest, "reviewedBy": calibration.get("reviewedBy", "manual-review")}
+    normalized = {}
+    for name in required:
+        item = joint_pitch.get(name)
+        if not isinstance(item, dict) or item.get("axis") not in (0, 1, 2) or item.get("sign") not in (-1, 1):
+            return fallback
+        normalized[name] = {"axis": int(item["axis"]), "sign": int(item["sign"])}
+    return {"verified": True, "pitchAxis": 0, "pitchSign": 1,
+            "jointPitch": normalized, "glbSha256": digest,
+            "reviewedBy": calibration.get("reviewedBy", "manual-review")}
 
 def retarget_payload(raw: dict[str, Any], gnm: Any,
                      calibration_path: Path | None = None,
@@ -143,6 +158,7 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
         "headJoints": ["neck", "head"],
         "pitchAxis": calibration["pitchAxis"],
         "pitchSign": calibration["pitchSign"],
+        "jointPitch": calibration["jointPitch"],
     }
     profile = {
         "id": "streamtalk-smplx2020-to-gnm-body-v4-v1",
