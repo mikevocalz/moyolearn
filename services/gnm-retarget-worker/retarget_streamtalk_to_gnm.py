@@ -138,7 +138,7 @@ def load_safety_calibration(path: Path | None, glb_path: Path | None) -> dict[st
         return fallback
     calibration = json.loads(path.read_text(encoding="utf-8"))
     digest = file_sha256(glb_path)
-    required = {"spine_1", "spine_2", "spine_3", "left_shoulder", "right_shoulder"}
+    required = {"spine_1", "spine_2", "spine_3", "neck", "head", "left_shoulder", "right_shoulder"}
     joint_pitch = calibration.get("jointPitch")
     if calibration.get("schemaVersion") != 1 or calibration.get("rotationFrame") != "BONE_ALIGNED":
         return fallback
