@@ -27,7 +27,7 @@ This is a motion-generation layer for the existing Natalie model. It does not cr
 | [PATS](https://github.com/chahuja/pats) | Speaker/style diversity and pose/audio/transcript alignment | CC BY-NC 2.0 | Noncommercial research/evaluation only. Never mix into a commercial training corpus. |
 | [Talking With Hands 16.2M](https://github.com/facebookresearch/TalkingWithHands32M) | Spontaneous dyadic body, hand, and finger motion | CC BY-NC 4.0. The archived GitHub release contains a subset of the full paper dataset. | Noncommercial research/evaluation only. |
 
-The four sources stay visible in the source catalog, but they do not all have commercial rights. The current code marks StreamTalk review-required because its complete WavLM/SMPL-X runtime asset chain is not yet recorded. The other three are explicitly noncommercial-only. The runtime gate rejects all four in commercial mode until a source's full chain is cleared. Do not remove or bypass that gate.
+The four sources stay visible in the source catalog, but all four are currently noncommercial-only. StreamTalk's official inference path requires SMPL-X model/software, whose license does not permit commercial products/services without separate authorization. Trimodal Context requires an ETRI commercial agreement; PATS and Talking With Hands are CC BY-NC. The runtime gate rejects all four in commercial mode. Do not remove or bypass that gate.
 
 Primary references:
 - StreamTalk README and model card: https://github.com/Xiangyue-Zhang/StreamTalk and https://huggingface.co/X-Zhang/StreamTalk
@@ -64,13 +64,13 @@ Every provider requires a versioned retarget profile:
 
 Never map by array index, joint count, or guessed names. A profile mismatch is a rejected chunk, not an invitation to guess. Preserve the original provider track for diagnostics; do not mutate it in place.
 
-The first implementation adds pure TypeScript validation, rights checks, and retargeting. It intentionally does not claim to run StreamTalk or the other Python models yet.
+The implementation now includes isolated StreamTalk and GNM retarget services, an authenticated gateway, a signed TTS-only motion route, a pure TypeScript payload parser, a one-writer GNM runtime driver, and an audio-clock motion player. It does not claim that a live GPU inference, Blender GLB calibration, or device render has been run in this PR.
 
 ## 5. Safety and child-facing behavior
 
 Use the existing gesture vocabulary and structural gate. Permitted functions are attention, illustrative, and regulatory. Examples include backchannel nods, pre-speech anticipation, beats, turn-yield, thinking pauses, count-on-fingers, trace-shape, indicate-board, and open-palm-offer.
 
-Reject reaching toward camera, lean-in intimacy, sustained staring, simulated affection, beckoning, attention-seeking waves, and disappointed/sulking gestures. Reject the whole chunk if any frame fails; do not splice around the bad frame. Fall back to the existing calm idle behavior.
+Reject reaching toward camera, lean-in intimacy, sustained staring, simulated affection, beckoning, attention-seeking waves, and disappointed/sulking gestures. Reject the whole chunk if any frame fails; do not splice around the bad frame. The GNM profile must include per-joint pitch axis/sign calibration for torso and shoulders. A Blender script generates front/side evidence renders and a calibration JSON bound to the exact GLB SHA-256. It writes verified=false by default; an explicit approval flag is allowed only after visual review. Fall back to the existing calm idle behavior.
 
 Silence is a valid motion output. No motion model should fill every pause. Reduced motion remains a hard render policy.
 
