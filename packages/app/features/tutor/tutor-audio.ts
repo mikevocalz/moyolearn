@@ -59,7 +59,9 @@ import {
 import {
   ONSET_LEAD_MS,
   analyseSpeech,
+  prepareRetargetedStreamTalkMotion,
   sampleTrack,
+  type PreparedMotionSequence,
   type Shape,
   type Track,
   type SpeechSample,

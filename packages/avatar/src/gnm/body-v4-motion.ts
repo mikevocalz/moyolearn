@@ -301,9 +301,9 @@ export function createGNMBodyV4MotionPlayer(
       }
       const sourceRoot = translations?.[i0] ?? [0, 0, 0];
       const nextRoot = translations?.[i1] ?? sourceRoot;
-      root[0] += (sourceRoot[0] as number) + ((nextRoot[0] as number) - (sourceRoot[0] as number)) * t;
-      root[1] += (sourceRoot[1] as number) + ((nextRoot[1] as number) - (sourceRoot[1] as number)) * t;
-      root[2] += (sourceRoot[2] as number) + ((nextRoot[2] as number) - (sourceRoot[2] as number)) * t;
+      root[0] = (root[0] as number) + (sourceRoot[0] as number) + ((nextRoot[0] as number) - (sourceRoot[0] as number)) * t;
+      root[1] = (root[1] as number) + (sourceRoot[1] as number) + ((nextRoot[1] as number) - (sourceRoot[1] as number)) * t;
+      root[2] = (root[2] as number) + (sourceRoot[2] as number) + ((nextRoot[2] as number) - (sourceRoot[2] as number)) * t;
       driver.applyFrame(sampled, root, frameId);
       root.fill(0);
     },

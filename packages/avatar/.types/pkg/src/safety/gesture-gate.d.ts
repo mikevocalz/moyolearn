@@ -118,8 +118,11 @@ export interface RigSemantics {
     torsoJoints: readonly string[];
     shoulderJoints: readonly string[];
     headJoints: readonly string[];
+    /** Fallback axis for rigs whose relevant joints share one coordinate basis. */
     pitchAxis: 0 | 1 | 2;
+    /** Fallback sign for rigs whose relevant joints share one coordinate basis. */
     pitchSign: 1 | -1;
+    /** Per-joint calibration for rigs with bone-aligned local frames. */
     jointPitch?: Readonly<Record<string, JointPitchSemantic>>;
 }
 export declare const DEFAULT_RIG_SEMANTICS: RigSemantics;

@@ -217,7 +217,8 @@ export function prepareConversationMotion(
       modelVersion: sequence.modelVersion,
       useMode: mode,
       targetRig: 'gnm-body-v4',
-      targetGlbSha256: profile.targetGlbSha256,
+      // profileError() above rejects a null or malformed hash.
+      targetGlbSha256: profile.targetGlbSha256 as string,
       track: targetTrack,
       ...(rootTranslations ? { rootTranslations } : {}),
     },
