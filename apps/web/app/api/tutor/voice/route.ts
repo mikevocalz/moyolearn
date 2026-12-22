@@ -39,7 +39,9 @@ export const dynamic = 'force-dynamic';
 function motionResearchEnabled(): boolean {
   return process.env.NATALIE_MOTION_RESEARCH_ENABLED === 'true' &&
     process.env.NATALIE_MOTION_USE_MODE === 'research' &&
-    Boolean(process.env.VOICE_MOTION_TOKEN_SECRET);
+    Boolean(process.env.VOICE_MOTION_TOKEN_SECRET) &&
+    Boolean(process.env.MOTION_GATEWAY_URL) &&
+    Boolean(process.env.MOTION_GATEWAY_TOKEN);
 }
 
 function isVoiceBody(
