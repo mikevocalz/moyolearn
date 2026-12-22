@@ -131,7 +131,7 @@ class RetargetTests(unittest.TestCase):
                 "glbSha256": digest,
                 "jointPitch": {
                     name: {"axis": 0, "sign": 1}
-                    for name in ("spine_1", "spine_2", "spine_3", "left_shoulder", "right_shoulder")
+                    for name in ("spine_1", "spine_2", "spine_3", "neck", "head", "left_shoulder", "right_shoulder")
                 },
             }
             calibration_file.write_text(json.dumps(calibration), encoding="utf-8")
