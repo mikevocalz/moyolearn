@@ -9,6 +9,12 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 from gnm.shape import gnm_numpy
 
+SMPLX_PARENTS = (
+    -1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14,
+    16, 17, 18, 19, 15, 15, 15, 20, 25, 26, 20, 28, 29, 20, 31,
+    32, 20, 34, 35, 20, 37, 38, 21, 40, 41, 21, 43, 44, 21, 46,
+    47, 21, 49, 50, 21, 52, 53,
+)
 STREAMTALK_JOINTS = (
     "pelvis", "left_hip", "right_hip", "spine1", "left_knee", "right_knee",
     "spine2", "left_ankle", "right_ankle", "spine3", "left_foot", "right_foot",
@@ -82,16 +88,30 @@ def retarget_rotations(source_frames, source_joint_names, target_joint_names, bo
     validate_rotations(bone_orientations)
     source_index = {name: index for index, name in enumerate(source_joint_names)}
     mapping = target_to_source_map(target_joint_names)
+    local_matrices = Rotation.from_rotvec(source_frames.reshape(-1, 3)).as_matrix()
+    local_matrices = local_matrices.reshape(source_frames.shape[0], 55, 3, 3)
+    global_matrices = np.empty_like(local_matrices)
+    for joint_index, parent_index in enumerate(SMPLX_PARENTS):
+        if parent_index < 0:
+            global_matrices[:, joint_index] = local_matrices[:, joint_index]
+        else:
+            global_matrices[:, joint_index] = np.einsum(
+                "fij,fjk->fik",
+                global_matrices[:, parent_index],
+                local_matrices[:, joint_index],
+            )
     result = np.zeros((source_frames.shape[0], 64, 3), dtype=np.float32)
     for target_index, source_name in enumerate(mapping):
         if source_name is None:
             continue
         if source_name not in source_index:
             raise ValueError(f"retarget profile references unknown SMPL-X joint {source_name}")
-        source_rotvec = source_frames[:, source_index[source_name], :]
-        source_matrix = Rotation.from_rotvec(source_rotvec).as_matrix()
+        source_global = global_matrices[:, source_index[source_name]]
         basis = bone_orientations[target_index].astype(np.float64)
-        target_matrix = np.einsum("ij,fjk,kl->fil", basis.T, source_matrix, basis)
+        # StreamTalk outputs SMPL-X local rotations. Reconstruct world/global
+        # rotations with the upstream SMPLX_PARENTS chain before converting to
+        # GNM's bone-aligned target frame.
+        target_matrix = np.einsum("ij,fjk,kl->fil", basis.T, source_global, basis)
         result[:, target_index, :] = Rotation.from_matrix(target_matrix).as_rotvec().astype(np.float32)
     return result
 
@@ -143,6 +163,8 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
     translations = np.asarray(raw.get("rootTranslations"), dtype=np.float32)
     if fps != 30:
         raise ValueError("StreamTalk fps must be 30")
+    if track.get("rotationFrame") != "SMPLX_LOCAL" or track.get("coordinateFrame") != "smplx-y-up" or track.get("rotationUnit") != "radians":
+        raise ValueError("StreamTalk source track must declare SMPL-X local axis-angle radians in Y-up coordinates")
     if translations.shape != (frames.shape[0], 3) or not np.isfinite(translations).all():
         raise ValueError("StreamTalk root translations must be finite (frames,3) meters")
     if len(gnm.joint_names) != 64 or gnm.identity_dim != 352 or gnm.expression_dim != 383:
@@ -191,7 +213,9 @@ def retarget_payload(raw: dict[str, Any], gnm: Any,
             "sourceRig": "smplx2020", "targetRig": "gnm-body-v4",
             "sourceJointCount": 55, "targetControlJointCount": 64,
             "neutralTerminalFingerJoints": 10,
-            "coordinateTransform": "R_gnm_bone = B.T @ R_smplx_local @ B",
+            "coordinateTransform": "R_gnm_bone = B.T @ R_smplx_global @ B; R_smplx_global reconstructed from SMPLX_PARENTS",
+            "sourceRotationFrame": "SMPLX_LOCAL",
+            "targetRotationFrame": "GNM_BONE_ALIGNED",
             "rootTranslationFrame": "SMPLX_Y_UP_METERS_TO_GNM_Y_UP_METERS",
             "safetySemanticsVerified": calibration["verified"],
             "safetyCalibration": calibration,
