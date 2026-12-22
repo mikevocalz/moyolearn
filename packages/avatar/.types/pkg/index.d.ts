@@ -36,3 +36,22 @@ export { claimFaceWriter, avatarStore } from './src/store.ts';
 export { DEFAULT_MINIMUM_PRESENCE_MS, createTutorStage, shouldRender3D, showsProgress, type SettleReason, type StagePhase, type StageState, type Surface, type TutorStage, type TutorStageOptions, } from './src/tutor-stage.ts';
 export { CALM_IDLE, DEFAULT_GESTURE_LIMITS, DEFAULT_RIG_SEMANTICS, FORBIDDEN_GESTURES, PERMITTED_GESTURES, assertNoEngagementPressure, assertRigSemantics, gateGestureTrack, isPermittedGesture, type ForbiddenGesture, type GateResult, type GestureFunction, type GestureLimits, type IdlePolicy, type PermittedGesture, type RigSemantics, type Violation, type ViolationKind, } from './src/safety/gesture-gate.ts';
 export { ANIMATED_SURFACES, MOTION_POLICIES, applyMotionPolicy, assertMotionPolicyComplete, motionPolicy, resolveMotionMode, type AnimatedSurface, type MotionConsumers, type MotionInputs, type MotionMode, type MotionPolicy, type MotionSurface, } from './src/reduced-motion.ts';
+export {
+  CONVERSATION_MOTION_SOURCES,
+  assessMotionSourceUse,
+  prepareConversationMotion,
+  type CommercialReadiness,
+  type MotionJointMapping,
+  type MotionPreparationFailure,
+  type MotionPreparationResult,
+  type MotionPreparationStage,
+  type MotionPreparationSuccess,
+  type MotionRetargetProfile,
+  type MotionSourceId,
+  type MotionSourcePermission,
+  type MotionSourceRecord,
+  type MotionUseMode,
+  type PreparedMotionSequence,
+  type RotationBasis3,
+  type SourceMotionSequence,
+} from './src/conversation-motion/index.ts';
