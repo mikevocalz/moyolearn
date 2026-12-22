@@ -158,3 +158,26 @@ export {
   type MotionPolicy,
   type MotionSurface,
 } from './src/reduced-motion.ts';
+
+// Conversational motion: rights-aware provider catalog and renderer-free,
+// safety-gated semantic retargeting. Python/GPU inference stays outside this
+// package and is not pulled into the mobile bundle.
+export {
+  CONVERSATION_MOTION_SOURCES,
+  assessMotionSourceUse,
+  prepareConversationMotion,
+  type CommercialReadiness,
+  type MotionJointMapping,
+  type MotionPreparationFailure,
+  type MotionPreparationResult,
+  type MotionPreparationStage,
+  type MotionPreparationSuccess,
+  type MotionRetargetProfile,
+  type MotionSourceId,
+  type MotionSourcePermission,
+  type MotionSourceRecord,
+  type MotionUseMode,
+  type PreparedMotionSequence,
+  type RotationBasis3,
+  type SourceMotionSequence,
+} from './src/conversation-motion/index.ts';
