@@ -19,8 +19,9 @@ test('PATS and Talking With Hands are explicitly noncommercial-only', () => {
   assert.equal(assessMotionSourceUse('talking-with-hands', 'commercial').source.dataLicense, 'CC BY-NC 4.0');
 });
 
-test('StreamTalk remains review-required until SMPL-X and WavLM assets are audited', () => {
+test('StreamTalk is noncommercial-only because official inference requires SMPL-X assets', () => {
   const result = assessMotionSourceUse('streamtalk', 'commercial');
   assert.equal(result.allowed, false);
-  assert.equal(result.source.commercialReadiness, 'review-required');
+  assert.equal(result.source.commercialReadiness, 'noncommercial-only');
+  assert.match(result.source.reason, /SMPL-X model\/software/);
 });
