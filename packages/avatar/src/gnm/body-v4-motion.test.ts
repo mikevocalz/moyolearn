@@ -100,10 +100,10 @@ test('player rejects a sequence whose joint order differs from the exported mani
 
 test('player uses the caller clock and reduced motion sends a neutral pose', () => {
   const manifest = makeManifest();
-  let captured: { rotations: number[]; translation: number[]; frameId: number } | null = null;
+  const captured: { value?: { rotations: number[]; translation: number[]; frameId: number } } = {};
   const driver: GNMBodyV4MotionDriver = {
     applyFrame(rotations, translation, frameId) {
-      captured = { rotations: Array.from(rotations), translation: Array.from(translation), frameId };
+      captured.value = { rotations: Array.from(rotations), translation: Array.from(translation), frameId };
     },
     release() {},
   };
@@ -112,6 +112,7 @@ test('player uses the caller clock and reduced motion sends a neutral pose', () 
     modelVersion: 'fixture',
     useMode: 'research',
     targetRig: 'gnm-body-v4',
+    targetGlbSha256: manifest.glbSha256,
     track: {
       fps: 30,
       joints: [...manifest.controlJointNames],
@@ -121,8 +122,8 @@ test('player uses the caller clock and reduced motion sends a neutral pose', () 
   };
   const player = createGNMBodyV4MotionPlayer(driver, manifest, sequence);
   player.apply(0.5 / 30, 19, 1 / 60, idleInputs, true);
-  assert.ok(captured);
-  assert.equal(captured.frameId, 19);
-  assert.ok(captured.rotations.every((value) => value === 0));
-  assert.ok(captured.translation.every((value) => value === 0));
+  assert.ok(captured.value);
+  assert.equal(captured.value.frameId, 19);
+  assert.ok(captured.value.rotations.every((value) => value === 0));
+  assert.ok(captured.value.translation.every((value) => value === 0));
 });
