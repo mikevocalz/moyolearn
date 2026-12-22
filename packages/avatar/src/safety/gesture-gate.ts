@@ -153,14 +153,27 @@ export const DEFAULT_GESTURE_LIMITS: GestureLimits = Object.freeze({
  * the reach cap into a reach requirement, and the gate would then pass exactly
  * the tracks it exists to stop. `assertRigSemantics()` is the check.
  */
+export interface JointPitchSemantic {
+  /** Axis within this specific joint's three rotation values that moves toward camera. */
+  axis: 0 | 1 | 2;
+  /** +1 if positive rotation moves toward camera, -1 otherwise. */
+  sign: 1 | -1;
+}
+
 export interface RigSemantics {
   torsoJoints: readonly string[];
   shoulderJoints: readonly string[];
   headJoints: readonly string[];
-  /** Index within a joint's 3 rotation values that pitches forward. */
+  /** Fallback axis for rigs whose relevant joints share one coordinate basis. */
   pitchAxis: 0 | 1 | 2;
-  /** +1 if a positive pitch value leans toward the camera, -1 otherwise. */
+  /** Fallback sign for rigs whose relevant joints share one coordinate basis. */
   pitchSign: 1 | -1;
+  /** Per-joint calibration for rigs with bone-aligned local frames. */
+  jointPitch?: Readonly<Record<string, JointPitchSemantic>>;
+}
+
+function pitchSemantic(rig: RigSemantics, joint: string): JointPitchSemantic {
+  return rig.jointPitch?.[joint] ?? { axis: rig.pitchAxis, sign: rig.pitchSign };
 }
 
 export const DEFAULT_RIG_SEMANTICS: RigSemantics = Object.freeze({
@@ -317,7 +330,8 @@ export function gateGestureTrack(
     // ---- lean-in: cumulative chest pitch toward the camera ---------------
     let lean = 0;
     for (const joint of rig.torsoJoints) {
-      lean += (read(frame, joint)[rig.pitchAxis] as number) * rig.pitchSign;
+      const semantic = pitchSemantic(rig, joint);
+      lean += (read(frame, joint)[semantic.axis] as number) * semantic.sign;
     }
     if (lean > limits.maxTorsoLeanRad) {
       return reject({
@@ -331,7 +345,8 @@ export function gateGestureTrack(
 
     // ---- reach: shoulder flexion -----------------------------------------
     for (const joint of rig.shoulderJoints) {
-      const flexion = (read(frame, joint)[rig.pitchAxis] as number) * rig.pitchSign;
+      const semantic = pitchSemantic(rig, joint);
+      const flexion = (read(frame, joint)[semantic.axis] as number) * semantic.sign;
       if (flexion > limits.maxShoulderFlexionRad) {
         return reject({
           kind: 'shoulder-reach',
@@ -429,7 +444,8 @@ export function assertRigSemantics(
   for (const joint of rig.torsoJoints) {
     const i = index.get(joint);
     if (i === undefined) throw new Error(`rig check: fixture is missing '${joint}'`);
-    lean += (frame[i * 3 + rig.pitchAxis] as number) * rig.pitchSign;
+    const semantic = pitchSemantic(rig, joint);
+    lean += (frame[i * 3 + semantic.axis] as number) * semantic.sign;
   }
   if (lean <= 0) {
     throw new Error(
