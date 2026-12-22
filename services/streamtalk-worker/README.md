@@ -70,7 +70,7 @@ Required environment:
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/smplxflame_30/2_scott_0_1_1.npz
 - STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
 - WAVLM_MODEL_ID=/models/wavlm
-- WAVLM_MODEL_REVISION=<40-character-Hugging-Face-commit-SHA>
+- WAVLM_MODEL_REVISION=c1423ed
 
 The reference speaker ID and example-motion filename must match. Select the
 profile after listening to the reference voice and reviewing its motion style.
