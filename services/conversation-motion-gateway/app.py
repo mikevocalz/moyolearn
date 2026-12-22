@@ -42,7 +42,7 @@ async def health() -> dict[str, Any]:
             )
         streamtalk_health = streamtalk_response.json() if streamtalk_response.is_success else {}
         retarget_health = retarget_response.json() if retarget_response.is_success else {}
-        streamtalk_ready = bool(streamtalk_health.get("enabled"))
+        streamtalk_ready = bool(streamtalk_health.get("readyForInference"))
         calibration_approved = bool(retarget_health.get("calibrationApproved"))
         ready = streamtalk_ready and bool(retarget_health.get("enabled")) and calibration_approved
         return {
