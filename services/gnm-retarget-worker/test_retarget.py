@@ -72,7 +72,7 @@ class RetargetTests(unittest.TestCase):
         actual = Rotation.from_rotvec(result[0, TARGETS.index("left_arm")]).as_matrix()
         self.assertTrue(np.allclose(actual, expected, atol=1e-5))
 
-    def test_maps_world_aligned_source_rotations_to_gnm_bone_frames(self):
+    def test_maps_source_local_rotations_to_gnm_bone_frames(self):
         source = np.zeros((1, 55, 3), dtype=np.float32)
         source[:, STREAMTALK_JOINTS.index("left_shoulder"), 0] = 0.3
         result = retarget_rotations(source, list(STREAMTALK_JOINTS), TARGETS, np.tile(np.eye(3), (64, 1, 1)))
@@ -86,7 +86,7 @@ class RetargetTests(unittest.TestCase):
             "licenseMode": "research",
             "track": {
                 "fps": 30,
-                "rotationFrame": "SMPLX_GLOBAL",
+                "rotationFrame": "SMPLX_LOCAL",
                 "coordinateFrame": "smplx-y-up",
                 "rotationUnit": "radians",
                 "joints": list(STREAMTALK_JOINTS),
