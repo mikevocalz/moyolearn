@@ -6,7 +6,6 @@ from pathlib import Path
 from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-from gnm.shape import gnm_numpy
 from retarget_streamtalk_to_gnm import retarget_payload
 
 app = FastAPI(title="Natalie GNM Body v4 retarget worker", version="1.0.0")
@@ -17,6 +16,7 @@ async def load_model() -> None:
     global gnm_model
     if os.getenv("NATALIE_MOTION_RESEARCH_ENABLED", "").lower() != "true":
         return
+    from gnm.shape import gnm_numpy
     gnm_model = gnm_numpy.GNM.from_remote(
         version=gnm_numpy.GNMMajorVersion.V4,
         variant=gnm_numpy.GNMVariant.BODY,
@@ -50,5 +50,5 @@ async def retarget(request: Request) -> JSONResponse:
             Path(glb) if glb else None,
         )
         return JSONResponse(result)
-    except (ValueError, KeyError, TypeError, OSError, json.JSONDecodeError) as error:
+    except (ValueError, KeyError, TypeError, OSError, IndexError, json.JSONDecodeError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
