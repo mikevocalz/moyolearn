@@ -9,7 +9,10 @@ eyes and lips. nat-two.glb is read, never written.
 
   blender -b --factory-startup --python blender_build_natalie_gnm.py -- \
     --reference nat-two.glb --pack gnm_body_v4_template.npz \
-    --transfer natalie_on_gnm.npz --out-dir OUT
+    --transfer natalie_on_gnm.npz --out-dir OUT [--reference-dump nat_two_rest.npz]
+
+--reference-dump (from blender_dump_reference.py) turns on braid dynamics:
+blender_natalie_braids.py rigs each braid as a bone chain.
 
 SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
 SOT-KEYWORDS: gnm body v4 natalie blender build render glb
@@ -21,6 +24,7 @@ import importlib.util
 import json
 import math
 import os
+import runpy
 import time
 
 import bpy
@@ -144,6 +148,7 @@ def main() -> None:
         obj.parent = rig
         modifier = obj.modifiers.new("Armature", "ARMATURE")
         modifier.object = rig
+    braids = runpy.run_path(os.path.join(HERE, "blender_natalie_braids.py"))["add_braids"](rig, nat, tr, dict(np.load(args["reference_dump"])), names) if args.get("reference_dump") else None
     rig.data.display_type = "STICK"
     rig.show_in_front = True
     bpy.context.view_layer.update()
@@ -190,7 +195,7 @@ def main() -> None:
     bpy.ops.export_scene.gltf(
         filepath=glb, export_format="GLB", use_selection=True, export_animations=False,
         export_morph=True, export_morph_normal=False, export_skins=True,
-        export_def_bones=False, export_all_influences=True, export_apply=False,
+        export_def_bones=False, export_all_influences=True, export_apply=False, export_extras=True,
     )
     report = {
         "blend": blend,
@@ -198,6 +203,7 @@ def main() -> None:
         "natalie": {"vertices": len(nat.data.vertices), "shapeKeys": len(nat.data.shape_keys.key_blocks) - 1,
                      "deformGroups": len(nat.vertex_groups), "materials": [m.name for m in nat.data.materials]},
         "rigBones": len(rig.data.bones),
+        "braids": braids,
         "renders": renders,
         "seconds": round(time.time() - started, 1),
     }
