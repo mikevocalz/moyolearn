@@ -26,7 +26,7 @@ The retargeter:
   the exact 64 GNM control-joint order from the manifest.
 - Keeps the ten extra terminal finger controls neutral rather than guessing or
   copying an adjacent joint.
-- Converts each mapped global rotation into the target bone-aligned frame:
+- Converts each mapped local rotation into the target bone-aligned frame:
 
       R_gnm_bone = B.T @ R_smplx_local @ B
 
@@ -53,7 +53,7 @@ Download and verify the Speaker 2 archive:
     echo "859cb968c04804a797e3f8eb17aeba1f91bda29305f970564c9be481e41fa452  streamtalk_speaker2_e0946_cfg3_npz.tar.gz" | sha256sum -c -
     tar -xzf streamtalk_speaker2_e0946_cfg3_npz.tar.gz
 
-Convert one prediction to the worker's global-rotation contract:
+Convert one prediction to the worker's local-rotation contract:
 
     python import_streamtalk_inference_npz.py \\
       --input <extracted>/res_2_scott_0_1_1.npz \\
@@ -71,7 +71,7 @@ Retarget against the final Natalie GLB and its exact manifest:
       --safety-calibration /calibration/motion_axis_calibration.json \\
       --output-json /tmp/natalie-motion-gnm.json
 
-This path lets the team validate NPZ parsing, SMPL-X local-to-global conversion,
+This path lets the team validate NPZ parsing, SMPL-X local-rotation parsing,
 GNM bone-frame retargeting, calibration binding, and Blender playback before
 running the live GPU worker. It does not generate gestures for new audio and
 does not grant additional rights to the predictions.
