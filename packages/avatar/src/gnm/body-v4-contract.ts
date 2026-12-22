@@ -39,6 +39,80 @@ export interface GNMBodyV4RuntimeMeta {
   hasPoseCorrectives: boolean;
 }
 
+export interface GNMBodyV4MotionManifest {
+  schemaVersion: 1;
+  version: '4.0';
+  variant: 'BODY';
+  rotationFrame: 'BONE_ALIGNED';
+  coordinateFrame: 'gltf-y-up';
+  rootTranslationUnits: 'meters';
+  rootJointName: 'hips';
+  controlJointNames: readonly string[];
+  deformationBoneNames: readonly string[];
+  deformationControlJointIndices: readonly number[];
+  deformationTwistDriverIndices: readonly number[];
+  /** Axes are expressed in the Blender/glTF local frame used by the helper driver. */
+  deformationTwistDriverAxes: readonly (readonly [number, number, number])[];
+  /** Already includes the 2x factor from GNM's 2*atan2 twist definition. */
+  deformationTwistAngleScales: readonly number[];
+}
+
+export function assertGNMBodyV4MotionManifest(
+  manifest: GNMBodyV4MotionManifest
+): void {
+  if (
+    manifest.schemaVersion !== 1 ||
+    manifest.version !== GNM_BODY_V4.version ||
+    manifest.variant !== GNM_BODY_V4.variant ||
+    manifest.rotationFrame !== GNM_BODY_V4.poseFrame ||
+    manifest.coordinateFrame !== 'gltf-y-up' ||
+    manifest.rootTranslationUnits !== 'meters' ||
+    manifest.rootJointName !== 'hips'
+  ) {
+    throw new Error('GNM Body v4 motion manifest metadata mismatch');
+  }
+  const controls = manifest.controlJointNames;
+  const deform = manifest.deformationBoneNames;
+  if (controls.length !== GNM_BODY_V4.controlJointCount || new Set(controls).size !== controls.length) {
+    throw new Error('GNM Body v4 motion manifest must contain 64 unique control joints');
+  }
+  if (controls[0] !== 'hips') throw new Error('GNM Body v4 root control joint must be hips at index 0');
+  if (deform.length !== GNM_BODY_V4.deformationJointCount || new Set(deform).size !== deform.length) {
+    throw new Error('GNM Body v4 motion manifest must contain 88 unique deformation bones');
+  }
+  const rows = GNM_BODY_V4.deformationJointCount;
+  for (const [label, values] of [
+    ['control indices', manifest.deformationControlJointIndices],
+    ['twist driver indices', manifest.deformationTwistDriverIndices],
+    ['twist driver axes', manifest.deformationTwistDriverAxes],
+    ['twist angle scales', manifest.deformationTwistAngleScales],
+  ] as const) {
+    if (values.length !== rows) throw new Error(`GNM Body v4 ${label} must contain 88 rows`);
+  }
+  for (let row = 0; row < rows; row += 1) {
+    const control = manifest.deformationControlJointIndices[row];
+    const driver = manifest.deformationTwistDriverIndices[row];
+    const axis = manifest.deformationTwistDriverAxes[row];
+    const scale = manifest.deformationTwistAngleScales[row];
+    if (!Number.isInteger(control) || control === undefined || control < 0 || control >= controls.length) {
+      throw new Error(`GNM Body v4 deformation row ${row} has an invalid control index`);
+    }
+    if (!Number.isInteger(driver) || driver === undefined || driver < -1 || driver >= controls.length) {
+      throw new Error(`GNM Body v4 deformation row ${row} has an invalid twist driver index`);
+    }
+    if (!axis || axis.length !== 3 || axis.some((value) => !Number.isFinite(value))) {
+      throw new Error(`GNM Body v4 deformation row ${row} has an invalid twist axis`);
+    }
+    if (driver >= 0) {
+      const magnitude = Math.hypot(axis[0], axis[1], axis[2]);
+      if (Math.abs(magnitude - 1) > 1e-3) {
+        throw new Error(`GNM Body v4 deformation row ${row} twist axis is not normalized`);
+      }
+    }
+    if (!Number.isFinite(scale)) throw new Error(`GNM Body v4 deformation row ${row} has an invalid twist scale`);
+  }
+}
+
 export interface GNMBodyV4Pose {
   rotations: Float32Array;
   translation: Float32Array;
