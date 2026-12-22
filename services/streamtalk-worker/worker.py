@@ -112,8 +112,8 @@ def configured_paths() -> dict[str, Path]:
     example_motion = env_path("STREAMTALK_REFERENCE_MOTION")
     wavlm_model = env_path("WAVLM_MODEL_ID")
     wavlm_revision = os.getenv("WAVLM_MODEL_REVISION", "").strip()
-    if not wavlm_revision or len(wavlm_revision) != 40 or any(ch not in "0123456789abcdefABCDEF" for ch in wavlm_revision):
-        raise RuntimeError("WAVLM_MODEL_REVISION must be the pinned 40-character Hugging Face commit SHA")
+    if not wavlm_revision or not 7 <= len(wavlm_revision) <= 40 or any(ch not in "0123456789abcdefABCDEF" for ch in wavlm_revision):
+        raise RuntimeError("WAVLM_MODEL_REVISION must be a pinned Hugging Face commit SHA (7-40 hex characters)")
     if not (wavlm_model / "config.json").is_file():
         raise RuntimeError("WAVLM_MODEL_ID must point to a locally mounted model directory containing config.json")
     for path in (root, checkpoint, checkpoint_dir, beat2, split_csv, smplx_model, example_motion, wavlm_model):
