@@ -95,7 +95,7 @@ FGD alone is not a naturalness score. Every model comparison needs synchronized 
 - [ ] No dataset, checkpoint, WavLM, or SMPL-X binary is committed to Git.
 - [ ] StreamTalk worker environment is isolated from the GNM Python environment.
 - [ ] Provider output carries complete provenance and timing metadata.
-- [ ] Provider-space and GNM-space safety gates both pass.
+- [ ] Calibrated per-joint GNM safety semantics pass the pre-playback and post-retarget gesture gates.
 - [ ] All 64 GNM control joints have explicit semantic mappings.
 - [ ] Root translation units and basis are explicit.
 - [ ] Audio-clock sampling does not introduce a second playback clock.
@@ -106,18 +106,23 @@ FGD alone is not a naturalness score. Every model comparison needs synchronized 
 
 ## 8. Current implementation boundary
 
-This PR adds:
-- The four-source catalog and fail-closed commercial-use policy.
-- Typed motion sequence and retarget profile contracts.
-- Pure source-space safety, semantic retargeting, target-space safety, and root-translation conversion.
-- Unit tests for mapping, basis validation, rights gating, malformed frames, and order drift.
-- Project skills for motion integration, dataset rights, motion evaluation, and no-AI-slop prose.
+Implemented in this PR:
+- Four-source catalog with a fail-closed commercial-use policy.
+- StreamTalk Python 3.9/PyTorch 2.0/CUDA 11.8 research worker pinned to an upstream commit, with official checkpoint-manifest verification and per-request temporary files.
+- Separate Python 3.12 GNM Body v4 retarget worker using the actual 64-joint GNM model orientations.
+- Semantic SMPL-X-to-GNM mapping, including neutral terminal finger controls rather than guessed values.
+- Authenticated internal gateway and server-generated TTS audio signing. The audio queue requests motion asynchronously; speech playback does not wait for inference.
+- Typed TypeScript payload parser, research/commercial rights gate, per-joint safety semantics, GNM one-writer runtime driver, twist-helper support, deterministic idle/listening composition, and audio-clock player.
+- Blender export of the exact 64/88 runtime manifest and a per-joint axis calibration/evidence-render script.
+- Unit tests for rights, mapping, coordinate transforms, safety axes, runtime twist helpers, reduced motion, signed audio tokens, and malformed payloads.
 
-Still required after the GNM foundation is available:
-- A real StreamTalk inference worker and pinned checkpoint download/verification.
-- An exact SMPL-X/WavLM asset-rights record.
-- A measured SMPL-X-to-GNM 64-joint retarget profile.
-- Live Blender MCP retarget/render evidence.
-- Runtime integration into the shared Natalie presence pipeline and device performance measurements.
+Still required before the GNM motion can be displayed:
+- Build the actual GNM Body v4 GLB and motion_runtime_manifest.json in Blender from the approved Natalie body source.
+- Run verify_natalie_gnm_motion_axes.py, visually inspect the baseline and every per-joint render, and approve the calibration against the exact GLB SHA-256.
+- Publish the GLB and matching manifest to the app asset host and switch the stage from the legacy SMPL-X body asset to GNM Body v4. The current stage exposes the audio-clock motion clip but still renders the legacy rig.
+- Run a real GPU inference with locally authorized SMPL-X, BEAT2, and WavLM assets; no checkpoint or licensed asset is committed to Git.
+- Run live Blender round-trip, web/native device renders, long-horizon seam tests, and device performance checks.
 
-Do not describe these follow-up items as completed by this document.
+The four-source catalog is integrated, but Trimodal Context, PATS, and Talking With Hands remain research comparison/training sources. Their raw archives have not yet been normalized into a common GNM training corpus or used to fine-tune StreamTalk. Do not claim multi-dataset fine-tuning or live inference is complete.
+
+Do not merge this PR until CI is green and the required asset/Blender acceptance evidence has been attached.
