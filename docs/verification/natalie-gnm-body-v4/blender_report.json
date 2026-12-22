@@ -1,0 +1,84 @@
+{
+  "blender": "5.2.3 LTS",
+  "mesh": {
+    "vertices": 37105,
+    "quads": 37000,
+    "shapeKeys": 383,
+    "regionGroups": 53,
+    "deformGroups": 88
+  },
+  "rig": {
+    "bones": 92,
+    "deformingBones": 88,
+    "controlJointsPresent": true,
+    "twistDrivers": 28
+  },
+  "fixtureErrorVsGnm": {
+    "neutral": {
+      "maxMm": 0.0,
+      "meanMm": 0.0001,
+      "p99Mm": 0.0
+    },
+    "expression": {
+      "maxMm": 0.0,
+      "meanMm": 0.0001,
+      "p99Mm": 0.0
+    },
+    "hands": {
+      "maxMm": 0.001,
+      "meanMm": 0.0001,
+      "p99Mm": 0.0
+    },
+    "extreme": {
+      "maxMm": 0.012,
+      "meanMm": 0.0006,
+      "p99Mm": 0.01
+    }
+  },
+  "reference": {
+    "objects": [
+      "Armature",
+      "Icosphere",
+      "Mesh0"
+    ],
+    "importerBoneShapes": [
+      "Icosphere"
+    ],
+    "skinnedMeshVertices": [
+      57469
+    ]
+  },
+  "renders": {
+    "neutral_vs_reference": "OUT/blender-out/render_neutral_vs_reference.png",
+    "face_neutral": "OUT/blender-out/render_face_neutral.png",
+    "face_expression": "OUT/blender-out/render_face_expression.png",
+    "hands": "OUT/blender-out/render_hands.png",
+    "extreme_front": "OUT/blender-out/render_extreme_front.png",
+    "extreme_side": "OUT/blender-out/render_extreme_side.png"
+  },
+  "glb": {
+    "path": "OUT/blender-out/gnm_body_v4_template.glb",
+    "bytes": 24468920
+  },
+  "glbRoundtrip": {
+    "joints": 92,
+    "jointNamesMatch": true,
+    "meshVerticesAfterSeamSplit": 38984,
+    "maxRestOffsetFromSourceMm": 0.0034,
+    "weightSumMin": 0.9999998789280653,
+    "weightSumMax": 1.000000121537596,
+    "morphTargets": 383,
+    "morphNamesMatch": true,
+    "udimTiles": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007
+    ],
+    "materials": 0
+  },
+  "seconds": 7.8
+}

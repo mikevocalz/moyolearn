@@ -10,7 +10,7 @@ This document supersedes the body/head foundation and seam architecture in doc 2
 
 Use **Google GNM Body v4** as Natalie's unified parametric foundation: body, head/face, hands, eyes, teeth/gums, tongue, identity, facial expression, and articulated pose all come from one model and one deformation system.
 
-The uploaded `nat-two.glb` is the Natalie reference asset. It is not the final GNM topology and must not be overwritten. Its inspected structure is:
+`nat-two.glb` is the Natalie reference asset, owned by Mike. It is not the final GNM topology and must not be overwritten. Its inspected structure is:
 
 - 57,469 mesh vertices and 72,548 triangles.
 - One skinned mesh.
@@ -60,7 +60,7 @@ Prediction source: https://github.com/google/GNM/blob/main/gnm/prediction/README
 
 ## 4. Asset and fitting pipeline
 
-1. Preserve `nat-two.glb` as a read-only input. Do not commit it to the public repository until redistribution rights are confirmed.
+1. Preserve `nat-two.glb` as a read-only input.
 2. Load GNM v4 BODY through the documented `gnm_numpy.GNM.from_remote(..., variant=GNMVariant.BODY)` API in an offline Python 3.12+ environment.
 3. Inspect source GLB topology, rest transforms, skeleton, skin weights, materials, textures, morph targets, and animation clips.
 4. Fit GNM Body identity to Natalie using robust surface/landmark correspondence. Record reference hashes, fit solver, objective weights, residuals, and fitted coefficient vector.
@@ -97,7 +97,7 @@ Keep Student Model and learner data separate from Natalie's character identity.
 ## 7. Asset rights and provenance
 
 - Google GNM is Apache-2.0; preserve its license and attribution when redistributing derived model data.
-- `nat-two.glb` was user-provided. Do not publish or redistribute it until the user's rights to do so are confirmed.
+- `nat-two.glb` is Mike's own asset (confirmed Dec 22, 2026). Renders and derived assets made from it can be committed and shipped.
 - Existing Natalie assets retain their existing rights records.
 - Record every generated asset's source, license, permitted embedding/distribution/modification, acquisition date, evidence, and reviewer in the asset ledger.
 - Never commit large GNM checkpoints or downloaded caches.
@@ -151,6 +151,6 @@ GLB export and re-import: 92 joints with matching names, 383 morph targets with 
 
 The reference import confirmed section 1's figures for `nat-two.glb` (sha256 `d60d11a0…5893ca`): 57,469 vertices, 72,548 triangles, 28 joints, Walking and Running, an 8192² albedo. Its skeleton has no finger, eye or jaw joints, so retargeting covers body and limbs; fingers and face come only from GNM. The `Icosphere` that appears on import is the glTF importer's bone display shape, not part of the file.
 
-Renders (neutral beside the reference, face neutral and expression, hands, extreme front and side) stay out of the repository: the comparison render contains `nat-two.glb`, whose redistribution rights are unconfirmed.
+Renders are in `docs/verification/natalie-gnm-body-v4/`: neutral beside the reference, face neutral and expression, hands, extreme front and side.
 
 Still open from section 8: gate 2 (identity fit), gate 5 (retargeting), gate 6 (appearance transfer), and gates 9-10.

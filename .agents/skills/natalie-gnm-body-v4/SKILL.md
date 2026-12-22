@@ -9,7 +9,7 @@ description: Implement and validate Natalie's unified Google GNM Body v4 charact
 
 This skill applies only to Natalie in the Moyo repository. Read `docs/pack/38-natalie-gnm-body-v4-migration.md` and the existing `docs/pack/22-embodied-tutor-avatar-spec.md` before changing the avatar.
 
-The selected foundation is Google's unified **GNM Body v4**, not the previous GNM Head + SMPL-X split. The uploaded `nat-two.glb` is Natalie's visual/animation reference and must remain unmodified. Never overwrite or silently replace existing Natalie assets.
+The selected foundation is Google's unified **GNM Body v4**, not the previous GNM Head + SMPL-X split. `nat-two.glb` is Mike's own asset and Natalie's visual/animation reference and must remain unmodified. Never overwrite or silently replace existing Natalie assets.
 
 ## Verified GNM Body v4 contract
 
@@ -79,7 +79,7 @@ Preserve the current Moyo separation:
 
 Follow repository state rules: Zustand for durable app state; no React `useState` for application state. Keep frame-local transient values in refs or the existing frame pipeline, not in Zustand.
 
-Keep zero avatar bytes in app binaries. Use the existing asset manifest/capability manager and integrity checks. Record provenance and redistribution rights before committing any binary model assets. Do not commit the user-provided `nat-two.glb` to the public repository without explicit confirmation of redistribution rights.
+Keep zero avatar bytes in app binaries. Use the existing asset manifest/capability manager and integrity checks. Record provenance before committing any binary model assets. `nat-two.glb` is owned by Mike; renders and derived assets made from it can be committed.
 
 ## Required verification
 
