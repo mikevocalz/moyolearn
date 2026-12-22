@@ -32,8 +32,15 @@ import { verifyUtteranceTag } from '@/lib/voice-utterance';
 import { speakSentenceViaEgress } from '@/lib/voice';
 import { auth } from '@/lib/auth';
 import { reportRouteError } from '@/lib/report-error';
+import { signVoiceMotionAudio } from '@/lib/voice-motion-token';
 
 export const dynamic = 'force-dynamic';
+
+function motionResearchEnabled(): boolean {
+  return process.env.NATALIE_MOTION_RESEARCH_ENABLED === 'true' &&
+    process.env.NATALIE_MOTION_USE_MODE === 'research' &&
+    Boolean(process.env.VOICE_MOTION_TOKEN_SECRET);
+}
 
 function isVoiceBody(
   body: unknown,
@@ -87,22 +94,37 @@ export async function POST(request: NextRequest) {
     return new Response(null, { status: 204 });
   }
   if (outcome.kind === 'performance') {
+    const motionToken = motionResearchEnabled()
+      ? signVoiceMotionAudio(outcome.audio)
+      : null;
     return NextResponse.json(
       {
         audio: Buffer.from(outcome.audio).toString('base64'),
         audioContentType: outcome.contentType,
         face: { fps: outcome.face.fps, names: outcome.face.names, frames: outcome.face.frames },
+        ...(motionToken ? { motionToken } : {}),
       },
-      { headers: { 'Cache-Control': 'private, max-age=300' } },
+      { headers: { 'Cache-Control': 'private, no-store' } },
     );
+  }
+
+  if (motionResearchEnabled()) {
+    // Buffer only on the opt-in research path. The queue already decodes a
+    // complete sentence before playback; this does not add model latency.
+    const bytes = new Uint8Array(await new Response(outcome.stream).arrayBuffer());
+    const motionToken = signVoiceMotionAudio(bytes);
+    return new Response(bytes, {
+      headers: {
+        'Content-Type': outcome.contentType,
+        ...(motionToken ? { 'X-Natalie-Motion-Token': motionToken } : {}),
+        'Cache-Control': 'private, no-store',
+      },
+    });
   }
 
   return new Response(outcome.stream, {
     headers: {
       'Content-Type': outcome.contentType,
-      // Private: it is one child's tutoring audio. Short-lived: a replayed
-      // sentence within a session should not re-bill, but nothing should
-      // outlive the conversation it belongs to.
       'Cache-Control': 'private, max-age=300',
     },
   });
