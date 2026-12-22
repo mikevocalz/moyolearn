@@ -63,7 +63,32 @@ validates 30 fps and the exact 55-joint SMPL-X order, and deletes
 its temporary directory after the request. The endpoint is batch/request
 oriented; it is not a zero-latency live streaming API.
 
-## 4. GNM retarget worker (Python 3.12+)
+## 4. Fast offline smoke test
+
+Before provisioning the GPU worker, use the published prediction-only
+StreamTalk archive to validate the retargeter and the final GNM rig. The
+archive contains local SMPL-X pose arrays and translations; it does not contain
+audio, ground truth, WavLM, or model weights. The dataset card is marked
+`other` and says BEAT2 and SMPL-X terms remain applicable. Research mode only.
+
+    wget https://huggingface.co/datasets/X-Zhang/StreamTalk-Inference-Data/resolve/main/streamtalk_speaker2_e0946_cfg3_npz.tar.gz
+    echo "859cb968c04804a797e3f8eb17aeba1f91bda29305f970564c9be481e41fa452  streamtalk_speaker2_e0946_cfg3_npz.tar.gz" | sha256sum -c -
+    tar -xzf streamtalk_speaker2_e0946_cfg3_npz.tar.gz
+
+    python services/gnm-retarget-worker/import_streamtalk_inference_npz.py \\
+      --input <extracted>/res_2_scott_0_1_1.npz \\
+      --output /tmp/natalie-motion-input.json \\
+      --model-version streamtalk-e0946-cfg3 \\
+      --archive-name streamtalk-speaker2-e0946-cfg3 \\
+      --checkpoint-sha256 07065d52e333cc48960e4e8fad5c0331f6b9e482f14aa1b78cb721904da5b075
+
+The adapter converts the NPZ's local SMPL-X axis-angle to world-aligned global
+rotations using the pinned SMPL-X parent order. Retarget the JSON against the
+final GLB/manifest and approved calibration using the GNM worker CLI. This
+validates motion conversion without running a GPU model, but it does not
+generate gestures for new audio or grant additional rights to the predictions.
+
+## 5. GNM retarget worker (Python 3.12+)
 
 Build services/gnm-retarget-worker separately. The Blender build
 (blender_build_natalie_gnm.py) emits motion_runtime_manifest.json beside the
@@ -107,7 +132,7 @@ receives that clip through its props contract, but the currently shipped stage
 still renders the legacy SMPL-X asset. Switch the stage only after the GNM GLB
 and manifest have been built, published, and validated.
 
-## 6. Build and calibrate the GNM GLB in Blender
+## 7. Build and calibrate the GNM GLB in Blender
 
 1. Run the existing Natalie GNM Body v4 build using the approved body source
    and the Blender MCP skill.
@@ -135,7 +160,7 @@ and manifest have been built, published, and validated.
 Never set safetySemanticsVerified=true by editing a request, changing an
 environment variable, or copying a calibration from another GLB.
 
-## 7. Runtime and animation clock
+## 8. Runtime and animation clock
 
 The TypeScript body runtime:
 - Validates all 64 control and 88 deformation bone names.
@@ -155,7 +180,7 @@ The player must receive the exact manifest control-joint order. A missing,
 reordered, non-finite, unsafe, commercially disallowed, or uncalibrated clip
 must be rejected before playback. Fall back to calm idle.
 
-## 8. Evaluation scenarios
+## 9. Evaluation scenarios
 
 Run the same pinned audio/seed fixtures for:
 1. Neutral idle with no speech.
