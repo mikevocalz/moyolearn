@@ -1,41 +1,48 @@
-# Natalie conversation-motion research consent
+# Natalie conversation-motion research processing
 
-**Consent scope:** natalie-conversation-motion-research  
-**Policy version:** 2026-12-22  
+**Feature flag:** NATALIE_MOTION_RESEARCH_ENABLED  
+**Required mode:** research  
 **Default:** disabled
 
-This is a separate, explicit processing purpose. A guardian must complete the
-existing verified-consent challenge and record this exact scope and policy
-version before the research endpoint accepts audio. A learner account cannot
-grant this permission.
+The motion endpoint accepts only audio bytes produced by the authenticated
+Natalie TTS route. It does not accept learner microphone audio or arbitrary
+client uploads. The voice route signs the exact generated audio bytes with a
+short-lived HMAC token; the motion route verifies that signature, byte hash,
+and expiry before forwarding the audio to the internal gateway.
 
 ## What happens
 
-- A guardian-authorized audio clip is sent to Moyo's configured internal
-  conversation-motion gateway.
-- The gateway forwards it to the self-hosted StreamTalk research worker and
-  the GNM Body v4 retarget worker.
-- StreamTalk produces body/hand motion from audio; the retarget service maps
-  that motion to Natalie's GNM Body v4 skeleton.
-- The service does not use the submitted audio to train or fine-tune a model.
-- The application route and gateway do not persist the audio. StreamTalk uses
-  a request-scoped temporary directory and removes it after inference.
-- The generated motion response is returned with model/checkpoint provenance.
-  The client must not play it until the GNM safety-axis calibration is approved.
+- Natalie generates a tutor utterance through the existing voice provider.
+- When the research flag is enabled, the server returns a five-minute,
+  audio-bound motion token with the generated audio.
+- The client starts motion generation asynchronously while audio playback
+  proceeds. Motion inference never blocks the voice response or audio start.
+- The internal gateway forwards the signed TTS audio to the self-hosted
+  StreamTalk research worker and the GNM Body v4 retarget worker.
+- StreamTalk produces body/hand motion; GNM retargets it to the 64-control
+  joint order. The response includes checkpoint and source provenance.
+- The service does not train or fine-tune on the submitted audio.
+- The voice route, motion route, and gateway do not persist the audio.
+  StreamTalk uses a request-scoped temporary directory and removes it after
+  inference.
+- The avatar runtime refuses playback until the exact exported GNM GLB has
+  passed Blender per-joint axis calibration and the matching GLB SHA-256 is
+  approved.
 
 ## Operator responsibilities
 
-The deployment operator must keep the worker hosts private, disable request
-body logging, configure temporary storage, secure the gateway token, and
-review cloud-provider retention/backup behavior. A no-store HTTP response does
-not by itself prove that infrastructure logs or backups retain nothing.
+Keep worker hosts private, disable request-body logging, configure temporary
+storage, secure the gateway and token secrets, and review cloud-provider
+retention/backup behavior. A no-store HTTP response does not prove that
+infrastructure logs or backups retain nothing.
 
-This provider stack is research-only because the official StreamTalk inference
-path requires SMPL-X model assets under noncommercial scientific research
-terms. This consent does not grant a commercial license and does not replace
-any third-party dataset, model, or checkpoint terms.
+The official StreamTalk inference path requires SMPL-X model/software assets
+under noncommercial scientific research terms. This feature is research-only.
+It is not commercially permitted by the MIT StreamTalk code/checkpoint license
+or the Apache-2.0 BEAT2 dataset card. Commercial products/services require
+separate SMPL-X authorization and a complete review of every model, checkpoint,
+dataset, and runtime dependency.
 
-The current implementation is an opt-in research pathway, not an enabled
-production feature. Do not enable it for real learner audio until the guardian
-consent flow, deployment privacy controls, and research-only use case have
-been reviewed and approved by the operator.
+Do not enable this path for production or real learner data. The input is
+Natalie's generated TTS audio only, but the model and dataset stack remains
+noncommercial research-only.
