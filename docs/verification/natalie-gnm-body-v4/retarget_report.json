@@ -1,0 +1,405 @@
+{
+  "sourceFps": 30,
+  "legLengthRatio": 1.0158,
+  "fitTranslationArmatureSpace": [
+    0.0014,
+    0.0854,
+    -0.029
+  ],
+  "boneMap": {
+    "hips": "spine",
+    "spine_1": "spine.001",
+    "spine_2": "spine.002",
+    "spine_3": "spine.003",
+    "neck": "spine.004",
+    "head": "spine.005",
+    "left_shoulder": "shoulder.L",
+    "left_arm": "upper_arm.L",
+    "left_elbow": "forearm.L",
+    "left_hand": "hand.L",
+    "right_shoulder": "shoulder.R",
+    "right_arm": "upper_arm.R",
+    "right_elbow": "forearm.R",
+    "right_hand": "hand.R",
+    "left_leg": "thigh.L",
+    "left_knee": "shin.L",
+    "left_foot": "foot.L",
+    "left_toe_base": "toe.L",
+    "right_leg": "thigh.R",
+    "right_knee": "shin.R",
+    "right_foot": "foot.R",
+    "right_toe_base": "toe.R"
+  },
+  "relaxedFingerCurlRad": {
+    "thumb": [
+      0.1,
+      0.15,
+      0.12
+    ],
+    "index": [
+      0.2,
+      0.3,
+      0.2
+    ],
+    "middle": [
+      0.25,
+      0.35,
+      0.22
+    ],
+    "ring": [
+      0.3,
+      0.4,
+      0.25
+    ],
+    "pinky": [
+      0.35,
+      0.45,
+      0.28
+    ]
+  },
+  "clips": {
+    "Walking": {
+      "frames": 32,
+      "sourceFrames": 32,
+      "seconds": 1.0333,
+      "sourceLoops": true,
+      "loops": true,
+      "source": {
+        "maxContactSpeedCmPerFrame": 6.31,
+        "minFootHeightCm": 1.84,
+        "maxRotationJumpDeg": 20.98,
+        "maxRotationJumpAt": [
+          "shin.L",
+          25
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "retargetBeforeFixes": {
+        "retarget": {
+          "maxContactSpeedCmPerFrame": 5.56,
+          "minFootHeightCm": 2.08,
+          "maxSlideVsSourceCmPerFrame": 0.27
+        },
+        "maxRotationJumpDeg": 20.98,
+        "maxRotationJumpAt": [
+          "left_knee",
+          25
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "retarget": {
+        "maxContactSpeedCmPerFrame": 6.42,
+        "minFootHeightCm": -0.0,
+        "maxSlideVsSourceCmPerFrame": 0.27,
+        "maxRotationJumpDeg": 20.98,
+        "maxRotationJumpAt": [
+          "left_knee",
+          25
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "fixes": [
+        {
+          "pelvisHeightCorrectionCm": -2.08
+        }
+      ],
+      "hinges": {
+        "source": {
+          "left_knee": {
+            "bendDegRange": [
+              9.9,
+              76.3
+            ],
+            "maxBendStepDeg": 19.5,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_knee": {
+            "bendDegRange": [
+              9.2,
+              78.2
+            ],
+            "maxBendStepDeg": 17.7,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "left_elbow": {
+            "bendDegRange": [
+              4.2,
+              58.7
+            ],
+            "maxBendStepDeg": 10.0,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_elbow": {
+            "bendDegRange": [
+              9.0,
+              34.7
+            ],
+            "maxBendStepDeg": 4.3,
+            "planeFlips": 0,
+            "pops": 0
+          }
+        },
+        "retarget": {
+          "left_knee": {
+            "bendDegRange": [
+              9.8,
+              76.1
+            ],
+            "maxBendStepDeg": 19.5,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_knee": {
+            "bendDegRange": [
+              9.3,
+              78.0
+            ],
+            "maxBendStepDeg": 17.6,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "left_elbow": {
+            "bendDegRange": [
+              4.4,
+              58.8
+            ],
+            "maxBendStepDeg": 10.0,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_elbow": {
+            "bendDegRange": [
+              9.3,
+              35.0
+            ],
+            "maxBendStepDeg": 4.3,
+            "planeFlips": 0,
+            "pops": 0
+          }
+        }
+      },
+      "perSide": {
+        "left": {
+          "contactFrames": 17,
+          "maxContactSpeedCmPerFrame": 6.42,
+          "minHeelCm": 0.56,
+          "minToeCm": 0.23,
+          "maxSlideVsSourceCmPerFrame": 0.27
+        },
+        "right": {
+          "contactFrames": 20,
+          "maxContactSpeedCmPerFrame": 5.94,
+          "minHeelCm": 0.2,
+          "minToeCm": -0.0,
+          "maxSlideVsSourceCmPerFrame": 0.24
+        }
+      },
+      "sourcePerSide": {
+        "left": {
+          "contactFrames": 16,
+          "maxContactSpeedCmPerFrame": 6.31,
+          "minHeelCm": 2.78,
+          "minToeCm": 2.13
+        },
+        "right": {
+          "contactFrames": 16,
+          "maxContactSpeedCmPerFrame": 5.65,
+          "minHeelCm": 2.64,
+          "minToeCm": 1.84
+        }
+      }
+    },
+    "Running": {
+      "frames": 20,
+      "sourceFrames": 20,
+      "seconds": 0.6333,
+      "sourceLoops": true,
+      "loops": true,
+      "source": {
+        "maxContactSpeedCmPerFrame": 18.51,
+        "minFootHeightCm": 1.69,
+        "maxRotationJumpDeg": 38.19,
+        "maxRotationJumpAt": [
+          "foot.R",
+          16
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "retargetBeforeFixes": {
+        "retarget": {
+          "maxContactSpeedCmPerFrame": 18.89,
+          "minFootHeightCm": 1.48,
+          "maxSlideVsSourceCmPerFrame": 0.53
+        },
+        "maxRotationJumpDeg": 38.19,
+        "maxRotationJumpAt": [
+          "right_foot",
+          16
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "retarget": {
+        "maxContactSpeedCmPerFrame": 18.89,
+        "minFootHeightCm": 0.0,
+        "maxSlideVsSourceCmPerFrame": 0.9,
+        "maxRotationJumpDeg": 38.19,
+        "maxRotationJumpAt": [
+          "right_foot",
+          16
+        ],
+        "loopErrorDeg": 0.0
+      },
+      "fixes": [
+        {
+          "pelvisHeightCorrectionCm": -1.48
+        }
+      ],
+      "hinges": {
+        "source": {
+          "left_knee": {
+            "bendDegRange": [
+              24.3,
+              148.2
+            ],
+            "maxBendStepDeg": 28.0,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_knee": {
+            "bendDegRange": [
+              5.3,
+              150.6
+            ],
+            "maxBendStepDeg": 34.1,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "left_elbow": {
+            "bendDegRange": [
+              63.5,
+              117.8
+            ],
+            "maxBendStepDeg": 16.1,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_elbow": {
+            "bendDegRange": [
+              76.8,
+              121.9
+            ],
+            "maxBendStepDeg": 19.7,
+            "planeFlips": 0,
+            "pops": 0
+          }
+        },
+        "retarget": {
+          "left_knee": {
+            "bendDegRange": [
+              23.8,
+              148.0
+            ],
+            "maxBendStepDeg": 28.1,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_knee": {
+            "bendDegRange": [
+              5.2,
+              150.3
+            ],
+            "maxBendStepDeg": 34.0,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "left_elbow": {
+            "bendDegRange": [
+              63.6,
+              118.0
+            ],
+            "maxBendStepDeg": 16.1,
+            "planeFlips": 0,
+            "pops": 0
+          },
+          "right_elbow": {
+            "bendDegRange": [
+              77.1,
+              122.2
+            ],
+            "maxBendStepDeg": 19.7,
+            "planeFlips": 0,
+            "pops": 0
+          }
+        }
+      },
+      "perSide": {
+        "left": {
+          "contactFrames": 4,
+          "maxContactSpeedCmPerFrame": 18.89,
+          "minHeelCm": 0.33,
+          "minToeCm": 0.0,
+          "maxSlideVsSourceCmPerFrame": 0.53
+        },
+        "right": {
+          "contactFrames": 6,
+          "maxContactSpeedCmPerFrame": 18.57,
+          "minHeelCm": 0.31,
+          "minToeCm": 0.14,
+          "maxSlideVsSourceCmPerFrame": 0.9
+        }
+      },
+      "sourcePerSide": {
+        "left": {
+          "contactFrames": 4,
+          "maxContactSpeedCmPerFrame": 18.51,
+          "minHeelCm": 2.68,
+          "minToeCm": 1.92
+        },
+        "right": {
+          "contactFrames": 5,
+          "maxContactSpeedCmPerFrame": 17.87,
+          "minHeelCm": 2.39,
+          "minToeCm": 1.69
+        }
+      }
+    }
+  },
+  "sourceRestSoleCm": 0.0,
+  "renders": {
+    "WalkingContact": "natalie_walk_contact.png",
+    "WalkingFront": "natalie_walk_front.png",
+    "RunningContact": "natalie_run_contact.png",
+    "RunningFront": "natalie_run_front.png"
+  },
+  "glb": {
+    "file": "natalie_gnm_body_v4.glb",
+    "bytes": 76228268
+  },
+  "glbReimport": {
+    "joints": 92,
+    "animations": [
+      "Running",
+      "Walking"
+    ],
+    "Walking": {
+      "frames": 32,
+      "bonesCompared": 92,
+      "maxRotationErrorDeg": 0.0,
+      "maxPositionErrorMm": 0.0078,
+      "loopRotationDeg": 0.0,
+      "loopPositionMm": 0.0011
+    },
+    "Running": {
+      "frames": 20,
+      "bonesCompared": 92,
+      "maxRotationErrorDeg": 0.0,
+      "maxPositionErrorMm": 0.0083,
+      "loopRotationDeg": 0.0,
+      "loopPositionMm": 0.001
+    }
+  },
+  "seconds": 34.9
+}

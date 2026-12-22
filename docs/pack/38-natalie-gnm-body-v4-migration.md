@@ -169,6 +169,50 @@ Known limits:
 - Her mouth is one closed surface with no interior, so jaw-open and mouth-open expressions stretch the lips instead of parting them. Opening the lip seam and adding a mouth bag is the fix.
 - GNM's eyeballs, teeth and tongue were left out. At the fitted identity they sit in front of her painted eyes and lips.
 - Braids are rigid on the head, with no secondary motion.
-- Walking and Running are not retargeted yet.
 
 Renders are in `docs/verification/natalie-gnm-body-v4/natalie_*.png`.
+
+## 11. Walking and Running retarget, Dec 22, 2026
+
+`packages/avatar/tools/blender_natalie_retarget.py` bakes nat-two.glb's `Walking` (32 frames) and `Running` (20 frames) clips onto `NatalieRig` and exports them as glTF animations with those names. nat-two.glb samples both clips at 30 fps, so the tool imports and bakes at 30 fps and every source sample lands on a whole frame.
+
+How it maps the motion:
+
+- The rest offset for each of the 22 `JOINT_MAP` pairs comes from the identity fit's 64-joint pose and translation, which puts GNM's limb joints within 0.6-4.9 mm of nat-two's rest joints (section 10). Per frame, each mapped GNM bone takes the source bone's world rotation change from its rest: `W_gnm(t) = W_src(t) * W_src_rest^-1 * W_gnm_fit`. The tool turns that into local quaternions down the GNM hierarchy and never copies local Euler values.
+- The six spine joints map one to one (`spine`..`spine.005` onto `hips`..`head`), so the spine bend spreads over the same segments as the source.
+- Hips translation is the source root's world displacement times the leg-length ratio, 1.0158 (GNM thigh plus shin in the fit pose over nat-two's).
+- Fingers have no source joints. They get a relaxed curl about GNM's flexion axis on top of the fit pose (0.10-0.45 rad per segment, thumb least, pinky most). Eyes keep the fit pose.
+- Only the 64 control bones are keyed. The 28 twist helpers follow through their drivers, and the glTF exporter samples them per frame.
+- `nla.bake` with visual keying writes the final `Walking` and `Running` actions.
+
+Foot contact is measured on the mesh: the lowest vertex weighted to each foot and toe bone, for nat-two's own rig and mesh and for the retarget, against the ground at z = 0 (nat-two's rest sole height is 0.0 cm). Slide is the horizontal ankle and toe speed on frames where the foot is below 3 cm. Both clips walk in place, so a planted foot moves backwards at belt speed in the source too; the retarget is judged on how far its speed differs from the source's.
+
+| Clip | Measure | Source | Retarget before fix | Retarget after fix |
+|---|---|---:|---:|---:|
+| Walking | lowest sole (cm) | 1.84 | 2.08 | 0.00 |
+| Walking | slide vs source (cm/frame) | | 0.27 | 0.27 |
+| Walking | largest per-frame joint rotation (deg) | 20.98 | 20.98 | 20.98 |
+| Running | lowest sole (cm) | 1.69 | 1.48 | 0.00 |
+| Running | slide vs source (cm/frame) | | 0.53 | 0.90 |
+| Running | largest per-frame joint rotation (deg) | 38.19 | 38.19 | 38.19 |
+
+The only fix applied is a constant pelvis-height correction: both clips floated more than 1 cm at their lowest frame (nat-two's own clips float 1.7-1.8 cm), so the hips drop 2.08 cm for Walking and 1.48 cm for Running. A constant drop keeps the hip bob and stride. Running's slide figure rises from 0.53 to 0.90 cm/frame because the lowered foot spends more frames under the 3 cm contact line, including the start of each swing. Slide stays under 1 cm on both clips, so there is no IK foot lock; the tool stops with an error if a future rebuild crosses that line.
+
+No knee pops or elbow flips: knees never bend backwards (Walking 9-78 degrees, Running 5-150), no elbow bend plane turns over between frames, and knee and elbow bend ranges match the source within 0.5 degrees. Running has per-frame steps over 30 degrees (right foot 38.2, right knee 34.0) because a 0.63 s running stride sampled at 30 fps swings the leg that fast. They are in nat-two's clip at the same frames, move in one direction, and are kept.
+
+The exported GLB has 92 joints and two animations, `Walking` (1.033 s) and `Running` (0.633 s), each animating all 92 joints. Re-imported into an empty scene, both clips play with 32 and 20 frames, match the Blender rig to 0.008 mm and 0.0 degrees on every bone and frame, and loop: first and last frames agree to 0.001 mm. The GLB stays local (76.2 MB); it is not committed.
+
+Reproduce, from the section 10 build output:
+
+```sh
+blender -b --factory-startup --python packages/avatar/tools/blender_natalie_retarget.py -- \
+  --blend OUT/natalie_gnm_body_v4.blend --reference nat-two.glb \
+  --fit natalie_identity_fit.json --pack OUT/gnm_body_v4_template.npz \
+  --out-dir OUT/retarget --renders-dir docs/verification/natalie-gnm-body-v4
+```
+
+The build adds the clips itself when given the fit: pass `--fit natalie_identity_fit.json` to `blender_build_natalie_gnm.py` and its GLB carries both animations and its report a `clips` block.
+
+Evidence in `docs/verification/natalie-gnm-body-v4/`: `retarget_report.json` (per-clip frame counts, foot heights, slide, rotation jumps, knee and elbow checks, the bone map and the GLB re-import), `natalie_walk_contact.png` and `natalie_run_contact.png` (side view, four frames, nat-two's rig on top and the retarget below, on a ground plane), and `natalie_walk_front.png` and `natalie_run_front.png` (one front frame each, source left, retarget right).
+
+Open: in the bind pose with no clip playing, the rig sits 8.54 cm below nat-two's ground line, because the build does not apply the fit translation to the rest pose. Both clips include that translation, so her feet are on the ground while they play.
