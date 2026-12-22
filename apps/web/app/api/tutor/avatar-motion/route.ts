@@ -28,11 +28,36 @@ export async function POST(request: NextRequest) {
   if (!contentType.startsWith('audio/')) {
     return NextResponse.json({ error: 'Expected server-generated audio bytes' }, { status: 415 });
   }
+  const declaredLength = Number(request.headers.get('content-length') ?? 0);
+  if (declaredLength > MAX_AUDIO_BYTES) {
+    return NextResponse.json({ error: 'Audio exceeds the 20 MB limit' }, { status: 413 });
+  }
   let bytes: Uint8Array;
   try {
-    bytes = new Uint8Array(await request.arrayBuffer());
-  } catch {
-    return NextResponse.json({ error: 'Could not read audio bytes' }, { status: 400 });
+    const reader = request.body?.getReader();
+    if (!reader) throw new Error('Missing request body');
+    const chunks: Uint8Array[] = [];
+    let total = 0;
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      total += part.value.byteLength;
+      if (total > MAX_AUDIO_BYTES) {
+        await reader.cancel();
+        throw new MotionRouteError('Audio exceeds the 20 MB limit', 413);
+      }
+      chunks.push(part.value);
+    }
+    bytes = new Uint8Array(total);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+  } catch (error) {
+    const status = error instanceof MotionRouteError ? error.status : 400;
+    const message = error instanceof Error ? error.message : 'Could not read audio bytes';
+    return NextResponse.json({ error: message }, { status });
   }
   if (bytes.length < 1 || bytes.length > MAX_AUDIO_BYTES) {
     return NextResponse.json({ error: 'Audio is empty or exceeds the 20 MB limit' }, { status: 413 });
@@ -50,7 +75,8 @@ export async function POST(request: NextRequest) {
         throw new MotionRouteError('The internal conversation-motion gateway is not configured.', 503);
       }
       const outgoing = new FormData();
-      outgoing.append('audio', new Blob([Buffer.from(bytes)], { type: contentType }), 'natalie-voice.audio');
+      const audioBuffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+      outgoing.append('audio', new Blob([audioBuffer], { type: contentType }), 'natalie-voice.audio');
       const response = await fetch(gatewayUrl + '/v1/natalie/motion/generate', {
         method: 'POST',
         headers: { authorization: 'Bearer ' + gatewayToken },
