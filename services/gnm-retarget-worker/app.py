@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-from retarget_streamtalk_to_gnm import retarget_payload, validate_motion_manifest
+from retarget_streamtalk_to_gnm import load_safety_calibration, retarget_payload, validate_motion_manifest
 
 app = FastAPI(title="Natalie GNM Body v4 retarget worker", version="1.0.0")
 motion_manifest: dict[str, Any] | None = None
