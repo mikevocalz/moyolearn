@@ -108,7 +108,7 @@ audio, ground truth, WavLM, or model weights. The dataset card is marked
       --archive-name streamtalk-speaker2-e0946-cfg3 \\
       --checkpoint-sha256 07065d52e333cc48960e4e8fad5c0331f6b9e482f14aa1b78cb721904da5b075
 
-The adapter converts the NPZ's local SMPL-X axis-angle to local axis-angle rotations unchanged; the GNM worker applies the target bone basis. Retarget the JSON against the
+The adapter preserves the NPZ's local SMPL-X axis-angle and exact joint order; the GNM worker applies the target bone basis. Retarget the JSON against the
 final GLB/manifest and approved calibration using the GNM worker CLI. This
 validates motion conversion without running a GPU model, but it does not
 generate gestures for new audio or grant additional rights to the predictions.
