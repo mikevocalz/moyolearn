@@ -30,7 +30,35 @@ Pinned upstream:
 - Commit: eab85b9defa3dd18697de76198c996c7ac0f4d45
 - Entry point: Scripts/FM/TestFixedExpressions_keyposes.py
 
-Build the worker image from services/streamtalk-worker. Run it only on a GPU
+Download the pinned BEAT2 English snapshot:
+
+    hf download H-Liu1997/BEAT2 --repo-type dataset \\
+      --revision 8689ecb43513ba31964fd60e0ca69be02d3b0872 \\
+      --include "beat_english_v2.0.0/**" \\
+      --local-dir /secure/datasets/beat2
+
+Mount the resulting `beat_english_v2.0.0` directory as
+`BEAT2_DATA_DIR_HOST`.
+
+Download the pinned WavLM Large model:
+
+    hf download microsoft/wavlm-large --revision c1423ed --local-dir /secure/models/wavlm-large
+
+Mount it read-only as `/models/wavlm`.
+
+Download both official StreamTalk checkpoints:
+
+    hf download X-Zhang/StreamTalk \\
+      streamtalk_speaker2_combined_e0946_cfg3.pt \\
+      streamtalk_speaker_all_e0940_cfg3.pt \\
+      --local-dir /secure/models/streamtalk
+
+The pinned StreamTalk code supplies the release `manifest.json` and official
+verifier. The worker creates a temporary verification directory with symlinks
+to both read-only checkpoint files and verifies both before first inference.
+The selected checkpoint is the all-speaker model in the example configuration.
+
+Build the worker image from `services/streamtalk-worker`. Run it only on a GPU
 host with NVIDIA Container Toolkit. Mount locally acquired assets under their
 official terms. The service is disabled unless both research environment flags
 are set.
@@ -39,30 +67,27 @@ Required variables:
 - NATALIE_MOTION_RESEARCH_ENABLED=true
 - NATALIE_MOTION_USE_MODE=research
 - STREAMTALK_CHECKPOINT_DIR=/models/streamtalk
-- STREAMTALK_CHECKPOINT=/models/streamtalk/<verified-checkpoint-file>
-- BEAT2_DATA_DIR=/datasets/beat2 (H-Liu1997/BEAT2 English snapshot)
+- STREAMTALK_CHECKPOINT=/models/streamtalk/streamtalk_speaker_all_e0940_cfg3.pt
+- BEAT2_DATA_DIR=/datasets/beat2
 - BEAT2_REVISION=8689ecb43513ba31964fd60e0ca69be02d3b0872
 - BEAT2_SPLIT_CSV=/datasets/beat2/train_test_split.csv
 - SMPLX_MODEL_PATH=/licensed-assets/SMPLX_NEUTRAL_2020.npz
 - STREAMTALK_REFERENCE_MOTION=/datasets/beat2/smplxflame_30/2_scott_0_1_1.npz
-- STREAMTALK_REFERENCE_PID=<matching-BEAT2-speaker-id>
-- WAVLM_MODEL_ID=/models/wavlm (local mounted model directory)
-- WAVLM_MODEL_REVISION=<40-character Hugging Face commit SHA>
+- STREAMTALK_REFERENCE_PID=2
+- WAVLM_MODEL_ID=/models/wavlm
+- WAVLM_MODEL_REVISION=c1423ed
 
-The worker runs the upstream tools/verify_pretrained.py against the official
-manifest.json on first inference and confirms that the selected checkpoint is
-listed. It records the checkpoint SHA-256 in the result provenance. The
-reference speaker ID and reference motion filename must match; the worker
-refuses a missing/mismatched pair. Select the profile after reviewing the
-reference voice and motion style. Never infer learner identity or personality
-from voice.
+The worker records checkpoint, BEAT2 split, reference-motion, and WavLM
+content hashes in provenance. The reference speaker ID and motion filename
+must match. Select the profile only after reviewing the reference voice and
+motion style. Never infer learner identity or personality from voice.
 
 The worker accepts POST /v1/motion/generate with multipart field audio. It
 normalizes to 16 kHz mono WAV, limits input size/duration, serializes GPU
 inference, requests StreamTalk's world-aligned global rotations (`--local 1`),
-validates 30 fps and the exact 55-joint SMPL-X order, and deletes
-its temporary directory after the request. The endpoint is batch/request
-oriented; it is not a zero-latency live streaming API.
+validates 30 fps and the exact 55-joint SMPL-X order, and deletes its temporary
+directory after the request. The endpoint is batch/request oriented; it is not
+a zero-latency live streaming API.
 
 ## 4. Fast offline smoke test
 
