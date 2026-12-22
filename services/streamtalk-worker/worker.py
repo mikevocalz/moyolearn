@@ -47,6 +47,7 @@ SMPLX_JOINTS = (
 app = FastAPI(title="Natalie StreamTalk research worker", version="1.0.0")
 gpu_lock = asyncio.Lock()
 checkpoint_verified = False
+verified_checkpoint_sha256: str | None = None
 wavlm_model_sha256: str | None = None
 
 
@@ -189,7 +190,7 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                 "--local", "0",
             ]
             async with gpu_lock:
-                global checkpoint_verified, wavlm_model_sha256
+                global checkpoint_verified, verified_checkpoint_sha256, wavlm_model_sha256
                 if wavlm_model_sha256 is None:
                     digest = hashlib.sha256()
                     for file_path in sorted(paths["wavlm_model"].rglob("*")):
@@ -205,6 +206,7 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                     artifact_names = {item.get("file") for item in manifest.get("artifacts", [])}
                     if paths["checkpoint"].name not in artifact_names:
                         raise RuntimeError("selected checkpoint is not covered by the official release manifest")
+                    verified_checkpoint_sha256 = checkpoint_sha256(paths["checkpoint"])
                     checkpoint_verified = True
                 run_checked(command, timeout=int(os.getenv("INFERENCE_TIMEOUT_SECONDS", "1200")))
             if not output.is_file():
@@ -225,7 +227,9 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
             if not np.isfinite(poses).all() or not np.isfinite(translations).all():
                 raise RuntimeError("StreamTalk produced non-finite motion values")
 
-            checkpoint_hash = checkpoint_sha256(paths["checkpoint"])
+            checkpoint_hash = verified_checkpoint_sha256
+            if checkpoint_hash is None:
+                raise RuntimeError("StreamTalk checkpoint verification did not produce a SHA-256")
             payload = {
                 "schemaVersion": 1,
                 "sourceId": "streamtalk",
