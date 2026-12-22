@@ -109,10 +109,10 @@ FGD alone is not a naturalness score. Every model comparison needs synchronized 
 Implemented in this PR:
 - Four-source catalog with a fail-closed commercial-use policy.
 - StreamTalk Python 3.9/PyTorch 2.0/CUDA 11.8 research worker pinned to an upstream commit, with official checkpoint-manifest verification and per-request temporary files.
-- Separate Python 3.12 GNM Body v4 retarget worker using the actual 64-joint GNM model orientations.
+- Separate CPU-only Python 3.12 retarget worker using the exact 64-joint bone-aligned orientation matrices exported beside Natalie's GLB; it does not download a floating GNM model.
 - Semantic SMPL-X-to-GNM mapping, including neutral terminal finger controls rather than guessed values.
 - Authenticated internal gateway and server-generated TTS audio signing. The audio queue requests motion asynchronously; speech playback does not wait for inference.
-- Typed TypeScript payload parser, research/commercial rights gate, per-joint safety semantics, GNM one-writer runtime driver, twist-helper support, deterministic idle/listening composition, and audio-clock player.
+- Typed TypeScript payload parser, research/commercial rights gate, per-joint safety semantics, GNM one-writer runtime driver, twist-helper support, deterministic idle/listening composition, audio-clock player, and a queue-to-avatar GNM motion bridge.
 - Blender export of the exact 64/88 runtime manifest and a per-joint axis calibration/evidence-render script.
 - Unit tests for rights, mapping, coordinate transforms, safety axes, runtime twist helpers, reduced motion, signed audio tokens, and malformed payloads.
 
