@@ -101,6 +101,9 @@ def configured_paths() -> dict[str, Path]:
     checkpoint_dir = env_path("STREAMTALK_CHECKPOINT_DIR")
     beat2 = env_path("BEAT2_DATA_DIR")
     split_csv = env_path("BEAT2_SPLIT_CSV")
+    beat2_revision = os.getenv("BEAT2_REVISION", "").strip()
+    if beat2_revision != BEAT2_PINNED_REVISION:
+        raise RuntimeError(f"BEAT2_REVISION must be pinned to {BEAT2_PINNED_REVISION}")
     smplx_model = env_path("SMPLX_MODEL_PATH")
     example_motion = env_path("STREAMTALK_REFERENCE_MOTION")
     wavlm_model = env_path("WAVLM_MODEL_ID")
@@ -125,6 +128,7 @@ def configured_paths() -> dict[str, Path]:
         "verifier": verifier, "beat2": beat2,
         "split_csv": split_csv, "smplx_model": smplx_model,
         "example_motion": example_motion, "wavlm_model": wavlm_model,
+        "beat2_revision": beat2_revision,
         "wavlm_revision": wavlm_revision, "script": script,
     }
 
@@ -250,6 +254,10 @@ async def generate_motion(audio: UploadFile = File(...)) -> JSONResponse:
                     "checkpointSha256": checkpoint_hash,
                     "audioSha256": sha256(raw),
                     "referenceSpeakerId": reference_pid,
+                    "beat2Dataset": "H-Liu1997/BEAT2",
+                    "beat2Revision": paths["beat2_revision"],
+                    "beat2SplitSha256": checkpoint_sha256(paths["split_csv"]),
+                    "referenceMotionSha256": checkpoint_sha256(paths["example_motion"]),
                     "wavlmRevision": paths["wavlm_revision"],
                     "wavlmModelSha256": wavlm_model_sha256,
                     "cfgScale": cfg_scale,
