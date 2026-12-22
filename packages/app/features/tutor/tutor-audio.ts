@@ -104,12 +104,14 @@ export interface FaceFrames {
 interface PerformanceEnvelope {
   readonly audio: string;
   readonly audioContentType?: string;
-  readonly face: FaceFrames;
+  readonly face?: FaceFrames;
+  readonly motionToken?: string;
 }
 
 interface RenderedSentence {
   readonly decoded: TutorAudioBuffer;
   readonly face: FaceFrames | null;
+  readonly motion: Promise<PreparedMotionSequence | null> | null;
 }
 
 interface QueuedSentence {
@@ -205,6 +207,9 @@ export class TutorAudioQueue {
   private activeSource: TutorAudioSource | null = null;
   private activeTrack: Track | null = null;
   private activeFace: FaceFrames | null = null;
+  private activeMotion: PreparedMotionSequence | null = null;
+  private activeMotionOwner: QueuedSentence | null = null;
+  private playingItem: QueuedSentence | null = null;
   private activeTrackIdx = 0;
   private activeDuration = 0;
   private drainedHandler: (() => void) | null = null;
@@ -339,6 +344,10 @@ export class TutorAudioQueue {
     this.isPlaying = false;
     this.activeTrack = null;
     this.activeFace = null;
+    this.activeMotion = null;
+    this.activeMotionOwner = null;
+    if (this.playingItem !== null) this.abandon(this.playingItem);
+    this.playingItem = null;
     this.activeTrackIdx = 0;
     this.activeDuration = 0;
     this.playbackStartAt = 0;
@@ -369,7 +378,7 @@ export class TutorAudioQueue {
    * during the onset lead: scheduled, not yet audible.
    */
   now(): number {
-    if ((!this.activeTrack && !this.activeFace) || this.playbackStartAt === 0) return 0;
+    if ((!this.activeTrack && !this.activeFace && !this.activeMotion) || this.playbackStartAt === 0) return 0;
     const t = this.audio.currentTime() - this.playbackStartAt;
     return t;
   }
@@ -384,6 +393,14 @@ export class TutorAudioQueue {
     if (this.activeSource === null || this.playbackStartAt === 0) return null;
     const until = this.playbackStartAt - this.audio.currentTime();
     return until > 0 ? until : null;
+  }
+
+  /** The current prepared GNM Body v4 clip, sampled against the same audio clock. */
+  sampleMotion(): PreparedMotionSequence | null {
+    if (!this.activeMotion || !this.activeSource || this.playbackStartAt === 0) return null;
+    const t = this.now();
+    if (t < 0 || t >= this.activeDuration) return null;
+    return this.activeMotion;
   }
 
   /**
@@ -525,16 +542,24 @@ export class TutorAudioQueue {
       const contentType = response.headers?.get?.('content-type') ?? '';
       let bytes: ArrayBuffer;
       let face: FaceFrames | null = null;
+      let motionToken: string | null = response.headers?.get?.('x-natalie-motion-token') ?? null;
       if (contentType.startsWith('application/json')) {
         const envelope = (await response.json()) as PerformanceEnvelope;
         bytes = decodeBase64(envelope.audio);
         face = isFaceFrames(envelope.face) ? envelope.face : null;
+        motionToken = envelope.motionToken ?? motionToken;
       } else {
         bytes = await response.arrayBuffer();
       }
       const decoded = await this.audio.decode(bytes);
       item.renderedAt = Date.now();
-      return { decoded, face };
+      const audioContentType = contentType.startsWith('application/json')
+        ? ((JSON.parse('null') as unknown) as string)
+        : contentType;
+      const motion = motionToken
+        ? this.generateMotion(bytes, audioContentType, motionToken, signal)
+        : null;
+      return { decoded, face, motion };
     } catch {
       // An abort from `stop()` arrives here too, and is the same nothing.
       return null;
