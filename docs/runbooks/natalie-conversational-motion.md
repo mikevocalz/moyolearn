@@ -64,12 +64,18 @@ oriented; it is not a zero-latency live streaming API.
 
 ## 4. GNM retarget worker (Python 3.12+)
 
-Build services/gnm-retarget-worker separately. It loads the pinned Apache-2.0
-GNM Body v4 model and reads the actual model's 64 joint names and
-bone_aligned_template_joint_orientations.
+Build services/gnm-retarget-worker separately. The Blender build
+(blender_build_natalie_gnm.py) emits motion_runtime_manifest.json beside the
+final GLB. That manifest carries the exact 64 joint names/order, 88 deformation
+names, 64 bone-aligned template orientation matrices, twist helper metadata,
+identity/expression dimensions, coordinate frame, and final GLB SHA-256.
+
+The CPU-only retarget worker consumes this exact manifest; it does not
+re-download a floating GNM model. At startup it recomputes the mounted GLB
+hash and refuses to start if it differs from the manifest.
 
 The retargeter:
-- Validates the exact StreamTalk 55-joint order.
+- Validates the exact StreamTalk 55-joint order and the exact GNM GLB manifest.
 - Maps pelvis/spine/neck/head/eyes/limbs/hands/fingers by semantic names.
 - Maps three SMPL-X finger joints to the first three GNM controls and keeps the
   ten extra terminal finger controls neutral.
@@ -108,7 +114,7 @@ and manifest have been built, published, and validated.
    motion_runtime_manifest.json. The manifest is emitted from the same GNM
    deformation pack and contains the exact 64 control names, 88 deformation
    bone names, control indices, twist-driver indices, axes, and angle scales.
-3. Import the exported GLB and manifest in Blender 4.5+ / 5.2+ and run:
+3. The builder writes motion_runtime_manifest.json with the final GLB hash and the exact bone-aligned orientation matrices used for retargeting. Import the exported GLB and manifest in Blender 4.5+ / 5.2+ and run:
 
    blender --background --python packages/avatar/tools/verify_natalie_gnm_motion_axes.py -- --glb <path-to-glb> --manifest <path-to-motion_runtime_manifest.json> --out-dir <calibration-output>
 
