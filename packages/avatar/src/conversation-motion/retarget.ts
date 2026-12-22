@@ -61,6 +61,7 @@ function transformVector(
 
 function profileError(profile: MotionRetargetProfile, sequence: SourceMotionSequence): string | null {
   if (!profile.id.trim() || !profile.sourceRig.trim()) return 'retarget profile requires an id and source rig';
+  if (profile.safetySemanticsVerified !== true) return 'source/target safety axis and sign have not been verified against the exported GNM rig';
   if (profile.targetRig !== 'gnm-body-v4') return 'target rig must be gnm-body-v4';
   if (!isUnique(profile.sourceJointOrder) || !isUnique(profile.targetJointOrder)) {
     return 'source and target joint orders must not contain duplicate names';
