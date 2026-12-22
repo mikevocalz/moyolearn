@@ -1,0 +1,970 @@
+"""Open Natalie's lip seam, add a mouth bag, and put GNM's teeth and tongue in.
+
+Her mouth in nat-two.glb is one closed, coarse surface with the lips painted
+on, so GNM's jaw-open and mouth-open expressions used to stretch the paint.
+blender_build_natalie_gnm.py calls `apply` after it has bound her mesh and
+added the 383 expression shape keys. Inputs: the Natalie object and the
+output of transfer_gnm_mouth_to_reference.py.
+
+1. Lip line. Her face around GNM's mouth is projected to the front (bind
+   frame: +y up, +z forward) and sampled from the baked texture at 0.2 mm.
+   A dynamic-programming path follows the dark contact line between the
+   upper and lower lip, with a small pull toward the geometric crease (where
+   the smoothed surface depth is concave across the line). The corners are
+   where the line's darkness against the lip above and below fades out.
+2. Seam. The line becomes mesh edges: a vertex at each corner (the corner
+   triangle is poked and its new vertex moved onto the corner), a vertex
+   wherever the line crosses an edge, and an edge across each crossed
+   triangle. Then the line's edges are split, corners stay joined. Every new
+   vertex takes position, UV, skin weights and normal by linear
+   interpolation, and seam vertices keep the pre-split normal as a custom
+   normal, so the rest pose looks as before.
+3. Expressions. Each face vertex in the mouth box gets its 383 deltas again
+   from the closest point on GNM's upper skin if it lies above the line and
+   GNM's lower skin if below. Inside the mouth the lookup first maps her
+   mouth onto GNM's (corner to corner, lip line to lip line), so her painted
+   mouth, 1.3 times GNM's width, parts along its full width.
+4. Mouth bag. GNM's mouth sock (its pouch behind the lips) is placed behind
+   her lips, its front widened to her corners, and bridged to her new lip
+   borders. It takes GNM's own deltas, so its floor drops with the jaw. It
+   uses a second material, a dark gradient from lip to throat.
+5. Teeth, gums and tongue. GNM's own meshes at GNM's size, moved so GNM's
+   lip front lands on hers at her lip line, then up to 4 mm back until they
+   sit 1.5 mm inside her skin (MouthPlacement). Skinned to `head` like GNM's
+   and driven by the same expression names: GNM moves the lower teeth with
+   expressions, it has no jaw joint. Before this, GNM's teeth sat in front of
+   her lips because her closed mouth surface was in the way at GNM's lip
+   position; with the bag in place they sit behind the lip line.
+
+SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
+SOT-KEYWORDS: gnm body v4 natalie lip seam mouth bag teeth tongue blender
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+RES = 0.0002                    # front-projection sample spacing, metres
+SEARCH = (0.045, 0.035)         # half-size of the sampled window around GNM's mouth
+BAND = (-0.012, 0.004)          # lip line search band, relative to GNM's lip line height
+CREASE_WEIGHT = 0.5             # pull of the geometric crease against texture darkness
+CORNER_FRACTION = 0.3           # corner = line darkness below this share of the centre's
+CORNER_PATIENCE = 25            # columns (5 mm) of faint line tolerated before a corner
+SNAP = 0.03                     # crossings this close to an edge end use the existing vertex
+FADE_START, FADE_END = 0.015, 0.03
+CLEARANCE = 0.0015              # teeth and bag stay this far inside her skin
+PUSH_LIMIT = 0.004              # teeth move back at most this far behind GNM's lip-relative spot
+HEAD_BONE = "head"
+
+
+def _blur(a, sigma, axis):
+    radius = int(3 * sigma) + 1
+    kernel = np.exp(-0.5 * (np.arange(-radius, radius + 1) / sigma) ** 2)
+    kernel /= kernel.sum()
+    pad = [(0, 0)] * a.ndim
+    pad[axis] = (radius, radius)
+    padded = np.pad(a, pad, mode="edge")
+    return np.apply_along_axis(lambda v: np.convolve(v, kernel, mode="valid"), axis, padded)
+
+
+def _base_color_image(obj):
+    for slot in obj.material_slots:
+        tree = slot.material.node_tree
+        bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+        link = bsdf.inputs["Base Color"].links
+        if link and link[0].from_node.type == "TEX_IMAGE":
+            return link[0].from_node.image
+    raise RuntimeError("Natalie's material has no base colour image")
+
+
+def front_projection(mesh, image, center):
+    """Her surface around `center`, seen from the front: colour and depth."""
+    co = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3).astype(np.float64)
+    tris = np.empty(len(mesh.polygons) * 3, np.int32)
+    mesh.polygons.foreach_get("vertices", tris)
+    tris = tris.reshape(-1, 3)
+    starts = np.empty(len(mesh.polygons), np.int32)
+    mesh.polygons.foreach_get("loop_start", starts)
+    uv = np.empty(len(mesh.loops) * 2, np.float32)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+
+    width, height = image.size
+    pixels = np.empty(width * height * 4, np.float32)
+    image.pixels.foreach_get(pixels)
+    pixels = pixels.reshape(height, width, 4)[..., :3]
+
+    xs = np.arange(center[0] - SEARCH[0], center[0] + SEARCH[0], RES)
+    ys = np.arange(center[1] - SEARCH[1], center[1] + SEARCH[1], RES)
+    gx, gy = np.meshgrid(xs, ys)
+    color = np.zeros(gx.shape + (3,), np.float32)
+    depth = np.full(gx.shape, -np.inf)
+    cen = co[tris].mean(1)
+    normal_z = np.cross(co[tris[:, 1]] - co[tris[:, 0]], co[tris[:, 2]] - co[tris[:, 0]])[:, 2]
+    near = np.flatnonzero((np.abs(cen[:, 0] - center[0]) < SEARCH[0] + 0.01)
+                          & (np.abs(cen[:, 1] - center[1]) < SEARCH[1] + 0.01)
+                          & (cen[:, 2] > center[2] - 0.05) & (normal_z > 0))
+    for f in near:
+        a, b, c = co[tris[f]]
+        det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if abs(det) < 1e-14:
+            continue
+        l1 = ((b[1] - c[1]) * (gx - c[0]) + (c[0] - b[0]) * (gy - c[1])) / det
+        l2 = ((c[1] - a[1]) * (gx - c[0]) + (a[0] - c[0]) * (gy - c[1])) / det
+        l3 = 1 - l1 - l2
+        z = l1 * a[2] + l2 * b[2] + l3 * c[2]
+        hit = (l1 >= 0) & (l2 >= 0) & (l3 >= 0) & (z > depth)
+        if not hit.any():
+            continue
+        loops = starts[f] + np.arange(3)
+        t = l1[hit, None] * uv[loops[0]] + l2[hit, None] * uv[loops[1]] + l3[hit, None] * uv[loops[2]]
+        px = np.clip((t[:, 0] * width).astype(int), 0, width - 1)
+        py = np.clip((t[:, 1] * height).astype(int), 0, height - 1)
+        color[hit] = pixels[py, px]
+        depth[hit] = z[hit]
+    del pixels
+    return xs, ys, color, depth
+
+
+def find_lip_line(mesh, image, gnm_corners, gnm_line):
+    """Corner-to-corner lip contact line as (N, 3) bind-frame points."""
+    center = gnm_corners.mean(0)
+    xs, ys, color, depth = front_projection(mesh, image, center)
+    lum = _blur(_blur(color.mean(2), 1.0, 0), 1.0, 1)
+    z = np.where(np.isfinite(depth), depth, np.nan)
+    z = np.nan_to_num(z, nan=np.nanmin(z))
+    zs = _blur(_blur(z, 5.0, 0), 5.0, 1)
+    k = 5
+    concave = np.zeros_like(zs)
+    concave[k:-k] = zs[2 * k:] + zs[:-2 * k] - 2 * zs[k:-k]
+
+    gnm_y = float(np.interp(center[0], gnm_line[:, 0], gnm_line[:, 1]))
+    r0 = int((gnm_y + BAND[0] - ys[0]) / RES)
+    r1 = int((gnm_y + BAND[1] - ys[0]) / RES)
+    band_l, band_c = lum[r0:r1], concave[r0:r1]
+    cost = (band_l - band_l.mean()) / band_l.std() - CREASE_WEIGHT * (band_c - band_c.mean()) / band_c.std()
+    rows, cols = cost.shape
+    acc = cost[:, 0].copy()
+    back = np.zeros((rows, cols), int)
+    for j in range(1, cols):
+        best = np.full(rows, np.inf)
+        arg = np.zeros(rows, int)
+        for step in (-1, 0, 1):
+            shifted = np.full(rows, np.inf)
+            src = np.arange(rows) - step
+            ok = (src >= 0) & (src < rows)
+            shifted[ok] = acc[src[ok]] + (0.3 if step else 0.0)
+            better = shifted < best
+            best[better] = shifted[better]
+            arg[better] = src[better]
+        acc = best + cost[:, j]
+        back[:, j] = arg
+    path = np.zeros(cols, int)
+    path[-1] = int(np.argmin(acc))
+    for j in range(cols - 1, 0, -1):
+        path[j - 1] = back[path[j], j]
+    path += r0
+
+    # Corners: walk out from the middle while the line stays darker than the
+    # lips above and below it.
+    halo = 15
+    contrast = np.array([lum[max(r - halo, 0):r + halo + 1, j].mean() - lum[r, j] for j, r in enumerate(path)])
+    mid = int((center[0] - xs[0]) / RES)
+    central = contrast[mid - cols // 5: mid + cols // 5]
+    threshold = CORNER_FRACTION * float(np.median(central))
+
+    def walk(direction):
+        j, last, misses = mid, mid, 0
+        while 0 < j < cols - 1 and misses < CORNER_PATIENCE:
+            j += direction
+            if contrast[j] >= threshold:
+                last, misses = j, 0
+            else:
+                misses += 1
+        return last
+
+    def corner(end, inward):
+        # The corner shadow is the darkest stretch near the end of the line;
+        # the corner is where its darkness falls to half its peak.
+        window = range(end, end + inward * CORNER_PATIENCE * 2, inward)
+        peak = max(window, key=lambda j: contrast[j])
+        j = peak
+        while contrast[j - inward] >= 0.5 * contrast[peak] and j != end:
+            j -= inward
+        return j
+
+    left, right = corner(walk(-1), 1), corner(walk(1), -1)
+    seg = path[left:right + 1].astype(float)
+    smooth = _blur(seg, 4.0, 0)
+    smooth[0], smooth[-1] = seg[0], seg[-1]
+    line_x = xs[left:right + 1]
+    line_y = ys[0] + smooth * RES
+    keep = np.arange(0, len(line_x), 2)
+    if keep[-1] != len(line_x) - 1:
+        keep = np.append(keep, len(line_x) - 1)
+    line_z = np.array([depth[int(round(r)), left + i] for i, r in enumerate(smooth)])
+    points = np.stack([line_x, line_y, line_z], 1)[keep]
+
+    crease_rows = np.array([r0 + int(np.argmax(band_c[:, j])) for j in range(left, right + 1)])
+    crease_offset = np.abs(crease_rows - smooth) * RES
+    debug = {"color": color, "path_cols": np.arange(left, right + 1), "path_rows": smooth}
+    stats = {
+        "cornersMm": [[round(float(v) * 1000, 2) for v in points[0]], [round(float(v) * 1000, 2) for v in points[-1]]],
+        "widthMm": round(float(points[-1, 0] - points[0, 0]) * 1000, 1),
+        "points": len(points),
+        "creaseOffsetMedianMm": round(float(np.median(crease_offset)) * 1000, 2),
+        "contrastCentre": round(float(np.median(central)), 4),
+        "lineColorSrgb": [round(float(c), 3) for c in color[np.round(smooth).astype(int), np.arange(left, right + 1)].mean(0)],
+    }
+    return points, stats, debug
+
+
+def save_line_debug(path, debug):
+    color = debug["color"].copy()
+    rows = np.round(debug["path_rows"]).astype(int)
+    color[rows, debug["path_cols"]] = (0.0, 1.0, 1.0)
+    h, w, _ = color.shape
+    img = bpy.data.images.new("lip_line_debug", w, h, alpha=False)
+    rgba = np.concatenate([color, np.ones((h, w, 1), np.float32)], 2)
+    img.pixels.foreach_set(rgba.reshape(-1))
+    img.filepath_raw = path
+    img.file_format = "PNG"
+    img.save()
+    bpy.data.images.remove(img)
+
+
+class LineQuery:
+    def __init__(self, points):
+        self.p = points
+        self.seg_a = points[:-1, :2]
+        self.seg_d = points[1:, :2] - points[:-1, :2]
+        lengths = np.linalg.norm(self.seg_d, axis=1)
+        self.u = np.concatenate([[0.0], np.cumsum(lengths)]) / lengths.sum()
+
+    def y_at(self, x):
+        return float(np.interp(x, self.p[:, 0], self.p[:, 1]))
+
+    def distance(self, q):
+        rel = np.asarray(q[:2]) - self.seg_a
+        t = np.clip((rel * self.seg_d).sum(1) / (self.seg_d ** 2).sum(1), 0, 1)
+        d = np.linalg.norm(rel - t[:, None] * self.seg_d, axis=1)
+        i = int(np.argmin(d))
+        return float(d[i]), float(self.u[i] + t[i] * (self.u[i + 1] - self.u[i]))
+
+    def crossing(self, a, b):
+        """Fraction along 2D segment a->b where it crosses the line, or None."""
+        d = np.asarray(b[:2]) - np.asarray(a[:2])
+        e = self.seg_d
+        w = self.seg_a - np.asarray(a[:2])
+        den = d[0] * e[:, 1] - d[1] * e[:, 0]
+        with np.errstate(divide="ignore", invalid="ignore"):
+            s = (w[:, 0] * e[:, 1] - w[:, 1] * e[:, 0]) / den
+            t = (w[:, 0] * d[1] - w[:, 1] * d[0]) / den
+        hit = np.flatnonzero((np.abs(den) > 1e-14) & (s >= 0) & (s <= 1) & (t >= 0) & (t <= 1))
+        if len(hit) == 0:
+            return None
+        return float(s[hit[0]])
+
+
+class Seam:
+    """bmesh edits with explicit data interpolation for every new vertex."""
+
+    def __init__(self, bm, deform_layer, uv_layer, normal_layer, normals):
+        self.bm, self.deform, self.uv, self.nl, self.normals = bm, deform_layer, uv_layer, normal_layer, normals
+
+    def mix(self, vert, sources, weights):
+        vert.co = sum((s.co * w for s, w in zip(sources, weights)), Vector())
+        n = sum((self.normals[s.index] * w for s, w in zip(sources, weights)), Vector())
+        vert[self.nl] = n.normalized()
+        groups = {}
+        for s, w in zip(sources, weights):
+            for g, value in s[self.deform].items():
+                groups[g] = groups.get(g, 0.0) + value * w
+        dv = vert[self.deform]
+        dv.clear()
+        for g, value in groups.items():
+            if value > 1e-6:
+                dv[g] = value
+
+
+def cut_seam(bm, line, seam):
+    bm.normal_update()
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    lo = line.p[:, :2].min(0) - 0.006
+    hi = line.p[:, :2].max(0) + 0.006
+    zmin = line.p[:, 2].min() - 0.02
+
+    def in_region(face):
+        c = face.calc_center_median()
+        return face.normal.z > 0.05 and lo[0] < c.x < hi[0] and lo[1] < c.y < hi[1] and c.z > zmin
+
+    path = set()
+    corners = []
+    for end in (line.p[0], line.p[-1]):
+        best = None
+        for face in bm.faces:
+            if not in_region(face):
+                continue
+            a, b, c = (v.co for v in face.verts)
+            det = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+            if abs(det) < 1e-14:
+                continue
+            l1 = ((b.y - c.y) * (end[0] - c.x) + (c.x - b.x) * (end[1] - c.y)) / det
+            l2 = ((c.y - a.y) * (end[0] - c.x) + (a.x - c.x) * (end[1] - c.y)) / det
+            l3 = 1 - l1 - l2
+            if min(l1, l2, l3) < -1e-9:
+                continue
+            z = l1 * a.z + l2 * b.z + l3 * c.z
+            if best is None or z > best[0]:
+                best = (z, face, (l1, l2, l3))
+        _, face, bary = best
+        sources = list(face.verts)
+        uvs = {l.vert: l[seam.uv].uv.copy() for l in face.loops}
+        poked = bmesh.ops.poke(bm, faces=[face])
+        vert = poked["verts"][0]
+        seam.mix(vert, sources, bary)
+        for loop in vert.link_loops:
+            loop[seam.uv].uv = sum((uvs[s] * w for s, w in zip(sources, bary)), Vector((0.0, 0.0)))
+        corners.append(vert)
+        path.add(vert)
+
+    bm.verts.index_update()
+    region_edges = {e for f in bm.faces if in_region(f) for e in f.edges}
+    splits = []
+    for edge in region_edges:
+        if any(v in corners for v in edge.verts):
+            continue
+        a, b = edge.verts
+        s = line.crossing(a.co, b.co)
+        if s is None:
+            continue
+        if s < SNAP:
+            path.add(a)
+        elif s > 1 - SNAP:
+            path.add(b)
+        else:
+            splits.append((edge, a, b, s))
+    for edge, a, b, s in splits:
+        _, vert = bmesh.utils.edge_split(edge, a, s)
+        seam.mix(vert, (a, b), (1 - s, s))
+        for loop in vert.link_loops:
+            prev, nxt = loop.link_loop_prev, loop.link_loop_next
+            la, lb = (prev, nxt) if prev.vert == a else (nxt, prev)
+            loop[seam.uv].uv = la[seam.uv].uv.lerp(lb[seam.uv].uv, s)
+        path.add(vert)
+
+    changed = True
+    while changed:
+        changed = False
+        for face in {f for v in path for f in v.link_faces}:
+            on = [v for v in face.verts if v in path]
+            pairs = [(p, q) for i, p in enumerate(on) for q in on[i + 1:]
+                     if not any(e.other_vert(p) == q for e in p.link_edges)]
+            pairs = [(line.distance((p.co + q.co) / 2)[0], p, q) for p, q in pairs]
+            pairs = [t for t in pairs if t[0] < 0.0008]
+            if pairs:
+                _, p, q = min(pairs, key=lambda t: t[0])
+                bmesh.utils.face_split(face, p, q)
+                changed = True
+                break
+    big = [f for v in path for f in v.link_faces if len(f.verts) > 3]
+    if big:
+        bmesh.ops.triangulate(bm, faces=list(set(big)))
+    chain = [e for v in path for e in v.link_edges
+             if e.other_vert(v) in path and line.distance((e.verts[0].co + e.verts[1].co) / 2)[0] < 0.0006]
+    chain = list(set(chain))
+    return path, corners, chain
+
+
+def side_of(line, co):
+    return 1 if co.y > line.y_at(co.x) else -1
+
+
+def rip(bm, path, corners, chain, line, id_layer):
+    for i, v in enumerate(path):
+        v[id_layer] = i + 1
+    inner = [v for v in path if v not in corners]
+    bmesh.ops.split_edges(bm, edges=chain, verts=inner, use_verts=True)
+    upper, lower, pinched = [], [], []
+    for v in [v for v in bm.verts if v[id_layer] > 0]:
+        if v in corners:
+            continue
+        sides = {side_of(line, f.calc_center_median()) for f in v.link_faces}
+        if sides == {1}:
+            upper.append(v)
+        elif sides == {-1}:
+            lower.append(v)
+        else:
+            pinched.append(v)
+    return upper, lower, pinched
+
+
+class GnmSides:
+    def __init__(self, mouth):
+        self.v = [Vector(p) for p in mouth["region_vertices"]]
+        self.mask = mouth["region_mask"]
+        self.deltas = mouth["region_deltas"]  # (E, R, 3)
+        self.faces = {1: mouth["region_upper_faces"], -1: mouth["region_lower_faces"]}
+        self.trees = {s: BVHTree.FromPolygons(self.v, f.tolist()) for s, f in self.faces.items()}
+
+    def deltas_at(self, point, side):
+        loc, _, index, dist = self.trees[side].find_nearest(point)
+        tri = self.faces[side][index]
+        a, b, c = (self.v[i] for i in tri)
+        bary = np.array(_barycentric(loc, a, b, c))
+        mask_at = float(self.mask[tri] @ bary)
+        if mask_at <= 0.01 or dist >= FADE_END:
+            return None
+        fade = mask_at * min(max((FADE_END - dist) / (FADE_END - FADE_START), 0.0), 1.0)
+        return np.einsum("ekc,k->ec", self.deltas[:, tri], bary) * fade
+
+
+def _barycentric(p, a, b, c):
+    v0, v1, v2 = b - a, c - a, p - a
+    d00, d01, d11 = v0.dot(v0), v0.dot(v1), v1.dot(v1)
+    d20, d21 = v2.dot(v0), v2.dot(v1)
+    den = d00 * d11 - d01 * d01
+    v = (d11 * d20 - d01 * d21) / den
+    w = (d00 * d21 - d01 * d20) / den
+    return max(1 - v - w, 0.0), max(v, 0.0), max(w, 0.0)
+
+
+class MouthMap:
+    """Maps her mouth onto GNM's for lookups, fading to identity outside it."""
+
+    def __init__(self, line, gnm_corners, gnm_line):
+        self.nl, self.nr = Vector(line.p[0]), Vector(line.p[-1])
+        self.gl, self.gr = Vector(gnm_corners[0]), Vector(gnm_corners[1])
+        self.nat_c = (self.nl + self.nr) / 2
+        self.gnm_c = (self.gl + self.gr) / 2
+        self.k = (self.gr.x - self.gl.x) / (self.nr.x - self.nl.x)
+        self.half = (self.nr.x - self.nl.x) / 2
+        self.line, self.gnm_line = line, gnm_line
+
+    def weight(self, p):
+        dx = abs(p.x - self.nat_c.x) - self.half
+        dy = abs(p.y - self.line.y_at(p.x))
+        wx = _smoothstep(0.02, 0.004, dx)
+        wy = _smoothstep(0.025, 0.01, dy)
+        return wx * wy
+
+    def to_gnm(self, p):
+        w = self.weight(p)
+        x = self.gnm_c.x + (p.x - self.nat_c.x) * self.k
+        y = float(np.interp(x, self.gnm_line[:, 0], self.gnm_line[:, 1])) + (p.y - self.line.y_at(p.x))
+        z = p.z + (self.gnm_c.z - self.nat_c.z)
+        return p.lerp(Vector((x, y, z)), w), w
+
+
+def _smoothstep(edge0, edge1, x):
+    t = min(max((x - edge0) / (edge1 - edge0), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def interior_texture(name, lip_srgb):
+    """A 256x4 gradient for the mouth bag (u = depth): her lip-line colour at
+    the lip border, so the bag's edge is invisible at rest, to near black."""
+    lip = np.where(np.asarray(lip_srgb) <= 0.04045, np.asarray(lip_srgb) / 12.92,
+                   ((np.asarray(lip_srgb) + 0.055) / 1.055) ** 2.4)
+    stops = np.array([[0.0, *(lip * 0.8)], [0.12, *(lip * 0.35)], [0.4, 0.04, 0.012, 0.012], [1.0, 0.012, 0.003, 0.003]])
+    u = np.linspace(0, 1, 256)
+    rgb = np.stack([np.interp(u, stops[:, 0], stops[:, i]) for i in (1, 2, 3)], 1)
+    px = np.concatenate([np.tile(rgb[None], (4, 1, 1)), np.ones((4, 256, 1))], 2).astype(np.float32)
+    img = bpy.data.images.get(name) or bpy.data.images.new(name, 256, 4, alpha=False)
+    img.colorspace_settings.name = "Linear Rec.709"
+    img.pixels.foreach_set(px.reshape(-1))
+    img.pack()
+    return img
+
+
+def textured_material(name, image, roughness):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    bsdf = nodes["Principled BSDF"]
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = image
+    tex.interpolation = "Linear"
+    links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = roughness
+    return mat
+
+
+def plain_material(name, rgb, roughness, subsurface=0.0):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    if subsurface:
+        bsdf.inputs["Subsurface Weight"].default_value = subsurface
+    return mat
+
+
+class MouthPlacement:
+    """Rigid map from GNM's mouth to hers: x' = target + (x - origin), minus push.
+
+    GNM's teeth are already sized for her head: the identity fit made GNM's
+    skull match hers. Her painted mouth is 1.3 times GNM's, but scaling the
+    teeth to match puts GNM's back gums through her jaw (of 1,907 sampled
+    vertices: 1 outside at 1x, 7 at 1.05x, 12 at 1.1x), so the teeth keep
+    GNM's size. Centre: midway between the lip corners, at the lip line height, at
+    the lip front. The set then moves back, at most PUSH_LIMIT, until every
+    vertex sits CLEARANCE inside her skin; vertices still outside after that
+    are moved onto the inside of the closest skin.
+    """
+
+    def __init__(self, mouth, line, skin_tree):
+        gl, gr = mouth["gnm_lip_corners"].astype(np.float64)
+        gnm_line = mouth["gnm_lip_line"].astype(np.float64)
+        gx = (gl[0] + gr[0]) / 2
+        self.origin = np.array([gx, np.interp(gx, gnm_line[:, 0], gnm_line[:, 1]), float(mouth["gnm_lip_front_z"])])
+        nx = (line.p[0, 0] + line.p[-1, 0]) / 2
+        mid = int(np.argmin(np.abs(line.p[:, 0] - nx)))
+        self.target = np.array([nx, line.y_at(nx), float(line.p[mid, 2])])
+        self.width_ratio = (line.p[-1, 0] - line.p[0, 0]) / (gr[0] - gl[0])
+        self.scale = 1.0
+        self.push = 0.0
+        self.tree = skin_tree
+        inner = mouth["inner_vertices"].astype(np.float64)
+        while self.push < PUSH_LIMIT:
+            if not any(_clearance_miss(skin_tree, p) > 0 for p in self(inner)[::2]):
+                break
+            self.push += 0.0005
+
+    def __call__(self, points):
+        out = self.target + self.scale * (np.asarray(points, np.float64) - self.origin)
+        out[..., 2] -= self.push
+        return out
+
+    def place_inside(self, points):
+        """Placed points, with stragglers moved inside her skin; also their count."""
+        out = self(points)
+        moved = 0
+        for i, p in enumerate(out):
+            if _clearance_miss(self.tree, p) > 0:
+                loc, normal, _, _ = self.tree.find_nearest(Vector(p))
+                out[i] = np.array(loc - normal * (CLEARANCE * 2))
+                moved += 1
+        return out, moved
+
+
+# A point is inside her head when a ray in each of these directions leaves
+# through a surface facing along the ray: forward through the lips, out
+# through either cheek, down through the chin.
+PROBE_DIRECTIONS = (Vector((0, 0, 1)), Vector((1, 0, 0)), Vector((-1, 0, 0)), Vector((0, -1, 0)))
+
+
+def _clearance_miss(tree, p):
+    """How far `p` is from sitting CLEARANCE inside her skin (<= 0 is fine)."""
+    p = Vector(p)
+    worst = -1.0
+    for direction in PROBE_DIRECTIONS:
+        loc, normal, _, dist = tree.ray_cast(p, direction)
+        if loc is None or normal.dot(direction) <= 0:
+            return CLEARANCE + 0.01
+        worst = max(worst, CLEARANCE - dist)
+    return worst
+
+
+def apply(nat, mouth, transfer, expr_names, debug_png=None):
+    """Split her lips, add the mouth bag and the teeth/tongue object."""
+    mesh = nat.data
+    image = _base_color_image(nat)
+    gnm_corners = mouth["gnm_lip_corners"].astype(np.float64)
+    gnm_line = mouth["gnm_lip_line"].astype(np.float64)
+    points, line_stats, debug = find_lip_line(mesh, image, gnm_corners, gnm_line)
+    if debug_png:
+        save_line_debug(debug_png, debug)
+    line = LineQuery(points)
+
+    n0 = len(mesh.vertices)
+    normals0 = np.empty(n0 * 3, np.float32)
+    mesh.vertex_normals.foreach_get("vector", normals0)
+    normals = [Vector(n) for n in normals0.reshape(-1, 3)]
+    hair0 = transfer["nat_hair"]
+
+    # bmesh writes vertex positions back into the active shape key; keep that
+    # the basis so no expression key moves.
+    nat.active_shape_key_index = 0
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    deform = bm.verts.layers.deform.verify()
+    uv = bm.loops.layers.uv.active
+    nl = bm.verts.layers.float_vector.new("lip_seam_normal")
+    origin = bm.verts.layers.int.new("lip_seam_origin")
+    seam_id = bm.verts.layers.int.new("lip_seam_id")
+    marker = bm.verts.layers.int.new("lip_seam_track")
+    for v in bm.verts:
+        v[origin] = v.index + 1
+    seam = Seam(bm, deform, uv, nl, normals)
+
+    path, corners, chain = cut_seam(bm, line, seam)
+    upper, lower, pinched = rip(bm, path, corners, chain, line, seam_id)
+    for v in upper + lower:
+        if v[origin] > 0:
+            v[nl] = normals[v[origin] - 1]
+    if pinched:
+        raise RuntimeError(f"{len(pinched)} seam vertices still join both lips")
+
+    # Side-specific deltas for every face vertex around the mouth.
+    sides = GnmSides(mouth)
+    mapping = MouthMap(line, gnm_corners, gnm_line)
+    span = mapping.half + 0.018
+    upper_set, lower_set = set(upper), set(lower)
+    new_deltas = {}
+    for v in bm.verts:
+        p = v.co
+        if abs(p.x - mapping.nat_c.x) > span or abs(p.y - line.y_at(p.x)) > 0.025:
+            continue
+        if p.z < mapping.nat_c.z - 0.025 or (v[origin] > 0 and hair0[v[origin] - 1]):
+            continue
+        q, w = mapping.to_gnm(p.copy())
+        if v in corners:
+            got = [sides.deltas_at(q, s) for s in (1, -1)]
+            d = None if any(g is None for g in got) else (got[0] + got[1]) / 2
+        else:
+            side = 1 if v in upper_set else -1 if v in lower_set else side_of(line, p)
+            d = sides.deltas_at(q, side)
+        if d is None:
+            d = np.zeros((len(expr_names), 3), np.float32)
+        d = d.copy()
+        d[:, 0] *= 1.0 + w * (1.0 / mapping.k - 1.0)
+        new_deltas[v] = d
+
+    # Mouth bag: GNM's sock behind her lips, bridged to her lip borders.
+    skin_tree = BVHTree.FromBMesh(bm)
+    place = MouthPlacement(mouth, line, skin_tree)
+    gnm_c, nat_c = place.origin, place.target
+    sock = mouth["sock_vertices"].astype(np.float64)
+    sock_pos, moved_in = place.place_inside(sock)
+    # Widen the sock's front to her corners, fading to the plain scale 12 mm back.
+    depth = gnm_c[2] - sock[:, 2]
+    extra = place.width_ratio / place.scale
+    widen = 1.0 + (extra - 1.0) * np.clip(1.0 - (depth - 0.004) / 0.012, 0.0, 1.0)
+    sock_pos[:, 0] = nat_c[0] + (sock_pos[:, 0] - nat_c[0]) * widen
+    head_group = nat.vertex_groups[HEAD_BONE].index
+    sock_verts = []
+    for i, p in enumerate(sock_pos):
+        v = bm.verts.new(Vector(p))
+        v[deform][head_group] = 1.0
+        v[nl] = Vector()
+        d = mouth["sock_deltas"][:, i].astype(np.float64) * place.scale
+        d[:, 0] *= widen[i]
+        new_deltas[v] = d
+        sock_verts.append(v)
+    bm.verts.ensure_lookup_table()
+    mat_bag = len(mesh.materials)
+    bag_faces = []
+    for tri in mouth["sock_triangles"]:
+        f = bm.faces.new([sock_verts[i] for i in tri])
+        bag_faces.append(f)
+
+    loop_idx = list(mouth["sock_loop"])
+    lx = [sock_pos[i][0] for i in loop_idx]
+    i_left, i_right = int(np.argmin(lx)), int(np.argmax(lx))
+
+    def walk(a, b, step):
+        out, i = [a], a
+        while i != b:
+            i = (i + step) % len(loop_idx)
+            out.append(i)
+        return [sock_verts[loop_idx[j]] for j in out]
+
+    chain_a, chain_b = walk(i_left, i_right, 1), walk(i_left, i_right, -1)
+    if np.mean([v.co.y for v in chain_a]) > np.mean([v.co.y for v in chain_b]):
+        sock_upper, sock_lower = chain_a, chain_b
+    else:
+        sock_upper, sock_lower = chain_b, chain_a
+
+    def border(verts):
+        # UV-seam duplicates share a position; bridge one of them.
+        reps = {}
+        for v in verts:
+            reps.setdefault(_key(v.co), v)
+        reps = sorted(reps.values(), key=lambda v: line.distance(v.co)[1])
+        return [corners[0]] + reps + [corners[1]]
+
+    def zipper(a, b):
+        ua = _params(a)
+        ub = _params(b)
+        i = j = 0
+        faces = []
+        while i < len(a) - 1 or j < len(b) - 1:
+            if j == len(b) - 1 or (i < len(a) - 1 and ua[i + 1] <= ub[j + 1]):
+                faces.append(bm.faces.new((a[i], a[i + 1], b[j])))
+                i += 1
+            else:
+                faces.append(bm.faces.new((a[i], b[j + 1], b[j])))
+                j += 1
+        return faces
+
+    nat_upper, nat_lower = border(upper), border(lower)
+    bridge = zipper(nat_upper, sock_upper) + zipper(nat_lower, sock_lower)
+    bag_faces += bridge
+    bm.normal_update()
+    cavity = Vector(nat_c) - Vector((0.0, 0.0, 0.012 + place.push))
+    for f in bridge:
+        if f.normal.dot(cavity - f.calc_center_median()) < 0:
+            f.normal_flip()
+    sock_flip = sum(f.normal.dot(cavity - f.calc_center_median()) < 0 for f in bag_faces[:len(mouth["sock_triangles"])])
+    if sock_flip > len(mouth["sock_triangles"]) / 2:
+        for f in bag_faces[:len(mouth["sock_triangles"])]:
+            f.normal_flip()
+    deepest = max(float(gnm_c[2] - p[2]) for p in sock) or 1.0
+    sock_u = {v: 0.18 + 0.82 * min(max((gnm_c[2] - sock[i, 2]) / deepest, 0.0), 1.0) for i, v in enumerate(sock_verts)}
+    for f in bag_faces:
+        f.material_index = mat_bag
+        f.smooth = True
+        for loop in f.loops:
+            loop[uv].uv = (sock_u.get(loop.vert, 0.0), 0.5)
+    border_edges = {e for f in bridge for e in f.edges if all(v[seam_id] > 0 for v in e.verts)}
+    for e in border_edges:
+        e.smooth = False
+
+    tracked = {}
+    for n, (v, d) in enumerate(new_deltas.items()):
+        v[marker] = n + 1
+        tracked[n + 1] = d
+    split_pairs = len({_key(v.co) for v in upper} & {_key(v.co) for v in lower})
+    bm.to_mesh(mesh)
+    bm.free()
+
+    mat = textured_material("MAT_Natalie_MouthInterior", interior_texture("T_Natalie_MouthInterior", line_stats["lineColorSrgb"]), 0.6)
+    mesh.materials.append(mat)
+    write_deltas(mesh, expr_names, tracked)
+    set_custom_normals(mesh, mat_bag)
+
+    teeth, teeth_moved = build_inner(nat, mouth, place, expr_names)
+    for name in ("lip_seam_origin", "lip_seam_id", "lip_seam_track", "lip_seam_normal"):
+        if name in mesh.attributes:
+            mesh.attributes.remove(mesh.attributes[name])
+    mesh.update()
+    report = {
+        "lipLine": line_stats,
+        "seamVertices": len(path),
+        "splitVertices": split_pairs,
+        "upperBorderVertices": len(upper),
+        "lowerBorderVertices": len(lower),
+        "cornerVertices": len(corners),
+        "seamEdges": len(chain),
+        "verticesBefore": n0,
+        "verticesAfter": len(mesh.vertices),
+        "reDerivedDeltaVertices": len(new_deltas) - len(sock_verts),
+        "mouthBagFaces": len(bag_faces),
+        "mouthBagBridgeFaces": len(bridge),
+        "mouthBagVerticesMovedInside": moved_in,
+        "teethScale": round(place.scale, 3),
+        "teethPushBackMm": round(place.push * 1000, 1),
+        "innerVerticesMovedInside": teeth_moved,
+        "innerObject": teeth.name,
+        "innerVertices": len(teeth.data.vertices),
+        "innerTriangles": len(teeth.data.polygons),
+        "innerShapeKeys": len(teeth.data.shape_keys.key_blocks) - 1,
+        "mouthWidthScale": round(1.0 / mapping.k, 3),
+    }
+    return teeth, report
+
+
+def _key(co):
+    return (round(co.x, 6), round(co.y, 6), round(co.z, 6))
+
+
+def _params(chain):
+    pts = np.array([v.co.x for v in chain])
+    return (pts - pts[0]) / max(pts[-1] - pts[0], 1e-9)
+
+
+def write_deltas(mesh, expr_names, tracked):
+    keys = mesh.shape_keys.key_blocks
+    n = len(mesh.vertices)
+    marker = np.empty(n, np.int32)
+    mesh.attributes["lip_seam_track"].data.foreach_get("value", marker)
+    rows = np.flatnonzero(marker > 0)
+    deltas = np.stack([tracked[int(m)] for m in marker[rows]], 1)  # (E, rows, 3)
+    base = np.empty(n * 3, np.float32)
+    mesh.vertices.foreach_get("co", base)
+    base = base.reshape(-1, 3)
+    co = np.empty(n * 3, np.float32)
+    keys[0].data.foreach_set("co", base.reshape(-1))
+    for e, name in enumerate(expr_names):
+        key = keys[name]
+        key.data.foreach_get("co", co)
+        arr = co.reshape(-1, 3)
+        arr[rows] = base[rows] + deltas[e]
+        key.data.foreach_set("co", arr.reshape(-1))
+
+
+def set_custom_normals(mesh, bag_material):
+    n = len(mesh.vertices)
+    stored = np.empty(n * 3, np.float32)
+    mesh.attributes["lip_seam_normal"].data.foreach_get("vector", stored)
+    stored = stored.reshape(-1, 3)
+    loop_vert = np.empty(len(mesh.loops), np.int32)
+    mesh.loops.foreach_get("vertex_index", loop_vert)
+    poly_mat = np.empty(len(mesh.polygons), np.int32)
+    mesh.polygons.foreach_get("material_index", poly_mat)
+    starts = np.empty(len(mesh.polygons), np.int32)
+    mesh.polygons.foreach_get("loop_start", starts)
+    totals = np.empty(len(mesh.polygons), np.int32)
+    mesh.polygons.foreach_get("loop_total", totals)
+    loop_mat = np.repeat(poly_mat, totals)
+    custom = stored[loop_vert].copy()
+    custom[loop_mat == bag_material] = 0.0
+    mesh.normals_split_custom_set(custom.tolist())
+
+
+def build_inner(nat, mouth, place, expr_names):
+    """GNM's teeth, gums and tongue as one skinned, shape-keyed object."""
+    verts, moved = place.place_inside(mouth["inner_vertices"])
+    tris = mouth["inner_triangles"]
+    mesh = bpy.data.meshes.new("NatalieMouth")
+    mesh.from_pydata(verts.tolist(), [], tris.tolist())
+    parts = [str(p) for p in mouth["inner_part_names"]]
+    colours = {"teeth": ((0.80, 0.76, 0.66), 0.25, 0.0), "gums": ((0.48, 0.13, 0.13), 0.45, 0.1),
+               "tongue": ((0.45, 0.12, 0.12), 0.55, 0.1)}
+    for part in parts:
+        rgb, rough, sss = colours[part]
+        mesh.materials.append(plain_material(f"MAT_Natalie_{part.capitalize()}", rgb, rough, sss))
+    mesh.polygons.foreach_set("material_index", mouth["inner_face_parts"].astype(np.int32))
+    mesh.polygons.foreach_set("use_smooth", np.ones(len(tris), bool))
+    obj = bpy.data.objects.new("NatalieMouth", mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    names = [g.name for g in nat.vertex_groups]
+    deform_names = [n for n in names]
+    groups = {}
+    for v, (joints, values) in enumerate(zip(mouth["inner_weight_joints"], mouth["inner_weight_values"])):
+        for j, w in zip(joints, values):
+            if w > 1e-4:
+                name = deform_names[int(j)]
+                if name not in groups:
+                    groups[name] = obj.vertex_groups.new(name=name)
+                groups[name].add([v], float(w), "REPLACE")
+    obj.shape_key_add(name="Basis", from_mix=False)
+    flat = verts.reshape(-1).astype(np.float32)
+    moving = mouth["inner_moving_expressions"]
+    for e, name in enumerate(expr_names):
+        if not moving[e]:
+            continue
+        key = obj.shape_key_add(name=name, from_mix=False)
+        key.data.foreach_set("co", flat + place.scale * mouth["inner_deltas"][e].reshape(-1))
+        key.slider_min, key.slider_max = -5.0, 5.0
+    return obj, moved
+
+
+# Mouth shots, picked from the 383 GNM components by what they do to GNM's
+# own lips and teeth (transfer_gnm_mouth_to_reference.py measures them):
+# lower_face_region_000 at -1 drops GNM's lower teeth 3.6 mm and parts its
+# lips 3.0 mm (jaw open); lower_face_region_003 at -1 parts the lips 3.3 mm
+# with the teeth still (mouth open); lower_face_region_001 at -1 lifts the
+# lip corners 2.8 mm and widens the mouth 6.3 mm (smile).
+MOUTH_SHOTS = {
+    "neutral": {},
+    "jaw_open": {"lower_face_region_000": -3.0},
+    "open_wide": {"lower_face_region_000": -4.0, "lower_face_region_003": -2.0},
+    "smile": {"lower_face_region_001": -2.5},
+    "ah_front": {"lower_face_region_000": -2.5, "lower_face_region_003": -1.0},
+    "ah_three_quarter": {"lower_face_region_000": -2.5, "lower_face_region_003": -1.0},
+}
+
+
+def mouth_target(report_line, rig):
+    """World-space mouth centre from the lip line corners (bind frame)."""
+    left, right = (Vector(c) / 1000.0 for c in report_line["cornersMm"])
+    return rig.matrix_world @ ((left + right) / 2)
+
+
+def mouth_camera(target, yaw_degrees, ortho=0.11, distance=0.6):
+    data = bpy.data.cameras.get("MouthCam") or bpy.data.cameras.new("MouthCam")
+    data.type = "ORTHO"
+    data.ortho_scale = ortho
+    obj = bpy.data.objects.get("MouthCam") or bpy.data.objects.new("MouthCam", data)
+    if obj.name not in bpy.context.scene.collection.objects:
+        bpy.context.scene.collection.objects.link(obj)
+    yaw = math.radians(yaw_degrees)
+    obj.location = target + Vector((distance * math.sin(yaw), -distance * math.cos(yaw), 0.0))
+    obj.rotation_euler = (target - obj.location).to_track_quat("-Z", "Y").to_euler()
+    bpy.context.scene.camera = obj
+    return obj
+
+
+def lip_pixel_box(camera, rig, report_line, margin_mm=(4.0, 8.0)):
+    """Pixel rectangle around the lips in the current render, (x0, y0, x1, y1)."""
+    from bpy_extras.object_utils import world_to_camera_view
+
+    scene = bpy.context.scene
+    left, right = (Vector(c) / 1000.0 for c in report_line["cornersMm"])
+    mx, my = margin_mm[0] / 1000.0, margin_mm[1] / 1000.0
+    corners = [left + Vector((-mx, -my, 0)), left + Vector((-mx, my, 0)),
+               right + Vector((mx, -my, 0)), right + Vector((mx, my, 0))]
+    w, h = scene.render.resolution_x, scene.render.resolution_y
+    pts = [world_to_camera_view(scene, camera, rig.matrix_world @ c) for c in corners]
+    xs = [p.x * w for p in pts]
+    ys = [(1 - p.y) * h for p in pts]
+    return int(min(xs)), int(min(ys)), int(math.ceil(max(xs))), int(math.ceil(max(ys)))
+
+
+def max_pixel_delta(path_a, path_b, box):
+    """Largest per-channel difference (0-255) inside `box`, plus the mean."""
+    imgs = []
+    for path in (path_a, path_b):
+        img = bpy.data.images.load(path, check_existing=False)
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        imgs.append(px.reshape(h, w, 4)[::-1, :, :3])
+        bpy.data.images.remove(img)
+    x0, y0, x1, y1 = box
+    diff = np.abs(imgs[0][y0:y1, x0:x1] - imgs[1][y0:y1, x0:x1]) * 255.0
+    return round(float(diff.max()), 2), round(float(diff.mean()), 4), int((diff.max(2) > 8).sum())
+
+
+def render_to(path):
+    bpy.context.scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    return path
+
+
+def build_mouth(args, out, rig, nat, tr, expr_names, renders, set_expression):
+    """Called by blender_build_natalie_gnm.py: seam, bag, teeth, mouth renders, report."""
+    mouth = dict(np.load(args["mouth"]))
+    rig.hide_render = True
+    set_expression((nat,), {})  # new shape keys start at 1.0
+    probe, _, _ = find_lip_line(nat.data, _base_color_image(nat),
+                                mouth["gnm_lip_corners"].astype(np.float64),
+                                mouth["gnm_lip_line"].astype(np.float64))
+    corners = {"cornersMm": [[float(v) * 1000 for v in probe[0]], [float(v) * 1000 for v in probe[-1]]]}
+    target = mouth_target(corners, rig)
+    cam = mouth_camera(target, 0.0)
+    bpy.context.view_layer.update()
+    box = lip_pixel_box(cam, rig, corners)
+    before = render_to(os.path.join(out, "natalie_mouth_neutral_before_seam.png"))
+
+    teeth, report = apply(nat, mouth, tr, expr_names, debug_png=os.path.join(out, "natalie_lip_line.png"))
+    teeth.parent = rig
+    modifier = teeth.modifiers.new("Armature", "ARMATURE")
+    modifier.object = rig
+    faces = (nat, teeth)
+    for label, values in MOUTH_SHOTS.items():
+        set_expression(faces, values)
+        mouth_camera(target, 35.0 if label.endswith("three_quarter") else 0.0)
+        renders[f"mouth_{label}"] = render_to(os.path.join(out, f"natalie_mouth_{label}.png"))
+    set_expression(faces, {})
+    peak, mean, over8 = max_pixel_delta(before, renders["mouth_neutral"], box)
+    report["neutralLipRegion"] = {"box": list(box), "maxPixelDelta": peak, "meanPixelDelta": mean,
+                                  "pixelsOver8": over8}
+    report["mouthShots"] = MOUTH_SHOTS
+    with open(os.path.join(out, "lip_seam_report.json"), "w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2)
+    return faces, report

@@ -3,13 +3,16 @@
 Inputs: nat-two.glb, the exporter pack (export_gnm_body_v4.py) and the
 transfer output (transfer_gnm_rig_to_reference.py). Nat keeps her mesh, UVs,
 material, hair and clothes; she gets the 92-bone GNM rig (88 deforming), all
-383 GNM expressions as shape keys on her face. GNM's eyeballs, teeth and
-tongue are left out: at the fitted identity they sit in front of Nat's painted
-eyes and lips. nat-two.glb is read, never written.
+383 GNM expressions as shape keys on her face. With --mouth (the output of
+transfer_gnm_mouth_to_reference.py), blender_natalie_lip_seam.py opens her lip
+seam, adds a mouth bag and GNM's teeth, gums and tongue. GNM's eyeballs stay
+out: at the fitted identity they sit in front of Nat's painted eyes.
+nat-two.glb is read, never written.
 
   blender -b --factory-startup --python blender_build_natalie_gnm.py -- \
     --reference nat-two.glb --pack gnm_body_v4_template.npz \
-    --transfer natalie_on_gnm.npz --out-dir OUT
+    --transfer natalie_on_gnm.npz --mouth natalie_mouth.npz \
+    --fixtures gnm_body_v4_fixtures.npz --out-dir OUT
 
 SOT: docs/pack/38-natalie-gnm-body-v4-migration.md
 SOT-KEYWORDS: gnm body v4 natalie blender build render glb
@@ -31,10 +34,9 @@ HERE = os.path.dirname(os.path.abspath(
     globals().get("GNM_TOOLS_FILE") or globals().get("__file__") or "."))
 
 
-def load_helpers():
+def load_helpers(name="blender_gnm_body_v4"):
     os.environ["GNM_BLENDER_LIBRARY"] = "1"
-    spec = importlib.util.spec_from_file_location(
-        "blender_gnm_body_v4", os.path.join(HERE, "blender_gnm_body_v4.py"))
+    spec = importlib.util.spec_from_file_location(name, os.path.join(HERE, f"{name}.py"))
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -120,15 +122,16 @@ def set_expression(objs, values):
         for k in keys[1:]:
             k.value = 0.0
         for name, value in values.items():
-            keys[name].value = value
+            if name in keys:
+                keys[name].value = value
 
 
 def main() -> None:
-    args = dict(globals().get("NAT_ARGS") or {})
+    h = load_helpers()
+    args = dict(globals().get("NAT_ARGS") or {}) or h.parse_args()
     out = args["out_dir"]
     os.makedirs(out, exist_ok=True)
     started = time.time()
-    h = load_helpers()
     pack = dict(np.load(args["pack"]))
     tr = dict(np.load(args["transfer"]))
     pack["template_joint_positions"] = tr["bind_joint_positions"]
@@ -150,6 +153,11 @@ def main() -> None:
 
     setup_eevee()
     renders = {}
+    faces = (nat,)
+    lip_report = None
+    if args.get("mouth"):
+        lip_seam = load_helpers("blender_natalie_lip_seam")
+        faces, lip_report = lip_seam.build_mouth(args, out, rig, nat, tr, expr_names, renders, set_expression)
     h.camera("Cam", Vector((0, 0, 0.88)), 6.0, 0.0, 2.0)
     rig.hide_render = True
     renders["neutral"] = h.render(os.path.join(out, "natalie_neutral.png"))
@@ -165,9 +173,9 @@ def main() -> None:
         "face_eyes_000_pos": {first["left_eye_region"]: 2.5, first["right_eye_region"]: 2.5},
     }
     for label, values in shots.items():
-        set_expression((nat,), values)
+        set_expression(faces, values)
         renders[label] = h.render(os.path.join(out, f"natalie_{label}.png"))
-    set_expression((nat,), {})
+    set_expression(faces, {})
 
     fixtures = dict(np.load(args["fixtures"])) if args.get("fixtures") else None
     if fixtures is not None:
@@ -184,7 +192,7 @@ def main() -> None:
     bpy.ops.wm.save_as_mainfile(filepath=blend)
 
     for obj in bpy.data.objects:
-        obj.select_set(obj in (rig, nat))
+        obj.select_set(obj in (rig, *faces))
     bpy.context.view_layer.objects.active = rig
     glb = os.path.join(out, "natalie_gnm_body_v4.glb")
     bpy.ops.export_scene.gltf(
@@ -198,6 +206,7 @@ def main() -> None:
         "natalie": {"vertices": len(nat.data.vertices), "shapeKeys": len(nat.data.shape_keys.key_blocks) - 1,
                      "deformGroups": len(nat.vertex_groups), "materials": [m.name for m in nat.data.materials]},
         "rigBones": len(rig.data.bones),
+        "lipSeam": lip_report,
         "renders": renders,
         "seconds": round(time.time() - started, 1),
     }

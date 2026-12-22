@@ -1,0 +1,81 @@
+{
+  "lipLine": {
+    "cornersMm": [
+      [
+        -27.44,
+        1415.05,
+        113.84
+      ],
+      [
+        30.16,
+        1416.25,
+        114.25
+      ]
+    ],
+    "widthMm": 57.6,
+    "points": 145,
+    "creaseOffsetMedianMm": 4.34,
+    "contrastCentre": 0.0627,
+    "lineColorSrgb": [
+      0.548,
+      0.315,
+      0.254
+    ]
+  },
+  "seamVertices": 15,
+  "splitVertices": 12,
+  "upperBorderVertices": 13,
+  "lowerBorderVertices": 13,
+  "cornerVertices": 2,
+  "seamEdges": 13,
+  "verticesBefore": 57469,
+  "verticesAfter": 57903,
+  "reDerivedDeltaVertices": 105,
+  "mouthBagFaces": 836,
+  "mouthBagBridgeFaces": 84,
+  "mouthBagVerticesMovedInside": 0,
+  "teethScale": 1.0,
+  "teethPushBackMm": 4.0,
+  "innerVerticesMovedInside": 3,
+  "innerObject": "NatalieMouth",
+  "innerVertices": 3813,
+  "innerTriangles": 7480,
+  "innerShapeKeys": 182,
+  "mouthWidthScale": 1.323,
+  "neutralLipRegion": {
+    "box": [
+      242,
+      506,
+      958,
+      694
+    ],
+    "maxPixelDelta": 33.0,
+    "meanPixelDelta": 1.0077,
+    "pixelsOver8": 5321,
+    "compared": [
+      "natalie_mouth_neutral_before_seam.png",
+      "natalie_mouth_neutral.png"
+    ]
+  },
+  "mouthShots": {
+    "neutral": {},
+    "jaw_open": {
+      "lower_face_region_000": -3.0
+    },
+    "open_wide": {
+      "lower_face_region_000": -4.0,
+      "lower_face_region_003": -2.0
+    },
+    "smile": {
+      "lower_face_region_001": -2.5
+    },
+    "ah_front": {
+      "lower_face_region_000": -2.5,
+      "lower_face_region_003": -1.0
+    },
+    "ah_three_quarter": {
+      "lower_face_region_000": -2.5,
+      "lower_face_region_003": -1.0
+    }
+  }
+}
