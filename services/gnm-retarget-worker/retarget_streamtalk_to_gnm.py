@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Any
 import numpy as np
 from scipy.spatial.transform import Rotation
-from gnm.shape import gnm_numpy
 
 SMPLX_PARENTS = (
     -1, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9, 9, 12, 13, 14,
@@ -230,6 +229,7 @@ def main() -> None:
     parser.add_argument("--body-glb", type=Path)
     args = parser.parse_args()
     raw = json.loads(args.input_json.read_text(encoding="utf-8"))
+    from gnm.shape import gnm_numpy
     gnm = gnm_numpy.GNM.from_remote(version=gnm_numpy.GNMMajorVersion.V4,
                                     variant=gnm_numpy.GNMVariant.BODY)
     result = retarget_payload(raw, gnm, args.safety_calibration, args.body_glb)
