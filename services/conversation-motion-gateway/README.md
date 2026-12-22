@@ -48,10 +48,13 @@ asynchronously after decoding the audio; it does not delay speech playback.
 The API route verifies the signature and byte hash, then calls this gateway.
 Arbitrary learner microphone audio cannot be substituted.
 
-The gateway returns a GNM-retargeted sequence and a calibration profile. The
-profile remains blocked until the calibration file has verified=true and its
-GLB SHA-256 matches the exact mounted Natalie GNM GLB. The avatar runtime also
-checks the sequence hash against motion_runtime_manifest.json before playback.
+The gateway returns a GNM-retargeted sequence and a calibration profile. Its
+`/health` endpoint reports `readyForPlayback` only when the StreamTalk worker
+has its pinned assets and a CUDA device, the GNM manifest/GLB match, and the
+per-joint calibration is approved. The retarget worker refuses HTTP requests
+until calibration has `verified=true` and its GLB SHA-256 matches the exact
+mounted Natalie GNM GLB. The avatar runtime also checks the sequence hash
+against motion_runtime_manifest.json before playback.
 
 This provider stack is noncommercial research-only because the official
 StreamTalk inference path requires SMPL-X model/software assets under
