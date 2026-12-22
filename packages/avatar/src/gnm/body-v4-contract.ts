@@ -89,6 +89,32 @@ export function assertGNMBodyV4MotionManifest(
   if (deform.length !== GNM_BODY_V4.deformationJointCount || new Set(deform).size !== deform.length) {
     throw new Error('GNM Body v4 motion manifest must contain 88 unique deformation bones');
   }
+  for (let index = 0; index < 64; index += 1) {
+    const matrix = manifest.boneAlignedTemplateJointOrientations[index];
+    if (!matrix || matrix.length !== 3 || matrix.some((row) => !row || row.length !== 3 || row.some((value) => !Number.isFinite(value)))) {
+      throw new Error(`GNM bone orientation ${index} must be a finite 3x3 matrix`);
+    }
+    const at = (row: number, column: number) => matrix[row]?.[column] as number;
+    for (let row = 0; row < 3; row += 1) {
+      for (let column = 0; column < 3; column += 1) {
+        const dot =
+          at(0, row) * at(0, column) +
+          at(1, row) * at(1, column) +
+          at(2, row) * at(2, column);
+        if (Math.abs(dot - (row === column ? 1 : 0)) > 1e-3) {
+          throw new Error(`GNM bone orientation ${index} is not orthonormal`);
+        }
+      }
+    }
+    const determinant =
+      at(0, 0) * (at(1, 1) * at(2, 2) - at(1, 2) * at(2, 1)) -
+      at(0, 1) * (at(1, 0) * at(2, 2) - at(1, 2) * at(2, 0)) +
+      at(0, 2) * (at(1, 0) * at(2, 1) - at(1, 1) * at(2, 0));
+    if (Math.abs(determinant - 1) > 1e-3) {
+      throw new Error(`GNM bone orientation ${index} is not a proper rotation`);
+    }
+  }
+
   const rows = GNM_BODY_V4.deformationJointCount;
   for (const [label, values] of [
     ['control indices', manifest.deformationControlJointIndices],
