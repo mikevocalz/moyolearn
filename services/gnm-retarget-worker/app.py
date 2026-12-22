@@ -6,27 +6,29 @@ from pathlib import Path
 from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
-from retarget_streamtalk_to_gnm import retarget_payload
+from retarget_streamtalk_to_gnm import retarget_payload, validate_motion_manifest
 
 app = FastAPI(title="Natalie GNM Body v4 retarget worker", version="1.0.0")
-gnm_model: Any = None
+motion_manifest: dict[str, Any] | None = None
 
 @app.on_event("startup")
 async def load_model() -> None:
-    global gnm_model
+    global motion_manifest
     if os.getenv("NATALIE_MOTION_RESEARCH_ENABLED", "").lower() != "true":
         return
-    from gnm.shape import gnm_numpy
-    gnm_model = gnm_numpy.GNM.from_remote(
-        version=gnm_numpy.GNMMajorVersion.V4,
-        variant=gnm_numpy.GNMVariant.BODY,
-    )
+    manifest_path = os.getenv("GNM_MOTION_MANIFEST_PATH")
+    glb_path = os.getenv("GNM_BODY_V4_GLB")
+    if not manifest_path or not glb_path:
+        raise RuntimeError("GNM_MOTION_MANIFEST_PATH and GNM_BODY_V4_GLB are required")
+    manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    validate_motion_manifest(manifest, Path(glb_path))
+    motion_manifest = manifest
 
 @app.get("/health")
 async def health() -> dict[str, Any]:
     return {
         "service": "gnm-retarget-worker",
-        "enabled": gnm_model is not None,
+        "enabled": motion_manifest is not None,
         "useMode": os.getenv("NATALIE_MOTION_USE_MODE", "research"),
         "targetRig": "gnm-body-v4",
         "researchOnly": True,
@@ -38,14 +40,14 @@ async def retarget(request: Request) -> JSONResponse:
         raise HTTPException(status_code=503, detail="Natalie motion research worker is disabled")
     if os.getenv("NATALIE_MOTION_USE_MODE", "research") != "research":
         raise HTTPException(status_code=403, detail="StreamTalk/SMPL-X retargeting is research-only")
-    if gnm_model is None:
-        raise HTTPException(status_code=503, detail="GNM Body v4 model is not loaded")
+    if motion_manifest is None:
+        raise HTTPException(status_code=503, detail="GNM Body v4 motion manifest is not loaded")
     try:
         raw = await request.json()
         calibration = os.getenv("GNM_SAFETY_CALIBRATION_PATH")
         glb = os.getenv("GNM_BODY_V4_GLB")
         result = retarget_payload(
-            raw, gnm_model,
+            raw, motion_manifest,
             Path(calibration) if calibration else None,
             Path(glb) if glb else None,
         )
