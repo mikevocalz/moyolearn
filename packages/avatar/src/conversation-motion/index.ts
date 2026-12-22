@@ -21,3 +21,5 @@ export type {
   RotationBasis3,
   SourceMotionSequence,
 } from './contracts.ts';
+
+export { parseRetargetedStreamTalkPayload, prepareRetargetedStreamTalkMotion, type PreparedStreamTalkPayload, type RetargetedStreamTalkPayload } from './streamtalk.ts';
