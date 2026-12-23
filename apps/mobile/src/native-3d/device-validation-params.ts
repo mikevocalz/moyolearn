@@ -6,6 +6,7 @@
  *   workload  video | panel | multi        (R1.2 | R1.3 | R1.5), default video
  *   count     1 | 2 | 4                    surfaces for `multi`, default 1
  *   nativeBoard, nativeRive   1 | 0        Round 2 switches, default 0
+ *   webViewBoard              1 | 0        keep the WebView board, default 0
  *
  * Unknown or malformed values fall back to the default rather than throwing:
  * the route is opened by `adb shell am start -d <url>`, and a typo there should
@@ -29,6 +30,8 @@ export interface ValidationProbeRequest {
   nativeBoard: boolean;
   /** Round 2: draw the board's Rive chrome with ViroCore's native Rive producer when it is linked. */
   nativeRive: boolean;
+  /** Draw boards with the WebView page instead of QuickDraw on Skia. */
+  webViewBoard: boolean;
 }
 
 const WORKLOADS: readonly ValidationWorkload[] = ['video', 'panel', 'multi'];
@@ -52,6 +55,7 @@ export function parseValidationProbeRequest(params: ParamReader | undefined): Va
     count: COUNTS.find((c) => c === countRaw) ?? 1,
     nativeBoard: flag(params?.get('nativeBoard') ?? null),
     nativeRive: flag(params?.get('nativeRive') ?? null),
+    webViewBoard: flag(params?.get('webViewBoard') ?? null),
   };
 }
 

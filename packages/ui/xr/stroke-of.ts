@@ -14,45 +14,22 @@
 // at, so the failure mode is a missing stroke a reviewer can see instead of a
 // crash in a child's session.
 //
-// A STROKE'S WEIGHT IS FOUR VENDOR CONSTANTS AND ONLY ONE IS PUBLIC.
-// `@quickdrawjs/core` exports `SIZES` from its index. `INK_SIZES`,
-// `HIGHLIGHT_SCALE` and `HIGHLIGHT_ALPHA` live in `src/palette.js` and are NOT
-// re-exported by `src/index.js`, and the package's `exports` map publishes only
-// `.`, `./quickdraw.css` and `./package.json`, so there is no specifier that
-// reaches them. They are mirrored below and `stroke-of.test.ts` reads
-// `palette.js` as text and asserts the mirror still matches — a vendor bump
-// that moves a number fails the test instead of silently re-weighting a child's
-// handwriting.
+// A STROKE'S WEIGHT IS FOUR ENGINE CONSTANTS, and the fork exports all four, so
+// they are read rather than mirrored and cannot drift from the 2D board.
 //
 // Resolving everything through `SIZES` was wrong in both directions and both
 // are visible on the paper. The engine's pressure-ink path fills an outline
 // built from `INK_SIZES` (`shapes.js:305`), which is a step heavier than
 // `SIZES` at `s` and `m` on purpose — the pencil thins below its nominal size
 // and the table compensates — so a default `m` pen came out at 4 page px where
-// the 2D board draws 5.2, about 23% thin. And the highlighter draws at
+// the 2D board draws 4.6. And the highlighter draws at
 // `SIZES[size] × HIGHLIGHT_SCALE` with `globalAlpha = HIGHLIGHT_ALPHA`
 // (`shapes.js:351-356`): an `m` band is 18 page px at 0.55 opacity, not a 4 px
 // line at 0.4.
 // SOT: node_modules/@quickdrawjs/core/src/palette.js · node_modules/@quickdrawjs/core/src/shapes.js
 // SOT-KEYWORDS: quickdraw stroke record parse defensive pts freehand highlight geometry vendor internal ink sizes alpha
 
-import { SIZES } from '@quickdrawjs/core';
-
-/**
- * `@quickdrawjs/core/src/palette.js`, mirrored because it is unreachable.
- *
- * Not a preference and not a tuning: these are the numbers the 2D board is
- * already drawing with, and the whole point of the spatial ink layer is that it
- * is the same document in a second presentation.
- */
-const INK_SIZES = { s: 3.4, m: 5.2, l: 6.5, xl: 10 } as const satisfies Record<
-  keyof typeof SIZES,
-  number
->;
-/** Highlighter band width = `SIZES[size] × HIGHLIGHT_SCALE`. */
-const HIGHLIGHT_SCALE = 4.5;
-/** The alpha the engine multiplies a highlighter band by. */
-const HIGHLIGHT_ALPHA = 0.55;
+import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES } from '@quickdrawjs/core';
 
 /**
  * The dash ids the engine treats as pressure ink rather than an even width.

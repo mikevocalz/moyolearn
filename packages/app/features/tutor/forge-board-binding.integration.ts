@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Store, type Diff, type Snapshot } from '@quickdrawjs/core';
 import { createInkOutlineEncoder, createWhiteboardRendererBinding, type WhiteboardRendererTarget } from '@nitro-forge/board';
 import { compileQuickDrawScene } from '@nitro-forge/board/skia';
-import { getInkOutline } from '@viro-external/ui/src/quickdraw-headless/ink-outline.ts';
+import { boardInkOutline as getInkOutline } from './board-ink-outline.ts';
 import { createBoardDoc } from './board-doc.ts';
 import { createForgeBoardSource } from './forge-board-source.ts';
 

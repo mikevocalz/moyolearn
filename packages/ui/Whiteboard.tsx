@@ -39,6 +39,7 @@ import { ForgeBoardIcon, type ForgeBoardIconName } from './ForgeBoardIcon';
 import { useInstanceStore, useStore } from './use-instance-store';
 import { View, Pressable } from './primitives';
 import { WhiteboardBoard } from './whiteboard-board';
+import { WHITEBOARD_OPENING_INK } from './whiteboard.types.ts';
 import type {
   WhiteboardCalibration,
   WhiteboardDiff,
@@ -272,7 +273,7 @@ export const Whiteboard = forwardRef<WhiteboardHandle, WhiteboardProps>(function
 ) {
   const board = useRef<WhiteboardHandle>(null);
   const state = useInstanceStore<WhiteboardState>(() => ({
-    tool: 'draw', ink: 'black', pickingInk: false, hasMarks: false, emptyNotice: false, rowWidth: null,
+    tool: 'draw', ink: WHITEBOARD_OPENING_INK, pickingInk: false, hasMarks: false, emptyNotice: false, rowWidth: null,
   }));
   const tool = useStore(state, (s) => s.tool);
   const ink = useStore(state, (s) => s.ink);

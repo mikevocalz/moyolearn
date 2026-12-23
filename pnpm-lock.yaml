@@ -60,15 +60,6 @@ catalogs:
     '@payloadcms/ui':
       specifier: 4.0.0-canary.33
       version: 4.0.0-canary.33
-    '@quickdrawjs/core':
-      specifier: 0.2.0
-      version: 0.2.0
-    '@quickdrawjs/react':
-      specifier: 0.2.0
-      version: 0.2.0
-    '@quickdrawjs/react-native':
-      specifier: 0.2.0
-      version: 0.2.0
     '@react-native-masked-view/masked-view':
       specifier: 0.3.2
       version: 0.3.2
@@ -424,6 +415,11 @@ overrides:
   '@viro-external/xr-contract': file:./vendors/viro-external-xr-contract-0.3.1-e8244ea.tgz
   '@expo-pico/core': file:./vendors/expo-pico-core-1.0.0-nitro-v1.tgz
   kinetrell: file:./vendors/kinetrell-0.1.0-alpha.2.tgz
+  '@viro-external/ui>@quickdrawjs/core': 0.3.0
+  '@quickdrawjs/core': file:./vendors/quickdrawjs-core-0.4.0-native.4.tgz
+  '@quickdrawjs/react': file:./vendors/quickdrawjs-react-0.4.0-native.4.tgz
+  '@quickdrawjs/react-native': file:./vendors/quickdrawjs-react-native-0.4.0-native.4.tgz
+  '@quickdrawjs/react-native-native': file:./vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz
   '@expo/dom-webview': 58.0.2
   '@payloadcms/plugin-cloud-storage': 4.0.0-canary.33
   '@payloadcms/translations': 4.0.0-canary.33
@@ -989,7 +985,7 @@ importers:
         version: 4.0.0-canary.33(@types/react@19.3.2)(monaco-editor@0.55.1)(payload@4.0.0-canary.33(graphql@16.14.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@sentry/nextjs':
         specifier: 'catalog:'
-        version: 10.78.0(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.10.0(@opentelemetry/api@1.9.1))(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))
+        version: 10.78.0(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.10.0(@opentelemetry/api@1.9.1))(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.4(@types/react@19.3.2)(react@19.3.1)
@@ -1633,7 +1629,7 @@ importers:
         version: 3.0.0(patch_hash=41c645cbfcf05153ce0ba0f8f326033d40e9e1b37cfac8f289b90763d4cbc1c5)(@payloadcms/translations@4.0.0-canary.33)(@types/react@19.3.2)(monaco-editor@0.55.1)(payload@4.0.0-canary.33(graphql@16.14.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sanitize-filename@1.6.4)(typescript@6.0.3)
       '@tanstack/react-start':
         specifier: 'catalog:'
-        version: 1.169.7(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.25.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
+        version: 1.169.7(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2))
       payload:
         specifier: 'catalog:'
         version: 4.0.0-canary.33(graphql@16.14.2)(typescript@6.0.3)
@@ -1807,14 +1803,17 @@ importers:
         specifier: file:../../vendors/nitro-forge-icons-0.1.0-moyo.1.tgz
         version: file:vendors/nitro-forge-icons-0.1.0-moyo.1.tgz(react-native-svg@15.16.0(patch_hash=948b8ae7afaadc59224f6cc301c627b3d205307f2ebba21f1eb6101776e2779d)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react@19.3.1)
       '@quickdrawjs/core':
-        specifier: 'catalog:'
-        version: 0.2.0
+        specifier: file:../../vendors/quickdrawjs-core-0.4.0-native.4.tgz
+        version: file:vendors/quickdrawjs-core-0.4.0-native.4.tgz
       '@quickdrawjs/react':
-        specifier: 'catalog:'
-        version: 0.2.0(react@19.3.1)
+        specifier: file:../../vendors/quickdrawjs-react-0.4.0-native.4.tgz
+        version: file:vendors/quickdrawjs-react-0.4.0-native.4.tgz(react@19.3.1)
       '@quickdrawjs/react-native':
-        specifier: 'catalog:'
-        version: 0.2.0(react-native-webview@14.0.1(patch_hash=d5f40c2a43072b00490f4d2491850816ba34c1748b3989270322eb01443bd800)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)
+        specifier: file:../../vendors/quickdrawjs-react-native-0.4.0-native.4.tgz
+        version: file:vendors/quickdrawjs-react-native-0.4.0-native.4.tgz(react-native-webview@14.0.1(patch_hash=d5f40c2a43072b00490f4d2491850816ba34c1748b3989270322eb01443bd800)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)
+      '@quickdrawjs/react-native-native':
+        specifier: file:../../vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz
+        version: file:vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz(11efa58a23d85dee654f24116620e1f6)
       '@reactvision/react-viro':
         specifier: file:../../vendors/reactvision-react-viro-3.5.0-moyo.1.tgz
         version: file:vendors/reactvision-react-viro-3.5.0-moyo.1.tgz(@reactvision/react-native-visionos@0.86.4(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(@types/react@19.3.2)(expo@58.0.26)(react-native-web@0.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
@@ -4695,15 +4694,31 @@ packages:
   '@quickdrawjs/core@0.3.0':
     resolution: {integrity: sha512-O2SxlmzBp/pT4gt2kDJWAr+CI6hQF6/bNxWfyZkt3mFGF5DS2c1bhb86X8wJ/eCVLLDxIDoGknxbrRSqlOWK+Q==}
 
-  '@quickdrawjs/react-native@0.2.0':
-    resolution: {integrity: sha512-0ehXLvGgLE/kXxIjgWFeEASTtJbdJ+r38Ylp13Z5onneLU0qu0W53CsF6QAEM7iAh/XYp9C2++yKHIqfpj5IcQ==}
+  '@quickdrawjs/core@file:vendors/quickdrawjs-core-0.4.0-native.4.tgz':
+    resolution: {integrity: sha512-6Lr3VqhhfMGVzmeiKteSvsQWMc1A6Cu350u1X/ENd6ZWykogIbYMUx9kd9yIphJMllxK/+fH/Zj4O2smlQg8Bw==, tarball: file:vendors/quickdrawjs-core-0.4.0-native.4.tgz}
+    version: 0.4.0-native.4
+
+  '@quickdrawjs/react-native-native@file:vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz':
+    resolution: {integrity: sha512-oHIEQk8GnrdsmxPnBaX/Olr5czEUWM6uHRJ6yJwx1O6Dp8dq9H4O+LeN2KrKm6PF5MA6nz7rvbGK0bU6cR587w==, tarball: file:vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz}
+    version: 0.4.0-native.4
+    peerDependencies:
+      '@shopify/react-native-skia': '>=2.0.0'
+      react: 19.3.1
+      react-native: 0.88.1
+      react-native-gesture-handler: '>=2.20.0'
+      react-native-reanimated: '>=3.19.0'
+
+  '@quickdrawjs/react-native@file:vendors/quickdrawjs-react-native-0.4.0-native.4.tgz':
+    resolution: {integrity: sha512-eZn6GQTavmbI3sS8ycKZ/5PwI9QBTF7RzZD7LlVmYQFz8/l8wQNpPJOZhBRnJ58BZQVWR1JxAH6j1tCN1YP+Jw==, tarball: file:vendors/quickdrawjs-react-native-0.4.0-native.4.tgz}
+    version: 0.4.0-native.4
     peerDependencies:
       react: 19.3.1
       react-native: 0.88.1
       react-native-webview: '>=11'
 
-  '@quickdrawjs/react@0.2.0':
-    resolution: {integrity: sha512-VS1Y2VSJRrb7PD21Ksx0/BQhpYxn09vRvVMLlDfsEk04vf0dGmUgnAVPL+zkZh1oyTNMbV2sXgXm66KNQ5KaNA==}
+  '@quickdrawjs/react@file:vendors/quickdrawjs-react-0.4.0-native.4.tgz':
+    resolution: {integrity: sha512-eDiUFjx/owDSJom4dRBiN3MfQNEz5EAlMzYEQYKt1vbg188jYq/2cO0ndl/xCnJ3j1Nb/XrjanrzWRZV0E1wCg==, tarball: file:vendors/quickdrawjs-react-0.4.0-native.4.tgz}
+    version: 0.4.0-native.4
     peerDependencies:
       react: 19.3.1
 
@@ -15537,20 +15552,37 @@ snapshots:
 
   '@protobufjs/utf8@1.1.2': {}
 
-  '@quickdrawjs/core@0.2.0': {}
+  '@quickdrawjs/core@0.2.0':
+    optional: true
 
   '@quickdrawjs/core@0.3.0': {}
 
-  '@quickdrawjs/react-native@0.2.0(react-native-webview@14.0.1(patch_hash=d5f40c2a43072b00490f4d2491850816ba34c1748b3989270322eb01443bd800)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)':
+  '@quickdrawjs/core@file:vendors/quickdrawjs-core-0.4.0-native.4.tgz': {}
+
+  '@quickdrawjs/react-native-native@file:vendors/quickdrawjs-react-native-native-0.4.0-native.4.tgz(11efa58a23d85dee654f24116620e1f6)':
     dependencies:
-      '@quickdrawjs/core': 0.2.0
+      '@quickdrawjs/core': file:vendors/quickdrawjs-core-0.4.0-native.4.tgz
+      '@shopify/react-native-skia': 2.14.0(adfcacad98fc30d33f81ba7e639d550b)
+      react: 19.3.1
+      react-native: 0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1)
+      react-native-gesture-handler: 3.5.0(patch_hash=2e24fb43ee497884d37b7c0f905b9ed28945e85cc97009125dd51268e60c27d7)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)
+      react-native-reanimated: 4.8.0(patch_hash=978b0108c991de643f838b3faa0d32f53df3e9c7ff1f1a4e50f389a36c09b0c8)(react-native-worklets@0.14.0(patch_hash=e3388dc08e03cd3ddf3e8e730730a0a572dcc83515bf7c9c2f3167d7af0990d1)(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)
+      zustand: 5.1.0(@types/react@19.3.2)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
+    transitivePeerDependencies:
+      - '@types/react'
+      - immer
+      - use-sync-external-store
+
+  '@quickdrawjs/react-native@file:vendors/quickdrawjs-react-native-0.4.0-native.4.tgz(react-native-webview@14.0.1(patch_hash=d5f40c2a43072b00490f4d2491850816ba34c1748b3989270322eb01443bd800)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@quickdrawjs/core': file:vendors/quickdrawjs-core-0.4.0-native.4.tgz
       react: 19.3.1
       react-native: 0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1)
       react-native-webview: 14.0.1(patch_hash=d5f40c2a43072b00490f4d2491850816ba34c1748b3989270322eb01443bd800)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)
 
-  '@quickdrawjs/react@0.2.0(react@19.3.1)':
+  '@quickdrawjs/react@file:vendors/quickdrawjs-react-0.4.0-native.4.tgz(react@19.3.1)':
     dependencies:
-      '@quickdrawjs/core': 0.2.0
+      '@quickdrawjs/core': file:vendors/quickdrawjs-core-0.4.0-native.4.tgz
       react: 19.3.1
 
   '@radix-ui/primitive@1.1.3': {}
@@ -16561,7 +16593,7 @@ snapshots:
       '@sentry/replay': 10.78.0
       '@sentry/replay-canvas': 10.78.0
 
-  '@sentry/bundler-plugins@10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))':
+  '@sentry/bundler-plugins@10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))':
     dependencies:
       '@babel/core': 7.29.7
       '@sentry/cli': 2.58.6
@@ -16572,7 +16604,7 @@ snapshots:
       magic-string: 0.30.21
     optionalDependencies:
       rollup: 4.63.0
-      webpack: 5.108.4(esbuild@0.28.2)(lightningcss@1.30.1)
+      webpack: 5.108.4(esbuild@0.25.12)(lightningcss@1.30.1)
     transitivePeerDependencies:
       - encoding
       - supports-color
@@ -16694,12 +16726,12 @@ snapshots:
     dependencies:
       '@sentry/core': 10.78.0
 
-  '@sentry/nextjs@10.78.0(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.10.0(@opentelemetry/api@1.9.1))(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))':
+  '@sentry/nextjs@10.78.0(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/sdk-trace-base@2.10.0(@opentelemetry/api@1.9.1))(next@16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(react@19.3.1)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))':
     dependencies:
       '@opentelemetry/api': 1.9.1
       '@rollup/plugin-commonjs': 28.0.1(rollup@4.63.0)
       '@sentry/browser-utils': 10.78.0
-      '@sentry/bundler-plugins': 10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))
+      '@sentry/bundler-plugins': 10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))
       '@sentry/conventions': 0.16.0
       '@sentry/core': 10.78.0
       '@sentry/node': 10.78.0(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))
@@ -16707,7 +16739,7 @@ snapshots:
       '@sentry/react': 10.78.0(react@19.3.1)
       '@sentry/server-utils': 10.78.0
       '@sentry/vercel-edge': 10.78.0
-      '@sentry/webpack-plugin': 5.4.1(rollup@4.63.0)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))
+      '@sentry/webpack-plugin': 5.4.1(rollup@4.63.0)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))
       next: 16.4.6(@babel/core@7.29.7)(@opentelemetry/api@1.9.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
       rollup: 4.63.0
       stacktrace-parser: 0.1.11
@@ -16814,10 +16846,10 @@ snapshots:
       '@opentelemetry/api': 1.9.1
       '@sentry/core': 10.78.0
 
-  '@sentry/webpack-plugin@5.4.1(rollup@4.63.0)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))':
+  '@sentry/webpack-plugin@5.4.1(rollup@4.63.0)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))':
     dependencies:
-      '@sentry/bundler-plugins': 10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))
-      webpack: 5.108.4(esbuild@0.28.2)(lightningcss@1.30.1)
+      '@sentry/bundler-plugins': 10.78.0(rollup@4.63.0)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))
+      webpack: 5.108.4(esbuild@0.25.12)(lightningcss@1.30.1)
     transitivePeerDependencies:
       - encoding
       - rollup
@@ -17144,33 +17176,6 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
-  '@tanstack/react-start-rsc@0.1.68(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.25.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))':
-    dependencies:
-      '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-core': 1.171.39
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-client-core': 1.170.39
-      '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-plugin-core': 1.172.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
-      '@tanstack/start-storage-context': 1.167.41
-      pathe: 2.0.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@vitejs/plugin-rsc': 0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rsbuild/core'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite
-      - vite-plugin-solid
-      - webpack
-
   '@tanstack/react-start-rsc@0.1.68(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2))':
     dependencies:
       '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -17197,7 +17202,6 @@ snapshots:
       - vite
       - vite-plugin-solid
       - webpack
-    optional: true
 
   '@tanstack/react-start-server@1.167.52(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -17265,35 +17269,6 @@ snapshots:
       - vite-plugin-solid
       - webpack
 
-  '@tanstack/react-start@1.169.7(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.25.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))':
-    dependencies:
-      '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-client': 1.168.45(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-rsc': 0.1.68(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.25.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
-      '@tanstack/react-start-server': 1.167.52(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-client-core': 1.170.39
-      '@tanstack/start-plugin-core': 1.172.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
-      '@tanstack/start-server-core': 1.169.45
-      pathe: 2.0.3
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-    optionalDependencies:
-      '@vitejs/plugin-rsc': 0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - bun-types-no-globals
-      - esbuild
-      - react-server-dom-rspack
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite-plugin-solid
-      - webpack
-
   '@tanstack/react-start@1.169.7(@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)))(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2))':
     dependencies:
       '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -17322,7 +17297,6 @@ snapshots:
       - unloader
       - vite-plugin-solid
       - webpack
-    optional: true
 
   '@tanstack/react-store@0.11.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -17369,31 +17343,6 @@ snapshots:
       zod: 4.6.5
     transitivePeerDependencies:
       - supports-color
-
-  '@tanstack/router-plugin@1.169.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))':
-    dependencies:
-      '@babel/core': 7.29.7
-      '@babel/template': 7.29.7
-      '@babel/types': 7.29.8
-      '@tanstack/router-core': 1.171.39
-      '@tanstack/router-generator': 1.168.0
-      '@tanstack/router-utils': 1.163.0
-      chokidar: 5.0.0
-      unplugin: 3.7.0(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
-      zod: 4.6.5
-    optionalDependencies:
-      '@tanstack/react-router': 1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-      webpack: 5.108.4(esbuild@0.25.12)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
 
   '@tanstack/router-plugin@1.169.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))':
     dependencies:
@@ -17469,7 +17418,6 @@ snapshots:
       - rollup
       - supports-color
       - unloader
-    optional: true
 
   '@tanstack/router-utils@1.163.0':
     dependencies:
@@ -17492,44 +17440,6 @@ snapshots:
       seroval: 1.6.8
 
   '@tanstack/start-fn-stubs@1.162.0': {}
-
-  '@tanstack/start-plugin-core@1.172.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))':
-    dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/core': 7.29.7
-      '@babel/types': 7.29.8
-      '@jridgewell/remapping': 2.3.5
-      '@tanstack/router-core': 1.171.39
-      '@tanstack/router-generator': 1.168.0
-      '@tanstack/router-plugin': 1.169.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12))
-      '@tanstack/router-utils': 1.163.0
-      '@tanstack/start-server-core': 1.169.45
-      exsolve: 1.2.0
-      lightningcss: 1.30.1
-      pathe: 2.0.3
-      picomatch: 4.0.7
-      seroval: 1.6.8
-      source-map: 0.7.6
-      srvx: 1.0.8
-      tinyglobby: 0.2.17
-      ufo: 1.6.4
-      vitefu: 1.1.3(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))
-      xmlbuilder2: 4.0.3
-      zod: 4.6.5
-    optionalDependencies:
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-    transitivePeerDependencies:
-      - '@farmfe/core'
-      - '@rspack/core'
-      - '@tanstack/react-router'
-      - bun-types-no-globals
-      - esbuild
-      - rolldown
-      - rollup
-      - supports-color
-      - unloader
-      - vite-plugin-solid
-      - webpack
 
   '@tanstack/start-plugin-core@1.172.0(@tanstack/react-router@1.170.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1))':
     dependencies:
@@ -17644,7 +17554,6 @@ snapshots:
       - unloader
       - vite-plugin-solid
       - webpack
-    optional: true
 
   '@tanstack/start-server-core@1.169.45':
     dependencies:
@@ -18271,7 +18180,7 @@ snapshots:
 
   '@viro-external/native-panels@file:vendors/viro-external-native-panels-0.1.0-4dc2775.tgz(2f9fefbf595f3662b4bbde2566c04d78)':
     dependencies:
-      '@quickdrawjs/core': 0.2.0
+      '@quickdrawjs/core': file:vendors/quickdrawjs-core-0.4.0-native.4.tgz
       '@reactvision/react-viro': file:vendors/reactvision-react-viro-3.5.0-moyo.1.tgz(@reactvision/react-native-visionos@0.86.4(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1))(@types/react@19.3.2)(expo@58.0.26)(react-native-web@0.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-native@0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.7))(@types/react@19.3.2)(react@19.3.1))(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
       '@viro-external/ui': file:vendors/viro-external-ui-0.3.0-e8244ea.tgz(639b694e58231efa9c768b72404d6f48)
       react: 19.3.1
@@ -18331,22 +18240,6 @@ snapshots:
       turbo-stream: 3.2.1
       vite: 8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
       vitefu: 1.1.3(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))
-
-  '@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))':
-    dependencies:
-      '@rolldown/pluginutils': 1.0.1
-      es-module-lexer: 3.0.5
-      estree-walker: 3.0.3
-      magic-string: 1.4.5
-      obug: 3.0.0
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      srvx: 1.0.8
-      strip-literal: 4.0.0
-      turbo-stream: 3.2.1
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-      vitefu: 1.1.3(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))
-    optional: true
 
   '@vitejs/plugin-rsc@0.5.39(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))':
     dependencies:
@@ -22294,16 +22187,16 @@ snapshots:
 
   minimist@1.2.8: {}
 
-  minimizer-webpack-plugin@5.6.1(esbuild@0.25.12)(webpack@5.108.4(esbuild@0.25.12)):
+  minimizer-webpack-plugin@5.6.1(esbuild@0.25.12)(lightningcss@1.30.1)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1)):
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.3.3
       terser: 5.46.0
-      webpack: 5.108.4(esbuild@0.25.12)
+      webpack: 5.108.4(esbuild@0.25.12)(lightningcss@1.30.1)
     optionalDependencies:
       esbuild: 0.25.12
-    optional: true
+      lightningcss: 1.30.1
 
   minimizer-webpack-plugin@5.6.1(esbuild@0.28.2)(lightningcss@1.30.1)(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1)):
     dependencies:
@@ -22315,6 +22208,7 @@ snapshots:
     optionalDependencies:
       esbuild: 0.28.2
       lightningcss: 1.30.1
+    optional: true
 
   minimizer-webpack-plugin@5.6.1(esbuild@0.28.2)(webpack@5.108.4(esbuild@0.28.2)):
     dependencies:
@@ -25051,19 +24945,6 @@ snapshots:
       vite: 8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
       webpack: 5.108.4(esbuild@0.28.2)
 
-  unplugin@3.7.0(esbuild@0.25.12)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.25.12)):
-    dependencies:
-      '@jridgewell/remapping': 2.3.5
-      '@rolldown/pluginutils': 1.0.1
-      picomatch: 4.0.7
-      webpack-virtual-modules: 0.6.2
-    optionalDependencies:
-      esbuild: 0.25.12
-      rolldown: 1.2.19
-      rollup: 4.63.0
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-      webpack: 5.108.4(esbuild@0.25.12)
-
   unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.63.0)(vite@8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2))(webpack@5.108.4(esbuild@0.28.2)(lightningcss@1.30.1)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
@@ -25102,7 +24983,6 @@ snapshots:
       rollup: 4.63.0
       vite: 8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
       webpack: 5.108.4(esbuild@0.28.2)
-    optional: true
 
   unrs-resolver@1.11.1:
     dependencies:
@@ -25223,24 +25103,6 @@ snapshots:
       tsx: 4.23.15
       yaml: 2.8.2
 
-  vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2):
-    dependencies:
-      lightningcss: 1.30.1
-      picomatch: 4.0.7
-      postcss: 8.5.33
-      rolldown: 1.2.19
-      tinyglobby: 0.2.17
-    optionalDependencies:
-      '@types/node': 26.1.1
-      esbuild: 0.25.12
-      fsevents: 2.3.3
-      jiti: 2.7.0
-      sass: 1.77.4
-      terser: 5.46.0
-      tsx: 4.23.15
-      yaml: 2.8.2
-    optional: true
-
   vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2):
     dependencies:
       lightningcss: 1.30.1
@@ -25262,14 +25124,9 @@ snapshots:
     optionalDependencies:
       vite: 8.3.8(@types/node@24.13.3)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
 
-  vitefu@1.1.3(vite@8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)):
-    optionalDependencies:
-      vite: 8.3.8(@types/node@26.1.1)(esbuild@0.25.12)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-
   vitefu@1.1.3(vite@8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)):
     optionalDependencies:
       vite: 8.3.8(@types/node@26.1.1)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.77.4)(terser@5.46.0)(tsx@4.23.15)(yaml@2.8.2)
-    optional: true
 
   vlq@0.2.3: {}
 
@@ -25311,7 +25168,7 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  webpack@5.108.4(esbuild@0.25.12):
+  webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1):
     dependencies:
       '@types/estree': 1.0.9
       '@types/json-schema': 7.0.15
@@ -25329,7 +25186,7 @@ snapshots:
       graceful-fs: 4.2.11
       loader-runner: 4.3.2
       mime-db: 1.54.0
-      minimizer-webpack-plugin: 5.6.1(esbuild@0.25.12)(webpack@5.108.4(esbuild@0.25.12))
+      minimizer-webpack-plugin: 5.6.1(esbuild@0.25.12)(lightningcss@1.30.1)(webpack@5.108.4(esbuild@0.25.12)(lightningcss@1.30.1))
       neo-async: 2.6.2
       schema-utils: 4.3.3
       tapable: 2.3.3
@@ -25348,7 +25205,6 @@ snapshots:
       - lightningcss
       - postcss
       - uglify-js
-    optional: true
 
   webpack@5.108.4(esbuild@0.28.2):
     dependencies:
@@ -25426,6 +25282,7 @@ snapshots:
       - lightningcss
       - postcss
       - uglify-js
+    optional: true
 
   whatwg-fetch@3.6.20: {}
 

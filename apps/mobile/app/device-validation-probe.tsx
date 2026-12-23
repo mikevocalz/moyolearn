@@ -15,6 +15,9 @@
  * leaves a switch out leaves it as it was. Each switch takes effect only in a
  * build where native-panels is linked (MOYO_NATIVE_PANELS=1).
  *
+ * `webViewBoard=1|0` keeps the WebView board instead of QuickDraw on Skia, on
+ * phones and tablets too. See `packages/ui/whiteboard-engine.native.ts`.
+ *
  * Deep-linked and nothing else, like the other probe routes: no tab, no link,
  * no menu item, so a learner cannot reach it.
  *
@@ -27,6 +30,7 @@ import { useSearchParams } from 'solito/navigation';
 import { ViroXRSceneNavigator } from '@reactvision/react-viro';
 import { parseValidationProbeRequest } from '../src/native-3d/device-validation-params';
 import { DeviceValidationScene } from '../src/native-3d/device-validation-probe';
+import { whiteboardEngine } from '@acme/ui';
 import { deviceValidationFlags } from '@acme/app/features/tutor/device-validation-flags.ts';
 
 export default function DeviceValidationProbeRoute() {
@@ -34,6 +38,7 @@ export default function DeviceValidationProbeRoute() {
   const request = useMemo(() => parseValidationProbeRequest(params), [params]);
   useEffect(() => {
     if (params?.has('nativeBoard')) deviceValidationFlags.setState({ nativeBoard: request.nativeBoard });
+    if (params?.has('webViewBoard')) whiteboardEngine.setState({ webView: request.webViewBoard });
     if (params?.has('nativeRive')) deviceValidationFlags.setState({ nativeRive: request.nativeRive });
   }, [params, request]);
   const initialScene = useMemo(

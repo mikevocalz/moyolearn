@@ -19,6 +19,10 @@
 // picture is for an eye, at 1.5 m, on a 16:8 surface. Two would quadruple the
 // bytes on the bridge for pixels the headset cannot resolve.
 //
+// THE WHOLE PAGE, NEVER A CROP. `XrBoardRaster` stretches the picture over the
+// paper, so it has to be a picture of the paper. An export cropped to the ink
+// blew a single stroke up to the size of the board as soon as it settled.
+//
 // WHAT IT PROMISES THE INK LAYER. `covered` is the set of record ids the
 // document held WHEN THE PICTURE WAS ASKED FOR. The engine may raster a mark or
 // two more before it answers, so the guarantee is one-sided: everything in
@@ -30,6 +34,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useInstanceStore, useStore, type WhiteboardHandle } from '@acme/ui';
+import { boardSurfacePixels } from '@acme/ui/xr';
 
 /**
  * How long the document must sit still before its picture is worth taking.
@@ -103,7 +108,7 @@ export function useBoardRaster(
       /* Captured BEFORE the await — this is the half of the promise that is
          actually true. See the header. */
       const covered = new Set(Object.keys(store));
-      void handle.exportPng({ scale: RASTER_SCALE }).then(
+      void handle.exportPng({ scale: RASTER_SCALE, page: boardSurfacePixels }).then(
         (png) => {
           busy.current = false;
           /*

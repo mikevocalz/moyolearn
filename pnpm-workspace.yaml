@@ -140,6 +140,13 @@ catalog:
   sonner: 2.0.8
   sonner-native: 0.27.0
 
+  # QUICKDRAW COMES FROM THE FORK, github.com/mikevocalz/quickdraw, as tarballs
+  # the root overrides name (vendors/README.md). It adds
+  # `@quickdrawjs/react-native-native`, the engine on Skia with no WebView;
+  # `packages/ui/whiteboard-engine.native.ts` picks between the two.
+  # `@viro-external/ui` keeps the published 0.3.0 its own board is typed
+  # against. The tutor board does not use that board.
+  #
   # whiteboard (doc 23 §5's `LearningCanvas` renderer). Quickdraw ships one
   # engine and two bindings off it, cut from the same version — `@quickdrawjs/
   # react` mounts it into a div, `@quickdrawjs/react-native` serves the SAME
@@ -189,9 +196,10 @@ catalog:
   # would be a dependency for a path nothing takes. Persistence is one encoded
   # update through the storage this feature already has.
   yjs: 13.6.33
-  "@quickdrawjs/core": 0.2.0
-  "@quickdrawjs/react": 0.2.0
-  "@quickdrawjs/react-native": 0.2.0
+  "@quickdrawjs/core": 0.4.0-native.4
+  "@quickdrawjs/react": 0.4.0-native.4
+  "@quickdrawjs/react-native": 0.4.0-native.4
+  "@quickdrawjs/react-native-native": 0.4.0-native.4
   react-native-webview: 14.0.1
 
   # web

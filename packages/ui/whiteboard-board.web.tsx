@@ -24,7 +24,8 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef } from 
 import { Quickdraw, type QuickdrawRef, type Snapshot } from '@quickdrawjs/react';
 import '@quickdrawjs/core/quickdraw.css';
 import { handleWhiteboardHistoryKey, createWhiteboardGestureHistory } from './whiteboard-history.ts';
-import type { WhiteboardBoardProps, WhiteboardHandle } from './whiteboard.types.ts';
+import { WHITEBOARD_OPENING_INK } from './whiteboard.types.ts';
+import type { WhiteboardBoardProps, WhiteboardExportOptions, WhiteboardHandle } from './whiteboard.types.ts';
 
 export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps>(
   function WhiteboardBoard({ snapshot, history, onChange, onReady, onHistory }, ref) {
@@ -55,7 +56,7 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
       into an `Image`. `FileReader` is the conversion the platform already has,
       so nothing is hand-rolled for it.
     */
-    const exportPng = useCallback(async (opts?: { scale?: number }): Promise<string | null> => {
+    const exportPng = useCallback(async ({ scale = 2, page }: WhiteboardExportOptions = {}): Promise<string | null> => {
       const editor = board.current?.editor;
       if (!editor) return null;
       /*
@@ -71,7 +72,9 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
         It is the DEFAULT rather than the rule: a caller rendering the export
         for a person instead of a recogniser says so (`whiteboard.types.ts`).
       */
-      const blob = await editor.exportImage({ background: true, scale: opts?.scale ?? 2 });
+      const blob = await editor.exportImage({
+        background: true, scale, bounds: page && { x: 0, y: 0, w: page.width, h: page.height },
+      });
       if (!blob) return null;
       return await new Promise<string | null>((resolve) => {
         const reader = new FileReader();
@@ -169,6 +172,7 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
            board is drawn on and is nobody's work this session. */
         onChange={(diff, source) => onChange?.(diff, source)}
         onMount={(editor) => {
+          editor.setStyle('color', WHITEBOARD_OPENING_INK);
           onReady?.();
           shortcutStop.current?.();
           const onKeyDown = (event: KeyboardEvent) => {

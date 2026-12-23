@@ -21,7 +21,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "node --test 'core/**/*.test.ts' 'features/**/*.test.ts' 'providers/**/*.test.ts' && node --test --conditions=react-server 'core/**/*.server-test.ts' 'features/**/*.server-test.ts'",
-    "test:forge": "tsx --test features/tutor/forge-board-binding.integration.ts features/tutor/forge-pen-connection.integration.ts"
+    "test:forge": "tsx --test features/tutor/board-skia-engine.integration.ts features/tutor/forge-board-binding.integration.ts features/tutor/forge-pen-connection.integration.ts"
   },
   "dependencies": {
     "@acme/auth": "workspace:*",

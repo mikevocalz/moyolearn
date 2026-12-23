@@ -53,6 +53,25 @@ Two things to re-measure if the tarball is ever recut:
   Cloud Anchors feature is therefore a privacy-manifest decision as well as a
   product one.
 
+## `@quickdrawjs/*` 0.4.0-native.4 (the board)
+
+`npm pack` of [mikevocalz/quickdraw `99165a1`](https://github.com/mikevocalz/quickdraw/tree/99165a1ccc422cb7d363f91430ae9bd94d8b20d4),
+branch `fix/pen-eraser-and-version`, which sits on
+[QuickDraw PR #1](https://github.com/mikevocalz/quickdraw/pull/1). Not on npm:
+that scope is upstream's, and its 0.3.0 lacks the native package and the hooks
+it needs. All four come from one commit, because the web page inside
+`@quickdrawjs/react-native` is generated from `@quickdrawjs/core`.
+
+| File | sha256 |
+|---|---|
+| `quickdrawjs-core-0.4.0-native.4.tgz` | `78d876f1f8f3f87d85c38a31537cb7711fbf7050cdc04116d8172d18baa76d05` |
+| `quickdrawjs-react-0.4.0-native.4.tgz` | `f36fe933164f09a56da05b1bc905bb25689a3c74f8fb5bb65a15569c60a7fdeb` |
+| `quickdrawjs-react-native-0.4.0-native.4.tgz` | `750f0eae1d22cea3a3711d3834dc730a44cda536782aac079ee51439579ca662` |
+| `quickdrawjs-react-native-native-0.4.0-native.4.tgz` | `afce2f12803b679b295bc059343251bc537f2b68a10b2f270807f1503e5e69c5` |
+
+To update: raise the version in the fork, `npm pack` each workspace, then change
+the root overrides and the catalog together.
+
 ## Redraw (the animated splash)
 
 `redraw` and `react-native-redraw` are a technical preview distributed as

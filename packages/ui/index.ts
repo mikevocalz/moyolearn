@@ -42,6 +42,7 @@ export { Whiteboard, type WhiteboardProps } from './Whiteboard';
   `Whiteboard` remains what every 2D surface mounts.
 */
 export { WhiteboardBoard } from './whiteboard-board';
+export { isSkiaWhiteboard, whiteboardEngine } from './whiteboard-engine';
 export type { WhiteboardBoardProps } from './whiteboard.types';
 export { WhiteboardSheet, type WhiteboardSheetProps } from './WhiteboardSheet';
 export type {
