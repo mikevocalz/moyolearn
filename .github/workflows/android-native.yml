@@ -135,6 +135,8 @@ jobs:
           [ -d "$dir" ] || exit 0
           cat "$dir/receipt.json" || true
           tail -n 120 "$dir/runtime.log" || true
+          # Metro's own output: a preflight that times out says why only here.
+          tail -n 200 "$dir/metro.log" || true
           [ -f "$dir/junit.xml" ] && grep -A20 "<failure" "$dir/junit.xml" | head -n 80 || true
           find "$dir" -name runner.log -exec tail -n 120 {} \; || true
           find "$dir" -name android-crash.log -exec tail -n 80 {} \; || true
