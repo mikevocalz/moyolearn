@@ -10,13 +10,16 @@
 // SOT-KEYWORDS: xr dock leave ask recenter more pen save picture
 
 import { ViroNode } from '@reactvision/react-viro';
-import { DOCK, minHitSize, roomPose, type SpatialBand, type XrVector3 } from '@acme/ui/xr';
+import { DOCK, minHitSize, PANEL, ROOM, roomPose, type SpatialBand, type XrVector3 } from '@acme/ui/xr';
 import { RoomButton, rowFont, type RoomButtonProps } from './RoomButton.native.tsx';
 import { Sheet } from './RoomType.native.tsx';
 
-const PAD = 0.02;
-const GAP = 0.012;
-const LABEL = 26;
+/* The dock is nearer than the panels, so the same corner to the eye is a
+   smaller one in metres. */
+const NEAR = DOCK.distanceM / ROOM.calm.board.distanceM;
+const PAD = PANEL.pad * NEAR;
+const GAP = 0.012 * NEAR;
+const LABEL = 24;
 
 /** `span` is how many key widths it takes. */
 export type DockKey = Omit<RoomButtonProps, 'width' | 'height' | 'x' | 'y'> & { id: string; span?: number };
@@ -31,7 +34,7 @@ export function RoomDock({ eye, yawDeg, band, rows }: { eye: XrVector3; yawDeg: 
   return (
     <ViroNode position={pose.position} rotation={[0, pose.yawDeg, 0]}>
       <ViroNode rotation={[DOCK.pitchDeg, 0, 0]}>
-        <Sheet width={DOCK.width} height={height} y={first - height / 2} radius={0.05} />
+        <Sheet width={DOCK.width} height={height} y={first - height / 2} radius={PANEL.radius * NEAR} />
         {rows.map((row, r) => {
           const spans = row.reduce((sum, item) => sum + (item.span ?? 1), 0);
           const unit = (inner - GAP * (row.length - 1)) / spans;
@@ -41,7 +44,7 @@ export function RoomDock({ eye, yawDeg, band, rows }: { eye: XrVector3; yawDeg: 
             const width = unit * span;
             const x = left + width / 2;
             left += width + GAP;
-            return <RoomButton key={id} fontSize={span > 1 ? 36 : font} {...item} width={width} height={key} x={x} y={-r * (key + GAP)} />;
+            return <RoomButton key={id} fontSize={span > 1 ? 34 : font} radius={PANEL.innerRadius * NEAR} {...item} width={width} height={key} x={x} y={-r * (key + GAP)} />;
           });
         })}
       </ViroNode>

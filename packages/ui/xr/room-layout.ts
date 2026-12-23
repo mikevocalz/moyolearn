@@ -38,6 +38,27 @@ export interface RoomPose {
 export const PANEL_GRIP_M = 0.075;
 
 /**
+ * THE ONE SHELL. Every panel in the room is this: the same corner, the same
+ * margin, a title line, a body and a row of keys. A key or a sheet inside it is
+ * rounded by what the margin leaves of the corner, so every curve in the room
+ * shares a centre with the one around it.
+ *
+ * Apple states the corner rule for visionOS (inner radius + padding = outer):
+ * https://developer.apple.com/videos/play/wwdc2023/10076/
+ */
+export const PANEL = {
+  pad: 0.03,
+  radius: 0.06,
+  innerRadius: 0.03,
+  title: 0.074,
+  gap: 0.024,
+  /** Words stand in from the margin by this, so they clear the corner. */
+  textInset: 0.02,
+  /** And start this far under the title. */
+  textTop: 0.026,
+} as const;
+
+/**
  * Everything of her that can be covered: 0.45 m across at the elbows
  * (`packages/avatar/tools/bake-xr-stance.mjs`), and a little for the sway of an
  * idle body.
@@ -48,32 +69,38 @@ export const NATALIE_WIDTH_M = 0.5;
 export const NATALIE_AIR_DEG = 0.8;
 
 /*
-  SHE STANDS LEVEL WITH THE EDGES OF THE PANELS BESIDE HER, not behind them.
-  Level edges slide past one another by almost nothing when a child leans, so
-  the air either side of her holds from the whole seat and not from one point.
+  ONE DISTANCE, ONE LINE. The panels of an arrangement stand at the same
+  distance and the same height, so their titles and their keys line up across
+  the room and a child's eyes refocus only to look at her. Their centres hang a
+  few degrees below the eye, as Android XR places a panel:
+  https://developer.android.com/design/ui/xr/guides/spatial-ui
+
+  She stands level with the edges of the panels beside her. Level edges slide
+  past one another by almost nothing when a child leans, so the air either side
+  of her holds from the whole seat and not from one point.
 */
 export const ROOM: { calm: RoomArrangement; expanded: RoomArrangement } = {
   calm: {
-    lesson: { bearingDeg: -35.5, distanceM: 2, riseM: 0.02, width: 1, height: 0.8 },
-    board: { bearingDeg: 0, distanceM: 2, riseM: -0.02, width: 1.4, height: 1.1 },
-    chat: { bearingDeg: 44.6, distanceM: 2.05, riseM: 0, width: 0.66, height: 1.05 },
-    natalie: { bearingDeg: 27, distanceM: 2.15 },
+    lesson: { bearingDeg: -32.8, distanceM: 2.05, riseM: -0.14, width: 1, height: 1.1 },
+    board: { bearingDeg: 0, distanceM: 2.05, riseM: -0.14, width: 1.3, height: 1.1 },
+    chat: { bearingDeg: 43, distanceM: 2.05, riseM: -0.14, width: 0.7, height: 1.1 },
+    natalie: { bearingDeg: 25.4, distanceM: 2.15 },
   },
   /* The board takes the front; the lesson keeps the question and the chat
      keeps the newest line, so neither is ever out of reach. */
   expanded: {
-    lesson: { bearingDeg: -38.6, distanceM: 2, riseM: 0.12, width: 0.62, height: 0.42 },
-    board: { bearingDeg: -3, distanceM: 2.2, riseM: 0.02, width: 2, height: 1.485 },
-    chat: { bearingDeg: 46.6, distanceM: 2.2, riseM: 0.12, width: 0.62, height: 0.56 },
-    natalie: { bearingDeg: 28.8, distanceM: 2.4 },
+    lesson: { bearingDeg: -36, distanceM: 2.2, riseM: -0.03, width: 0.64, height: 0.66 },
+    board: { bearingDeg: -3, distanceM: 2.2, riseM: -0.03, width: 1.9, height: 1.486 },
+    chat: { bearingDeg: 43.2, distanceM: 2.2, riseM: -0.03, width: 0.64, height: 0.66 },
+    natalie: { bearingDeg: 27.6, distanceM: 2.35 },
   },
 };
 
 /** Within arm's comfort, below the eye line, tipped up to face it. */
-export const DOCK = { bearingDeg: 0, distanceM: 1.3, riseM: -0.62, width: 0.96, pitchDeg: -24 } as const;
+export const DOCK = { bearingDeg: 0, distanceM: 1.3, riseM: -0.62, width: 0.84, pitchDeg: -24 } as const;
 
 /** Where the preloader hangs: the board's own place, so nothing jumps after. */
-export const PRELOADER = { bearingDeg: 0, distanceM: 2, riseM: 0.02, width: 1.2, height: 0.75 } as const;
+export const PRELOADER = { bearingDeg: 0, distanceM: 2.05, riseM: -0.14, width: 1.2, height: 0.75 } as const;
 
 /**
  * A station in world space, turned to face the child. A panel with yaw θ has
@@ -174,11 +201,8 @@ const KEY_ORDER: readonly BoardKey[] = ['draw', 'highlight', 'eraser', 'ink', 'u
 /* What a small board keeps. Undo always outlives Clear, which it protects. */
 const KEY_PRIORITY: readonly BoardKey[] = ['draw', 'eraser', 'undo', 'ink', 'clear', 'size', 'highlight', 'redo'];
 
-/** The tray's own margin, and the space between two keys on it. */
-const PAD = 0.025;
+/** Between two keys. */
 const GAP = 0.012;
-/** How far the pen, marker and eraser stand up out of the tray. */
-export const TOOL_RISE_M = 0.075;
 const BOARD_ASPECT = 16 / 10;
 
 export interface RowLayout {
@@ -195,24 +219,48 @@ export function keyRow(width: number, minKey: number, wanted: number, gap = GAP)
   return { count, keyWidth, x: (i) => (keyWidth + gap) * i + keyWidth / 2 - width / 2 };
 }
 
+export interface PanelFrame {
+  /** The row of keys, and the width everything sits in. */
+  inner: number;
+  key: number;
+  titleY: number;
+  keysY: number;
+  /** What is left between the title and the keys. */
+  body: { top: number; bottom: number; height: number };
+}
+
+/** Where a panel's parts go. A panel with no keys gives their room to the body. */
+export function panelFrame(width: number, height: number, distanceM: number, band: SpatialBand, keyRows = 1): PanelFrame {
+  const { pad, title, gap } = PANEL;
+  const key = minHitSize(distanceM, false, band);
+  const top = height / 2 - pad - title;
+  const bottom = -height / 2 + pad + (keyRows > 0 ? keyRows * key + (keyRows - 1) * GAP + gap : 0);
+  return {
+    inner: width - pad * 2, key, titleY: height / 2 - pad - title / 2, keysY: -height / 2 + pad + key / 2,
+    body: { top, bottom, height: Math.max(0, top - bottom) },
+  };
+}
+
 export interface BoardFace {
+  frame: PanelFrame;
   paper: { width: number; height: number; y: number };
-  tray: { width: number; height: number; y: number; row: RowLayout; ids: readonly BoardKey[] };
+  keys: { row: RowLayout; ids: readonly BoardKey[] };
 }
 
 /**
- * The board: one sheet of 16:10 paper, and under it one tray with the tools
- * standing in it. The paper keeps its aspect at any size, because the engine's
- * page is 16:10 and stretched paper is ink that lands beside the ray.
+ * The board: the shell, with a sheet of 16:10 paper for a body. The paper keeps
+ * its aspect at any size, because the engine's page is 16:10 and stretched
+ * paper is ink that lands beside the ray.
  */
 export function boardFace(width: number, height: number, distanceM: number, band: SpatialBand): BoardFace {
-  const key = minHitSize(distanceM, false, band);
-  const paperH = Math.max(0.1, Math.min(width / BOARD_ASPECT, height - key - TOOL_RISE_M));
-  const row = keyRow(width - PAD * 2, key, KEY_ORDER.length);
+  const frame = panelFrame(width, height, distanceM, band);
+  const paperH = Math.max(0.1, Math.min(frame.inner / BOARD_ASPECT, frame.body.height));
+  const row = keyRow(frame.inner, frame.key, KEY_ORDER.length);
   const kept = new Set(KEY_PRIORITY.slice(0, row.count));
   return {
-    paper: { width: paperH * BOARD_ASPECT, height: paperH, y: -height / 2 + key + TOOL_RISE_M + paperH / 2 },
-    tray: { width, height: key, y: -height / 2 + key / 2, row, ids: KEY_ORDER.filter((id) => kept.has(id)) },
+    frame,
+    paper: { width: paperH * BOARD_ASPECT, height: paperH, y: (frame.body.top + frame.body.bottom) / 2 },
+    keys: { row, ids: KEY_ORDER.filter((id) => kept.has(id)) },
   };
 }
 

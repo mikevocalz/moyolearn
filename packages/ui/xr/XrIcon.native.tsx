@@ -8,7 +8,7 @@ import { ViroImage } from '@reactvision/react-viro';
 import { ICON_PNG } from './premium/icon-atlas/icons.ts';
 import type { XrIconProps } from './XrIcon.types.ts';
 
-export function XrIcon({ name, size, tint = 'white', position, renderingOrder }: XrIconProps) {
+export function XrIcon({ name, size, tint = 'light', position, renderingOrder }: XrIconProps) {
   return (
     <ViroImage source={ICON_PNG[name][tint]} width={size} height={size} position={position}
       resizeMode="ScaleToFit" mipmap renderingOrder={renderingOrder} ignoreEventHandling />

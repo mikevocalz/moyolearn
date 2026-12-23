@@ -1,56 +1,58 @@
-// The tutor room's colours: graphite tools, paper, and one highlighter.
+// The tutor room's colours: one soft graphite, and one highlighter.
 //
-// The child's work is the brightest thing in the room, so the tools around it
-// are Moyo's warm neutrals and carry no hue. Yellow is kept for one meaning:
-// this is on right now. It marks the tool in the hand, the ink in the pen, the
-// sentence Natalie is saying and the open microphone, and nothing else.
+// Every panel is the same dark grey, because the child's work should be the
+// brightest thing in the room and because a key that lights under a ray shows
+// best on a dark ground. Neither end of the scale is used: Meta asks headset
+// apps to avoid pure black and white, and to keep a light ground at #DADADA or
+// darker (https://developers.meta.com/horizon/documentation/android-apps/design-requirements).
+//
+// Yellow has one meaning: this is on right now. It marks the tool in the hand,
+// the ink in the pen, the sentence Natalie is saying and the open microphone.
 // SOT: packages/theme/tokens.ts
-// SOT-KEYWORDS: xr room palette viro ui theme graphite paper highlighter ink contrast
+// SOT-KEYWORDS: xr room palette viro ui theme graphite highlighter paper glare shade contrast
 
-import { palette } from '@acme/theme';
+import { palette, spatialGraphite as graphite } from '@acme/theme';
 
-const { ink, burgundy: highlighter, ember, flame, sun } = palette;
+const { burgundy: highlighter, flame, sun } = palette;
 
 /** Keys are `ViroUIPalette`'s; every pair is asserted in `room-palette.test.ts`. */
 export const ROOM_PALETTE = {
-  card: ink[900],
-  panel: ink[800],
-  control: ink[700],
-  controlLit: ink[600],
-  primary: ink[50],
-  primaryLit: palette.white,
+  card: graphite[800],
+  panel: graphite[800],
+  control: graphite[700],
+  controlLit: graphite[600],
+  primary: graphite[200],
+  primaryLit: graphite[50],
   danger: flame[600],
   dangerLit: flame[700],
   warning: sun[700],
   warningLit: sun[800],
-  track: ink[800],
+  track: graphite[700],
   fill: highlighter[400],
-  text: ink[50],
-  secondaryText: ink[300],
-  disabledText: ink[400],
+  text: graphite[50],
+  secondaryText: graphite[300],
+  disabledText: graphite[300],
 } as const;
 
-/** What the kit has no role for: paper, what is printed on it, and the tools. */
+/** What the kit has no role for. */
 export const ROOM_INK = {
-  /** Text and drawings on paper or on yellow. */
-  print: ink[900],
-  /** Second-order print: the skill, the rest of a question. */
-  printQuiet: ink[600],
-  sheet: ink[50],
-  /** The sheet's cut edge, so paper keeps its outline against a pale wall. */
-  sheetEdge: ink[300],
-  soft: ink[200],
-  softLit: ink[300],
-  printLit: ink[700],
+  /** Words and drawings on a light or a yellow key. */
+  print: graphite[900],
+  /** A panel's own edge, so a dark panel keeps its shape in a dark room. */
+  edge: graphite[600],
   live: highlighter[400],
   liveLit: highlighter[300],
-  barrel: ink[100],
-  collar: ink[400],
-  wood: ink[300],
-  rubber: ember[400],
-  sleeve: ember[600],
+  /** Round a spot of ink. */
+  ring: graphite[50],
 } as const;
 
-export type RoomInk = keyof typeof ROOM_INK;
+/**
+ * Laid over the paper. The board engine draws on near-white, which is glare in
+ * a headset; this brings it under #DADADA without touching the engine or the
+ * picture a child saves.
+ */
+export const PAPER_SHADE = { color: palette.ink[900], opacity: 0.17 } as const;
+
+export type RoomInk = keyof typeof ROOM_INK | 'shade';
 /** The registered Viro material for each of them. */
 export const roomMaterial = (name: RoomInk): string => `moyoRoom_${name}`;

@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { minHitSize, type SpatialBand } from './spatial-tokens.ts';
 import {
-  boardFace, clearOfNatalie, DOCK, halfAngle, keyRow, NATALIE_AIR_DEG, NATALIE_WIDTH_M, PANEL_GRIP_M, ROOM, roomPose,
-  stepAside, TOOL_RISE_M, yawToward, type RoomPanelId,
+  boardFace, clearOfNatalie, DOCK, halfAngle, keyRow, NATALIE_AIR_DEG, NATALIE_WIDTH_M, PANEL, PANEL_GRIP_M, panelFrame, ROOM,
+  roomPose, stepAside, yawToward, type RoomPanelId,
 } from './room-layout.ts';
 
 const IDS: RoomPanelId[] = ['lesson', 'board', 'chat'];
@@ -27,6 +27,11 @@ for (const [name, room] of Object.entries(ROOM)) {
       assert.ok(gap >= (beside ? NATALIE_AIR_DEG : 1), `${spans[i - 1]!.id} and ${spans[i]!.id} are ${gap.toFixed(2)}° apart`);
     }
     assert.ok(spans[0]!.at - spans[0]!.half >= -55 && spans.at(-1)!.at + spans.at(-1)!.half <= 55);
+  });
+
+  test(`${name}: the dock stops short of her`, () => {
+    const her = room.natalie.bearingDeg - halfAngle(NATALIE_WIDTH_M, room.natalie.distanceM);
+    assert.ok(DOCK.bearingDeg + halfAngle(DOCK.width, DOCK.distanceM) + NATALIE_AIR_DEG <= her);
   });
 
   /* Panel edges level with her barely slide across her when a child leans. */
@@ -62,21 +67,41 @@ for (const [name, room] of Object.entries(ROOM)) {
     }
   });
 
+  test(`${name}: the panels share a distance, a height and a line`, () => {
+    for (const key of ['distanceM', 'riseM'] as const) assert.equal(new Set(IDS.map((id) => room[id][key])).size, 1, key);
+    const { lesson, chat, board } = room;
+    assert.equal(lesson.height, chat.height);
+    if (name === 'calm') assert.equal(board.height, lesson.height);
+    assert.ok(board.riseM < 0, 'centres hang below the eye');
+  });
+
   test(`${name}: every band gets reachable board keys, with Undo beside Clear`, () => {
     for (const band of BANDS) {
       const { width, height, distanceM } = room.board;
-      const face = boardFace(width, height, distanceM, band);
+      const { frame, keys, paper } = boardFace(width, height, distanceM, band);
       const floor = minHitSize(distanceM, false, band);
-      assert.ok(face.tray.row.keyWidth >= floor - 1e-9 && face.tray.height >= floor - 1e-9, band);
-      assert.equal(face.tray.ids.length, face.tray.row.count);
-      for (const need of ['draw', 'eraser', 'undo', 'clear'] as const) assert.ok(face.tray.ids.includes(need), `${band} lost ${need}`);
-      assert.ok(Math.abs(face.paper.width / face.paper.height - 1.6) < 1e-9);
-      const rise = face.paper.y - face.paper.height / 2 - (face.tray.y + face.tray.height / 2);
-      assert.ok(Math.abs(rise - TOOL_RISE_M) < 1e-9, 'the tools stand clear of the paper');
-      assert.ok(face.paper.y + face.paper.height / 2 <= height / 2 + 1e-9 && face.paper.width <= width + 1e-9);
+      assert.ok(keys.row.keyWidth >= floor - 1e-9 && frame.key >= floor - 1e-9, band);
+      assert.equal(keys.ids.length, keys.row.count);
+      for (const need of ['draw', 'eraser', 'undo', 'clear'] as const) assert.ok(keys.ids.includes(need), `${band} lost ${need}`);
+      assert.ok(Math.abs(paper.width / paper.height - 1.6) < 1e-9);
+      assert.ok(paper.y + paper.height / 2 <= frame.body.top + 1e-9 && paper.y - paper.height / 2 >= frame.body.bottom - 1e-9);
+      assert.ok(paper.width <= frame.inner + 1e-9);
     }
+    /* At its own size the paper fills the shell: one margin all the way round. */
+    const own = boardFace(room.board.width, room.board.height, room.board.distanceM, 'adult');
+    assert.ok(own.frame.inner - own.paper.width < 0.012, `${(own.frame.inner - own.paper.width).toFixed(3)} m loose`);
   });
 }
+
+test('every corner inside a panel shares a centre with the corner around it', () => {
+  assert.equal(PANEL.innerRadius + PANEL.pad, PANEL.radius);
+});
+
+test('a panel without keys gives their room to the body', () => {
+  const withKeys = panelFrame(1, 1.1, 2, 'adult');
+  const without = panelFrame(1, 1.1, 2, 'adult', 0);
+  assert.ok(Math.abs(without.body.height - withKeys.body.height - withKeys.key - PANEL.gap) < 1e-9);
+});
 
 test('the paper grows when the board is expanded', () => {
   for (const band of BANDS) {

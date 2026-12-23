@@ -10,13 +10,19 @@
 // SOT: packages/ui/xr/room-palette.ts
 // SOT-KEYWORDS: xr room text type weight font face shape material
 
-import { ViroMaterials, ViroPolygon, ViroText, ViroUI } from '@reactvision/react-viro';
-import { ROOM_INK, ROOM_PALETTE, roomMaterial, type RoomInk } from '@acme/ui/xr';
+import { ViroMaterials, ViroNode, ViroPolygon, ViroText, ViroUI } from '@reactvision/react-viro';
+import { PANEL, PAPER_SHADE, ROOM_INK, ROOM_PALETTE, roomMaterial, textEms, type PanelFrame } from '@acme/ui/xr';
 
 ViroUI.setTheme(ROOM_PALETTE);
-ViroMaterials.createMaterials(Object.fromEntries(
-  (Object.keys(ROOM_INK) as RoomInk[]).map((name) => [roomMaterial(name), { lightingModel: 'Constant', diffuseColor: ROOM_INK[name], cullMode: 'None' }]),
-));
+ViroMaterials.createMaterials({
+  ...Object.fromEntries((Object.keys(ROOM_INK) as (keyof typeof ROOM_INK)[]).map(
+    (name) => [roomMaterial(name), { lightingModel: 'Constant', diffuseColor: ROOM_INK[name], cullMode: 'None' }],
+  )),
+  [roomMaterial('shade')]: {
+    lightingModel: 'Constant', cullMode: 'None', blendMode: 'Alpha', writesToDepthBuffer: false,
+    diffuseColor: `${PAPER_SHADE.color}${Math.round(PAPER_SHADE.opacity * 255).toString(16)}`,
+  },
+});
 
 /** A text em in metres, per point of font size. */
 export const EM_M = 0.01 * ViroUI.TEXT_SCALE;
@@ -65,26 +71,74 @@ export function Shape({ points, material, position, order, solid = false }: Shap
   );
 }
 
-/** Paper is cut square and tools are rounded, so the two are told apart by feel. */
-const PAPER_RADIUS = 0.008;
-const EDGE = 0.0035;
+const EDGE = 0.003;
 
-/** The cut edge of a sheet, which keeps its outline against a pale wall. */
-export function PaperEdge({ width, height, y = 0 }: { width: number; height: number; y?: number }) {
+/** The shell every panel in the room is drawn on. */
+export function Sheet({ width, height, y = 0, radius = PANEL.radius }: { width: number; height: number; y?: number; radius?: number }) {
+  const { materials } = ViroUI.useTheme();
+  const { card } = ViroUI.ORDER;
   return (
-    <Shape points={ViroUI.roundedRect(width + EDGE * 2, height + EDGE * 2, PAPER_RADIUS)} material={roomMaterial('sheetEdge')}
-      position={[0, y, -0.002]} order={ViroUI.ORDER.card} />
+    <>
+      <Shape points={ViroUI.roundedRect(width + EDGE * 2, height + EDGE * 2, radius + EDGE)} material={roomMaterial('edge')} position={[0, y, -0.002]} order={card} />
+      <Shape solid points={ViroUI.roundedRect(width, height, radius)} material={materials.card} position={[0, y, 0]} order={card} />
+    </>
   );
 }
 
-/** A sheet of paper, or a slab of graphite. */
-export function Sheet({ width, height, y = 0, radius = 0.045, paper = false }: { width: number; height: number; y?: number; radius?: number; paper?: boolean }) {
-  const { materials } = ViroUI.useTheme();
+const TITLE = 44;
+const STATUS = 30;
+
+/** The title line: a name on the left, and how things stand on the right. */
+export function PanelTitle({ frame, title, status }: { frame: PanelFrame; title: string; status?: string }) {
+  const width = frame.inner - PANEL.textInset * 2;
+  const room = width - textEms(title) * TITLE * EM_M - 0.03;
+  const size = status ? Math.min(STATUS, Math.floor(room / (textEms(status) * EM_M))) : STATUS;
   return (
     <>
-      {paper ? <PaperEdge width={width} height={height} y={y} /> : null}
-      <Shape solid points={ViroUI.roundedRect(width, height, paper ? PAPER_RADIUS : radius)} material={paper ? roomMaterial('sheet') : materials.card}
-        position={[0, y, 0]} order={ViroUI.ORDER.card} />
+      <RoomText text={title} y={frame.titleY} width={width} size={TITLE} weight="700" />
+      {status ? <RoomText text={status} y={frame.titleY} width={width} size={size} align="right" color={ROOM_PALETTE.secondaryText} /> : null}
     </>
+  );
+}
+
+/** What a square corner has outside a rounded one, for the corner at (+x, +y). */
+function cornerCut(radius: number, sx: 1 | -1, sy: 1 | -1): [number, number][] {
+  const over = 0.002;
+  const arc = Array.from({ length: 9 }, (_, i): [number, number] => {
+    const a = (i / 8) * (Math.PI / 2);
+    return [sx * (Math.cos(a) - 1) * radius, sy * (Math.sin(a) - 1) * radius];
+  });
+  return [[sx * over, -sy * radius], ...arc, [-sx * radius, sy * over], [sx * over, sy * over]];
+}
+
+/**
+ * Over whatever draws the board's page, which is a bright square: the shade
+ * that takes the glare off it, and four corners in the panel's own colour that
+ * round it like everything else.
+ */
+export function PaperFinish({ width, height, y }: { width: number; height: number; y: number }) {
+  const { materials } = ViroUI.useTheme();
+  const layer = ViroUI.useLayer();
+  const e = 0.001;
+  return (
+    <ViroNode position={[0, y, 0.008]} ignoreEventHandling>
+      <Shape points={[[width / 2 + e, height / 2 + e], [-width / 2 - e, height / 2 + e], [-width / 2 - e, -height / 2 - e], [width / 2 + e, -height / 2 - e]]}
+        material={roomMaterial('shade')} order={layer.highlight} />
+      {([[1, 1], [-1, 1], [-1, -1], [1, -1]] as const).map(([sx, sy]) => (
+        <Shape key={`${sx}${sy}`} points={cornerCut(PANEL.innerRadius, sx, sy)} material={materials.card}
+          position={[(sx * width) / 2, (sy * height) / 2, 0.001]} order={layer.text} />
+      ))}
+    </ViroNode>
+  );
+}
+
+/** A spot of ink, ringed so that black still shows on a dark key. */
+export function InkDisc({ size, ink, position }: { size: number; ink: string; position?: [number, number, number] }) {
+  const layer = ViroUI.useLayer();
+  return (
+    <ViroNode position={position} ignoreEventHandling>
+      <Shape points={ViroUI.circle(size / 2)} material={roomMaterial('ring')} order={layer.text} />
+      <Shape points={ViroUI.circle(size / 2 - 0.005)} material={ink} position={[0, 0, 0.001]} order={layer.text} />
+    </ViroNode>
   );
 }

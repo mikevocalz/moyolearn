@@ -1,21 +1,31 @@
 # Tutor XR room: what was checked
 
-Branch `feat/xr-tutor-room-redesign`, 2026-12-21, redesigned 2026-12-22.
+Branch `feat/xr-tutor-room-redesign`, 2026-12-21, redesigned 2026-12-23.
 
 ## What changed
 
 - Lesson, board and chat are three `SpatialPanel`s from `@viro-external/ui`. Each moves, turns back to the child when dropped, and resizes from its corners. Expand gives the board the front and shrinks the other two.
 - The room opens behind the Rive loader in `moyo_learning_question.riv`. Its contents suspend on a promise in `xr-room.store.ts` that resolves when Natalie's model has loaded. One failed load is retried; after a second the room opens with voice and captions.
 - The chat shows Natalie's reply as it streams, with Stop, Show me and Say again.
-- The board is a sheet of paper and one tray, with the pen, marker and eraser drawn standing in it.
+- The board has its own paper and tools in the same shell as the lesson and the chat.
 
 ## The design
 
-- Paper is for work: the lesson and the board are bright sheets with square corners. Graphite is for tools, from the `ink` neutrals, with no hue of its own.
-- Yellow means on right now: the tool in use, the ink in the pen, the sentence Natalie is saying, the open microphone. `ROOM_INK.live`, used nowhere else.
+One shell for every surface (`PANEL` in `room-layout.ts`): the same corner and margin, a title line, a body and a row of keys. There is one key, one icon set, and one way each of being next, on and unavailable. An earlier pass gave paper square corners and tools round ones; that read as two products and is gone.
+
+| Guidance | What the room does | Source |
+| --- | --- | --- |
+| Inner corner + padding = outer corner | 3 cm + 3 cm = 6 cm, on every key and on the paper | https://developer.apple.com/videos/play/wwdc2023/10076/ |
+| No pure black or white; light grounds at #DADADA or darker | `PAPER_SHADE` over the engine's near-white page brings it to about #D8D6D2; asserted in `room-palette.test.ts` | https://developers.meta.com/horizon/documentation/android-apps/design-requirements |
+| Dark grounds show hover and selection best | One soft grey, `spatialGraphite` in the theme tokens | https://developers.meta.com/horizon/design/eyes-best-practices/ |
+| Refocusing between depths is tiring | Lesson, board and chat share a distance and a height | https://developer.apple.com/design/human-interface-guidelines/spatial-layout |
+| Panel centre about 5° below the eye, content within 41° | 4° below; the board spans 35° | https://developer.android.com/design/ui/xr/guides/spatial-ui |
+
+- On whether light or dark text grounds read better the evidence is split: a mixed-reality study found dark on light faster (https://www.haw-landshut.de/forschung/publikationen/publikation/1387-the-polarity-effect-in-virtual-and-video-see-through-mixed-reality-better-proofreading-performance-and-faster-optotype-identification-with-positive-display-polarity), an earlier VR one found light on dark less tiring (https://sreal.ucf.edu/wp-content/uploads/2020/02/VR2020_DarkMode2_0.pdf). Only the board is light.
+- Yellow means on right now: the tool in use, the ink in the pen, the sentence Natalie is saying, the open microphone.
 - The question is set as large as fits (`room-lesson.ts`), and a sum never breaks across lines.
 - Type is the headset's own Roboto. ViroText on Android draws system fonts only, so Archivo Black and Space Grotesk need native ViroCore work.
-- `moyo_learning_question.riv` now supplies the room's loader and, while Natalie is thinking, its rings in the lesson panel. Its lesson frame is no longer shown: in a tutor conversation it has no choices to draw, only labels round an empty window.
+- `moyo_learning_question.riv` supplies the room's loader and, while Natalie is thinking, its rings in the lesson panel. Its lesson frame is no longer shown: in a tutor conversation it has no choices to draw, only labels round an empty window.
 
 ## Nothing covers Natalie
 
@@ -38,5 +48,5 @@ This run found a fault typechecking could not: Viro gives a ray to whatever is d
 
 ## Not checked here
 
-- No headset run. Frame rate, text size at distance, the Rive textures in Viro, the live board texture and hand input all need one.
+- No headset run. Frame rate, text size at distance, the Rive textures in Viro, the paper's shade over the live board, the live board texture and hand input all need one.
 - Natalie stands still from the neck down: body driving was already off (`BODY_DRIVE_ENABLED`).

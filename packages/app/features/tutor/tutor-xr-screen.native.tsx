@@ -647,7 +647,7 @@ function BoardScene() {
   const dockRows: DockKey[][] = [
     [
       { id: 'leave', label: 'Leave', icon: 'log-out', onPress: () => active.onExit() },
-      { id: 'ask', label: askLabel, span: 2.4, icon: 'mic', beside: true, tone: voice.phase.kind === 'listening' ? 'live' : 'lead', disabled: !canAsk, onPress: ask },
+      { id: 'ask', label: askLabel, span: 2.2, icon: 'mic', beside: true, tone: voice.phase.kind === 'listening' ? 'live' : 'lead', disabled: !canAsk, onPress: ask },
       { id: 'recenter', label: 'Recenter', icon: 'locate-fixed', onPress: recenter },
       { id: 'more', label: moreOpen ? 'Less' : 'More', icon: 'ellipsis', onPress: () => useXrRoom.setState({ moreOpen: !moreOpen }) },
     ],

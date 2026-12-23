@@ -4,7 +4,8 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ROOM_INK as K, ROOM_PALETTE as P } from './room-palette.ts';
+import { palette } from '@acme/theme';
+import { PAPER_SHADE, ROOM_INK as K, ROOM_PALETTE as P } from './room-palette.ts';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -22,21 +23,22 @@ const reads = (text: string, faces: Record<string, string>, floor = 4.5) => {
   for (const [name, face] of Object.entries(faces)) assert.ok(ratio(text, face) >= floor, `${name} ${ratio(text, face).toFixed(2)}`);
 };
 
-test('light text reads on every graphite face', () => {
+test('light text reads on every dark face', () => {
   const { card, panel, control, controlLit, danger, dangerLit, warning, warningLit } = P;
-  reads(P.text, { card, panel, control, controlLit, danger, dangerLit, warning, warningLit, print: K.print, printLit: K.printLit });
+  reads(P.text, { card, panel, control, controlLit, danger, dangerLit, warning, warningLit });
   reads(P.secondaryText, { card, panel, control });
+  reads(P.disabledText, { control });
 });
 
-test('print reads on paper, on the paper keys and under the highlighter', () => {
-  const { sheet, soft, softLit, live, liveLit } = K;
-  reads(K.print, { primary: P.primary, primaryLit: P.primaryLit, sheet, soft, softLit, live, liveLit });
-  reads(K.printQuiet, { sheet });
+test('print reads on light and yellow keys', () => {
+  reads(K.print, { primary: P.primary, primaryLit: P.primaryLit, live: K.live, liveLit: K.liveLit });
 });
 
-test('a key that cannot be pressed can still be read', () => {
-  reads(P.disabledText, { card: P.card }, 4.5);
-  reads(K.printQuiet, { sheet: K.sheet }, 4.5);
-});
+test('the sentence being said reads, and stands apart', () => reads(K.live, { card: P.card }, 7));
 
-test('the highlighter is unmistakable on graphite', () => reads(K.live, { card: P.card, panel: P.panel }, 7));
+test('nothing in the room is pure black or white, and the paper is under #DADADA', () => {
+  for (const colour of [...Object.values(P), ...Object.values(K)]) assert.ok(!['#FFFFFF', '#000000'].includes(colour.toUpperCase()));
+  const at = (hex: string, i: number) => Number.parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+  const seen = `#${[0, 1, 2].map((i) => Math.round(at(palette.white, i) * (1 - PAPER_SHADE.opacity) + at(PAPER_SHADE.color, i) * PAPER_SHADE.opacity).toString(16)).join('')}`;
+  assert.ok(lum(seen) <= lum('#DADADA'), seen);
+});

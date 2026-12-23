@@ -83,7 +83,7 @@ function RoomLoader({ eye, yawDeg, band, Art, onExit }: LoaderProps) {
         )}
       </ViroNode>
       <RoomText text={line} width={width - 0.14} y={height / 2 - 0.05 - artH - 0.05} size={48} weight="700" align="center" />
-      <RoomButton label="Back to lesson" tone="solid" fontSize={40} width={keyW} height={key} x={keys === 2 ? -keyW / 2 - 0.02 : 0} y={-height / 2 + 0.05 + key / 2} onPress={onExit} />
+      <RoomButton label="Back to lesson" fontSize={40} width={keyW} height={key} x={keys === 2 ? -keyW / 2 - 0.02 : 0} y={-height / 2 + 0.05 + key / 2} onPress={onExit} />
       {keys === 2 ? (
         <RoomButton label="Start without Natalie" tone="lead" fontSize={40} width={keyW} height={key} x={keyW / 2 + 0.02} y={-height / 2 + 0.05 + key / 2}
           onPress={() => useXrRoom.getState().openRoom()} />

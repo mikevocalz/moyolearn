@@ -60,6 +60,18 @@ const brandScales = {
   },
 } as const;
 
+/**
+ * Panels in a headset. A soft grey turned a few degrees toward the logo's plum:
+ * dark enough for a key to light up on, never black, and quiet enough at a
+ * metre across that the colour in the room is the child's. The hue sits across
+ * from the highlighter, which is what makes one yellow key easy to find.
+ * Used by `packages/ui/xr/room-palette.ts`; not a 2D surface.
+ */
+export const spatialGraphite = {
+  50: '#F3F1F6', 200: '#E1DDE8', 300: '#C2BCCD', 600: '#544D61',
+  700: '#403A4C', 800: '#2B2733', 900: '#1C1922',
+} as const;
+
 export const palette = {
   // RETRO primary — electric yellow (scale name kept for class compatibility)
   burgundy: {

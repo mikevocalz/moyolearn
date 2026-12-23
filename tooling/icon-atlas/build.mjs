@@ -68,8 +68,9 @@ const ICONS = [
   vendored panel's own chrome is built against these names, and a fourth tint
   would be a second source of truth for the same three states.
 */
-// `ink` is for a drawing on paper or on the room's highlighter yellow.
-const TINTS = { white: '#FFFFFF', amber: '#F2B705', muted: '#8A8474', ink: '#171614' }
+// `ink` and `light` are the tutor room's, for its light and yellow keys and for
+// its dark ones: `packages/ui/xr/room-palette.ts`, which has no pure white.
+const TINTS = { white: '#FFFFFF', amber: '#F2B705', muted: '#8A8474', ink: '#171614', light: '#F3F1F6' }
 // Stop is a solid square everywhere a child has met it.
 const FILLED = new Set(['square'])
 const SIZE = 128 // px per icon PNG (supersampled vs the ~48px on-panel size)
