@@ -1,6 +1,6 @@
 // The spatial pen's board mapping and stroke ownership, without a headset.
 // SOT: spatial-stylus-board-input.ts · board-pointer.ts · surface-drag.ts
-// SOT-KEYWORDS: muse stylus xr board ray contact yaw lifecycle pressure test
+// SOT-KEYWORDS: spatial stylus muse mx-ink xr board ray contact yaw lifecycle pressure test
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -120,4 +120,57 @@ test('a controller stroke blocks a pen until the pen button is released', () => 
   assert.equal(input.handle(frame, board), null);
   input.handle({ ...frame, primaryPressed: false }, board);
   assert.equal(input.handle(frame, board)?.phase, 'begin');
+});
+
+test('MX Ink middle-button pressure draws from its native aim pose without a head pose', () => {
+  const mxInk: SpatialStylusFrame = {
+    tracked: true,
+    active: true,
+    position: [0.05, 0, -0.5],
+    headPosition: null,
+    aimPosition: [0.05, 0, 0],
+    aimOrientation: [0, 0, 0, 1],
+    tipPressed: false,
+    primaryPressed: false,
+    secondaryPressed: false,
+    tipPressure: 0,
+    buttonPressure: 0.65,
+    pressure: 0.65,
+    deviceId: 'logitech-mx-ink',
+    handedness: 'right',
+    poseTimestampMs: 1234,
+  };
+  const hit = spatialStylusHit(mxInk, board);
+  assert.ok(hit);
+  near(hit.u, 0.5 + 0.05 / board.width);
+  near(hit.v, 0.5);
+  assert.equal(hit.pressure, 0.65);
+
+  const pointer = new BoardPointer();
+  const input = new SpatialStylusBoardInput(pointer);
+  const began = input.handle(mxInk, board);
+  assert.equal(began?.phase, 'begin');
+  assert.equal(began?.pressure, 0.65);
+  assert.equal(input.handle({ ...mxInk, buttonPressure: 0 }, board)?.phase, 'end');
+});
+
+test('MX Ink tip pressure draws only when the physical tip is on the board', () => {
+  const mxInk: SpatialStylusFrame = {
+    tracked: true,
+    active: true,
+    position: [0.12, 0.04, -1.496],
+    headPosition: null,
+    aimPosition: [0.12, 0.04, -1.45],
+    aimOrientation: [0, 0, 0, 1],
+    tipPressed: true,
+    primaryPressed: false,
+    secondaryPressed: false,
+    tipPressure: 0.42,
+    buttonPressure: 0,
+    pressure: 0.42,
+  };
+  const hit = spatialStylusHit(mxInk, board);
+  assert.ok(hit);
+  assert.equal(hit.pressure, 0.42);
+  assert.equal(spatialStylusHit({ ...mxInk, position: [0.12, 0.04, -0.5] }, board), null);
 });

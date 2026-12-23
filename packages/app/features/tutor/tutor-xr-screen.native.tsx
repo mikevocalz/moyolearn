@@ -12,7 +12,7 @@
 //      quickdraw-spatial-adapter.ts · @viro-external/ui
 // SOT-KEYWORDS: xr live whiteboard controller muse stylus tutor voice session native
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
   ViroAmbientLight,
@@ -408,11 +408,13 @@ function handleCameraTransform(transform: { position: XrVector3; forward: XrVect
 }
 
 function BoardScene() {
-  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const foreground = useXrSession((s) => s.foreground);
+  const setForeground = useXrSession((s) => s.setForeground);
   useEffect(() => {
+    setForeground(AppState.currentState === 'active');
     const subscription = AppState.addEventListener('change', (state) => setForeground(state === 'active'));
     return () => subscription.remove();
-  }, []);
+  }, [setForeground]);
   const phase = useXrSession((s) => s.phase);
   const placement = useXrSession((s) => s.placement);
   /* Forge preview is opt-in and requires the linked native backend. */
@@ -429,31 +431,39 @@ function BoardScene() {
     from: a recenter re-places the board and drops the offset, exactly as the
     panel does with the same key.
   */
-  const [boardMove, setBoardMove] = useState<{ key: string; offset: XrVector3 }>({ key: '', offset: ZERO_OFFSET });
-  const [avatarStatus, setAvatarStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [avatarAttempt, setAvatarAttempt] = useState(0);
-  const [termination, setTermination] = useState<{ source: number; cancel: boolean; revision: number }>();
-  const terminatePointer = (source: number, cancel: boolean) => {
-    setTermination((last) => ({ source, cancel, revision: (last?.revision ?? 0) + 1 }));
-  };
+  const boardMove = useXrSession((s) => s.boardMove);
+  const setBoardMove = useXrSession((s) => s.setBoardMove);
+  const avatarStatus = useXrSession((s) => s.avatarStatus);
+  const setAvatarStatus = useXrSession((s) => s.setAvatarStatus);
+  const avatarAttempt = useXrSession((s) => s.avatarAttempt);
+  const bumpAvatarAttempt = useXrSession((s) => s.bumpAvatarAttempt);
+  const termination = useXrSession((s) => s.termination);
+  const terminatePointer = useCallback((source: number, cancel: boolean) => {
+    useXrSession.getState().terminatePointer(source, cancel);
+  }, []);
   const confirmClear = useXrSession((s) => s.clearArmed);
   const setConfirmClear = useXrSession((s) => s.setClearArmed);
   const history = useXrSession((s) => s.boardHistory);
   const paletteOpen = useXrSession((s) => s.paletteOpen);
-  const [chromeFailed, setChromeFailed] = useState(false);
+  const chromeFailed = useXrSession((s) => s.chromeFailed);
+  const setChromeFailed = useXrSession((s) => s.setChromeFailed);
   const BoardPanel = chromeFailed ? null : active.BoardPanel;
-  const [questionFailed, setQuestionFailed] = useState(false);
+  const questionFailed = useXrSession((s) => s.questionFailed);
+  const setQuestionFailed = useXrSession((s) => s.setQuestionFailed);
   const QuestionPanel = questionFailed ? null : active.QuestionPanel;
   /* ponytail: 8 s cap so a runtime that never answers cannot hide the workspace. */
-  const [panelWaitExpired, setPanelWaitExpired] = useState(false);
+  const panelWaitExpired = useXrSession((s) => s.panelWaitExpired);
+  const setPanelWaitExpired = useXrSession((s) => s.setPanelWaitExpired);
   useEffect(() => {
     const timer = setTimeout(() => setPanelWaitExpired(true), PANEL_WAIT_CAP_MS);
     return () => clearTimeout(timer);
   }, []);
   const panelsLoading = !panelWaitExpired
     && ((!active.boardSettled && !chromeFailed) || (!active.questionSettled && !questionFailed));
-  const [askError, setAskError] = useState(false);
-  const [surfaceTimedOut, setSurfaceTimedOut] = useState(false);
+  const askError = useXrSession((s) => s.askError);
+  const setAskError = useXrSession((s) => s.setAskError);
+  const surfaceTimedOut = useXrSession((s) => s.surfaceTimedOut);
+  const setSurfaceTimedOut = useXrSession((s) => s.setSurfaceTimedOut);
   const textureReady = useXrSession((s) => s.boardTextureBound);
   useEffect(() => {
     if (textureReady || VISIONOS) return;
@@ -935,7 +945,7 @@ function BoardScene() {
                 disabled: !canEdit || !history.hasMarks, active: confirmClear, onPress: boardHandlers.onClear },
             ] : []),
             ...(confirmClear ? [{ id: 'cancel-clear', text: 'Keep my work', onPress: () => setConfirmClear(false) }] : []),
-            ...(avatarStatus === 'failed' ? [{ id: 'retry-avatar', text: 'Reload Natalie', onPress: () => { setAvatarStatus('loading'); setAvatarAttempt((n) => n + 1); } }] : []),
+            ...(avatarStatus === 'failed' ? [{ id: 'retry-avatar', text: 'Reload Natalie', onPress: () => { setAvatarStatus('loading'); bumpAvatarAttempt(); } }] : []),
 
           ]}
         />
@@ -1070,9 +1080,12 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     board on the way in.
   */
   const key = boardSessionKey(sessionId);
-  const [session, setSession] = useState<BoardSession>(() =>
-    acquireBoardSession(key, boardPersistence),
-  );
+  const sessionRef = useRef<{ key: string; session: BoardSession } | null>(null);
+  if (sessionRef.current === null || sessionRef.current.key !== key) {
+    sessionRef.current = { key, session: acquireBoardSession(key, boardPersistence) };
+  }
+  const sessionHold = sessionRef.current as { key: string; session: BoardSession };
+  const session = sessionHold.session;
 
   /*
     A CHANGED KEY IS A DIFFERENT BOARD, AND THIS SCREEN CAN SEE ONE CHANGE.
@@ -1090,19 +1103,12 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     dependency of the effect that owned the hold: the hold count fell on a
     change that was not a departure, and reaching zero writes.
   */
-  const [heldKey, setHeldKey] = useState(key);
-  if (heldKey !== key) {
-    releaseBoardSession(heldKey);
-    setHeldKey(key);
-    setSession(acquireBoardSession(key, boardPersistence));
-  }
-
   useEffect(() => {
     session.setSessionId(sessionId);
   }, [session, sessionId]);
 
-  /* The hold is released on the way out, and only there. */
-  useEffect(() => () => releaseBoardSession(heldKey), [heldKey]);
+  /* Release the exact hold captured by this committed render on key change or unmount. */
+  useEffect(() => () => releaseBoardSession(sessionHold.key), [session]);
 
   /*
     LEAVING IS A STATE BEFORE IT IS A POP. `exiting` stops the panel handing the
@@ -1142,26 +1148,11 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
   }, [asking]);
 
   /*
-    THE BAND REACHES THE SCENE THE ONLY WAY IT CAN. `minHitSize` takes it, the
-    rail, the chat panel's action row and the placement keys all size from it,
-    and none of them can be handed it as a prop through a scene the navigator
-    captured in its constructor.
-
-    SEEDED DURING THIS RENDER RATHER THAN IN AN EFFECT, and the direct entry is
-    what forces that. An effect runs after the commit, and the commit now
-    CONTAINS the navigator — so the scene's constructor would capture a board
-    laid out at the store's conservative start value and the first frame in the
-    headset would be an adult's rail for a six-year-old. A `useState`
-    initialiser runs once, in the body, before this component returns the tree
-    the navigator is built from.
-
-    The effect stays for the other case: `ageBand` changing under a mounted
-    screen, which the initialiser cannot see.
+    THE BAND REACHES THE SCENE THROUGH THE STORE. Its conservative initial value
+    is young (the largest hit target), so the first frame is biased toward
+    easier-to-hit controls. The effect below applies the learner's actual band
+    after commit and handles changes while this screen remains mounted.
   */
-  useState(() => {
-    useXrSession.getState().setBand(ageBand);
-    return null;
-  });
 
   /*
     ONE LABEL, FIVE STATES, AND NONE OF THEM ARE JARGON. A child in a headset
@@ -1214,7 +1205,9 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     WebView engine ready, `BoardTextureHost live=false`. So the scene opens
     only once the camera is known granted. visionOS needs no Android grant.
   */
-  const [spatialGranted, setSpatialGranted] = useState(VISIONOS);
+  const storedSpatialGranted = useXrSession((s) => s.spatialGranted);
+  const spatialGranted = VISIONOS || storedSpatialGranted;
+  const setSpatialGranted = useXrSession((s) => s.setSpatialGranted);
   useEffect(() => {
     let live = true;
     /*
@@ -1313,12 +1306,14 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     long before there is a scene — and the document should be in it by then
     rather than loaded at the moment the child starts looking.
   */
-  const [ready, setReady] = useState(false);
-  const [engineGeneration, setEngineGeneration] = useState(0);
+  const ready = useXrSession((s) => s.engineReady);
+  const engineGeneration = useXrSession((s) => s.engineGeneration);
+  const setReady = useXrSession((s) => s.setEngineReady);
+  const bumpEngineGeneration = useXrSession((s) => s.bumpEngineGeneration);
   const handleReady = useCallback(() => {
     setReady(true);
-    setEngineGeneration((generation) => generation + 1);
-  }, []);
+    bumpEngineGeneration();
+  }, [setReady, bumpEngineGeneration]);
 
   /*
     ONE BIND ATTEMPT'S ANSWER, into the one place the scene can read it from.
