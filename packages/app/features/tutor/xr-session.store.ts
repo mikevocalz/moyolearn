@@ -288,10 +288,8 @@ interface XrSessionState {
    * a subscription.
    *
    * `young` is the start value, which is the LARGEST multiplier and therefore
-   * the only safe guess. The screen seeds the real band in its render body
-   * rather than in an effect, which is what keeps this off the first frame now
-   * that the navigator mounts on it. This is what the wrong ordering would
-   * degrade to, and being wrong towards bigger keys costs an adult nothing
+   * the only safe guess. The screen applies the real band after commit; the
+   * first frame therefore uses bigger targets, which costs an adult nothing
    * while being wrong the other way costs a six-year-old their eraser.
    */
   band: AgeBand;
@@ -450,7 +448,21 @@ export const useXrSession = create<XrSessionState>((set, get) => ({
   engineGeneration: 0,
   revision: 0,
 
-  beginEntry: () => set({ entering: true }),
+  beginEntry: () => set({
+    entering: true,
+    boardMove: { key: '', offset: ZERO_OFFSET },
+    avatarStatus: 'loading',
+    avatarAttempt: 0,
+    termination: undefined,
+    chromeFailed: false,
+    questionFailed: false,
+    panelWaitExpired: false,
+    askError: false,
+    surfaceTimedOut: false,
+    spatialGranted: false,
+    engineReady: false,
+    engineGeneration: 0,
+  }),
   arrive: () => set({ entering: false }),
   advance: (next) => {
     const { phase } = get();
