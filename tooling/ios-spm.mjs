@@ -47,6 +47,14 @@ try {
   writeFileSync(metroPath, metro);
 }
 
+// Keep the installed ExpoImage SPM config in lockstep with the paired XCFramework
+// build. The current libdav1d dynamic dependency is missing from Moyo.app at
+// launch; use libavif's default libaom codec until Expo ships a paired artifact.
+const expoImageSpmConfig = join(root, 'node_modules/expo-image/spm.config.json');
+if (existsSync(expoImageSpmConfig)) {
+  run('node', [join(root, 'tooling/patch-expo-image-avif-dependency.mjs'), expoImageSpmConfig], root);
+}
+
 // react-native-executorch's Package.swift (patches/react-native-executorch@*.patch)
 // links binaries CocoaPods used to fetch or pass through OTHER_LDFLAGS. Put them
 // where the manifest reads them. See the comment at the top of that manifest.
@@ -136,6 +144,38 @@ if (mixedPrebuilds.length > 0) {
   console.error('Precompiled Expo modules must come from the same build as ExpoModulesCore.');
   console.error('Add the package to PACKAGES in tooling/expo-prebuilds/build.sh.');
   process.exit(1);
+}
+
+// Verify the paired ExpoImage binary no longer has an unembedded libdav1d load
+// command. A successful link is not sufficient: the previous app built and then
+// dyld terminated it at launch because this framework was absent from Moyo.app.
+const precompiledRoot = process.env.EXPO_PRECOMPILED_MODULES_PATH
+  ?? join(mobile, 'ios/build/xcframeworks');
+const walkFiles = (directory) => {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return walkFiles(path);
+    const isExpoImage = entry.isFile() && entry.name === 'ExpoImage' && path.includes('ExpoImage.framework');
+    const isLibavif = entry.isFile() && entry.name === 'libavif' && path.includes('libavif.framework');
+    return isExpoImage || isLibavif ? [path] : [];
+  });
+};
+const expoImageBinaries = walkFiles(precompiledRoot);
+if (expoImageBinaries.length === 0) {
+  console.error(`ExpoImage precompiled binaries were not found under ${precompiledRoot}`);
+  process.exit(1);
+}
+for (const binary of expoImageBinaries) {
+  const linked = spawnSync('otool', ['-L', binary], { encoding: 'utf8' });
+  if (linked.status !== 0) {
+    console.error(`otool failed for ${binary}: ${linked.stderr}`);
+    process.exit(linked.status ?? 1);
+  }
+  if (linked.stdout.includes('libdav1d.framework/libdav1d')) {
+    console.error(`ExpoImage/libavif still links missing libdav1d.framework: ${binary}`);
+    process.exit(1);
+  }
 }
 
 // `react-native spm add` links only the app's direct dependencies. CocoaPods went
