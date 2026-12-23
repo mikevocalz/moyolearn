@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, pinAndroidMetroHost, ANDROID_METRO_HOST, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
+  IOS_LAUNCH_PRIVACY_GRANTS,
 } from './native-runtime-smoke.mjs';
 
 const file = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -530,4 +531,10 @@ test('the Android emulator resolves Metro on loopback, never 10.0.2.2', async ()
   const source = file('./native-runtime-smoke.mjs');
   const main = source.slice(source.indexOf('async function main()'));
   assert.ok(main.indexOf('pinAndroidMetroHost(serial)') < main.indexOf("'reverse', `tcp:${port}`"), 'adb root restarts adbd, so pin before adding reverses');
+});
+
+test('the iPad simulator is granted every permission the app asks for at launch', () => {
+  const keys = file('../packages/app/features/permissions/permissions.types.ts')
+    .match(/PERMISSION_KEYS = \[([^\]]*)\]/)[1].match(/'([a-z]+)'/g).map((key) => key.slice(1, -1));
+  assert.deepEqual([...IOS_LAUNCH_PRIVACY_GRANTS].sort(), keys.sort());
 });
