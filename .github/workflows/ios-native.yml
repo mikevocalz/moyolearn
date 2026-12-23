@@ -26,7 +26,7 @@ jobs:
           swift --version
       - run: bun install --frozen-lockfile
       - name: Verify runtime acceptance contracts
-        run: node --test tooling/native-runtime-smoke.test.mjs tooling/patch-expo-image-avif-dependency.test.mjs
+        run: node --test tooling/native-runtime-smoke.test.mjs tooling/patch-expo-image-avif-dependency.test.mjs tooling/check-ios-app-links.test.mjs
       - name: Expo XCFramework cache key
         id: expo-key
         run: |
@@ -62,6 +62,10 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Moyo.xcodeproj -scheme Moyo -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/moyo-derived" -IDEBuildingContinueBuildingAfterErrors=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/moyo-ios-build.log"
+      # A library the app loads but does not carry makes dyld exit it at launch,
+      # which the runtime check can only report as "app is not running".
+      - name: Check the app carries every library it loads
+        run: node tooling/check-ios-app-links.mjs "$RUNNER_TEMP/moyo-derived/Build/Products/Debug-iphonesimulator/Moyo.app"
       # The runtime checks have run this 7 GB host into swap (run 45663399211:
       # 72 MB free, 2.5 GB swapped out). Record what holds memory going in.
       - name: Record host memory before the runtime checks
