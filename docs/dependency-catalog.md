@@ -124,7 +124,7 @@ the main bundle where MLX looks for it. The SwiftPM manifest
 (patches/react-native-executorch@1.0.0.patch) and tooling/ios-spm.mjs were
 rewritten for 1.0's layout; neither has been through a macOS build yet, and the
 OCR, Whisper and on-device tutor paths need a device run. 1.0 peers
-`react-native-worklets <0.14`; the catalog runs 0.14.2 (reanimated 4.8 needs it).
+`react-native-worklets <0.14`; the catalog runs 0.14.3 (reanimated 4.8 needs it).
 
 ## `react-native-blob-util`
 
