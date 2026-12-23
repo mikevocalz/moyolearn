@@ -56,6 +56,19 @@ jobs:
         run: |
           set -o pipefail
           node tooling/ios-spm.mjs 2>&1 | tee "$RUNNER_TEMP/moyo-spm.log"
+      # SwiftPM clones remote packages (MMKV, ...) from GitHub here. A dropped
+      # connection left a half-made cache entry and failed the build (run
+      # 51258917205), so resolve first, retrying on a clean cache entry.
+      - name: Resolve remote SwiftPM packages
+        working-directory: apps/mobile/ios
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project Moyo.xcodeproj -scheme Moyo -derivedDataPath "$RUNNER_TEMP/moyo-derived"; then exit 0; fi
+            echo "::warning::SwiftPM package resolution failed (attempt $attempt of 3)"
+            rm -rf "$HOME/Library/Caches/org.swift.swiftpm/repositories" "$RUNNER_TEMP/moyo-derived/SourcePackages"
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Build iOS Simulator app
         working-directory: apps/mobile/ios
         run: |
