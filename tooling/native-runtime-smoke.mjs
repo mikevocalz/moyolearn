@@ -25,6 +25,10 @@ export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
 // iOS alert covers the first screen the flow waits for. Granting them on the
 // CI-owned simulator first means no alert appears; the flow tests rendering.
 export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
+// agent-device builds its XCTest runner on first use. Cold, that build took
+// about 5.5 minutes inside the flow and outlived the flow's first wait (#165,
+// run 51380099004), so the runner is prepared on its own budget beforehand.
+export const IOS_RUNNER_PREPARE_BUDGET = Object.freeze({ prepareMs: 900_000, processMs: 960_000 });
 export const AGENT_DEVICE = Object.freeze({
   version: '0.21.37',
   url: 'https://registry.npmjs.org/agent-device/-/agent-device-0.21.37.tgz',
@@ -528,6 +532,9 @@ async function main() {
         await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
       }
       receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
+      await command(process.execPath, [agent, 'prepare', 'ios-runner', ...deviceFlags, '--timeout', String(IOS_RUNNER_PREPARE_BUDGET.prepareMs)], {
+        env: agentEnv, log, phase: 'prepare-ios-runner', timeout: IOS_RUNNER_PREPARE_BUDGET.processMs,
+      });
     }
     const junit = join(artifacts, 'junit.xml');
     // A long Metro bundle can outlast the daemon's idle window. Its fresh
