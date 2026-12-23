@@ -1084,7 +1084,7 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
   if (sessionRef.current === null || sessionRef.current.key !== key) {
     sessionRef.current = { key, session: acquireBoardSession(key, boardPersistence) };
   }
-  const sessionHold = sessionRef.current;
+  const sessionHold = sessionRef.current as { key: string; session: BoardSession };
   const session = sessionHold.session;
 
   /*
