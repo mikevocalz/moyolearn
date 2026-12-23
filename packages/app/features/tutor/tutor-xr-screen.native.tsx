@@ -1090,7 +1090,7 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     heldKeyRef.current = key;
     sessionRef.current = acquireBoardSession(key, boardPersistence);
   }
-  const session = sessionRef.current;
+  const session = sessionRef.current as BoardSession;
 
   /*
     A CHANGED KEY IS A DIFFERENT BOARD, AND THIS SCREEN CAN SEE ONE CHANGE.
