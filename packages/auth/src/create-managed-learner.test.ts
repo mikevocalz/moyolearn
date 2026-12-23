@@ -56,7 +56,10 @@ test('the placeholder email is non-routable and carries nothing about the child'
   const email = w.created!.email;
   assert.ok(isPlaceholderEmail(email));
   assert.ok(!email.includes('blue-otter'), 'must not embed the username');
-  assert.ok(!email.toLowerCase().includes('ada'), 'must not embed the display name');
+  assert.ok(!email.toLowerCase().includes('lovelace'), 'must not embed the display name');
+  // The local part is a random UUID. Its hex can spell "ada", so prove it holds
+  // nothing else rather than searching it for the first name.
+  assert.match(email, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}@learners\.invalid$/);
 });
 
 test('a failed consent write rolls the learner back', async () => {
