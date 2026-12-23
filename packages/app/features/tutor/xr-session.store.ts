@@ -33,8 +33,10 @@ import { create } from 'zustand';
 import {
   boardComposition,
   spatialDistance,
+  ZERO_OFFSET,
   type XrPanelState,
   type XrPlacement,
+  type XrVector3,
 } from '@acme/ui/xr';
 import type { WhiteboardInk, WhiteboardTool } from '@acme/ui';
 import type { AgeBand } from '../capture/age-band.ts';
@@ -215,6 +217,17 @@ function openingPhase(): XrPhase {
   return currentXrEligibility() === 'eligible' ? { kind: 'preparing' } : { kind: 'checking' };
 }
 
+export type XrAvatarStatus = 'loading' | 'ready' | 'failed';
+export interface XrBoardMove {
+  key: string;
+  offset: XrVector3;
+}
+export interface XrPointerTermination {
+  source: number;
+  cancel: boolean;
+  revision: number;
+}
+
 interface XrSessionState {
   phase: XrPhase;
   placement: XrPlacement;
@@ -323,6 +336,20 @@ interface XrSessionState {
   paletteOpen: boolean;
   /** Clear was pressed once in XR — the second press empties the board. */
   clearArmed: boolean;
+  /** Live spatial presentation state; never kept in component-local React state. */
+  foreground: boolean;
+  boardMove: XrBoardMove;
+  avatarStatus: XrAvatarStatus;
+  avatarAttempt: number;
+  termination: XrPointerTermination | undefined;
+  chromeFailed: boolean;
+  questionFailed: boolean;
+  panelWaitExpired: boolean;
+  askError: boolean;
+  surfaceTimedOut: boolean;
+  spatialGranted: boolean;
+  engineReady: boolean;
+  engineGeneration: number;
 
   beginEntry(): void;
   /**
@@ -367,6 +394,19 @@ interface XrSessionState {
   setBoardHistory(history: { canUndo: boolean; canRedo: boolean; hasMarks: boolean }): void;
   setPaletteOpen(open: boolean): void;
   setClearArmed(armed: boolean): void;
+  setForeground(foreground: boolean): void;
+  setBoardMove(boardMove: XrBoardMove): void;
+  setAvatarStatus(status: XrAvatarStatus): void;
+  bumpAvatarAttempt(): void;
+  terminatePointer(source: number, cancel: boolean): void;
+  setChromeFailed(failed: boolean): void;
+  setQuestionFailed(failed: boolean): void;
+  setPanelWaitExpired(expired: boolean): void;
+  setAskError(failed: boolean): void;
+  setSurfaceTimedOut(expired: boolean): void;
+  setSpatialGranted(granted: boolean): void;
+  setEngineReady(ready: boolean): void;
+  bumpEngineGeneration(): void;
   bumpRevision(): void;
   /** The spatial rail exported a board. `null` is an empty board and is dropped. */
   queueAsk(png: string | null, spoken?: string): void;
@@ -395,6 +435,19 @@ export const useXrSession = create<XrSessionState>((set, get) => ({
   boardHistory: { canUndo: false, canRedo: false, hasMarks: false },
   paletteOpen: false,
   clearArmed: false,
+  foreground: true,
+  boardMove: { key: '', offset: ZERO_OFFSET },
+  avatarStatus: 'loading',
+  avatarAttempt: 0,
+  termination: undefined,
+  chromeFailed: false,
+  questionFailed: false,
+  panelWaitExpired: false,
+  askError: false,
+  surfaceTimedOut: false,
+  spatialGranted: false,
+  engineReady: false,
+  engineGeneration: 0,
   revision: 0,
 
   beginEntry: () => set({ entering: true }),
@@ -433,6 +486,21 @@ export const useXrSession = create<XrSessionState>((set, get) => ({
   },
   setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
   setClearArmed: (clearArmed) => set({ clearArmed }),
+  setForeground: (foreground) => set({ foreground }),
+  setBoardMove: (boardMove) => set({ boardMove }),
+  setAvatarStatus: (avatarStatus) => set({ avatarStatus }),
+  bumpAvatarAttempt: () => set((state) => ({ avatarAttempt: state.avatarAttempt + 1 })),
+  terminatePointer: (source, cancel) => set((state) => ({
+    termination: { source, cancel, revision: (state.termination?.revision ?? 0) + 1 },
+  })),
+  setChromeFailed: (chromeFailed) => set({ chromeFailed }),
+  setQuestionFailed: (questionFailed) => set({ questionFailed }),
+  setPanelWaitExpired: (panelWaitExpired) => set({ panelWaitExpired }),
+  setAskError: (askError) => set({ askError }),
+  setSurfaceTimedOut: (surfaceTimedOut) => set({ surfaceTimedOut }),
+  setSpatialGranted: (spatialGranted) => set({ spatialGranted }),
+  setEngineReady: (engineReady) => set({ engineReady }),
+  bumpEngineGeneration: () => set((state) => ({ engineGeneration: state.engineGeneration + 1 })),
   bumpRevision: () => set((state) => ({ revision: state.revision + 1 })),
   queueAsk: (png, spoken) => set({ pendingAsk: png, ...(spoken === undefined ? {} : { pendingSay: spoken.trim() || null }) }),
   queueSay: (text) => {
@@ -485,5 +553,17 @@ export const useXrSession = create<XrSessionState>((set, get) => ({
       paletteOpen: false,
       clearArmed: false,
       boardHistory: { canUndo: false, canRedo: false, hasMarks: false },
+      boardMove: { key: '', offset: ZERO_OFFSET },
+      avatarStatus: 'loading',
+      avatarAttempt: 0,
+      termination: undefined,
+      chromeFailed: false,
+      questionFailed: false,
+      panelWaitExpired: false,
+      askError: false,
+      surfaceTimedOut: false,
+      spatialGranted: false,
+      engineReady: false,
+      engineGeneration: 0,
     }),
 }));
