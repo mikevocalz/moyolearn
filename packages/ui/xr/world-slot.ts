@@ -1,6 +1,6 @@
 // Where a head-relative slot lands in the room.
 //
-// EXTRACTED SO TWO SURFACES CANNOT DISAGREE. `XrTriPanel` places the three
+// EXTRACTED SO TWO SURFACES CANNOT DISAGREE. A three-panel arc places its
 // panels from this; `XrBoardSurface` places the pointer quad over the centre
 // one from the same call. When the arithmetic lived inside the panel component,
 // the only way for the surface to find the board was to restate it — and a

@@ -17,7 +17,7 @@ import {
   COACH_RESPONSE_TIMEOUT_MS,
   COACH_STALL_TIMEOUT_MS,
 } from './tutor-constants.ts';
-import { audioQueue } from './tutor-audio.ts';
+import { audioQueue, type TutorVoiceRef } from './tutor-audio.ts';
 import { boardSessionKey, disposeBoardSession, DRAFT_BOARD_KEY } from './board-session.ts';
 import { isToneKey, type ToneKey } from './tutor-tone';
 import type { CoachEvent } from './coach.service';
@@ -44,6 +44,16 @@ interface TutorState {
    * history: re-reading the hint from two turns back is the normal case.
    */
   messages: readonly TutorMessage[];
+  /**
+   * Natalie's newest turn, until the child's next one files it in `messages`.
+   *
+   * `state.utterance` holds it only while she is SPEAKING, so a reply she had
+   * finished saying was in neither place: gone from the headset's captions, and
+   * gone from the thread for good once the child answered.
+   */
+  reply: string;
+  /** The child pressed Stop: this turn's words still arrive, its voice does not. */
+  hushed: boolean;
   /**
    * The server's id for this conversation, once resolved.
    *
@@ -124,6 +134,13 @@ interface TutorState {
    * cheap half.
    */
   coach: (message: string, image?: TurnImage) => Promise<void>;
+  /**
+   * Quiet, now. The stream keeps running on purpose: it is also how the safety
+   * plane withdraws a sentence, and cutting it would leave that sentence up.
+   */
+  hush: () => void;
+  /** Say the newest turn again, exactly. False when there is no voice to replay. */
+  sayAgain: () => boolean;
   /** Natalie's display presentation. Does not affect the model, voice, or captions. */
   tutorPresence: TutorPresencePreference;
   /** Override the recommended default (e.g. the learner chose Voice only). */
@@ -141,6 +158,12 @@ interface TutorState {
  * inventing one here would put a score on a screen whose message is "you're
  * done for today".
  */
+/** The newest turn's sentences with their signed tags, for `sayAgain`. */
+let voiced: { text: string; voice: TutorVoiceRef }[] = [];
+/** The coaching stream now open, or 0. A stopped turn settles when it closes. */
+let openTurn = 0;
+let turns = 0;
+
 const DONE_FOR_TODAY: TutorStageState = {
   kind: 'ended',
   summary: { title: 'Great work today', masteryDelta: 0 },
@@ -189,6 +212,8 @@ export const useTutorStore = create<TutorState>((set, get) => ({
   problemIsReading: false,
   attachments: [],
   messages: [],
+  reply: '',
+  hushed: false,
   /*
     `auto`, NOT `compact`, and the difference is everything downstream.
 
@@ -239,8 +264,11 @@ export const useTutorStore = create<TutorState>((set, get) => ({
     const lastTutorTurn = last?.role === 'tutor' ? last : undefined;
     const history = lastTutorTurn ? snapshot.messages.slice(0, -1) : snapshot.messages;
 
+    voiced = [];
     set((s) => ({
       sessionId: snapshot.sessionId,
+      reply: lastTutorTurn?.text ?? '',
+      hushed: false,
       problem: coaching.length > 0 ? coaching : s.problem,
       /*
         A RESUMED session is not a thinking one.
@@ -356,7 +384,8 @@ export const useTutorStore = create<TutorState>((set, get) => ({
   },
   start: (problem, isReading = false) => {
     // A new problem starts with no verdict behind it.
-    set((s) => ({ lastOutcome: null, sessionGeneration: s.sessionGeneration + 1 }));
+    voiced = [];
+    set((s) => ({ lastOutcome: null, reply: '', hushed: false, sessionGeneration: s.sessionGeneration + 1 }));
     const p = problem ?? '';
     const skillTitle = inferSkillTitle(p);
     set((s) => {
@@ -406,7 +435,9 @@ export const useTutorStore = create<TutorState>((set, get) => ({
     // so the child is not competing with the previous reply.
     audioQueue.stop();
 
-    set((s) => ({
+    set((s) => {
+      const standing = s.state.kind === 'speaking' ? s.state.utterance.text : s.reply;
+      return {
       ...s,
       /*
         THE STANDING REPLY BECOMES HISTORY HERE, ahead of the turn that
@@ -431,18 +462,14 @@ export const useTutorStore = create<TutorState>((set, get) => ({
       */
       messages: [
         ...s.messages,
-        ...(s.state.kind === 'speaking' && s.state.utterance.text.length > 0
-          ? [
-              {
-                id: `tutor-${Date.now()}`,
-                role: 'tutor' as const,
-                text: s.state.utterance.text,
-              },
-            ]
+        ...(standing.length > 0
+          ? [{ id: `tutor-${Date.now()}`, role: 'tutor' as const, text: standing }]
           : []),
         { ...message, id: message.id ?? `${Date.now()}-${s.messages.length}` },
       ],
-    }));
+      reply: '',
+      };
+    });
   },
 
   addAttachment: (attachment) =>
@@ -484,7 +511,10 @@ export const useTutorStore = create<TutorState>((set, get) => ({
     */
     if (state.kind === 'ended') return;
 
-    set({ state: { kind: 'thinking' } });
+    const turn = ++turns;
+    openTurn = turn;
+    voiced = [];
+    set({ state: { kind: 'thinking' }, hushed: false });
 
     /*
       Called from every exit that ends with a reply the child can read, which is
@@ -602,10 +632,12 @@ export const useTutorStore = create<TutorState>((set, get) => ({
           const tone = event.voice?.tone;
           set({
             state: { kind: 'speaking', utterance: { text: spoken } },
+            reply: spoken,
             currentTone: tone && isToneKey(tone) ? tone : null,
           });
           if (event.voice) {
-            audioQueue.enqueue(event.text, event.voice);
+            voiced.push({ text: event.text, voice: event.voice });
+            if (!get().hushed) audioQueue.enqueue(event.text, event.voice);
           }
           continue;
         }
@@ -618,7 +650,9 @@ export const useTutorStore = create<TutorState>((set, get) => ({
           */
           audioQueue.stop();
           // A retraction, not an append: the plane withdrew what came before it.
-          set({ state: { kind: 'speaking', utterance: { text: event.text } } });
+          // And said aloud even to a child who had pressed Stop.
+          voiced = event.voice ? [{ text: event.text, voice: event.voice }] : [];
+          set({ state: { kind: 'speaking', utterance: { text: event.text } }, reply: event.text, hushed: false });
           /*
             AND SHE SAYS IT. Until this, every retraction was silent: the
             pedagogy withhold, the redirects and the refusals all appeared as
@@ -644,7 +678,8 @@ export const useTutorStore = create<TutorState>((set, get) => ({
         }
         if (event.kind === 'blocked') {
           audioQueue.stop();
-          set({ state: { kind: 'paused', since: Date.now() } });
+          voiced = [];
+          set({ state: { kind: 'paused', since: Date.now() }, reply: '' });
           return;
         }
         if (event.kind === 'unavailable') {
@@ -652,7 +687,7 @@ export const useTutorStore = create<TutorState>((set, get) => ({
           // Retryable, not fail-closed. `paused` is the plane's terminal state
           // and it locks the composer; a missing key or a vendor blip must not
           // put a child in it.
-          set({ state: { kind: 'retry' } });
+          set({ state: { kind: 'retry' }, reply: '' });
           return;
         }
         // The terminal frame. This is how a NORMAL turn leaves the loop.
@@ -671,6 +706,11 @@ export const useTutorStore = create<TutorState>((set, get) => ({
       // so the timer is cleared here or not at all — a live timer would abort
       // the NEXT turn's controller-free work and, on native, hold a task alive.
       if (stallTimer !== undefined) clearTimeout(stallTimer);
+      if (openTurn === turn) {
+        openTurn = 0;
+        // A stopped voice never drains, so its turn is settled here instead.
+        if (get().hushed && get().state.kind === 'speaking') set({ state: { kind: 'presence' } });
+      }
     }
 
     // The stream ended without a terminal frame — a dropped connection. The
@@ -701,6 +741,20 @@ export const useTutorStore = create<TutorState>((set, get) => ({
     };
   }),
   setTutorPresence: (presence) => set({ tutorPresence: presence }),
+  hush: () => {
+    if (get().state.kind !== 'speaking') return;
+    audioQueue.stop();
+    set(openTurn === 0 ? { state: { kind: 'presence' } } : { hushed: true });
+  },
+  sayAgain: () => {
+    const { reply, state } = get();
+    if (openTurn !== 0 || voiced.length === 0 || reply.length === 0) return false;
+    if (state.kind !== 'presence' && state.kind !== 'speaking') return false;
+    audioQueue.stop();
+    set({ state: { kind: 'speaking', utterance: { text: reply } }, hushed: false });
+    for (const { text, voice } of voiced) audioQueue.enqueue(text, voice);
+    return true;
+  },
 }));
 
 /*

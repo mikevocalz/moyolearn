@@ -28,10 +28,11 @@
 //      docs/decisions/adr-117-spatial-whiteboard-bridge.md (moyo.2 amendment)
 // SOT-KEYWORDS: natalie xr viro 3d object avatar bones morph face idle spatial glb presence
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { Viro3DObject, ViroAnimations, ViroNode, ViroSpinner } from '@reactvision/react-viro';
 import { IdleEngine, type IdleInputs } from '@acme/avatar';
+import { useInstanceStore, useStore } from '@acme/ui';
 import { XR_MATERIAL, natalieMorphs, type NatalieMorph } from '@acme/ui/xr';
 import { audioQueue } from './tutor-audio';
 import { viroFace } from './natalie-viro-targets.ts';
@@ -65,7 +66,7 @@ const TICK_MS = 33;
 const BODY_DRIVE_ENABLED = false;
 
 export interface XrNatalieProps {
-  /** Her feet, in world metres. The screen derives it from the child's head. */
+  /** Her feet, in world metres. The room decides it, wherever a child puts her. */
   position: [number, number, number];
   /** Yaw only — she stands upright, turned to face the child. */
   rotationY: number;
@@ -76,7 +77,16 @@ export interface XrNatalieProps {
   active?: boolean;
   listening?: boolean;
   processing?: boolean;
+  /** A child put her down here. Answers with where she may stand; there, if unsaid. */
+  onCarried?(at: [number, number, number]): [number, number, number];
   onStatus?: (status: 'loading' | 'ready' | 'failed') => void;
+  /**
+   * Whether the room she stands in is open. Until it is she stays mounted and
+   * too small to see, which is what lets the room wait for her: a model that is
+   * not in the scene never loads. The room's own preloader is on screen then,
+   * so she draws no spinner of her own.
+   */
+  revealed?: boolean;
 }
 
 
@@ -95,7 +105,8 @@ const FLOOR_PLANE: { planePoint: [number, number, number]; planeNormal: [number,
 };
 
 /*
-  HER ARRIVAL. While the GLB loads, a spinner lies flat on the floor where she
+  HER ARRIVAL. If she is still loading when the room is open (a reload, or a
+  child who started without her) a spinner lies flat on the floor where she
   will stand; when it lands she grows up out of it. The node's origin is her
   feet, so scaling it reads as rising from the floor, not swelling in mid-air.
   Animated from 0.01, never 0: a zero scale is a degenerate matrix, and the
@@ -107,31 +118,23 @@ ViroAnimations.registerAnimations({
 });
 /** About her shoulder width, flat on the floor. */
 const ARRIVAL_SPINNER_SCALE = 0.45;
-/* The spinner IS the placement animation, so it plays this long AFTER the
-   model loads. Timed from mount it was spent while the immersive session was
-   still opening, and a cached GLB finished before anyone could see it. */
-const ARRIVAL_SPIN_MS = 2500;
 
-export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onStatus, active = true, listening = false, processing = false }: XrNatalieProps) {
+export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onCarried, onStatus, active = true, listening = false, processing = false, revealed = true }: XrNatalieProps) {
   const model = useRef<Viro3DObject>(null);
-  const [ready, setReady] = useState(false);
-  const [arrived, setArrived] = useState(false);
-  useEffect(() => {
-    if (!ready) return;
-    const timer = setTimeout(() => setArrived(true), ARRIVAL_SPIN_MS);
-    /* Losing the model drops the arrival too, so the next load replays it. */
-    return () => { clearTimeout(timer); setArrived(false); };
-  }, [ready]);
+  const local = useInstanceStore(() => ({ ready: false }));
+  const ready = useStore(local, (state) => state.ready);
+  const setReady = (next: boolean) => local.setState({ ready: next });
+  const arrived = ready && revealed;
   const signals = useRef({ active, listening, processing });
   useLayoutEffect(() => { signals.current = { active, listening, processing }; }, [active, listening, processing]);
   /*
-    WHERE THE CHILD PUT HER, kept apart from where the composition placed her.
-    Viro's drag MOVES THE DRAGGED NODE, and this node's position is a prop — so
-    without holding the delta, the next render of the scene would snap her back
-    to the arc mid-drag. Accumulated here and added to the placement, the way
-    the premium panels hold their own `dragOffset`.
+    WHERE THE CHILD PUT HER IS THE ROOM'S TO KNOW. The panels keep out of her
+    way, so her place cannot live in here where they would never see it. Viro's
+    drag moves the node itself, so the answer is also written straight to the
+    node: when it is the place she already had, the prop does not change and
+    nothing else would bring her back to it.
   */
-  const [dragOffset, setDragOffset] = useState<[number, number, number]>([0, 0, 0]);
+  const stand = useRef<ViroNode>(null);
   const dragFrom = useRef<[number, number, number] | null>(null);
 
   useEffect(() => {
@@ -270,12 +273,13 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
   */
   return (
     <ViroNode
+      ref={stand}
       /* The GLB measures 1.673 m (POSITION bounds, audited 2026-09-26). Target
          height is a prop — a true 1.70 still read short in the headset (VR
          undersells stature at slot distance), so the default lands just over
          the ask rather than under it. */
       scale={[heightCm / 167.3, heightCm / 167.3, heightCm / 167.3]}
-      position={[position[0] + dragOffset[0], 0, position[2] + dragOffset[2]]}
+      position={[position[0], 0, position[2]]}
       rotation={[0, rotationY, 0]}
       dragType="FixedToPlane"
       dragPlane={FLOOR_PLANE}
@@ -284,13 +288,13 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
         if (state !== 2 && state !== 3) return;
         const to = dragFrom.current;
         dragFrom.current = null;
-        if (to) setDragOffset([to[0] - position[0], 0, to[2] - position[2]]);
+        if (to) stand.current?.setNativeProps({ position: onCarried?.(to) ?? [to[0], 0, to[2]] });
       }}
     >
       <ViroSpinner
         type="light"
         materials={[XR_MATERIAL.spinner]}
-        visible={!arrived}
+        visible={revealed && !ready}
         ignoreEventHandling
         /* Flat on the floor, a hair above it so it never z-fights the room. */
         position={[0, 0.005, 0]}

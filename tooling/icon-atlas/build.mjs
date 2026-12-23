@@ -33,6 +33,16 @@ const ICONS = [
   'undo-2',
   'redo-2',
   'trash-2',
+  // The tutor room's own keys (packages/app/features/tutor/xr-room).
+  'maximize-2',
+  'minimize-2',
+  'mic',
+  'square',
+  'log-out',
+  'locate-fixed',
+  'ellipsis',
+  'lightbulb',
+  'check',
   // poke-xr's original panel set, kept so the vendored component still finds
   // every icon it references.
   'x',
@@ -58,18 +68,34 @@ const ICONS = [
   vendored panel's own chrome is built against these names, and a fourth tint
   would be a second source of truth for the same three states.
 */
-const TINTS = { white: '#FFFFFF', amber: '#F2B705', muted: '#8A8474' }
+// `ink` and `light` are the tutor room's, for its light and yellow keys and for
+// its dark ones: `packages/ui/xr/room-palette.ts`, which has no pure white.
+const TINTS = { white: '#FFFFFF', amber: '#F2B705', muted: '#8A8474', ink: '#171614', light: '#F3F1F6' }
+// Stop is a solid square everywhere a child has met it.
+const FILLED = new Set(['square'])
 const SIZE = 128 // px per icon PNG (supersampled vs the ~48px on-panel size)
 
+/*
+  Each lucide file is run with a stand-in for its imports, rather than matched
+  as text: the package has changed that text twice. A renamed icon's old file
+  only re-exports the new one, which the stand-in follows.
+*/
 function loadIconNode(name) {
-  const src = readFileSync(join(LUCIDE, `${name}.js`), 'utf8')
-  const m = src.match(/createLucideIcon\(\s*"[^"]+"\s*,\s*(\[[\s\S]*?\])\s*\)/)
-  if (!m) throw new Error(`could not parse icon node for "${name}"`)
-  // eslint-disable-next-line no-new-func
-  return Function(`"use strict"; return (${m[1]});`)()
+  let node
+  const load = (file) => {
+    const module = { exports: {} }
+    const need = (id) => (id.includes('createLucideIcon') ? () => null : load(id.replace(/^\.\/|\.js$/g, '')))
+    // eslint-disable-next-line no-new-func
+    Function('module', 'exports', 'require', readFileSync(join(LUCIDE, `${file}.js`), 'utf8'))(module, module.exports, need)
+    node ??= module.exports.__iconNode
+    return module.exports
+  }
+  load(name)
+  if (!node) throw new Error(`no icon node for "${name}"`)
+  return node
 }
 
-function buildSvg(nodeArray, stroke) {
+function buildSvg(nodeArray, stroke, fill = 'none') {
   const els = nodeArray
     .map(([tag, attrs]) => {
       const a = Object.entries(attrs)
@@ -79,17 +105,19 @@ function buildSvg(nodeArray, stroke) {
       return `<${tag} ${a}/>`
     })
     .join('')
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${els}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${els}</svg>`
 }
 
 async function main() {
+  /* Parsed before anything is deleted, so a changed lucide format loses no art. */
+  const nodes = new Map(ICONS.map((name) => [name, loadIconNode(name)]))
   rmSync(PNG_DIR, { recursive: true, force: true })
   mkdirSync(PNG_DIR, { recursive: true })
 
   for (const name of ICONS) {
-    const node = loadIconNode(name)
+    const node = nodes.get(name)
     for (const [tint, hex] of Object.entries(TINTS)) {
-      const svg = buildSvg(node, hex)
+      const svg = buildSvg(node, hex, FILLED.has(name) ? hex : 'none')
       await sharp(Buffer.from(svg)).resize(SIZE, SIZE, { fit: 'fill' }).png().toFile(join(PNG_DIR, `${name}-${tint}.png`))
     }
     console.log(`icon ✓ ${name}`)

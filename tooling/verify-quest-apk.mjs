@@ -3,13 +3,11 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createReadStream } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const require = createRequire(import.meta.url);
 const defaultRoot = fileURLToPath(new URL('../', import.meta.url));
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 async function fileSha256(file) {
@@ -26,14 +24,11 @@ function archiveMember(archive, member) {
 
 /** Verify the APK's actual renderer against the selected, immutable AAR. */
 export async function verifyQuestApk({ repoRoot = defaultRoot, apkPath, stripTool, sourceRevision }) {
-  const { rendererPath, rendererSha256 } = require(path.join(repoRoot, 'apps/mobile/plugins/renderer-pin.js'));
-  const aarPath = path.resolve(repoRoot, 'apps/mobile/android', rendererPath);
-  const provenancePath = aarPath.replace(/\.aar$/, '.provenance.json');
-  assert.notEqual(provenancePath, aarPath, 'Renderer pin must select an AAR');
-  const provenance = JSON.parse(await readFile(provenancePath, 'utf8'));
-  assert.equal(path.basename(aarPath), provenance.file, 'Renderer provenance filename differs from the selected pin');
-  assert.equal(await fileSha256(aarPath), rendererSha256, 'Selected renderer AAR checksum mismatch');
-  assert.equal(rendererSha256, provenance.aar_sha256, 'Selected renderer pin and provenance disagree');
+  // Viro ships its renderer inside its own package. This record says which one
+  // the vendored tarball is meant to hold, so a swapped tarball fails here.
+  const provenance = JSON.parse(await readFile(path.join(repoRoot, 'vendors/viro-renderer.json'), 'utf8'));
+  const aarPath = path.resolve(repoRoot, provenance.aar);
+  assert.equal(await fileSha256(aarPath), provenance.aar_sha256, 'Selected renderer AAR checksum mismatch');
 
   const sourceRenderer = archiveMember(aarPath, 'jni/arm64-v8a/libviro_renderer.so');
   assert.equal(sha256(sourceRenderer), provenance.renderer_sha256, 'Renderer member checksum differs from provenance');
@@ -63,7 +58,7 @@ export async function verifyQuestApk({ repoRoot = defaultRoot, apkPath, stripToo
     apk_sha256: await fileSha256(apkPath),
     renderer_source_commit: provenance.source_commit,
     renderer_aar: path.relative(repoRoot, aarPath),
-    renderer_aar_sha256: rendererSha256,
+    renderer_aar_sha256: provenance.aar_sha256,
     renderer_source_sha256: provenance.renderer_sha256,
     renderer_packaged_sha256: packagedSha,
     renderer_packaging_transform: transform,

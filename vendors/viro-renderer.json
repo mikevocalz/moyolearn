@@ -1,0 +1,6 @@
+{
+  "aar": "node_modules/@reactvision/react-viro/android/viro_renderer/viro_renderer-release.aar",
+  "aar_sha256": "71e1505e62f97dbef28af35f71d308cb353e4231ebd9a5fc5889a3e1686f6f71",
+  "renderer_sha256": "0c055044279f788e2efb27be9dfe74f28000c22241b42f372ccc2f25be63dbce",
+  "source_commit": "c2d44e1ad0df3f9fe8d60b5ec270fa0cfd890eed"
+}

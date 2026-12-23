@@ -9,14 +9,10 @@ const visionOS = process.env.MOYO_VISIONOS_BUILD === '1';
 
 // `@viro-external/native-panels` (the native QuickDraw board and the native
 // Rive panel behind the Round 2 device-validation switches) is JS-only unless
-// a build sets MOYO_NATIVE_PANELS=1. Nitro is no longer the reason: the app
-// and the package both run Nitro 1.0 alpha. The reason left is viro. The
-// package's Kotlin imports `com.viromedia.bridge.canvas.CanvasSurfaces`
-// (WhiteboardRenderLoop.kt, SurfaceSlot.kt, RiveSurfaceLink.kt), and the
-// react_viro AAR in this app's viro 3.0.1-moyo.1 has no such class, so linking
-// it fails the Android compile. It peers viro >=3.0.3-moyo.1. Drop this gate in
-// the change that moves the app to that viro. Unlinked, the switches stay
-// inert: `nativePanelsLinked` reports false.
+// a build sets MOYO_NATIVE_PANELS=1. Viro is no longer the blocker: 3.5.0-moyo.1
+// has the `CanvasSurfaces` class its Kotlin imports. What is left is a build and
+// a headset pass with it linked. Unlinked, the switches stay inert:
+// `nativePanelsLinked` reports false.
 const nativePanels = process.env.MOYO_NATIVE_PANELS === '1';
 
 module.exports = {

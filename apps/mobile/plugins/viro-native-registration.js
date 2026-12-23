@@ -23,7 +23,19 @@ ${VIRO_PACKAGES}
           }
 ${END}`;
 
-function scopeViroNativeRegistration(contents) {
+/*
+  Viro 3.5's config plugin strips its own `add(ReactViroPackage(...))` lines and
+  writes them again on every prebuild, wherever they are. A second prebuild
+  therefore finds this guard with nothing inside it and the registrations back
+  outside. The emptied guard is dropped here, with the blank line Viro's insert
+  leaves after it, and written again around them.
+*/
+const EMPTIED_REGISTRATION = VIRO_NATIVE_REGISTRATION.replace(`${VIRO_PACKAGES}\n`, '');
+
+function scopeViroNativeRegistration(source) {
+  const contents = source
+    .replace(`${EMPTIED_REGISTRATION}\n\n`, '')
+    .replace(`${EMPTIED_REGISTRATION}\n`, '');
   const calls = contents.match(/ReactViroPackage\(ReactViroPackage\.ViroPlatform\./g) ?? [];
   if (calls.length !== 2 || !contents.includes(VIRO_PACKAGES)) {
     throw new Error('Viro native package registrations changed or duplicated; review their process ABI scope');

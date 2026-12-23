@@ -1,29 +1,32 @@
 'use client';
 // One recorder per XR presentation. Async permission and transcription work is
 // invalidated on interruption or exit, so neither can revive a departed lesson.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { AudioRecorder } from 'react-native-audio-api';
+import { useInstanceStore, useStore } from '@acme/ui';
 import { usePermissionRequester } from '../permissions/permission-request';
 import { usePermissions } from '../permissions/permissions.store.ts';
 import { transcribe } from '../capture/transcribe';
 import type { XrVoice, XrVoicePhase } from './xr-voice.types.ts';
 
 const MAX_SECONDS = 60;
+const IDLE: XrVoicePhase = { kind: 'idle' };
 export interface XrVoiceOptions {
   onUtterance: (text: string) => void;
   enabled: boolean;
 }
 
 export function useXrVoice({ onUtterance, enabled }: XrVoiceOptions): XrVoice {
-  const [phase, setPhase] = useState<XrVoicePhase>({ kind: 'idle' });
-  const [previousEnabled, setPreviousEnabled] = useState(enabled);
-  if (previousEnabled !== enabled) {
-    setPreviousEnabled(enabled);
-    setPhase({ kind: 'idle' });
-  }
+  const local = useInstanceStore<{ phase: XrVoicePhase }>(() => ({ phase: { kind: 'idle' } }));
+  const heard = useStore(local, (s) => s.phase);
+  /* A closed microphone reads idle on the very render that closes it. */
+  const phase: XrVoicePhase = enabled ? heard : IDLE;
   const phaseRef = useRef<XrVoicePhase>(phase);
-  useLayoutEffect(() => { phaseRef.current = { kind: 'idle' }; }, [enabled]);
+  useLayoutEffect(() => {
+    phaseRef.current = IDLE;
+    local.setState({ phase: IDLE });
+  }, [enabled, local]);
   const recorder = useRef<AudioRecorder | null>(null);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const generation = useRef(0);
@@ -35,8 +38,8 @@ export function useXrVoice({ onUtterance, enabled }: XrVoiceOptions): XrVoice {
   const micStatus = usePermissions((s) => s.statuses.microphone);
   const update = useCallback((next: XrVoicePhase) => {
     phaseRef.current = next;
-    setPhase(next);
-  }, []);
+    local.setState({ phase: next });
+  }, [local]);
   const clearTimer = useCallback(() => {
     if (timeout.current !== null) clearTimeout(timeout.current);
     timeout.current = null;

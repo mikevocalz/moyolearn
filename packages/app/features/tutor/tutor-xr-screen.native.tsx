@@ -5,21 +5,23 @@
 // calibrated spatial pointer samples to that same editor.
 // The navigator captures its initial scene, so scene state comes from stores
 // and active runtime handles. Workspace placement is latched until Recenter.
-// The live board's quad is the viro-external `QuickDrawSpatialSurface` mounted
-// on `quickdrawAdapter`, and every spatial pointer — controller ray and Muse
-// pen alike — reaches the engine through its `dispatchPointer` seam.
-// SOT: board-session.ts · XrTriPanel.native.tsx · modules/board-texture
-//      quickdraw-spatial-adapter.ts · @viro-external/ui
-// SOT-KEYWORDS: xr live whiteboard controller muse stylus tutor voice session native
+//
+// THE ROOM. Lesson, board and conversation are three `SpatialPanel`s from
+// viro-external, each moved, turned and resized on its own; Natalie stands
+// between the board and her words, and the dock holds what belongs to none of
+// them. It all opens at once, behind the Rive preloader, when she is in the
+// scene (`xr-room/RoomGate`). This file wires the lesson to it and decides
+// nothing about where anything goes: that is `room-layout.ts`.
+// SOT: board-session.ts · xr-room/ · packages/ui/xr/room-layout.ts
+//      modules/board-texture · quickdraw-spatial-adapter.ts · @viro-external/ui
+// SOT-KEYWORDS: xr live whiteboard room controller muse stylus tutor voice session native
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
   ViroAmbientLight,
   ViroARScene,
   ViroScene,
-  ViroNode,
-  ViroQuad,
   isVisionOS,
   ViroController,
   ViroDirectionalLight,
@@ -34,6 +36,8 @@ import {
   countImages,
   MAX_TUTOR_IMAGES,
   Text,
+  useInstanceStore,
+  useStore,
   WhiteboardBoard,
   type WhiteboardCalibration,
   type WhiteboardHistory,
@@ -50,34 +54,23 @@ import {
   BoardPointer,
   BoardTextureHost,
   SpatialStylusBoardInput,
-  SPATIAL_STYLUS_SOURCE,
   XrBoardInk,
   XrBoardRaster,
-  CONTENT_RECT_PANEL,
-  type BoardChromeHandlers,
   uncoveredRecords,
   boardLayer,
-  panelMediaArea,
-  worldSlot,
+  DOCK,
+  placeNatalie,
+  ROOM,
+  roomPose,
   workspaceHeadOf,
-  addOffset,
-  ZERO_OFFSET,
-  questionPages,
-  xrCaptionRows,
-  xrDragPlane,
-  xrRotateY,
-  XrTriPanel,
-  XrBoardSurface,
   XR_COLOR,
   XR_MATERIAL,
   boardComposition,
   boardSurfacePixels,
-  minHitSize,
   placeInFrontOf,
   spatialDistance,
   spatialSpacing,
   type BoardTextureBinding,
-  type SpatialBoardGeometry,
   type XrHeadPose,
   type XrVector3,
   type XrSurfaceInput,
@@ -98,12 +91,17 @@ import { useBoardRaster } from './board-raster.native.ts';
    Viro object nothing on a web resolver's path may name. */
 import { XrNatalie } from './XrNatalie.native.tsx';
 import { useTutorStore } from './tutor.store.ts';
-import type { ComponentType } from 'react';
-import type { TutorXrQuestionPanelProps, TutorXrBoardPanelProps, TutorXrScreenProps } from './tutor-xr-screen.types.ts';
+import type { TutorXrLessonArt, TutorXrScreenProps } from './tutor-xr-screen.types.ts';
 import { SPATIAL_PERMISSIONS, spatialPermissionsGranted } from './xr-capability.ts';
 /* Bare specifier, so the `.native` fork is what a native bundle resolves and
    nothing on a web resolver's path ever names the renderer. */
 import { currentXrEligibility } from './xr-eligibility';
+import { BoardPanel, paperGeometry, paperRouter } from './xr-room/BoardPanel.native.tsx';
+import { ChatPanel } from './xr-room/ChatPanel.native.tsx';
+import { LessonPanel } from './xr-room/LessonPanel.native.tsx';
+import { RoomDock, type DockKey } from './xr-room/RoomDock.native.tsx';
+import { RoomGate } from './xr-room/RoomGate.native.tsx';
+import { useXrRoom } from './xr-room/xr-room.store.ts';
 import { panelStateOf, useXrSession, type XrPhase } from './xr-session.store.ts';
 import { useXrVoice } from './xr-voice.native.ts';
 import { createMoyoQuickDrawAdapter } from './quickdraw-spatial-adapter.ts';
@@ -113,7 +111,6 @@ import { NativeBoardPaper, useNativeBoardEnabled } from './native-board.native.t
 /** This presentation's id, so its own strokes are not echoed back at it. */
 const PRESENTATION_ID = 'tutor-xr';
 const VISIONOS = isVisionOS();
-const BOARD_MEDIA = panelMediaArea('boardPanel');
 
 
 /**
@@ -130,12 +127,8 @@ const BOARD_MEDIA = panelMediaArea('boardPanel');
  * is a full-immersion route, and a second would be a second headset.
  */
 const active: {
-  QuestionPanel: ComponentType<TutorXrQuestionPanelProps> | null;
-  BoardPanel: ComponentType<TutorXrBoardPanelProps> | null;
-  /* Settled = the Rive runtime answered, or its loader gave up. The arc stays
-     behind spinners until both are, so no panel pops in half-built. */
-  boardSettled: boolean;
-  questionSettled: boolean;
+  /** The Rive lesson and its loader, once they are in hand. Null draws words. */
+  lessonArt: TutorXrLessonArt | null;
   engine: WhiteboardHandle | null;
   session: BoardSession | null;
   onExit: () => void;
@@ -184,10 +177,7 @@ const active: {
    */
   scene: ViroARScene | ViroScene | null;
 } = {
-  QuestionPanel: null,
-  BoardPanel: null,
-  boardSettled: false,
-  questionSettled: false,
+  lessonArt: null,
   engine: null,
   session: null,
   onExit: () => undefined,
@@ -213,29 +203,11 @@ const readEngine = () => active.engine;
 */
 const quickdrawAdapter = createMoyoQuickDrawAdapter(readEngine, () => active.session);
 
-/**
- * A 1×1 transparent PNG. The side panels are text lists, and their media column
- * is switched off (`mediaFraction={0}`) — but the component's `imageSource` is
- * required, so this is the honest nothing to hand it.
- */
-/** Her name, in one place — the chat panel already hardcoded it inline. */
+/** Her name, in one place. */
 const TUTOR_NAME = 'Natalie';
 
-const BLANK_PNG =
-  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-
-/**
- * How far out Natalie stands, and how far round.
- *
- * 2.6 m puts her beyond the 1.9 m panel arc, so she stands BEHIND the
- * conversation panel instead of occluding the board — measured against a frame
- * where she was under a metre away and covering it. 52° clears the right
- * panel's own 30° slot so the two do not overlap from the child's eye.
- */
-const NATALIE_DISTANCE_M = 3.0;
-/* Past the right panel's 34 deg, so she stands beside the arc rather than in
-   front of the board — and far enough out to read as across the room. */
-const NATALIE_AZIMUTH_DEG = 58;
+/** The page's layer on the paper, stable so a stroke never re-measures it. */
+const PAGE_POSITION: [number, number, number] = [0, 0, boardLayer.raster];
 
 /** The composition's own case, so the two callers that place it cannot disagree. */
 const BOARD_PLACE = { distanceM: spatialDistance.board, dropM: boardComposition.anchorDrop };
@@ -267,8 +239,6 @@ const INK_INTERRUPTED = { kind: 'interrupted', reason: 'calibration-failed' } as
 function readyOrInterrupted(): XrPhase {
   return active.inkAligned ? { kind: 'ready' } : INK_INTERRUPTED;
 }
-
-/** The paper's height, from the one aspect the board is allowed to have. */
 
 /**
  * THE RENDERER'S OWN VERDICT ON WHETHER IT KNOWS WHERE THE ROOM IS.
@@ -334,15 +304,6 @@ function handleTrackingUpdated(state: ViroTrackingState): void {
  * the runtime saying it knows where the room is is exactly when it can also
  * say where the head is.
  */
-const PANEL_WAIT_CAP_MS = 8000;
-
-/** A Rive panel answered (or gave up): one fewer reason to keep the arc hidden. */
-function settlePanel(which: 'board' | 'question'): void {
-  if (which === 'board') active.boardSettled = true;
-  else active.questionSettled = true;
-  useXrSession.getState().bumpRevision();
-}
-
 async function placeFromHead(): Promise<void> {
   const scene = active.scene;
   if (scene === null) return;
@@ -407,72 +368,73 @@ function handleCameraTransform(transform: { position: XrVector3; forward: XrVect
   active.head = pose;
 }
 
+/** How long a bind may take before a child is told it is not coming. */
+const BOARD_LATE_MS = 10_000;
+/** How long an armed Clear stays armed. */
+const CLEAR_ARMED_MS = 5_000;
+
+/** Why the board is not taking ink, in one line, or nothing when it is. */
+function boardStatus(phase: XrPhase, drawable: boolean, late: boolean, skipped: number): string {
+  if (phase.kind === 'interrupted') {
+    switch (phase.reason) {
+      case 'calibration-failed': return 'Checking your pen. Your work is safe.';
+      case 'tracking-lost':
+      case 'tracking-limited': return 'Finding your room. Look around slowly.';
+    }
+  }
+  if (!drawable) return late ? 'Your board could not open here.' : 'Bringing your board over…';
+  if (skipped > 0) return `${skipped} ${skipped === 1 ? 'thing shows' : 'things show'} on your normal board only.`;
+  return '';
+}
+
 function BoardScene() {
-  const [foreground, setForeground] = useState(AppState.currentState === 'active');
+  const foreground = useXrRoom((s) => s.foreground);
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => setForeground(state === 'active'));
+    useXrRoom.setState({ foreground: AppState.currentState === 'active' });
+    const subscription = AppState.addEventListener('change', (state) => useXrRoom.setState({ foreground: state === 'active' }));
     return () => subscription.remove();
   }, []);
   const phase = useXrSession((s) => s.phase);
   const placement = useXrSession((s) => s.placement);
   /* Forge preview is opt-in and requires the linked native backend. */
   const nativeBoard = useNativeBoardEnabled();
-  const workspaceHead = useMemo(
+  const eye = useMemo<XrVector3>(
     () => workspaceHeadOf(placement, BOARD_PLACE.distanceM, BOARD_PLACE.dropM),
     [placement],
   );
-  /*
-    THE BOARD MOVES ALONE. Its panel owns the drag (the kit's `useCarrierDrag`)
-    and re-anchors its own ray plane; this keeps the landed offset only for the
-    one anchor that lives outside the panel, the stylus plane, so pen and ray
-    resolve to the same paper after a move. Keyed by the slot it was measured
-    from: a recenter re-places the board and drops the offset, exactly as the
-    panel does with the same key.
-  */
-  const [boardMove, setBoardMove] = useState<{ key: string; offset: XrVector3 }>({ key: '', offset: ZERO_OFFSET });
-  const [avatarStatus, setAvatarStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-  const [avatarAttempt, setAvatarAttempt] = useState(0);
-  const [termination, setTermination] = useState<{ source: number; cancel: boolean; revision: number }>();
-  const terminatePointer = (source: number, cancel: boolean) => {
-    setTermination((last) => ({ source, cancel, revision: (last?.revision ?? 0) + 1 }));
-  };
-  const confirmClear = useXrSession((s) => s.clearArmed);
-  const setConfirmClear = useXrSession((s) => s.setClearArmed);
+  const yawDeg = placement.rotation[1];
+
+  const natalie = useXrRoom((s) => s.natalie);
+  const attempt = useXrRoom((s) => s.attempt);
+  const open = useXrRoom((s) => s.open);
+  const expanded = useXrRoom((s) => s.expanded);
+  const moreOpen = useXrRoom((s) => s.moreOpen);
+  const askFailed = useXrRoom((s) => s.askFailed);
+  const boardLate = useXrRoom((s) => s.boardLate);
+
+  const clearArmed = useXrSession((s) => s.clearArmed);
+  const setClearArmed = useXrSession((s) => s.setClearArmed);
   const history = useXrSession((s) => s.boardHistory);
   const paletteOpen = useXrSession((s) => s.paletteOpen);
-  const [chromeFailed, setChromeFailed] = useState(false);
-  const BoardPanel = chromeFailed ? null : active.BoardPanel;
-  const [questionFailed, setQuestionFailed] = useState(false);
-  const QuestionPanel = questionFailed ? null : active.QuestionPanel;
-  /* ponytail: 8 s cap so a runtime that never answers cannot hide the workspace. */
-  const [panelWaitExpired, setPanelWaitExpired] = useState(false);
+  const skipped = useXrSession((s) => s.skippedRecords);
+  const boardTextureBound = useXrSession((s) => s.boardTextureBound);
   useEffect(() => {
-    const timer = setTimeout(() => setPanelWaitExpired(true), PANEL_WAIT_CAP_MS);
+    if (boardTextureBound || VISIONOS) return;
+    const timer = setTimeout(() => useXrRoom.setState({ boardLate: true }), BOARD_LATE_MS);
     return () => clearTimeout(timer);
-  }, []);
-  const panelsLoading = !panelWaitExpired
-    && ((!active.boardSettled && !chromeFailed) || (!active.questionSettled && !questionFailed));
-  const [askError, setAskError] = useState(false);
-  const [surfaceTimedOut, setSurfaceTimedOut] = useState(false);
-  const textureReady = useXrSession((s) => s.boardTextureBound);
+  }, [boardTextureBound]);
   useEffect(() => {
-    if (textureReady || VISIONOS) return;
-    const timer = setTimeout(() => setSurfaceTimedOut(true), 10000);
+    if (!clearArmed) return;
+    const timer = setTimeout(() => setClearArmed(false), CLEAR_ARMED_MS);
     return () => clearTimeout(timer);
-  }, [textureReady]);
-  useEffect(() => {
-    if (!confirmClear) return;
-    const timer = setTimeout(() => setConfirmClear(false), 5000);
-    return () => clearTimeout(timer);
-  }, [confirmClear, setConfirmClear]);
+  }, [clearArmed, setClearArmed]);
   const tool = useXrSession((s) => s.tool);
   const ink = useXrSession((s) => s.ink);
   const asking = useXrSession((s) => s.asking);
   const band = useXrSession((s) => s.band);
   const revision = useXrSession((s) => s.revision);
 
-  const messages = useTutorStore((s) => s.messages);
-  const tutorThinking = useTutorStore((s) => s.state.kind === "thinking");
+  const tutorThinking = useTutorStore((s) => s.state.kind === 'thinking');
   const problem = useTutorStore((s) => s.problem);
   const skill = useTutorStore((s) => s.skillTitle);
   const attachmentsFull = useTutorStore((s) => countImages(s.attachments) >= MAX_TUTOR_IMAGES);
@@ -503,77 +465,39 @@ function BoardScene() {
   }, [revision, session]);
 
   /*
-    THE BOARD ITSELF, AS A PICTURE, so the paper shows the whole document and
-    not just the parts this renderer has a primitive for. `XrBoardInk` draws the
-    strokes the picture is too new to contain — see `board-raster.native.ts` for
-    which those are and why the overlap between the two layers is the safe
-    direction to be wrong in.
+    THE BOARD AS A PICTURE, for when the page itself is not on the paper.
+    `boardTextureBound` is the host's answer to one bind attempt
+    (`BoardTextureHost`): bound, the child looks at the engine's own surface and
+    a raster would be a second, older copy of it; not bound, the raster plus the
+    strokes too new to be in it IS the board (`board-raster.native.ts`).
+
+    It does not need a server session. `useBoardRaster` already refuses to fire
+    without an engine handle, which is the condition that actually matters.
   */
-  /*
-    AND WHETHER THE PAGE ITSELF IS ON THE PAPER, which decides whether any of
-    that runs at all. `boardTextureBound` is the host's answer to one bind
-    attempt (`BoardTextureHost`): bound, the child looks at the engine's own
-    surface and a raster would be a second, older copy of it drawn underneath;
-    not bound, this pair IS the board and nothing about it changes.
-  */
-  const boardTextureBound = useXrSession((s) => s.boardTextureBound);
-  /*
-    THE PICTURE DOES NOT NEED A SERVER SESSION, and gating it on one is why the
-    centre panel showed a placeholder instead of the child's board: under local
-    mock auth every learner `protectedOperation` fails, so `sessionId` stays
-    null, `session` stays null and the raster loop never ran — while the engine
-    behind it had the real board all along. `useBoardRaster` already refuses to
-    fire without an engine handle, which is the condition that actually matters.
-  */
-  // The editor attach bumps revision, so the first export can begin after it mounts.
   const raster = useBoardRaster(readEngine, store, !boardTextureBound && foreground, strokeOpen);
   /*
-    DRAWABLE ON EITHER PRESENTATION. Bound, the child draws on the engine's own
-    texture. Unbound (a refused or not-yet-answered bind), the raster plus
-    `XrBoardInk` IS the board, and the ray still reaches the same engine
-    through `handleSurfaceInput`, so it takes ink as soon as the first picture
-    exists. Gating on the bind alone left a board that never bound with every
-    control disabled and "Waiting for your board…" forever.
+    DRAWABLE ON EITHER PRESENTATION. Gating on the bind alone left a board that
+    never bound with every control disabled forever.
   */
   const boardDrawable = boardTextureBound || VISIONOS || raster.uri !== null;
   const pendingInk = useMemo(() => uncoveredRecords(store, raster.covered), [store, raster.covered]);
-  const inkSlot = worldSlot('center', workspaceHead, placement.rotation[1]);
-  const inkSlotKey = `${inkSlot.position.join(',')}|${inkSlot.yaw}`;
-  const boardOffset = boardMove.key === inkSlotKey ? boardMove.offset : ZERO_OFFSET;
-  const inkOffset = xrRotateY([0, BOARD_MEDIA.centerY, BOARD_MEDIA.z], inkSlot.yaw);
-  const inkWorldPosition: [number, number, number] = addOffset(boardOffset, [
-    inkSlot.position[0] + inkOffset[0],
-    inkSlot.position[1] + inkOffset[1],
-    inkSlot.position[2] + inkOffset[2],
-  ]) as [number, number, number];
-
-  const natalieAngle = ((NATALIE_AZIMUTH_DEG - placement.rotation[1]) * Math.PI) / 180;
-  const nataliePosition: [number, number, number] = [
-    (workspaceHead?.[0] ?? 0) + Math.sin(natalieAngle) * NATALIE_DISTANCE_M,
-    0,
-    (workspaceHead?.[2] ?? 0) - Math.cos(natalieAngle) * NATALIE_DISTANCE_M,
-  ];
 
   const composedState = panelStateOf(phase);
+  const live = open && foreground && composedState === 'ready';
 
   /*
-    THE ASK BUTTON IS A MICROPHONE NOW, not a silent screenshot.
-
-    It used to export the board and stage it as an image, which is why pressing
-    it never let a child TALK to the tutor: nothing on this route ever opened
-    the mic, and `RECORD_AUDIO` sitting in the manifest grants nothing on its
-    own. Press starts listening, press again stops; the transcript and the board
-    are queued together so the tutor answers the question about the thing the
-    child just drew.
+    THE ASK BUTTON IS A MICROPHONE. Press starts listening, press again stops;
+    the transcript and the board are queued together so the tutor answers the
+    question about the thing the child just drew.
   */
   const voice = useXrVoice({
-    enabled: foreground && composedState === 'ready' && boardDrawable,
+    enabled: live && boardDrawable,
     onUtterance: (text) => {
       const engine = active.engine;
       const owner = active.session;
       if (!engine || useXrSession.getState().asking) return;
       if (attachmentsFull) { active.onAsk(null, text); return; }
-      setAskError(false);
+      useXrRoom.setState({ askFailed: false });
       useXrSession.getState().setAsking(true);
       void engine.exportPng().then((png) => {
         if (active.engine !== engine || active.session !== owner) return;
@@ -581,30 +505,30 @@ function BoardScene() {
       }).catch(() => {
         if (active.engine !== engine || active.session !== owner) return;
         useXrSession.getState().queueSay(text);
-        setAskError(true);
+        useXrRoom.setState({ askFailed: true });
       }).finally(() => {
         if (active.engine === engine) useXrSession.getState().setAsking(false);
       });
     },
   });
   /*
-    ONE LABEL, FIVE STATES, AND NONE OF THEM ARE JARGON. A child in a headset
-    reads this from two and a half metres away, so each is a short sentence
-    about what just happened rather than a status word. The two failures say
-    what to do next: a refused microphone is a grown-up's job, and a take that
-    came back empty is worth one more try.
+    NONE OF THESE ARE JARGON. In a headset this label is the only way to know
+    the microphone is open. The two failures say what to do next: a refused
+    microphone is a grown-up's job, and a take that came back empty is worth
+    one more try.
   */
   const askLabel = ((): string => {
+    if (askFailed) return 'Didn’t send. Try again';
     switch (voice.phase.kind) {
       case 'listening':
-        return 'Listening — press to send';
+        return 'Listening. Press to send';
       case 'starting':
-        return 'Opening microphone…';
+        return 'Opening the microphone…';
       case 'transcribing':
         return 'One moment…';
       case 'blocked':
         if (voice.phase.reason === 'permission') return 'Microphone is off';
-        if (voice.phase.reason === 'silent') return "Didn't catch that — try again";
+        if (voice.phase.reason === 'silent') return 'Didn’t catch that. Try again';
         return 'Microphone unavailable';
       case 'idle':
         return `Ask ${TUTOR_NAME}`;
@@ -618,52 +542,45 @@ function BoardScene() {
     sentence and starts being enforced.
   */
   const inkLands = !(phase.kind === 'interrupted' && phase.reason === 'calibration-failed');
-
-  const chatRows = useMemo(() => xrCaptionRows(messages, TUTOR_NAME), [messages]);
+  const canEdit = live && boardDrawable && inkLands;
 
   /*
-    A RAY ON THE PAPER IS A POINTER IN THE ENGINE.
+    ONE FUNNEL FOR EVERY POINTER. Rays arrive from the paper's router and the
+    pen from `MusePenInput`, both already as `(u, v)` on the sheet; the adapter
+    multiplies by the page's pixel size and nothing transforms a second time.
 
-    The panel has already done the only coordinate transform there is — a world
-    hit to `(u, v)` on the surface — so this multiplies by the engine's pixel
-    size and stops. Transforming again here is the bug the comment exists to
-    prevent: ink that trails the ray by a fraction of the paper reads as a
-    tracking fault and is actually two matrices.
-
-    Nothing on this path touches React state. A pointer arrives at display rate;
-    the document moves at stroke rate, when the engine reports the change.
-  */
-  /*
-    THE PEN'S ARBITER — the input that used to subscribe inside
-    `XrBoardSurface`. The viro-external `MusePenInput` bridge owns the stylus
-    subscription now, so this turns its frames into the same `XrSurfaceInput`
-    stream the controller rays produce, and `handleSurfaceInput` below is the
-    single funnel every spatial pointer crosses — which is also where the
-    stroke ownership between pen and ray is now enforced.
+    `strokeSource` says WHO opened the stroke, so a pen sample cannot join a
+    line a controller started. Nothing here touches React state: a pointer
+    arrives at display rate.
   */
   const stylus = useRef<SpatialStylusBoardInput | null>(null);
-  /*
-    The same anchor `XrBoardSurface` computes for itself — slot position plus
-    the media area's own offset, rotated into the panel's yaw — so a pen hit
-    and a ray hit resolve to the same `(u, v)` on the same paper.
-  */
-  const stylusBoard = useMemo<SpatialBoardGeometry>(
-    () => ({
-      position: inkWorldPosition,
-      yawDeg: inkSlot.yaw,
-      width: BOARD_MEDIA.width,
-      height: BOARD_MEDIA.height,
-      plane: xrDragPlane({
-        position: inkWorldPosition,
-        yawDeg: inkSlot.yaw,
-        scale: 1,
-        offset: 0.002,
-        width: BOARD_MEDIA.width,
-        height: BOARD_MEDIA.height,
-      }),
-    }),
-    [inkWorldPosition, inkSlot.yaw],
-  );
+  const strokeSource = useRef<number | null>(null);
+  const lands = useRef(inkLands);
+  useLayoutEffect(() => { lands.current = inkLands; }, [inkLands]);
+  const handleSurfaceInput = useCallback((sample: XrSurfaceInput) => {
+    /*
+      A MEASURED-WRONG MAPPING STOPS THE INK AT THE SEAM. Ink under the wrong
+      finger is worse than a stroke that does not appear while the panel says
+      why. A stroke already open is CANCELLED rather than left hanging: the
+      engine would otherwise keep a half-line whose end the child never chose.
+    */
+    if (!lands.current) {
+      if (!drawing.current) return;
+      drawing.current = false;
+      strokeSource.current = null;
+      quickdrawAdapter.dispatchSurface({ phase: 'cancel', u: sample.u, v: sample.v, source: sample.source });
+      return;
+    }
+    if (strokeSource.current !== null && strokeSource.current !== sample.source) return;
+    if (sample.phase === 'begin') {
+      strokeSource.current = sample.source;
+      drawing.current = true;
+    } else if (sample.phase !== 'move') {
+      strokeSource.current = null;
+      drawing.current = false;
+    }
+    quickdrawAdapter.dispatchSurface(sample);
+  }, []);
   useEffect(
     () => () => {
       /* Unmount mid-stroke closes it — the engine must not hold a line whose
@@ -674,305 +591,185 @@ function BoardScene() {
     [],
   );
 
-  /*
-    THE DEVICE LATCH. `drawing` says a stroke is open; `strokeSource` says WHO
-    opened it. Both inputs funnel here — a ray through `XrBoardSurface`, the
-    pen through `MusePenInput` — and without the latch a pen sample could join
-    a stroke a controller opened mid-line, which is the ownership rule
-    `BoardPointer` used to enforce inside the surface.
-  */
-  const strokeSource = useRef<number | null>(null);
-  const handleSurfaceInput = (sample: XrSurfaceInput) => {
-    if (__DEV__ && sample.phase !== 'move') console.log('[xr-ink]', sample.phase, 'lands', inkLands, 'src', sample.source, 'held', strokeSource.current, 'uv', sample.u.toFixed(2), sample.v.toFixed(2));
-    /*
-      A MEASURED-WRONG MAPPING STOPS THE INK AT THE SEAM, and it has to stop
-      here rather than in the panel: `XrPanel` draws in `interrupted` on purpose
-      — a tracking blink must not take the paper away mid-thought — so the rays
-      keep arriving and something has to decline them. Ink under the wrong
-      finger is the outcome the whole calibration path exists to prevent, and it
-      is worse than a stroke that does not appear while the panel says why.
-
-      A stroke already open is CANCELLED rather than left hanging. The engine
-      would otherwise keep a half-line whose end the child never chose, and the
-      abort is the one the fork implements for exactly this (`'cancel'` removes
-      the record and closes the batch empty). Everything after that is dropped
-      until the engine says the mapping is good again.
-    */
-    if (!inkLands) {
-      if (!drawing.current) return;
-      drawing.current = false;
-      strokeSource.current = null;
-      const cancel = { phase: 'cancel' as const, u: sample.u, v: sample.v, source: sample.source };
-      quickdrawAdapter.dispatchSurface(cancel);
-      return;
-    }
-    if (sample.phase === 'begin') {
-      if (strokeSource.current !== null && strokeSource.current !== sample.source) return;
-      strokeSource.current = sample.source;
-      drawing.current = true;
-    } else if (sample.phase === 'move') {
-      if (strokeSource.current !== null && strokeSource.current !== sample.source) return;
-    } else {
-      if (strokeSource.current !== null && strokeSource.current !== sample.source) return;
-      strokeSource.current = null;
-      drawing.current = false;
-    }
-    quickdrawAdapter.dispatchSurface(sample);
-  };
-
-  /*
-    The scene's contents, held apart from the root that wraps them. The root is
-    still an open question — see the return below — and keeping the two
-    separate is what makes changing it a one-line move rather than a re-indent
-    of the whole tree.
-  */
-  const canEdit = foreground && composedState === 'ready' && boardDrawable && inkLands;
-  /* The WebView board, the default paper and the native board's fallback. */
-  const webViewBoard = (
-    <QuickDrawSpatialSurface
-      adapter={quickdrawAdapter}
-      width={CONTENT_RECT_PANEL.width}
-      height={CONTENT_RECT_PANEL.height}
-      pageWidth={boardSurfacePixels.width}
-      pageHeight={boardSurfacePixels.height}
-      movable={false}
-      interactive={canEdit}
-      position={[0, 0, boardLayer.raster]}
-    />
-  );
+  const canSend = live && !asking && !tutorThinking;
   const canAsk = canEdit && !asking && voice.phase.kind !== 'starting' && voice.phase.kind !== 'transcribing';
-  const boardHandlers: BoardChromeHandlers = {
-    onTool(next) {
-      if (__DEV__) console.log('[xr-btn] tool', next, 'canEdit', canEdit);
-      if (!canEdit) return;
-      setConfirmClear(false);
-      useXrSession.getState().setTool(next);
-      active.engine?.setTool(next);
-    },
-    onInk(next) {
-      if (!canEdit) return;
-      setConfirmClear(false);
-      useXrSession.getState().setInk(next);
-      active.engine?.setInk(next);
-      if (tool === 'eraser') {
-        useXrSession.getState().setTool('draw');
-        active.engine?.setTool('draw');
-      }
-    },
-    onPalette(open) { if (canEdit) useXrSession.getState().setPaletteOpen(open); },
-    onUndo() { if (canEdit && history.canUndo) { setConfirmClear(false); session?.doc.undo(); } },
-    onRedo() { if (canEdit && history.canRedo) { setConfirmClear(false); session?.doc.redo(); } },
-    onClear() {
-      if (!canEdit || !history.hasMarks) return;
-      if (confirmClear) active.engine?.clear();
-      setConfirmClear(!confirmClear);
-    },
-    onAsk() { if (canAsk) { setConfirmClear(false); setAskError(false); voice.toggle(); } },
+  const ask = () => {
+    if (!canAsk) return;
+    setClearArmed(false);
+    useXrRoom.setState({ askFailed: false });
+    voice.toggle();
   };
+  const askForHint = () => {
+    if (canSend) useXrSession.getState().queueSay('Please give me a hint for the current problem without giving away the answer.');
+  };
+  const checkBoard = () => {
+    const engine = active.engine;
+    const owner = active.session;
+    if (!engine || useXrSession.getState().asking) return;
+    useXrSession.getState().setAsking(true);
+    useXrRoom.setState({ askFailed: false });
+    void engine.exportPng().then((png) => {
+      if (active.engine === engine && active.session === owner) active.onAsk(png);
+    }).catch(() => { if (active.engine === engine) useXrRoom.setState({ askFailed: true }); })
+      .finally(() => { if (active.engine === engine) useXrSession.getState().setAsking(false); });
+  };
+  const recenter = () => {
+    useXrRoom.getState().tidy();
+    void placeFromHead();
+  };
+
+  const paper = ({ width, height }: { width: number; height: number }) => {
+    if (!boardTextureBound) {
+      return (
+        <>
+          <XrBoardRaster uri={raster.uri} width={width} height={height} />
+          <XrBoardInk store={pendingInk} width={width} height={height} onSkippedCount={useXrSession.getState().setSkipped} />
+        </>
+      );
+    }
+    /* The WebView board, the default paper and the native board's fallback. */
+    const page = (
+      <QuickDrawSpatialSurface
+        adapter={quickdrawAdapter}
+        width={width}
+        height={height}
+        pageWidth={boardSurfacePixels.width}
+        pageHeight={boardSurfacePixels.height}
+        movable={false}
+        /* `BoardPanel` owns the rays, on both presentations. */
+        interactive={false}
+        position={PAGE_POSITION}
+      />
+    );
+    return nativeBoard && session && foreground
+      ? <NativeBoardPaper doc={session.doc} width={width} height={height} position={PAGE_POSITION} fallback={page} />
+      : page;
+  };
+
+  const dockRows: DockKey[][] = [
+    [
+      { id: 'leave', label: 'Leave', icon: 'log-out', onPress: () => active.onExit() },
+      { id: 'ask', label: askLabel, span: 2.2, icon: 'mic', beside: true, tone: voice.phase.kind === 'listening' ? 'live' : 'lead', disabled: !canAsk, onPress: ask },
+      { id: 'recenter', label: 'Recenter', icon: 'locate-fixed', onPress: recenter },
+      { id: 'more', label: moreOpen ? 'Less' : 'More', icon: 'ellipsis', onPress: () => useXrRoom.setState({ moreOpen: !moreOpen }) },
+    ],
+    ...(moreOpen ? [[
+      { id: 'size', label: expanded ? 'Smaller board' : 'Bigger board', onPress: () => useXrRoom.getState().setExpanded(!expanded) },
+      { id: 'save', label: 'Save picture', disabled: !canEdit || !history.hasMarks, onPress: () => active.onSavePng() },
+      { id: 'pen', label: 'Connect pen', onPress: () => active.onConnectPen() },
+      ...(VISIONOS ? [] : [{ id: 'unpen', label: 'Disconnect pen', onPress: () => active.onDisconnectPen() }]),
+      ...(natalie === 'failed' ? [{ id: 'reload', label: `Reload ${TUTOR_NAME}`, onPress: () => useXrRoom.getState().reloadNatalie() }] : []),
+    ]] : []),
+  ];
+
+  const carried = useXrRoom((s) => s.her);
+  const herPlace = roomPose(eye, yawDeg, carried ?? ROOM[expanded ? 'expanded' : 'calm'].natalie);
+  const carryHer = (at: [number, number, number]): [number, number, number] => {
+    const { moved, sized, carry } = useXrRoom.getState();
+    const room = ROOM[expanded ? 'expanded' : 'calm'];
+    const panels = (['lesson', 'board', 'chat'] as const).map((id) => ({
+      pose: moved[id] ?? roomPose(eye, yawDeg, room[id]), width: (sized[id] ?? room[id]).width,
+    }));
+    const place = placeNatalie(eye, yawDeg, at, [...panels, { pose: roomPose(eye, yawDeg, DOCK), width: DOCK.width }]);
+    carry(place);
+    const { position } = roomPose(eye, yawDeg, place);
+    return [position[0], 0, position[2]];
+  };
+  const herStatus = natalie === 'loading' ? 'On her way' : natalie === 'failed' ? 'Voice and captions' : '';
+
   const content = (
     <>
       {/*
-        THE POINTER, WITHOUT WHICH NOTHING IN THIS SCENE CAN BE DRAWN ON.
-
-        `onDrag` and `onClick` on a `ViroNode` never fire on an OpenXR headset
-        unless a `ViroController` is mounted in the scene — it is what raycasts
-        the controller and delivers the hit. The board rendered, the rail
-        rendered, and a child drawing on the paper produced nothing at all: the
-        engine had no pointer to hit-test with, so `XrPanel`'s input quad was
-        never touched and `injectPointer` was never called.
-
-        This is the same fix, for the same symptom, as the Danger Room scene's
-        passthrough toggle that "did nothing" until the controller was added.
+        THE POINTER, WITHOUT WHICH NOTHING IN THIS SCENE CAN BE PRESSED OR DRAWN
+        ON. `onDrag` and `onClick` never fire on an OpenXR headset unless a
+        `ViroController` is mounted: it is what raycasts the controller and
+        delivers the hit.
       */}
       <ViroController controllerVisibility reticleVisibility
-        onClickState={(state, _position, source) => {
-          if (state === 2 && typeof source === 'number') terminatePointer(source, false);
-        }}
         onControllerStatus={(status: number, source) => {
           // Vendored ViroCore ControllerStatus: DISCONNECTED=4, ERROR=5.
-          if ((status === 4 || status === 5) && typeof source === 'number') terminatePointer(source, true);
+          if ((status === 4 || status === 5) && typeof source === 'number') paperRouter.cancelViroSource(source);
         }} />
       {/*
-        THE MUSE PEN, THROUGH THE VIRO-EXTERNAL BRIDGE. `MusePenInput`
-        subscribes to the fork's `onSpatialStylus` stream — the same native
-        frames `XrBoardSurface` used to listen for itself — and hands them to
-        the board's own stylus arbiter, whose samples enter at the same funnel
-        as the controller rays. Inert where no stylus exists (Android/PICO);
-        live on visionOS.
+        THE MUSE PEN, THROUGH THE VIRO-EXTERNAL BRIDGE. Inert where no stylus
+        exists (Android/PICO); live on visionOS. Its hits are measured against
+        the paper's real place in the room, so it follows a moved board.
       */}
       <MusePenInput
         enabled={canEdit}
         onSample={(frame) => {
           active.onMuseFrame(frame);
+          const board = paperGeometry();
+          if (board === null) return;
           const input =
             stylus.current ??
             (stylus.current = new SpatialStylusBoardInput(new BoardPointer()));
-          const sample = input.handle(frame, stylusBoard);
+          const sample = input.handle(frame, board);
           if (sample) handleSurfaceInput(sample);
         }}
       />
       <ViroAmbientLight color="#ffffff" intensity={600} />
       <ViroDirectionalLight color="#ffffff" direction={[0, -1, -0.5]} intensity={800} />
       {/*
-        NATALIE, IN THE ROOM — to the child's right of the paper, past her own
-        chat panel, standing on the floor and turned toward them. Same voice,
-        same A2F face, same idle engine as the 2D pane (`XrNatalie`'s header).
+        NATALIE, IN THE ROOM, between the board and her own words, standing on
+        the floor and turned toward the child. Same voice, same A2F face, same
+        idle engine as the 2D pane (`XrNatalie`'s header).
 
-        HER FEET: on a PICO the runtime references the world to the FLOOR, so
-        y = 0 is the ground she stands on. Her yaw is the composition's own —
-        the board already faces the child, and she stands in its frame.
+        BESIDE THE GATE, NOT BEHIND IT: a model that is not mounted never loads,
+        and the gate is waiting for exactly that.
       */}
-      <XrNatalie key={avatarAttempt} active={foreground && composedState === "ready"} listening={voice.phase.kind === "listening"} processing={asking || tutorThinking || voice.phase.kind === "transcribing"} position={nataliePosition} rotationY={placement.rotation[1]} onStatus={setAvatarStatus} />
-      {/*
-        THE FLANKS, ON THE ARC: tools left, the conversation right. Every
-        panel's grip moves that panel alone, the board included; Natalie and
-        the other panels stay where they are.
-        Placed in WORLD space from the child's head rather than parented to it,
-        because the board between them does world-space ray maths and two frames
-        in one scene is ink that lands slightly wrong.
-      */}
+      <XrNatalie
+        key={attempt}
+        active={live}
+        revealed={open}
+        listening={voice.phase.kind === 'listening'}
+        processing={asking || tutorThinking || voice.phase.kind === 'transcribing'}
+        position={herPlace.position}
+        rotationY={herPlace.yawDeg}
+        onCarried={carryHer}
+        onStatus={useXrRoom.getState().setNatalie}
+      />
       {active.head !== null ? (
-        <XrTriPanel
-          loading={panelsLoading}
-          leftPanel={QuestionPanel ? <QuestionPanel
-            slot={worldSlot('left', workspaceHead, placement.rotation[1])}
-            question={problem} skill={skill} enabled={foreground && composedState === 'ready'}
+        <RoomGate eye={eye} yawDeg={yawDeg} band={band} Art={active.lessonArt?.Loader ?? null} onExit={() => active.onExit()}>
+          <LessonPanel
+            eye={eye} yawDeg={yawDeg} band={band} Art={active.lessonArt?.Loader ?? null}
+            question={problem ?? ''} skill={skill} enabled={live}
             busy={asking || tutorThinking || voice.phase.kind === 'starting' || voice.phase.kind === 'transcribing'}
-            listening={voice.phase.kind === 'listening'} status={askError ? 'Could not send — try again' : askLabel}
-            hasMarks={history.hasMarks && !attachmentsFull} onVoice={boardHandlers.onAsk}
-            onBoard={() => { void placeFromHead(); }} onError={() => setQuestionFailed(true)}
-            onReady={() => settlePanel('question')}
-            onHint={() => {
-              if (asking || tutorThinking) return;
-              useXrSession.getState().queueSay('Please give me a hint for the current problem without giving away the answer.');
-            }}
-            onSubmit={() => {
-              const engine = active.engine;
-              const owner = active.session;
-              if (!engine || useXrSession.getState().asking) return;
-              useXrSession.getState().setAsking(true);
-              setAskError(false);
-              void engine.exportPng().then((png) => {
-                if (active.engine === engine && active.session === owner) active.onAsk(png);
-              }).catch(() => { if (active.engine === engine) setAskError(true); })
-                .finally(() => { if (active.engine === engine) useXrSession.getState().setAsking(false); });
-            }}
-          /> : undefined}
-          centerPanel={BoardPanel ? <BoardPanel
-            slot={inkSlot} bound={boardTextureBound} enabled={canEdit}
-            termination={termination} onSurfaceInput={handleSurfaceInput}
-            onError={() => setChromeFailed(true)} handlers={boardHandlers}
-            onReady={() => settlePanel('board')}
-            onMoved={(offset) => setBoardMove({ key: inkSlotKey, offset })}
-            presentation={{ tool, ink, ...history, asking: !canAsk,
-              paletteOpen, clearArmed: confirmClear, grabbed: false, reducedMotion: true,
-              status: askError ? 'Could not send — try again' : !canEdit ? 'Waiting for your board…' : askLabel }}
-            content={<>
-              <ViroQuad width={CONTENT_RECT_PANEL.width} height={CONTENT_RECT_PANEL.height}
-                materials={[XR_MATERIAL.paper]} ignoreEventHandling />
-              {boardTextureBound ? (nativeBoard && session && foreground ? (
-                <NativeBoardPaper
-                  doc={session.doc}
-                  width={CONTENT_RECT_PANEL.width}
-                  height={CONTENT_RECT_PANEL.height}
-                  position={[0, 0, boardLayer.raster]}
-                  fallback={webViewBoard}
-                />
-              ) : webViewBoard) : (<>
-                <XrBoardRaster uri={raster.uri} width={CONTENT_RECT_PANEL.width} height={CONTENT_RECT_PANEL.height} />
-                <XrBoardInk store={pendingInk} width={CONTENT_RECT_PANEL.width} height={CONTENT_RECT_PANEL.height}
-                  onSkippedCount={useXrSession.getState().setSkipped} />
-              </>)}
-            </>}
-          /> : undefined}
-          headPosition={workspaceHead}
-          headYawDeg={placement.rotation[1]}
-          tutorName={avatarStatus === 'loading' ? 'Natalie · loading' : avatarStatus === 'failed' ? 'Natalie · audio & captions' : TUTOR_NAME}
-          placeholderUri={BLANK_PNG}
-          boardUri={raster.uri}
-          boardLive={boardTextureBound}
-          controlSize={minHitSize(2.6, false, band)}
-          boardTitle={!boardDrawable ? (surfaceTimedOut ? 'Board unavailable — return to lesson' : 'Connecting your board…') : problem ?? 'Your board'}
-          questionRows={[
-            { id: 'lesson-label', text: 'Your lesson', emphasis: true },
-            ...questionPages(problem || 'Ask Natalie about your work.', 16, 1).map((text, i) => ({ id: `problem-${i}`, text })),
-            { id: 'hint', text: 'Ask for a hint', disabled: composedState !== 'ready' || asking || tutorThinking,
-              onPress: () => useXrSession.getState().queueSay('Please give me a hint for the current problem without giving away the answer.') },
-          ]}
-          chatRows={chatRows}
-          controlRows={[
-            { id: 'exit', text: 'Back to lesson', onPress: () => active.onExit() },
-            { id: 'recenter', text: 'Recenter workspace', onPress: () => { void placeFromHead(); } },
-            { id: 'save-png', text: 'Save PNG to device', disabled: !canEdit || !history.hasMarks, onPress: () => active.onSavePng() },
-            { id: 'connect-pen', text: 'Connect pen', onPress: () => active.onConnectPen() },
-            ...(!VISIONOS ? [{ id: 'disconnect-pen', text: 'Disconnect pen', onPress: () => active.onDisconnectPen() }] : []),
-            {
-              id: 'ask',
-              face: 'ask',
-              /*
-                THE BUTTON SAYS WHAT IT IS DOING, because in a headset there is
-                no other way to know the microphone is open. A child who cannot
-                see a recording indicator and cannot hear themselves back has
-                only this label to tell them they are being listened to.
-              */
-              text: askError ? 'Could not send — try again' : askLabel,
-              disabled: composedState !== 'ready' || asking || !boardDrawable || voice.phase.kind === 'transcribing' || voice.phase.kind === 'starting',
-              emphasis: true,
-              active: voice.phase.kind === 'listening',
-              onPress: boardHandlers.onAsk,
-            },
-            ...(!BoardPanel ? [
-              { id: 'pen', face: 'pen' as const, text: 'Pen', active: tool === 'draw', disabled: !canEdit, onPress: () => boardHandlers.onTool('draw') },
-              { id: 'mark', face: 'highlighter' as const, text: 'Highlighter', active: tool === 'highlight', disabled: !canEdit, onPress: () => boardHandlers.onTool('highlight') },
-              { id: 'erase', face: 'eraser' as const, text: 'Eraser', active: tool === 'eraser', disabled: !canEdit, onPress: () => boardHandlers.onTool('eraser') },
-              { id: 'ink', text: `Ink: ${ink}`, swatchColor: ink, disabled: !canEdit, onPress: () => {
-                const inks = ['black', 'blue', 'red', 'green', 'yellow', 'orange', 'violet'] as const;
-                boardHandlers.onInk(inks[(inks.indexOf(ink as typeof inks[number]) + 1) % inks.length] ?? 'black');
-              } },
-              { id: 'undo', face: 'undo' as const, text: 'Undo', disabled: !canEdit || !history.canUndo, onPress: boardHandlers.onUndo },
-              { id: 'redo', face: 'redo' as const, text: 'Redo', disabled: !canEdit || !history.canRedo, onPress: boardHandlers.onRedo },
-              { id: 'clear', face: 'clear' as const, text: confirmClear ? 'Confirm clear' : 'Clear board',
-                disabled: !canEdit || !history.hasMarks, active: confirmClear, onPress: boardHandlers.onClear },
-            ] : []),
-            ...(confirmClear ? [{ id: 'cancel-clear', text: 'Keep my work', onPress: () => setConfirmClear(false) }] : []),
-            ...(avatarStatus === 'failed' ? [{ id: 'retry-avatar', text: 'Reload Natalie', onPress: () => { setAvatarStatus('loading'); setAvatarAttempt((n) => n + 1); } }] : []),
-
-          ]}
-        />
-      ) : null}
-      {/*
-        THE DRAWING SURFACE, over the centre panel and nothing else.
-
-        A sibling rather than a child of the panel, because the panel is
-        poke-xr's file vendored whole and teaching it to draw would fork the one
-        component this route most needs to keep in step with upstream. It reads
-        the same `worldSlot('center', …)` the panel is placed by and the same
-        `panelMediaArea` the panel lays its art out with, so the quad a ray hits
-        and the board a child sees are one rectangle by construction.
-
-        Gated on `panelState`, not on `inkLands`: a tracking blink must not take
-        the paper away mid-thought, so the surface keeps answering rays and
-        `handleSurfaceInput` above is what declines them when the mapping is
-        measured wrong.
-      */}
-      {!BoardPanel && VISIONOS && !boardTextureBound && active.head !== null ? (
-        <ViroNode position={inkWorldPosition} rotation={[0, inkSlot.yaw, 0]} ignoreEventHandling>
-          <XrBoardInk
-            store={pendingInk}
-            width={BOARD_MEDIA.width}
-            height={BOARD_MEDIA.height}
-            onSkippedCount={useXrSession.getState().setSkipped}
+            hasMarks={history.hasMarks && !attachmentsFull}
+            onHint={askForHint} onSubmit={checkBoard}
           />
-        </ViroNode>
-      ) : null}
-      {!BoardPanel && active.head !== null ? (
-        <XrBoardSurface
-          headPosition={workspaceHead}
-          headYawDeg={placement.rotation[1]}
-          enabled={canEdit}
-          onSurfaceInput={handleSurfaceInput}
-          termination={termination}
-        />
+          <BoardPanel
+            eye={eye} yawDeg={yawDeg} band={band} status={boardStatus(phase, boardDrawable, boardLate, boardTextureBound ? 0 : skipped)}
+            canEdit={canEdit} tool={tool} ink={ink} history={history} paletteOpen={paletteOpen} clearArmed={clearArmed}
+            onTool={(next) => {
+              if (!canEdit) return;
+              useXrSession.getState().setTool(next);
+              active.engine?.setTool(next);
+            }}
+            onInk={(next) => {
+              if (!canEdit) return;
+              useXrSession.getState().setInk(next);
+              active.engine?.setInk(next);
+              if (tool === 'eraser') {
+                useXrSession.getState().setTool('draw');
+                active.engine?.setTool('draw');
+              }
+            }}
+            onPalette={(next) => useXrSession.getState().setPaletteOpen(next)}
+            onUndo={() => { if (canEdit && history.canUndo) session?.doc.undo(); }}
+            onRedo={() => { if (canEdit && history.canRedo) session?.doc.redo(); }}
+            onClear={() => {
+              if (!canEdit || !history.hasMarks) return;
+              if (clearArmed) active.engine?.clear();
+              setClearArmed(!clearArmed);
+            }}
+            onKeep={() => setClearArmed(false)}
+            onSample={handleSurfaceInput}
+            paper={paper}
+          />
+          <ChatPanel eye={eye} yawDeg={yawDeg} band={band} status={herStatus} canSend={canSend} />
+          <RoomDock eye={eye} yawDeg={yawDeg} band={band} rows={dockRows} />
+        </RoomGate>
       ) : null}
     </>
   );
@@ -1011,7 +808,14 @@ function BoardScene() {
 /** Stable, for the same constructor-capture reason. */
 const INITIAL_SCENE = { scene: BoardScene };
 
-export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoardPanel, loadQuestionPanel }: TutorXrScreenProps) {
+interface ScreenState {
+  session: BoardSession;
+  spatialGranted: boolean;
+  /** How many times the engine has reported an editor; 0 is not yet. */
+  engineGeneration: number;
+}
+
+export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadLessonArt }: TutorXrScreenProps) {
   const penConnection = useForgePenConnection(VISIONOS);
   const boardExport = useForgeBoardExport();
   useEffect(() => {
@@ -1031,35 +835,17 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
 
   useEffect(() => {
     let alive = true;
-    active.BoardPanel = null;
-    active.boardSettled = !loadBoardPanel;
-    if (loadBoardPanel) void loadBoardPanel().then((Panel) => {
+    const settle = (art: TutorXrLessonArt | null) => {
       if (!alive) return;
-      active.BoardPanel = Panel;
-      if (Panel === null) active.boardSettled = true;
+      active.lessonArt = art;
+      useXrRoom.getState().settleLesson();
+      /* The holder is not a subscription; this is what the scene hears. */
       bumpRevision();
-    }).catch(() => {
-      /* The complete native toolbar remains available. */
-      if (alive) settlePanel('board');
-    });
-    return () => { alive = false; active.BoardPanel = null; };
-  }, [loadBoardPanel, bumpRevision]);
-
-  useEffect(() => {
-    let alive = true;
-    active.QuestionPanel = null;
-    active.questionSettled = !loadQuestionPanel;
-    if (loadQuestionPanel) void loadQuestionPanel().then((Panel) => {
-      if (!alive) return;
-      active.QuestionPanel = Panel;
-      if (Panel === null) active.questionSettled = true;
-      bumpRevision();
-    }).catch(() => {
-      /* The native lesson controls remain available. */
-      if (alive) settlePanel('question');
-    });
-    return () => { alive = false; active.QuestionPanel = null; };
-  }, [loadQuestionPanel, bumpRevision]);
+    };
+    if (loadLessonArt) void loadLessonArt().then(settle, () => settle(null));
+    else settle(null);
+    return () => { alive = false; active.lessonArt = null; };
+  }, [loadLessonArt, bumpRevision]);
 
   const engine = useRef<WhiteboardHandle>(null);
 
@@ -1070,9 +856,22 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     board on the way in.
   */
   const key = boardSessionKey(sessionId);
-  const [session, setSession] = useState<BoardSession>(() =>
-    acquireBoardSession(key, boardPersistence),
-  );
+  const screen = useInstanceStore<ScreenState>(() => {
+    /*
+      SEEDED BEFORE THE NAVIGATOR EXISTS. The scene cannot be handed a prop, and
+      an effect runs after the commit that mounts it: the first frame in the
+      headset would be the last visit's room, at the wrong child's key size.
+    */
+    useXrSession.getState().setBand(ageBand);
+    useXrRoom.getState().enter();
+    /* This visit places itself, and waits for its own head pose to do it. */
+    active.head = null;
+    return { session: acquireBoardSession(key, boardPersistence), spatialGranted: VISIONOS, engineGeneration: 0 };
+  });
+  const session = useStore(screen, (s) => s.session);
+  const spatialGranted = useStore(screen, (s) => s.spatialGranted);
+  const engineGeneration = useStore(screen, (s) => s.engineGeneration);
+  const ready = engineGeneration > 0;
 
   /*
     A CHANGED KEY IS A DIFFERENT BOARD, AND THIS SCREEN CAN SEE ONE CHANGE.
@@ -1081,28 +880,27 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     a way it is not on a screen that cannot outlive the change: a child can
     press Ask in the headset, which sends a turn, which is the moment the server
     session is created and `sessionId` goes from null to a real id. The 2D
-    workbench re-acquires on that (its `heldKey` dance, copied here verbatim
-    because two boards must not disagree about which document they are on) —
-    while this screen kept drawing into the DRAFT document. The child would have
+    workbench re-acquires on that, and two boards must not disagree about which
+    document they are on: this screen once kept drawing into the DRAFT. The child would have
     come back to a board missing everything they wrote in space.
 
-    The old code also released on every `sessionId` render, because the id was a
-    dependency of the effect that owned the hold: the hold count fell on a
-    change that was not a departure, and reaching zero writes.
+    One layout effect owns the whole swap. The new document is held before the
+    old one is let go, and the server id reaches only the document it names: a
+    draft told a real id would fetch that board into itself.
   */
-  const [heldKey, setHeldKey] = useState(key);
-  if (heldKey !== key) {
-    releaseBoardSession(heldKey);
-    setHeldKey(key);
-    setSession(acquireBoardSession(key, boardPersistence));
-  }
-
-  useEffect(() => {
-    session.setSessionId(sessionId);
-  }, [session, sessionId]);
+  const held = useRef(key);
+  useLayoutEffect(() => {
+    const previous = held.current;
+    if (previous !== key) {
+      held.current = key;
+      screen.setState({ session: acquireBoardSession(key, boardPersistence) });
+      releaseBoardSession(previous);
+    }
+    screen.getState().session.setSessionId(sessionId);
+  }, [key, screen, sessionId]);
 
   /* The hold is released on the way out, and only there. */
-  useEffect(() => () => releaseBoardSession(heldKey), [heldKey]);
+  useEffect(() => () => releaseBoardSession(held.current), []);
 
   /*
     LEAVING IS A STATE BEFORE IT IS A POP. `exiting` stops the panel handing the
@@ -1141,35 +939,7 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     useXrSession.getState().setAsking(asking);
   }, [asking]);
 
-  /*
-    THE BAND REACHES THE SCENE THE ONLY WAY IT CAN. `minHitSize` takes it, the
-    rail, the chat panel's action row and the placement keys all size from it,
-    and none of them can be handed it as a prop through a scene the navigator
-    captured in its constructor.
-
-    SEEDED DURING THIS RENDER RATHER THAN IN AN EFFECT, and the direct entry is
-    what forces that. An effect runs after the commit, and the commit now
-    CONTAINS the navigator — so the scene's constructor would capture a board
-    laid out at the store's conservative start value and the first frame in the
-    headset would be an adult's rail for a six-year-old. A `useState`
-    initialiser runs once, in the body, before this component returns the tree
-    the navigator is built from.
-
-    The effect stays for the other case: `ageBand` changing under a mounted
-    screen, which the initialiser cannot see.
-  */
-  useState(() => {
-    useXrSession.getState().setBand(ageBand);
-    return null;
-  });
-
-  /*
-    ONE LABEL, FIVE STATES, AND NONE OF THEM ARE JARGON. A child in a headset
-    reads this from two and a half metres away, so each is a short sentence
-    about what just happened rather than a status word. The two failures say
-    what to do next: a refused microphone is a grown-up's job, and a take that
-    came back empty is worth one more try.
-  */
+  /* The first band is seeded with the screen's store; this is a later change. */
   useEffect(() => {
     useXrSession.getState().setBand(ageBand);
   }, [ageBand]);
@@ -1214,7 +984,6 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     WebView engine ready, `BoardTextureHost live=false`. So the scene opens
     only once the camera is known granted. visionOS needs no Android grant.
   */
-  const [spatialGranted, setSpatialGranted] = useState(VISIONOS);
   useEffect(() => {
     let live = true;
     /*
@@ -1264,7 +1033,7 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
       (result) => {
         if (!live) return;
         const granted = spatialPermissionsGranted(result);
-        if (granted) setSpatialGranted(true);
+        if (granted) screen.setState({ spatialGranted: true });
         advance(granted ? { kind: 'preparing' } : { kind: 'permission-required' });
       },
       () => {
@@ -1275,7 +1044,7 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     return () => {
       live = false;
     };
-  }, [advance]);
+  }, [advance, screen]);
 
   /*
     THE CHILD SAID YES. This is the only line in the feature that can raise a
@@ -1285,12 +1054,12 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     void requestRequiredPermissions([...SPATIAL_PERMISSIONS]).then(
       (result) => {
         const granted = spatialPermissionsGranted(result);
-        if (granted) setSpatialGranted(true);
+        if (granted) screen.setState({ spatialGranted: true });
         advance(granted ? { kind: 'preparing' } : { kind: 'unsupported', reason: 'permission-declined' });
       },
       () => advance({ kind: 'unsupported', reason: 'permission-declined' }),
     );
-  }, [advance]);
+  }, [advance, screen]);
 
   /*
     AND "NOT NOW" ASKS THE HEADSET NOTHING AT ALL. It is a pop, not a denial:
@@ -1313,12 +1082,9 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     long before there is a scene — and the document should be in it by then
     rather than loaded at the moment the child starts looking.
   */
-  const [ready, setReady] = useState(false);
-  const [engineGeneration, setEngineGeneration] = useState(0);
   const handleReady = useCallback(() => {
-    setReady(true);
-    setEngineGeneration((generation) => generation + 1);
-  }, []);
+    screen.setState((s) => ({ engineGeneration: s.engineGeneration + 1 }));
+  }, [screen]);
 
   /*
     ONE BIND ATTEMPT'S ANSWER, into the one place the scene can read it from.

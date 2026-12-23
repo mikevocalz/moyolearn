@@ -1,6 +1,6 @@
 // Which of the vendored files throws at import, named rather than guessed.
 //
-// Enabling `XrTriPanel` took the VR root down with `VRQuestScene has not been
+// Enabling the first three-panel arc took the VR root down with `VRQuestScene has not been
 // registered` and `undefined is not a function` — a module-scope throw
 // somewhere in this package. Every symbol it imports resolves in isolation, so
 // the failure is in what one of them RUNS at load: `materials.ts` registers

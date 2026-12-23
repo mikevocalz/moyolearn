@@ -15,7 +15,7 @@ export { XrBoardInk } from './XrBoardInk.native.tsx';
 export { XrBoardRaster } from './XrBoardRaster.native.tsx';
 export { XrBoardLive } from './XrBoardLive.native.tsx';
 export { BoardTextureHost } from './BoardTextureHost.native.tsx';
-export { XrTriPanel } from './XrTriPanel.native.tsx';
+export { XrIcon } from './XrIcon.native.tsx';
 export { XrBoardSurface } from './XrBoardSurface.native.tsx';
 export { XrBoardTray } from './XrBoardTray.native.tsx';
 export { worldSlot, xrRotateY, type XrWorldPose } from './world-slot.ts';
@@ -34,7 +34,7 @@ export {
   type SpatialStylusFrame,
 } from './spatial-stylus-board-input.ts';
 export { probePremiumImports } from './premium/probe.ts';
-export type { XrTriPanelProps, XrPanelRow } from './XrTriPanel.types.ts';
+export type { XrIconProps } from './XrIcon.types.ts';
 export type { XrBoardSurfaceProps } from './XrBoardSurface.types.ts';
 export {
   PremiumXRMediaPanel,
@@ -208,8 +208,15 @@ export type {
 } from './QuestionContent.types.ts';
 
 export type { BoardChromeHandlers, BoardChromePresentation } from './board-chrome.types.ts';
-export { questionPages } from './question-pages.ts';
 export { boardCommandEnabled } from './board-chrome-commands.ts';
 export { bindBoardChrome, type BoardChromeBinding } from './board-chrome-bind.ts';
 export { bindQuestionChrome, type QuestionChromeHandlers, type QuestionChromePresentation, type QuestionChromeBinding } from './question-chrome-bind.ts';
-export { xrCaptionRows } from './caption-rows.ts';
+/* The tutor room: placement, caption wrapping and colours — no renderer in any of them. */
+export {
+  boardFace, clearOfNatalie, DOCK, keyRow, PANEL, panelFrame, placeNatalie, PRELOADER, ROOM, roomPose, stepAside, yawToward,
+  type BoardKey, type NataliePlace, type PanelFrame, type RoomArrangement, type RoomPanelId, type RoomPose, type RoomStation,
+} from './room-layout.ts';
+export { chatTurns, chatWindow, sentences, textEms, wrapLines, type ChatSlice, type ChatTurn, type ChatWindow } from './room-chat.ts';
+export { LEAD_GAP, lessonSheet, type LessonSheet } from './room-lesson.ts';
+export { PAPER_SHADE, ROOM_INK, ROOM_PALETTE, roomMaterial, type RoomInk } from './room-palette.ts';
+export { BOARD_INKS, inkLabel } from './board-controls.ts';
