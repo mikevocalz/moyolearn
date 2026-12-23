@@ -24,6 +24,10 @@ export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
 // The app asks for these at launch (packages/app/features/permissions), and the
 // iOS alert covers the first screen the flow waits for. Granting them on the
 // CI-owned simulator first means no alert appears; the flow tests rendering.
+// agent-device builds its XCTest runner on first use. Cold, that build took
+// about 5.5 minutes inside the flow and outlived the flow's first wait (run
+// 51380099004), so the runner is prepared on its own budget beforehand.
+export const IOS_RUNNER_PREPARE_BUDGET = Object.freeze({ prepareMs: 900_000, processMs: 960_000 });
 export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
 export const AGENT_DEVICE = Object.freeze({
   version: '0.21.37',
@@ -549,6 +553,9 @@ async function main() {
         await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
       }
       receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
+      await command(process.execPath, [agent, 'prepare', 'ios-runner', ...deviceFlags, '--timeout', String(IOS_RUNNER_PREPARE_BUDGET.prepareMs)], {
+        env: agentEnv, log, phase: 'prepare-ios-runner', timeout: IOS_RUNNER_PREPARE_BUDGET.processMs,
+      });
     }
     const junit = join(artifacts, 'junit.xml');
     if (values.platform === 'android') reverseKeeper = keepAndroidReverse(receipt.device.serial, [METRO_PORT, API_PORT], { log });

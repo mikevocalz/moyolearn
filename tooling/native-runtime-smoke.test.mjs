@@ -517,3 +517,15 @@ test('Metro bundles before the iPad simulator boots and the app installs', () =>
   assert.ok(preflight < boot, 'bundle preflight must precede the simulator boot');
   assert.ok(preflight < install, 'bundle preflight must precede the app install');
 });
+
+test('the iPad XCTest runner is prepared after install and before the flow runs', () => {
+  // A cold runner build inside the flow outlives the flow's first wait.
+  const source = file('./native-runtime-smoke.mjs');
+  const main = source.slice(source.indexOf('async function main()'));
+  const install = main.indexOf("phase: 'install-native-app'");
+  const prepare = main.indexOf("phase: 'prepare-ios-runner'");
+  const flow = main.indexOf("phase: 'execute-render-lifecycle'");
+  assert.ok(install > 0 && prepare > 0 && flow > 0);
+  assert.ok(install < prepare && prepare < flow, 'runner prepare must sit between install and the flow');
+  assert.match(main, /'prepare', 'ios-runner', \.\.\.deviceFlags, '--timeout'/);
+});
