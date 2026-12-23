@@ -208,14 +208,13 @@ export type {
 } from './QuestionContent.types.ts';
 
 export type { BoardChromeHandlers, BoardChromePresentation } from './board-chrome.types.ts';
-export { questionPages } from './question-pages.ts';
 export { boardCommandEnabled } from './board-chrome-commands.ts';
 export { bindBoardChrome, type BoardChromeBinding } from './board-chrome-bind.ts';
 export { bindQuestionChrome, type QuestionChromeHandlers, type QuestionChromePresentation, type QuestionChromeBinding } from './question-chrome-bind.ts';
 /* The tutor room: placement, caption wrapping and colours — no renderer in any of them. */
 export {
-  boardFace, clearOfNatalie, DOCK, keyRow, PANEL, panelFrame, PRELOADER, ROOM, roomPose, stepAside, yawToward,
-  type BoardKey, type PanelFrame, type RoomArrangement, type RoomPanelId, type RoomPose, type RoomStation,
+  boardFace, clearOfNatalie, DOCK, keyRow, PANEL, panelFrame, placeNatalie, PRELOADER, ROOM, roomPose, stepAside, yawToward,
+  type BoardKey, type NataliePlace, type PanelFrame, type RoomArrangement, type RoomPanelId, type RoomPose, type RoomStation,
 } from './room-layout.ts';
 export { chatTurns, chatWindow, sentences, textEms, wrapLines, type ChatSlice, type ChatTurn, type ChatWindow } from './room-chat.ts';
 export { LEAD_GAP, lessonSheet, type LessonSheet } from './room-lesson.ts';

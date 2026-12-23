@@ -66,7 +66,7 @@ const TICK_MS = 33;
 const BODY_DRIVE_ENABLED = false;
 
 export interface XrNatalieProps {
-  /** Her feet, in world metres. The screen derives it from the child's head. */
+  /** Her feet, in world metres. The room decides it, wherever a child puts her. */
   position: [number, number, number];
   /** Yaw only — she stands upright, turned to face the child. */
   rotationY: number;
@@ -77,6 +77,8 @@ export interface XrNatalieProps {
   active?: boolean;
   listening?: boolean;
   processing?: boolean;
+  /** A child put her down here. Answers with where she may stand; there, if unsaid. */
+  onCarried?(at: [number, number, number]): [number, number, number];
   onStatus?: (status: 'loading' | 'ready' | 'failed') => void;
   /**
    * Whether the room she stands in is open. Until it is she stays mounted and
@@ -117,26 +119,22 @@ ViroAnimations.registerAnimations({
 /** About her shoulder width, flat on the floor. */
 const ARRIVAL_SPINNER_SCALE = 0.45;
 
-export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onStatus, active = true, listening = false, processing = false, revealed = true }: XrNatalieProps) {
+export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, onCarried, onStatus, active = true, listening = false, processing = false, revealed = true }: XrNatalieProps) {
   const model = useRef<Viro3DObject>(null);
-  const local = useInstanceStore<{ ready: boolean; dragOffset: [number, number, number] }>(() => ({ ready: false, dragOffset: [0, 0, 0] }));
+  const local = useInstanceStore(() => ({ ready: false }));
   const ready = useStore(local, (state) => state.ready);
-  const dragOffset = useStore(local, (state) => state.dragOffset);
   const setReady = (next: boolean) => local.setState({ ready: next });
   const arrived = ready && revealed;
   const signals = useRef({ active, listening, processing });
   useLayoutEffect(() => { signals.current = { active, listening, processing }; }, [active, listening, processing]);
   /*
-    WHERE THE CHILD PUT HER, kept apart from where the composition placed her.
-    Viro's drag MOVES THE DRAGGED NODE, and this node's position is a prop — so
-    without holding the delta, the next render of the scene would snap her back
-    to the arc mid-drag. Accumulated here and added to the placement, the way
-    the premium panels hold their own `dragOffset`.
+    WHERE THE CHILD PUT HER IS THE ROOM'S TO KNOW. The panels keep out of her
+    way, so her place cannot live in here where they would never see it. Viro's
+    drag moves the node itself, so the answer is also written straight to the
+    node: when it is the place she already had, the prop does not change and
+    nothing else would bring her back to it.
   */
-  const px = position[0];
-  const pz = position[2];
-  /* A recenter or a new arrangement places her again, wherever she was carried. */
-  useEffect(() => { local.setState({ dragOffset: [0, 0, 0] }); }, [local, px, pz]);
+  const stand = useRef<ViroNode>(null);
   const dragFrom = useRef<[number, number, number] | null>(null);
 
   useEffect(() => {
@@ -275,12 +273,13 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
   */
   return (
     <ViroNode
+      ref={stand}
       /* The GLB measures 1.673 m (POSITION bounds, audited 2026-09-26). Target
          height is a prop — a true 1.70 still read short in the headset (VR
          undersells stature at slot distance), so the default lands just over
          the ask rather than under it. */
       scale={[heightCm / 167.3, heightCm / 167.3, heightCm / 167.3]}
-      position={[position[0] + dragOffset[0], 0, position[2] + dragOffset[2]]}
+      position={[position[0], 0, position[2]]}
       rotation={[0, rotationY, 0]}
       dragType="FixedToPlane"
       dragPlane={FLOOR_PLANE}
@@ -289,7 +288,7 @@ export function XrNatalie({ position, rotationY, heightCm = NATALIE_HEIGHT_CM, o
         if (state !== 2 && state !== 3) return;
         const to = dragFrom.current;
         dragFrom.current = null;
-        if (to) local.setState({ dragOffset: [to[0] - position[0], 0, to[2] - position[2]] });
+        if (to) stand.current?.setNativeProps({ position: onCarried?.(to) ?? [to[0], 0, to[2]] });
       }}
     >
       <ViroSpinner

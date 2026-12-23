@@ -66,5 +66,9 @@ test('expanding and tidying put moved panels back', () => {
   assert.deepEqual([room().moved.board?.position[1], room().sized.board?.width], [1, 1.8]);
   room().tidy();
   assert.deepEqual([room().moved, room().sized], [{}, {}]);
+  room().carry({ bearingDeg: 70, distanceM: 2 });
+  room().setExpanded(false);
+  assert.equal(room().her, null);
+  room().setExpanded(true);
   assert.equal(room().expanded, true);
 });

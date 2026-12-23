@@ -24,9 +24,14 @@ export interface RoomStation {
   height: number;
 }
 
+/** She stands on the floor, so only her place on it is ever recorded. */
+export interface NataliePlace {
+  bearingDeg: number;
+  distanceM: number;
+}
+
 export interface RoomArrangement extends Record<RoomPanelId, RoomStation> {
-  /** She stands on the floor, so only her place on it is authored. */
-  natalie: { bearingDeg: number; distanceM: number };
+  natalie: NataliePlace;
 }
 
 export interface RoomPose {
@@ -158,7 +163,7 @@ const NO_BEARING_M = 0.05;
 export function clearOfNatalie(
   eye: Eye,
   roomYawDeg: number,
-  her: RoomArrangement['natalie'],
+  her: NataliePlace,
   pose: RoomPose,
   width: number,
   side?: -1 | 1,
@@ -181,7 +186,7 @@ const PANEL_AIR_DEG = 1.2;
 export function stepAside(
   eye: Eye,
   roomYawDeg: number,
-  her: RoomArrangement['natalie'],
+  her: NataliePlace,
   grown: { pose: RoomPose; width: number },
   neighbour: { pose: RoomPose; width: number },
 ): RoomPose {
@@ -193,6 +198,34 @@ export function stepAside(
   if (Math.abs(off) >= need - 1e-6) return neighbour.pose;
   const side = off < 0 ? -1 : 1;
   return clearOfNatalie(eye, roomYawDeg, her, swing(eye, roomYawDeg, neighbour.pose, from + side * need), neighbour.width, side);
+}
+
+/** Near enough to talk to and far enough to see whole. */
+const HER_REACH_M = { min: 1.2, max: 4 } as const;
+
+/**
+ * Where she stands when a child has carried her somewhere: there, if nothing is
+ * in front of it, and otherwise the nearest place that is in clear view. It is
+ * she who gives way and not the panels, because it is she who was moved.
+ */
+export function placeNatalie(
+  eye: Eye,
+  roomYawDeg: number,
+  at: Eye,
+  panels: readonly { pose: RoomPose; width: number }[],
+): NataliePlace {
+  const distanceM = Math.min(HER_REACH_M.max, Math.max(HER_REACH_M.min, Math.hypot(at[0] - eye[0], at[2] - eye[2])));
+  const wanted = wrapDeg(bearingTo(eye, roomYawDeg, at));
+  const taken = panels.map(({ pose, width }) => ({
+    at: wrapDeg(bearingTo(eye, roomYawDeg, pose.position)),
+    need: halfAngle(width, Math.max(NO_BEARING_M, Math.hypot(pose.position[0] - eye[0], pose.position[2] - eye[2])))
+      + halfAngle(NATALIE_WIDTH_M, distanceM) + NATALIE_AIR_DEG,
+  }));
+  const free = (bearing: number) => taken.every((p) => Math.abs(wrapDeg(bearing - p.at)) >= p.need - 1e-6);
+  const best = [wanted, ...taken.flatMap((p) => [p.at - p.need, p.at + p.need])]
+    .filter(free)
+    .sort((a, b) => Math.abs(wrapDeg(a - wanted)) - Math.abs(wrapDeg(b - wanted)))[0];
+  return { bearingDeg: wrapDeg(best ?? wanted), distanceM };
 }
 
 export type BoardKey = 'draw' | 'highlight' | 'eraser' | 'ink' | 'undo' | 'redo' | 'clear' | 'size';

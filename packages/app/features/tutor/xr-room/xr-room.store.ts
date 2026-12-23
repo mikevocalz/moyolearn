@@ -10,7 +10,7 @@
 // SOT-KEYWORDS: xr room store gate suspense preloader natalie loaded expand move zustand
 
 import { create } from 'zustand';
-import type { RoomPanelId, RoomPose } from '@acme/ui/xr';
+import type { NataliePlace, RoomPanelId, RoomPose } from '@acme/ui/xr';
 
 export type NatalieStatus = 'loading' | 'ready' | 'failed';
 
@@ -39,6 +39,8 @@ interface XrRoomState {
   /** Sizes the child dragged. `turn` changes with each, so a repeat still counts. */
   sized: Partial<Record<RoomPanelId, PanelSize & { turn: number }>>;
   moving: RoomPanelId | null;
+  /** Where a child carried Natalie to, or null while she is in her own place. */
+  her: NataliePlace | null;
   /** Changes on every recenter, which also undoes corner resizes. */
   arrangement: number;
   chatBack: number;
@@ -60,7 +62,8 @@ interface XrRoomState {
   drop(id: RoomPanelId, pose: RoomPose): void;
   /** A resized panel, and where everything stands now that it is that big. */
   settle(id: RoomPanelId, size: PanelSize, poses: Partial<Record<RoomPanelId, RoomPose>>): void;
-  /** Every panel back to its place. */
+  carry(her: NataliePlace): void;
+  /** Every panel back to its place, and Natalie to hers. */
   tidy(): void;
 }
 
@@ -72,7 +75,7 @@ function closedGate() {
 
 let current = closedGate();
 
-const TIDY = { moved: {}, sized: {}, moving: null, chatBack: 0, moreOpen: false } as const;
+const TIDY = { moved: {}, sized: {}, moving: null, her: null, chatBack: 0, moreOpen: false } as const;
 
 const fresh = (gate: Promise<void>) => ({
   ...TIDY,
@@ -122,6 +125,7 @@ export const useXrRoom = create<XrRoomState>((set, get) => ({
     moved: { ...s.moved, ...poses },
     sized: { ...s.sized, [id]: { ...size, turn: (s.sized[id]?.turn ?? 0) + 1 } },
   })),
+  carry: (her) => set({ her }),
   tidy: () => set((s) => ({ ...TIDY, arrangement: s.arrangement + 1 })),
 }));
 

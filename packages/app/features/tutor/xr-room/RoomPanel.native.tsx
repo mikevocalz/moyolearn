@@ -49,6 +49,8 @@ export function RoomPanel({ id, eye, yawDeg, minWidth, children }: {
   const sized = useXrRoom((s) => s.sized[id]);
   const arrangement = useXrRoom((s) => s.arrangement);
   const room = ROOM[expanded ? 'expanded' : 'calm'];
+  const carried = useXrRoom((s) => s.her);
+  const her = carried ?? room.natalie;
   const station = room[id];
   const pose = moved ?? roomPose(eye, yawDeg, station);
   const authored = sized ?? station;
@@ -62,7 +64,7 @@ export function RoomPanel({ id, eye, yawDeg, minWidth, children }: {
   }, [authored.width, authored.height, arrangement]);
   useEffect(() => () => clearTimeout(rest.current), [arrangement]);
 
-  const clear = (at: RoomPose) => clearOfNatalie(eye, yawDeg, room.natalie, at, live.current.width);
+  const clear = (at: RoomPose) => clearOfNatalie(eye, yawDeg, her, at, live.current.width);
   const onResize = (width: number, height: number) => {
     live.current.width = width;
     live.current.height = height;
@@ -76,7 +78,7 @@ export function RoomPanel({ id, eye, yawDeg, minWidth, children }: {
       for (const other of IDS) {
         if (other === id) continue;
         const from = places[other] ?? roomPose(eye, yawDeg, room[other]);
-        const to = stepAside(eye, yawDeg, room.natalie, grown, { pose: from, width: (sizes[other] ?? room[other]).width });
+        const to = stepAside(eye, yawDeg, her, grown, { pose: from, width: (sizes[other] ?? room[other]).width });
         if (to !== from) poses[other] = to;
       }
       settle(id, { width: w, height: h }, poses);

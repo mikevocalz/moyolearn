@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { minHitSize, type SpatialBand } from './spatial-tokens.ts';
 import {
-  boardFace, clearOfNatalie, DOCK, halfAngle, keyRow, NATALIE_AIR_DEG, NATALIE_WIDTH_M, PANEL, PANEL_GRIP_M, panelFrame, ROOM,
+  boardFace, clearOfNatalie, DOCK, halfAngle, keyRow, NATALIE_AIR_DEG, NATALIE_WIDTH_M, PANEL, PANEL_GRIP_M, panelFrame, placeNatalie, ROOM,
   roomPose, stepAside, yawToward, type RoomPanelId,
 } from './room-layout.ts';
 
@@ -188,4 +188,26 @@ test('a stretched board moves its neighbours along instead of covering them', ()
   const wide = { pose: at(-20), width: 2.2 };
   const past = stepAside(eye, 30, her, wide, { pose: at(board.bearingDeg), width: board.width });
   assert.ok(bearingOf(past.position) - halfAngle(board.width, 2) > her.bearingDeg + halfAngle(NATALIE_WIDTH_M, her.distanceM));
+});
+
+test('carried anywhere, she is put down in clear view', () => {
+  const eye = [0.4, 1.4, 1] as const;
+  for (const room of Object.values(ROOM)) {
+    const panels = [...IDS.map((id) => room[id]), DOCK].map((s) => ({ pose: roomPose(eye, 30, s), width: s.width }));
+    for (let bearing = -180; bearing < 180; bearing += 5) {
+      for (const distanceM of [0.3, 1.5, 2.5, 9]) {
+        const her = placeNatalie(eye, 30, roomPose(eye, 30, { bearingDeg: bearing, distanceM }).position, panels);
+        assert.ok(her.distanceM >= 1.2 && her.distanceM <= 4);
+        /* The panels agree she is clear: not one of them would have to move. */
+        for (const { pose, width } of panels) assert.equal(clearOfNatalie(eye, 30, her, pose, width), pose);
+      }
+    }
+  }
+});
+
+test('she stays exactly where she is put when nothing is in the way', () => {
+  const eye = [0, 1.4, 0] as const;
+  const put = roomPose(eye, 0, { bearingDeg: 100, distanceM: 2 }).position;
+  const her = placeNatalie(eye, 0, put, [{ pose: roomPose(eye, 0, ROOM.calm.board), width: 1.3 }]);
+  assert.ok(Math.abs(her.bearingDeg - 100) < 1e-9 && Math.abs(her.distanceM - 2) < 1e-9);
 });

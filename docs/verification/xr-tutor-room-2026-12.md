@@ -32,6 +32,7 @@ One shell for every surface (`PANEL` in `room-layout.ts`): the same corner and m
 - Her arms are down. The GLB's nodes already held that stance; Viro drew the bind pose instead, 1.23 m across. `packages/avatar/tools/bake-xr-stance.mjs` skins the vertices into it, and she is 0.45 m across.
 - She stands level with the panel edges beside her, with clear air either side, also when the child leans 12 cm.
 - A panel put down over her, or stretched until it reaches her, comes to rest beside her (`clearOfNatalie`). A stretched panel moves its neighbours along (`stepAside`). While a panel is in the hand it can still pass in front of her.
+- A child can carry her too. She stands where she is put, or in the nearest clear place if a panel or the dock is in front of it (`placeNatalie`), and the panels keep clear of her there. Recenter takes her back.
 
 Placement lives in `packages/ui/xr/room-layout.ts`; its tests assert all of this, and that every board key clears the 4° floor for every age band.
 
@@ -42,6 +43,7 @@ The real room components, with stand-ins for the Rive loader, the WebView page a
 - Strokes land where they are aimed (u,v to three decimals) at rest, after a move, and expanded.
 - Tool, palette, clear and keep, hint, check, grab bar, corner resize and Bigger all respond.
 - The chat dropped on Natalie rests beside her; the board stretched over her moves clear and the lesson makes way.
+- The app's own `XrNatalie`, carried onto the board, stands in the gap beside it; carried behind the chat, she stands past its far edge.
 - The gate stays shut until Natalie's GLB reports loaded.
 
 This run found a fault typechecking could not: Viro gives a ray to whatever is drawn on top, so the clear input sheet lost to the card behind it and no ink arrived. It is now drawn last. The same rule is in the headset renderer (`VROInputControllerBase::hitTest`).

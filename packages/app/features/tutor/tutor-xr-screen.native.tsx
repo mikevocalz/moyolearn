@@ -58,6 +58,8 @@ import {
   XrBoardRaster,
   uncoveredRecords,
   boardLayer,
+  DOCK,
+  placeNatalie,
   ROOM,
   roomPose,
   workspaceHeadOf,
@@ -660,7 +662,19 @@ function BoardScene() {
     ]] : []),
   ];
 
-  const herPlace = roomPose(eye, yawDeg, ROOM[expanded ? 'expanded' : 'calm'].natalie);
+  const carried = useXrRoom((s) => s.her);
+  const herPlace = roomPose(eye, yawDeg, carried ?? ROOM[expanded ? 'expanded' : 'calm'].natalie);
+  const carryHer = (at: [number, number, number]): [number, number, number] => {
+    const { moved, sized, carry } = useXrRoom.getState();
+    const room = ROOM[expanded ? 'expanded' : 'calm'];
+    const panels = (['lesson', 'board', 'chat'] as const).map((id) => ({
+      pose: moved[id] ?? roomPose(eye, yawDeg, room[id]), width: (sized[id] ?? room[id]).width,
+    }));
+    const place = placeNatalie(eye, yawDeg, at, [...panels, { pose: roomPose(eye, yawDeg, DOCK), width: DOCK.width }]);
+    carry(place);
+    const { position } = roomPose(eye, yawDeg, place);
+    return [position[0], 0, position[2]];
+  };
   const herStatus = natalie === 'loading' ? 'On her way' : natalie === 'failed' ? 'Voice and captions' : '';
 
   const content = (
@@ -712,6 +726,7 @@ function BoardScene() {
         processing={asking || tutorThinking || voice.phase.kind === 'transcribing'}
         position={herPlace.position}
         rotationY={herPlace.yawDeg}
+        onCarried={carryHer}
         onStatus={useXrRoom.getState().setNatalie}
       />
       {active.head !== null ? (
