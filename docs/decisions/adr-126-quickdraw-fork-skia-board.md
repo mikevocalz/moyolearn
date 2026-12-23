@@ -28,7 +28,8 @@ once Skia has passed on a real phone, tablet and headset.
 
 ## What changed for a child
 
-- The pen is a little finer: 4.6 at medium, from 5.2. The engine changed it.
+- The pen is bolder, with round ends in place of tapered ones, and the grid is
+  darker with squares twice the size. The engine changed all of these.
 - In a headset without Forge, an erased mark goes when the picture is retaken,
   about half a second after the last change. With the WebView it went at once.
 - Undo and redo from a hardware keyboard work on the web and in the WebView

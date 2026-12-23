@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES } from '@quickdrawjs/core';
+import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES, inkOptions, strokeOutline } from '@quickdrawjs/core';
 import { strokeOf } from './stroke-of.ts';
 
 const freehand = (over: Record<string, unknown> = {}) => ({
@@ -86,17 +86,30 @@ test('the pen and highlighter weigh what the engine says they do', () => {
   assert.equal(HIGHLIGHT_SCALE, 4.5);
 });
 
-test('a pressure-ink stroke is the INK_SIZES weight, not the SIZES one', () => {
-  /*
-    `shapes.js:333` sends anything whose dash is absent or `'draw'` down
-    `drawPath`, which builds its outline from `INK_SIZES[p.size]`. Resolving it
-    through `SIZES` drew a default `m` pen at 4 page px where the 2D board draws
-    4.6 — thin, and invisible in a screenshot because a thin line still
-    looks like a line.
-  */
-  assert.equal(strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 'm', dash: 'draw' } }))?.width, INK_SIZES.m);
-  assert.equal(strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 's' } }))?.width, INK_SIZES.s);
-  assert.equal(strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 'l' } }))?.width, INK_SIZES.l);
+test('live ink is as wide as the ink the engine fills', () => {
+  /* Area over length of the engine's own outline, for a long straight stroke. */
+  const drawnWidth = (pts: number[], isPen: boolean) => {
+    const o = strokeOutline(pts, inkOptions(INK_SIZES.m, { isPen, done: true }));
+    let twice = 0;
+    for (let i = 0; i < o.length; i += 2) {
+      const [x = 0, y = 0] = o.slice(i, i + 2);
+      const [nx = 0, ny = 0] = i + 2 < o.length ? o.slice(i + 2, i + 4) : o.slice(0, 2);
+      twice += x * ny - nx * y;
+    }
+    return Math.abs(twice) / 2 / 600;
+  };
+  for (const pressure of [0.2, 0.5, 0.9]) {
+    const pts = Array.from({ length: 121 }, (_, i) => [i * 5, 0, pressure]).flat();
+    const live = strokeOf('shape:a', freehand({ props: { pts, size: 'm', dash: 'draw', isPen: true } }));
+    const drawn = drawnWidth(pts, true);
+    assert.ok(Math.abs((live?.width ?? 0) - drawn) < drawn * 0.05, `at ${pressure}: ${live?.width} live, ${drawn} drawn`);
+  }
+});
+
+test('ink without a dash is the same ink, and bigger sizes are wider', () => {
+  const width = (props: Record<string, unknown>) => strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], ...props } }))?.width ?? 0;
+  assert.equal(width({ size: 'm' }), width({ size: 'm', dash: 'draw' }));
+  assert.ok(width({ size: 's' }) < width({ size: 'm' }) && width({ size: 'm' }) < width({ size: 'l' }));
 });
 
 test('a styled line is the flat SIZES centreline, because the engine draws it that way', () => {
@@ -118,5 +131,8 @@ test('a highlighter is a band at the vendor alpha, not a pencil line at 0.4', ()
 
 test('ink is fully opaque, and an unknown size id is the m default in every path', () => {
   assert.equal(strokeOf('shape:a', freehand())?.opacity, 1);
-  assert.equal(strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 'xxl' } }))?.width, INK_SIZES.m);
+  assert.equal(
+    strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 'xxl' } }))?.width,
+    strokeOf('shape:a', freehand({ props: { pts: [0, 0, 0.5], size: 'm' } }))?.width,
+  );
 });

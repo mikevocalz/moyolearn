@@ -17,19 +17,14 @@
 // A STROKE'S WEIGHT IS FOUR ENGINE CONSTANTS, and the fork exports all four, so
 // they are read rather than mirrored and cannot drift from the 2D board.
 //
-// Resolving everything through `SIZES` was wrong in both directions and both
-// are visible on the paper. The engine's pressure-ink path fills an outline
-// built from `INK_SIZES` (`shapes.js:305`), which is a step heavier than
-// `SIZES` at `s` and `m` on purpose — the pencil thins below its nominal size
-// and the table compensates — so a default `m` pen came out at 4 page px where
-// the 2D board draws 4.6. And the highlighter draws at
-// `SIZES[size] × HIGHLIGHT_SCALE` with `globalAlpha = HIGHLIGHT_ALPHA`
-// (`shapes.js:351-356`): an `m` band is 18 page px at 0.55 opacity, not a 4 px
-// line at 0.4.
+// The engine draws a stroke one of three ways, and so does this: pressure ink
+// from `INK_SIZES` (`inkWidth` below), a highlighter band at
+// `SIZES[size] × HIGHLIGHT_SCALE` and `HIGHLIGHT_ALPHA`, and a solid, dashed or
+// dotted line at `SIZES[size]`.
 // SOT: node_modules/@quickdrawjs/core/src/palette.js · node_modules/@quickdrawjs/core/src/shapes.js
 // SOT-KEYWORDS: quickdraw stroke record parse defensive pts freehand highlight geometry vendor internal ink sizes alpha
 
-import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES } from '@quickdrawjs/core';
+import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES, inkOptions } from '@quickdrawjs/core';
 
 /**
  * The dash ids the engine treats as pressure ink rather than an even width.
@@ -40,6 +35,26 @@ import { HIGHLIGHT_ALPHA, HIGHLIGHT_SCALE, INK_SIZES, SIZES } from '@quickdrawjs
  * `SIZES` centreline. Both are reachable from the 2D tray, so both are read.
  */
 const isPressureInk = (dash: unknown): boolean => dash === undefined || dash === 'draw';
+
+/**
+ * How wide the engine's ink is, on average, at the pressure it was drawn with.
+ *
+ * `INK_SIZES` is a setting, not a width: a pen at half pressure draws 1.7 times
+ * it. Drawn at the setting itself, a live stroke is thin in the headset and
+ * thickens as soon as the picture of the board replaces it.
+ */
+function inkWidth(size: number, pts: readonly unknown[], isPen: boolean): number {
+  let total = 0;
+  let count = 0;
+  for (let i = 2; isPen && i < pts.length; i += POINT_STRIDE) {
+    const pressure = pts[i];
+    if (typeof pressure !== 'number') continue;
+    total += pressure;
+    count += 1;
+  }
+  const { size: radius = size, thinning = 0.5, easing = (t: number) => t } = inkOptions(size, { isPen });
+  return 2 * radius * easing(0.5 - thinning * (0.5 - (count > 0 ? total / count : 0.5)));
+}
 
 /** What this renderer needs from a record, and nothing more. */
 export interface StrokeGeometry {
@@ -83,6 +98,7 @@ export function strokeOf(id: string, record: unknown): StrokeGeometry | null {
     color?: unknown;
     size?: unknown;
     dash?: unknown;
+    isPen?: unknown;
   };
   if (!Array.isArray(props.pts) || props.pts.length === 0) return null;
 
@@ -120,14 +136,14 @@ export function strokeOf(id: string, record: unknown): StrokeGeometry | null {
 
   /*
     THREE WIDTHS, BECAUSE THE ENGINE HAS THREE. A highlighter is a wide band, a
-    pressure-ink stroke is the compensated `INK_SIZES` outline, and a styled
+    pressure-ink stroke is the `INK_SIZES` outline, and a styled
     line is the flat `SIZES` centreline. Collapsing them onto `SIZES` is what
     made the headset's ink thin and its highlighter a pencil line.
   */
   const width = highlight
     ? SIZES[key] * HIGHLIGHT_SCALE
     : isPressureInk(props.dash)
-      ? INK_SIZES[key]
+      ? inkWidth(INK_SIZES[key], flat, props.isPen === true)
       : SIZES[key];
 
   return {
