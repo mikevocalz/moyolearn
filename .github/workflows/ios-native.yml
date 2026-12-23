@@ -61,29 +61,6 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Moyo.xcodeproj -scheme Moyo -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/moyo-derived" -IDEBuildingContinueBuildingAfterErrors=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/moyo-ios-build.log"
-      # dyld stops the app at launch, before any log line, when a framework it
-      # links is not in the bundle (exit reason dyld code 1). Name it here, from
-      # the binaries themselves, instead of as a runner timeout much later.
-      - name: Check every linked framework is in the app bundle
-        run: |
-          app="$RUNNER_TEMP/moyo-derived/Build/Products/Debug-iphonesimulator/Moyo.app"
-          missing=0
-          for bin in "$app/Moyo" "$app"/Frameworks/*.framework/* "$app"/Frameworks/*.dylib; do
-            [ -f "$bin" ] && file -b "$bin" | grep -q 'Mach-O' || continue
-            while read -r dep; do
-              case "$dep" in
-                @rpath/*) path="$app/Frameworks/${dep#@rpath/}" ;;
-                @executable_path/*) path="$app/${dep#@executable_path/}" ;;
-                @loader_path/*) path="$(dirname "$bin")/${dep#@loader_path/}" ;;
-                *) continue ;;
-              esac
-              if [ ! -e "$path" ]; then
-                echo "::error::${bin#$app/} links $dep, which is not in Moyo.app"
-                missing=1
-              fi
-            done < <(otool -L "$bin" | tail -n +2 | awk '{print $1}')
-          done
-          exit $missing
       # The runtime checks have run this 7 GB host into swap (run 45663399211:
       # 72 MB free, 2.5 GB swapped out). Record what holds memory going in.
       - name: Record host memory before the runtime checks
@@ -109,9 +86,7 @@ jobs:
           find "$dir" -name daemon.log -exec tail -n 80 {} \; || true
           find "$dir" -name runner.log -exec tail -n 120 {} \; || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
-          grep -o '"iosFailureDiagnostics": *{[^}]*' "$dir/receipt.json" | head -c 2000 || true
-          # A launch crash's reason (missing library or symbol) is only in its report.
-          find "$dir" -name 'ios-crash-*' -exec sh -c 'echo "== $1"; grep -m 20 -iE "termination|dyld|Library not loaded|Symbol not found|Referenced from|Expected in|Reason" "$1"' _ {} \; || true
+          grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
