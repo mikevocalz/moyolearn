@@ -519,6 +519,21 @@ async function main() {
     agent = await installAgent(process.env.RUNNER_TEMP, log);
     agentState = await mkdtemp(join(process.env.RUNNER_TEMP, 'moyo-device-state-'));
     agentEnv = agentEnvironment(process.env, agentState);
+    server = await startAnonymousApi(apiLog);
+    // Bundle before the iPad boots. The hosted macOS runner has 7 GB and 3
+    // cores; with the simulator up, Metro (about 5 GB at peak for this graph)
+    // swaps and timed out the preflight (run 51258917205). Alone it has the
+    // host, and the app's launch request reuses the graph Metro keeps.
+    metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
+      cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
+    metro.on('error', (error) => { log.write(`Metro process error: ${error.message}\n`); });
+    await waitForMetro(metro);
+    const bundleUrl = appBundleUrl(values.platform);
+    const bundle = await hashMetroBundle(bundleUrl, { log });
+    receipt.metroBundleSha256 = bundle.sha256;
+    receipt.metroBundleRequest = bundle;
     if (values.platform === 'ios') {
       receipt.startupBudget = IOS_STARTUP_BUDGET;
       await saveReceipt();
@@ -535,17 +550,6 @@ async function main() {
       }
       receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
     }
-    server = await startAnonymousApi(apiLog);
-    metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
-      cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
-    });
-    metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
-    metro.on('error', (error) => { log.write(`Metro process error: ${error.message}\n`); });
-    await waitForMetro(metro);
-    const bundleUrl = appBundleUrl(values.platform);
-    const bundle = await hashMetroBundle(bundleUrl, { log });
-    receipt.metroBundleSha256 = bundle.sha256;
-    receipt.metroBundleRequest = bundle;
     const junit = join(artifacts, 'junit.xml');
     if (values.platform === 'android') reverseKeeper = keepAndroidReverse(receipt.device.serial, [METRO_PORT, API_PORT], { log });
     // A long Metro bundle can outlast the daemon's idle window. Its fresh

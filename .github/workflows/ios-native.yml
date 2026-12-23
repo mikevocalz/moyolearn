@@ -96,6 +96,8 @@ jobs:
           dir="$RUNNER_TEMP/moyo-ios-runtime"
           [ -d "$dir" ] || exit 0
           tail -n 120 "$dir/runtime.log" || true
+          # Metro's own output: a preflight that times out says why only here.
+          tail -n 200 "$dir/metro.log" || true
           find "$dir" -name daemon.log -exec tail -n 80 {} \; || true
           find "$dir" -name runner.log -exec tail -n 120 {} \; || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
