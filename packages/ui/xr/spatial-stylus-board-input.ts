@@ -128,7 +128,7 @@ export class SpatialStylusBoardInput {
   constructor(pointer: BoardPointer) { this.pointer = pointer; }
 
   handle(frame: SpatialStylusFrame, board: SpatialBoardGeometry): XrSurfaceInput | null {
-    if (!frame?.active && frame?.active === false) return this.reset();
+    if (frame?.active === false) return this.reset();
     if (!frame?.tracked || !frame.position || !finite(frame.position)) return this.reset();
 
     const touching = onPaper(frame.position, board);
