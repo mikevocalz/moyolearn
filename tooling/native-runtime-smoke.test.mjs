@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
+  IOS_LAUNCH_PRIVACY_GRANTS,
 } from './native-runtime-smoke.mjs';
 
 const file = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -496,4 +497,10 @@ test('the Android reverse keeper records and re-adds a dropped mapping, one tick
   assert.equal(stats.failures, 1);
   assert.equal(stats.lastError, 'adb: device offline');
   assert.ok(lines.some((line) => line.includes('"event":"missing"') && line.includes('8081')));
+});
+
+test('the iPad simulator is granted every permission the app asks for at launch', () => {
+  const keys = file('../packages/app/features/permissions/permissions.types.ts')
+    .match(/PERMISSION_KEYS = \[([^\]]*)\]/)[1].match(/'([a-z]+)'/g).map((key) => key.slice(1, -1));
+  assert.deepEqual([...IOS_LAUNCH_PRIVACY_GRANTS].sort(), keys.sort());
 });

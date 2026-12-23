@@ -21,6 +21,10 @@ const FLOW = join(ROOT, 'tooling/fixtures/native-runtime/render-lifecycle.yaml')
 export const IOS_STARTUP_BUDGET = Object.freeze({ daemonMs: 120_000, bootMs: 600_000, processMs: 750_000 });
 export const RUNTIME_TEST_BUDGET = Object.freeze({ flowMs: 600_000, reportingMs: 60_000, processMs: 780_000 });
 export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
+// The app asks for these at launch (packages/app/features/permissions), and the
+// iOS alert covers the first screen the flow waits for. Granting them on the
+// CI-owned simulator first means no alert appears; the flow tests rendering.
+export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
 export const AGENT_DEVICE = Object.freeze({
   version: '0.21.37',
   url: 'https://registry.npmjs.org/agent-device/-/agent-device-0.21.37.tgz',
@@ -525,6 +529,12 @@ async function main() {
       });
     }
     await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
+    if (values.platform === 'ios') {
+      for (const service of IOS_LAUNCH_PRIVACY_GRANTS) {
+        await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
+      }
+      receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
+    }
     server = await startAnonymousApi(apiLog);
     metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
       cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
