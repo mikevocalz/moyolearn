@@ -154,12 +154,13 @@ export async function retainAndroidFailureDiagnostics(device, destination, { env
     ['android-react-native.log', 'android-react-native-log', ['logcat', '-b', 'main', '-d', '-v', 'threadtime', '-t', '1500',
       'ReactNativeJS:V', 'ReactNative:V', 'ReactHost:V', 'OkHttp:V', 'AndroidRuntime:V', '*:S']],
     // Whether the device can still reach Metro through the harness's reverse.
+    // Expo's dev server refuses a request with no loopback Host header (403).
     ['android-port-reverse.log', 'android-port-reverse', ['reverse', '--list']],
     // Keep nc's stdin open while Metro answers: on EOF toybox nc half-closes the
     // socket, and adbd's reverse forwarder then closes the whole stream, which
     // can drop the reply. The sleep bounds the read; nc exits when Metro closes.
     ['android-metro-reachability.log', 'android-metro-reachability',
-      ['shell', `(printf 'GET /status HTTP/1.0\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 ${METRO_PORT}`]],
+      ['shell', `(printf 'GET /status HTTP/1.0\\r\\nHost: 127.0.0.1:${METRO_PORT}\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 ${METRO_PORT}`]],
     // A reverse mapping lives in adbd. When adbd restarts, every mapping and open
     // adb shell is dropped. Record when adbd last started and why memory ran low.
     ['android-adbd.log', 'android-adbd', ['shell', 'getprop init.svc.adbd; ps -A -o PID,STIME,ELAPSED,NAME | grep -E "adbd|PID"; '
@@ -324,6 +325,30 @@ export async function hashMetroBundle(url, { log, timeout = METRO_BUNDLE_TIMEOUT
   } finally {
     request?.destroy();
   }
+}
+
+// Expo CLI 58.1.25+ answers 403 to any request whose Host header is not a
+// loopback name when Metro runs with --localhost. React Native on a stock
+// emulator falls back to 10.0.2.2:8081 whenever the device tool's
+// debug_http_host preference is absent (a cold start after the system kills
+// the backgrounded app is one such launch), so Metro refuses /status and the
+// app shows "Unable to load script". RN reads the metro.host system property
+// before that fallback; pinning it to loopback keeps every launch on the adb
+// reverse. Setting the property needs root adbd, and `adb root` restarts adbd,
+// so this runs before any reverse mapping exists.
+export const ANDROID_METRO_HOST = '127.0.0.1';
+export async function pinAndroidMetroHost(serial, {
+  run = (args) => command('adb', ['-s', serial, ...args], { phase: 'android-metro-host' }),
+} = {}) {
+  if ((await run(['shell', 'id', '-u'])).trim() !== '0') {
+    await run(['root']);
+    await run(['wait-for-device']);
+    if ((await run(['shell', 'id', '-u'])).trim() !== '0') throw new Error('The CI emulator refused root adbd; metro.host cannot be pinned');
+  }
+  await run(['shell', 'setprop', 'metro.host', ANDROID_METRO_HOST]);
+  const value = (await run(['shell', 'getprop', 'metro.host'])).trim();
+  if (value !== ANDROID_METRO_HOST) throw new Error(`metro.host reads "${value}" after setprop`);
+  return value;
 }
 
 // A reverse mapping lives in adbd, so an adbd or adb-server restart during the
@@ -509,6 +534,7 @@ async function main() {
       receipt.device.apiLevel = await command('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk']);
       receipt.device.buildFingerprint = await command('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.fingerprint']);
       deviceFlags = ['--platform', 'android', '--serial', serial];
+      receipt.device.metroHost = await pinAndroidMetroHost(serial);
       for (const port of [METRO_PORT, API_PORT]) await command('adb', ['-s', serial, 'reverse', `tcp:${port}`, `tcp:${port}`], { log });
     }
     await saveReceipt();

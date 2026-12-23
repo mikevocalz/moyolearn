@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
+  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, pinAndroidMetroHost, ANDROID_METRO_HOST, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
 } from './native-runtime-smoke.mjs';
 
@@ -337,7 +337,7 @@ test('failed Android diagnostic collection stays bounded and still retains the o
     ['-s', 'emulator-5554', 'logcat', '-b', 'main', '-d', '-v', 'threadtime', '-t', '1500',
       'ReactNativeJS:V', 'ReactNative:V', 'ReactHost:V', 'OkHttp:V', 'AndroidRuntime:V', '*:S'],
     ['-s', 'emulator-5554', 'reverse', '--list'],
-    ['-s', 'emulator-5554', 'shell', "(printf 'GET /status HTTP/1.0\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 8081"],
+    ['-s', 'emulator-5554', 'shell', "(printf 'GET /status HTTP/1.0\\r\\nHost: 127.0.0.1:8081\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 8081"],
     ['-s', 'emulator-5554', 'shell', 'getprop init.svc.adbd; ps -A -o PID,STIME,ELAPSED,NAME | grep -E "adbd|PID"; '
       + 'cat /proc/meminfo | head -6; logcat -b all -d -v threadtime | grep -iE "adbd|lmkd|lowmemorykiller|am_kill|am_low_memory" | tail -n 200'],
   ]);
@@ -509,4 +509,25 @@ test('Metro bundles before the iPad simulator boots and the app installs', () =>
   assert.ok(preflight > 0 && boot > 0 && install > 0);
   assert.ok(preflight < boot, 'bundle preflight must precede the simulator boot');
   assert.ok(preflight < install, 'bundle preflight must precede the app install');
+});
+
+test('the Android emulator resolves Metro on loopback, never 10.0.2.2', async () => {
+  // Expo's --localhost dev server refuses a 10.0.2.2 Host header with 403.
+  const calls = [];
+  let root = false; let prop = '';
+  const run = async (args) => {
+    calls.push(args.join(' '));
+    if (args.join(' ') === 'shell id -u') return root ? '0\n' : '2000\n';
+    if (args[0] === 'root') { root = true; return 'restarting adbd as root'; }
+    if (args[1] === 'setprop') { prop = args[3]; return ''; }
+    if (args[1] === 'getprop') return `${prop}\n`;
+    return '';
+  };
+  assert.equal(await pinAndroidMetroHost('emulator-5554', { run }), ANDROID_METRO_HOST);
+  assert.match(ANDROID_METRO_HOST, /^127\./);
+  assert.deepEqual(calls, ['shell id -u', 'root', 'wait-for-device', 'shell id -u', `shell setprop metro.host ${ANDROID_METRO_HOST}`, 'shell getprop metro.host']);
+  await assert.rejects(pinAndroidMetroHost('emulator-5554', { run: async (args) => (args.join(' ') === 'shell id -u' ? '2000' : '') }), /refused root/);
+  const source = file('./native-runtime-smoke.mjs');
+  const main = source.slice(source.indexOf('async function main()'));
+  assert.ok(main.indexOf('pinAndroidMetroHost(serial)') < main.indexOf("'reverse', `tcp:${port}`"), 'adb root restarts adbd, so pin before adding reverses');
 });
