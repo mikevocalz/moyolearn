@@ -9,18 +9,19 @@
 // SOT: packages/ui/xr/room-layout.ts
 // SOT-KEYWORDS: xr dock leave ask recenter more pen save picture
 
-import { ViroNode, ViroPolygon, ViroUI } from '@reactvision/react-viro';
+import { ViroNode } from '@reactvision/react-viro';
 import { DOCK, minHitSize, roomPose, type SpatialBand, type XrVector3 } from '@acme/ui/xr';
 import { RoomButton, rowFont, type RoomButtonProps } from './RoomButton.native.tsx';
+import { Sheet } from './RoomType.native.tsx';
 
-const PAD = 0.025;
-const GAP = 0.018;
+const PAD = 0.02;
+const GAP = 0.012;
+const LABEL = 26;
 
 /** `span` is how many key widths it takes. */
 export type DockKey = Omit<RoomButtonProps, 'width' | 'height' | 'x' | 'y'> & { id: string; span?: number };
 
 export function RoomDock({ eye, yawDeg, band, rows }: { eye: XrVector3; yawDeg: number; band: SpatialBand; rows: readonly (readonly DockKey[])[] }) {
-  const { materials } = ViroUI.useTheme();
   const pose = roomPose(eye, yawDeg, DOCK);
   const key = minHitSize(DOCK.distanceM, false, band);
   const inner = DOCK.width - PAD * 2;
@@ -30,18 +31,17 @@ export function RoomDock({ eye, yawDeg, band, rows }: { eye: XrVector3; yawDeg: 
   return (
     <ViroNode position={pose.position} rotation={[0, pose.yawDeg, 0]}>
       <ViroNode rotation={[DOCK.pitchDeg, 0, 0]}>
-        <ViroPolygon highAccuracyEvents vertices={ViroUI.roundedRect(DOCK.width, height, 0.05)} holes={[]} position={[0, first - height / 2, 0]}
-          materials={[materials.card]} renderingOrder={ViroUI.ORDER.card} shadowCastingBitMask={0} />
-        {rows.map((keys, row) => {
-          const spans = keys.reduce((sum, k) => sum + (k.span ?? 1), 0);
-          const unit = (inner - GAP * (spans - 1)) / spans;
-          const font = rowFont(keys.map((k) => ({ label: k.label, width: unit * (k.span ?? 1) })), key);
+        <Sheet width={DOCK.width} height={height} y={first - height / 2} radius={0.05} />
+        {rows.map((row, r) => {
+          const spans = row.reduce((sum, item) => sum + (item.span ?? 1), 0);
+          const unit = (inner - GAP * (row.length - 1)) / spans;
+          const font = rowFont(row.filter((item) => !item.span).map((item) => item.label), unit, LABEL);
           let left = -inner / 2;
-          return keys.map(({ id, span = 1, ...rest }) => {
-            const width = unit * span + GAP * (span - 1);
+          return row.map(({ id, span = 1, ...item }) => {
+            const width = unit * span;
             const x = left + width / 2;
             left += width + GAP;
-            return <RoomButton key={id} fontSize={font} {...rest} width={width} height={key} x={x} y={-row * (key + GAP)} />;
+            return <RoomButton key={id} fontSize={span > 1 ? 36 : font} {...item} width={width} height={key} x={x} y={-r * (key + GAP)} />;
           });
         })}
       </ViroNode>

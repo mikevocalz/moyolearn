@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chatTurns, chatWindow, textEms, wrapLines, type ChatTurn } from './room-chat.ts';
+import { chatTurns, chatWindow, sentences, textEms, wrapLines, type ChatTurn } from './room-chat.ts';
 
 const turn = (id: string, text: string, who: ChatTurn['who'] = 'tutor', live = false): ChatTurn => ({ id, text, who, live });
 const BOX = { maxEms: 6, height: 1, lineHeight: 0.1, bubblePad: 0.02, gap: 0.03 };
@@ -55,4 +55,18 @@ test('paging back reaches the first line and stops there', () => {
 
 test('an empty thread draws nothing', () => {
   assert.deepEqual(chatWindow([], BOX, 3), { slices: [], back: 0, hasEarlier: false });
+});
+
+test('her newest sentence is known, wherever the window cuts it', () => {
+  assert.equal(sentences('Nice work! It is 3.5 now. “Why?” Tell me'), 'Nice work!\nIt is 3.5 now.\n“Why?”\nTell me');
+  const text = 'One two. Three four five six';
+  const whole = chatWindow([turn('r', text, 'tutor', true)], BOX, 0).slices[0]!;
+  assert.deepEqual(whole.lines.slice(whole.newest).join(' '), 'Three four five six');
+  const cut = chatWindow([turn('r', text, 'tutor', true)], { ...BOX, height: 0.15 }, 0).slices[0]!;
+  assert.deepEqual([cut.lines.length, cut.newest], [1, 0]);
+});
+
+test('what a child said keeps its own lines', () => {
+  const [slice] = chatWindow([turn('a', 'Hi. Ok', 'learner')], BOX, 0).slices;
+  assert.deepEqual(slice!.lines, ['Hi. Ok']);
 });

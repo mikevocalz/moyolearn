@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ROOM_PALETTE as P } from './room-palette.ts';
+import { ROOM_INK as K, ROOM_PALETTE as P } from './room-palette.ts';
 
 const lum = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -18,12 +18,25 @@ const ratio = (a: string, b: string) => {
   return (hi! + 0.05) / (lo! + 0.05);
 };
 
-test('white text reads on every face', () => {
-  for (const face of ['card', 'panel', 'control', 'controlLit', 'primary', 'primaryLit', 'danger', 'dangerLit', 'warning'] as const) {
-    assert.ok(ratio(P.text, P[face]) >= 4.5, `${face} ${ratio(P.text, P[face]).toFixed(2)}`);
-  }
+const reads = (text: string, faces: Record<string, string>, floor = 4.5) => {
+  for (const [name, face] of Object.entries(faces)) assert.ok(ratio(text, face) >= floor, `${name} ${ratio(text, face).toFixed(2)}`);
+};
+
+test('light text reads on every graphite face', () => {
+  const { card, panel, control, controlLit, danger, dangerLit, warning, warningLit } = P;
+  reads(P.text, { card, panel, control, controlLit, danger, dangerLit, warning, warningLit, print: K.print, printLit: K.printLit });
+  reads(P.secondaryText, { card, panel, control });
 });
 
-test('quiet text reads on cards, panels and resting controls', () => {
-  for (const face of ['card', 'panel', 'control'] as const) assert.ok(ratio(P.secondaryText, P[face]) >= 4.5, face);
+test('print reads on paper, on the paper keys and under the highlighter', () => {
+  const { sheet, soft, softLit, live, liveLit } = K;
+  reads(K.print, { primary: P.primary, primaryLit: P.primaryLit, sheet, soft, softLit, live, liveLit });
+  reads(K.printQuiet, { sheet });
 });
+
+test('a key that cannot be pressed can still be read', () => {
+  reads(P.disabledText, { card: P.card }, 4.5);
+  reads(K.printQuiet, { sheet: K.sheet }, 4.5);
+});
+
+test('the highlighter is unmistakable on graphite', () => reads(K.live, { card: P.card, panel: P.panel }, 7));

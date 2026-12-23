@@ -10,13 +10,13 @@
 // SOT-KEYWORDS: xr room store gate suspense preloader natalie loaded expand move zustand
 
 import { create } from 'zustand';
-import type { RoomPanelId } from '@acme/ui/xr';
+import type { RoomPanelId, RoomPose } from '@acme/ui/xr';
 
 export type NatalieStatus = 'loading' | 'ready' | 'failed';
 
-export interface MovedPose {
-  position: [number, number, number];
-  yawDeg: number;
+export interface PanelSize {
+  width: number;
+  height: number;
 }
 
 /** One quiet retry, then the room opens without her body. */
@@ -35,7 +35,9 @@ interface XrRoomState {
   slow: boolean;
 
   expanded: boolean;
-  moved: Partial<Record<RoomPanelId, MovedPose>>;
+  moved: Partial<Record<RoomPanelId, RoomPose>>;
+  /** Sizes the child dragged. `turn` changes with each, so a repeat still counts. */
+  sized: Partial<Record<RoomPanelId, PanelSize & { turn: number }>>;
   moving: RoomPanelId | null;
   /** Changes on every recenter, which also undoes corner resizes. */
   arrangement: number;
@@ -43,7 +45,6 @@ interface XrRoomState {
   moreOpen: boolean;
   lessonPage: number;
   askFailed: boolean;
-  lessonArtFailed: boolean;
   boardLate: boolean;
   foreground: boolean;
 
@@ -56,7 +57,9 @@ interface XrRoomState {
   openRoom(): void;
   setExpanded(expanded: boolean): void;
   grab(id: RoomPanelId): void;
-  drop(id: RoomPanelId, pose: MovedPose): void;
+  drop(id: RoomPanelId, pose: RoomPose): void;
+  /** A resized panel, and where everything stands now that it is that big. */
+  settle(id: RoomPanelId, size: PanelSize, poses: Partial<Record<RoomPanelId, RoomPose>>): void;
   /** Every panel back to its place. */
   tidy(): void;
 }
@@ -69,7 +72,7 @@ function closedGate() {
 
 let current = closedGate();
 
-const TIDY = { moved: {}, moving: null, chatBack: 0, moreOpen: false } as const;
+const TIDY = { moved: {}, sized: {}, moving: null, chatBack: 0, moreOpen: false } as const;
 
 const fresh = (gate: Promise<void>) => ({
   ...TIDY,
@@ -82,7 +85,6 @@ const fresh = (gate: Promise<void>) => ({
   expanded: false,
   lessonPage: 0,
   askFailed: false,
-  lessonArtFailed: false,
   boardLate: false,
 });
 
@@ -116,6 +118,10 @@ export const useXrRoom = create<XrRoomState>((set, get) => ({
   setExpanded: (expanded) => set((s) => ({ ...TIDY, expanded, arrangement: s.arrangement + 1 })),
   grab: (moving) => set({ moving }),
   drop: (id, pose) => set((s) => ({ moving: null, moved: { ...s.moved, [id]: pose } })),
+  settle: (id, size, poses) => set((s) => ({
+    moved: { ...s.moved, ...poses },
+    sized: { ...s.sized, [id]: { ...size, turn: (s.sized[id]?.turn ?? 0) + 1 } },
+  })),
   tidy: () => set((s) => ({ ...TIDY, arrangement: s.arrangement + 1 })),
 }));
 

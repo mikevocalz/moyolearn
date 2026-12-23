@@ -646,10 +646,10 @@ function BoardScene() {
 
   const dockRows: DockKey[][] = [
     [
-      { id: 'leave', label: 'Leave', onPress: () => active.onExit() },
-      { id: 'ask', label: askLabel, span: 2, tone: 'primary', selected: voice.phase.kind === 'listening', disabled: !canAsk, onPress: ask },
-      { id: 'recenter', label: 'Recenter', onPress: recenter },
-      { id: 'more', label: moreOpen ? 'Less' : 'More', onPress: () => useXrRoom.setState({ moreOpen: !moreOpen }) },
+      { id: 'leave', label: 'Leave', icon: 'log-out', onPress: () => active.onExit() },
+      { id: 'ask', label: askLabel, span: 2.4, icon: 'mic', beside: true, tone: voice.phase.kind === 'listening' ? 'live' : 'lead', disabled: !canAsk, onPress: ask },
+      { id: 'recenter', label: 'Recenter', icon: 'locate-fixed', onPress: recenter },
+      { id: 'more', label: moreOpen ? 'Less' : 'More', icon: 'ellipsis', onPress: () => useXrRoom.setState({ moreOpen: !moreOpen }) },
     ],
     ...(moreOpen ? [[
       { id: 'size', label: expanded ? 'Smaller board' : 'Bigger board', onPress: () => useXrRoom.getState().setExpanded(!expanded) },
@@ -717,13 +717,11 @@ function BoardScene() {
       {active.head !== null ? (
         <RoomGate eye={eye} yawDeg={yawDeg} band={band} Art={active.lessonArt?.Loader ?? null} onExit={() => active.onExit()}>
           <LessonPanel
-            eye={eye} yawDeg={yawDeg} band={band} Art={active.lessonArt?.Lesson ?? null}
+            eye={eye} yawDeg={yawDeg} band={band} Art={active.lessonArt?.Loader ?? null}
             question={problem ?? ''} skill={skill} enabled={live}
             busy={asking || tutorThinking || voice.phase.kind === 'starting' || voice.phase.kind === 'transcribing'}
-            listening={voice.phase.kind === 'listening'} status={askLabel}
             hasMarks={history.hasMarks && !attachmentsFull}
-            onVoice={ask} onHint={askForHint} onSubmit={checkBoard}
-            onBoard={() => useXrRoom.getState().setExpanded(true)}
+            onHint={askForHint} onSubmit={checkBoard}
           />
           <BoardPanel
             eye={eye} yawDeg={yawDeg} band={band} status={boardStatus(phase, boardDrawable, boardLate, boardTextureBound ? 0 : skipped)}

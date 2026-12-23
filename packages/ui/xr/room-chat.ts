@@ -5,7 +5,7 @@
 // no position to lose while a child is reading.
 //
 // The breaks are made here rather than left to the renderer, because a bubble
-// has to know its height before it is drawn. Widths are estimated a little
+// has to know its height before it is drawn. Widths are taken a little
 // wide, so a line can come out short but never wraps a second time.
 // SOT: packages/app/features/tutor/tutor.store.ts
 // SOT-KEYWORDS: xr chat stream bubble wrap lines window caption natalie turns
@@ -23,6 +23,8 @@ export interface ChatSlice {
   who: ChatTurn['who'];
   live: boolean;
   lines: string[];
+  /** The first of `lines` that belongs to the turn's newest sentence. */
+  newest: number;
 }
 
 export interface ChatWindow {
@@ -32,14 +34,24 @@ export interface ChatWindow {
   hasEarlier: boolean;
 }
 
-/* A generous advance per character class, in ems of the kit's sans-serif. */
+/*
+  Advances in ems, measured from Roboto Medium, the headset's system face, and
+  rounded up to the next twentieth. That is a few percent wide of the real line,
+  which is what covers a system face that is not quite Roboto.
+*/
+const ADVANCE = new Map<string, number>(([
+  [0.2, "'"], [0.25, ' \u00a0,;’‘'], [0.3, '!.:I[]ijl|'], [0.35, '"-`t{}'], [0.4, '()fr“”'], [0.45, '/\\^'], [0.5, '*?_y'],
+  [0.55, '<>ceksvxz×'], [0.6, '$+0123456789=EFJLabdghnopqu÷−'], [0.65, '#BKRSTXYZ'], [0.7, '&ACDGPUV~–'], [0.75, '%HNOQ…¼'],
+  [0.8, 'w—½'], [0.85, '¾'], [0.9, 'MWm'], [0.95, '@'],
+] as const).flatMap(([ems, chars]) => Array.from(chars, (char) => [char, ems] as const)));
+
 function em(char: string): number {
+  const known = ADVANCE.get(char);
+  if (known !== undefined) return known;
   if (/[\u1100-\u11ff\u2e80-\ud7ff\uf900-\ufaff\uff00-\uffef]/.test(char)) return 1.02;
-  if (/[iljtfrI.,'’!|:;()[\] ]/.test(char)) return 0.36;
-  if (/[mwMW@%—]/.test(char)) return 0.92;
-  if (/[A-Z0-9+=<>~&?×÷−]/.test(char)) return 0.7;
   if ((char.codePointAt(0) ?? 0) > 0xffff) return 1.3;
-  return 0.58;
+  /* Accented Latin, and any script the table does not hold. */
+  return /\p{Lu}/u.test(char) ? 0.8 : 0.62;
 }
 
 export const textEms = (text: string): number => Array.from(text).reduce((sum, char) => sum + em(char), 0);
@@ -78,6 +90,12 @@ export function wrapLines(text: string, maxEms: number): string[] {
   return lines;
 }
 
+/**
+ * One sentence to a line, which is how a new reader is given text, and what
+ * lets the sentence being said be marked without marking its neighbours.
+ */
+export const sentences = (text: string): string => text.trim().replace(/([.!?]["”’)]*)\s+(?=\S)/g, '$1\n');
+
 /** The thread as it reads: the lesson's own question is on the lesson panel. */
 export function chatTurns(
   messages: readonly { id: string; role: string; text: string }[],
@@ -102,10 +120,16 @@ export function chatTurns(
  */
 export function chatWindow(
   turns: readonly ChatTurn[],
-  box: { maxEms: number; height: number; lineHeight: number; bubblePad: number; gap: number },
+  box: { maxEms: number; learnerEms?: number; height: number; lineHeight: number; bubblePad: number; gap: number },
   back: number,
 ): ChatWindow {
-  const wrapped = turns.map((turn) => ({ turn, lines: wrapLines(turn.text, box.maxEms) }));
+  const wrapped = turns.map((turn) => {
+    const hers = turn.who === 'tutor';
+    const text = hers ? sentences(turn.text) : turn.text;
+    const ems = hers ? box.maxEms : box.learnerEms ?? box.maxEms;
+    const lines = wrapLines(text, ems);
+    return { turn, lines, newest: lines.length - wrapLines(text.slice(text.lastIndexOf('\n') + 1), ems).length };
+  });
   const total = wrapped.reduce((sum, { lines }) => sum + lines.length, 0);
   const held = Math.max(0, Math.min(back, total - 1));
   let skip = held;
@@ -113,7 +137,7 @@ export function chatWindow(
   let shown = 0;
   const slices: ChatSlice[] = [];
   for (let i = wrapped.length - 1; i >= 0; i--) {
-    const { turn, lines } = wrapped[i]!;
+    const { turn, lines, newest } = wrapped[i]!;
     const end = lines.length - skip;
     if (end <= 0) {
       skip = -end;
@@ -122,9 +146,10 @@ export function chatWindow(
     skip = 0;
     const fits = Math.floor((room - box.bubblePad * 2 + 1e-9) / box.lineHeight);
     if (fits < 1) break;
-    const part = lines.slice(Math.max(0, end - fits), end);
+    const start = Math.max(0, end - fits);
+    const part = lines.slice(start, end);
     shown += part.length;
-    slices.unshift({ id: turn.id, who: turn.who, live: turn.live && held === 0, lines: part });
+    slices.unshift({ id: turn.id, who: turn.who, live: turn.live && held === 0, lines: part, newest: Math.max(0, newest - start) });
     room -= part.length * box.lineHeight + box.bubblePad * 2 + box.gap;
     if (part.length < end) break;
   }

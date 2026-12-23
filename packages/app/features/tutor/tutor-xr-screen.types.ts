@@ -22,34 +22,13 @@ export interface TutorXrScreenProps {
   loadLessonArt?: () => Promise<TutorXrLessonArt | null>;
 }
 
-/** Both faces of `moyo_learning_question.riv`: one download, one set of bytes. */
+/** What the room draws from `moyo_learning_question.riv`: its animated loader. */
 export interface TutorXrLessonArt {
-  Lesson: ComponentType<TutorXrLessonArtProps>;
-  /** Its animated loading state, alone. */
   Loader: ComponentType<TutorXrLoaderArtProps>;
 }
 
 export interface TutorXrLoaderArtProps {
   height: number;
-}
-
-/** The Rive lesson, drawn inside a panel that somebody else moves and sizes. */
-export interface TutorXrLessonArtProps {
-  width: number;
-  height: number;
-  question: string;
-  skill: string;
-  page: number;
-  pages: readonly string[];
-  onPage(page: number): void;
-  enabled: boolean;
-  busy: boolean;
-  listening: boolean;
-  status: string;
-  hasMarks: boolean;
-  onVoice(): void;
-  onHint(): void;
-  onSubmit(): void;
-  onBoard(): void;
-  onError(): void;
+  /** The whole loader with its label (the default), or only its rings. */
+  part?: 'whole' | 'rings';
 }

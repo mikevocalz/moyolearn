@@ -7,8 +7,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { minHitSize, type SpatialBand } from './spatial-tokens.ts';
 import {
-  boardFace, DOCK, halfAngle, keyRow, NATALIE_WIDTH_M, PANEL_GRIP_M, PANEL_HEADER_M, ROOM, roomPose, yawToward,
-  type RoomPanelId,
+  boardFace, clearOfNatalie, DOCK, halfAngle, keyRow, NATALIE_AIR_DEG, NATALIE_WIDTH_M, PANEL_GRIP_M, ROOM, roomPose,
+  stepAside, TOOL_RISE_M, yawToward, type RoomPanelId,
 } from './room-layout.ts';
 
 const IDS: RoomPanelId[] = ['lesson', 'board', 'chat'];
@@ -23,15 +23,29 @@ for (const [name, room] of Object.entries(ROOM)) {
     ].sort((a, b) => a.at - b.at);
     for (let i = 1; i < spans.length; i++) {
       const gap = (spans[i]!.at - spans[i]!.half) - (spans[i - 1]!.at + spans[i - 1]!.half);
-      assert.ok(gap >= 0, `${spans[i - 1]!.id} and ${spans[i]!.id} overlap by ${(-gap).toFixed(2)}°`);
+      const beside = spans[i]!.id === 'natalie' || spans[i - 1]!.id === 'natalie';
+      assert.ok(gap >= (beside ? NATALIE_AIR_DEG : 1), `${spans[i - 1]!.id} and ${spans[i]!.id} are ${gap.toFixed(2)}° apart`);
     }
-    assert.ok(spans[0]!.at - spans[0]!.half > -62 && spans.at(-1)!.at + spans.at(-1)!.half < 62);
+    assert.ok(spans[0]!.at - spans[0]!.half >= -55 && spans.at(-1)!.at + spans.at(-1)!.half <= 55);
   });
 
-  test(`${name}: Natalie stands clear behind every panel edge`, () => {
-    for (const id of IDS) {
-      const { width, distanceM } = room[id];
-      assert.ok(room.natalie.distanceM - Math.hypot(width / 2, distanceM) >= 0.3, id);
+  /* Panel edges level with her barely slide across her when a child leans. */
+  test(`${name}: she stays uncovered when the child leans`, () => {
+    const her = roomPose([0, 0, 0], 0, room.natalie).position;
+    for (const lean of [-0.12, -0.06, 0.06, 0.12]) {
+      const bearing = (x: number, z: number) => deg(Math.atan2(x - lean, -z));
+      const near = bearing(her[0], her[2]);
+      const half = halfAngle(NATALIE_WIDTH_M, Math.hypot(her[0] - lean, her[2]));
+      for (const id of IDS) {
+        const { position, yawDeg } = roomPose([0, 0, 0], 0, room[id]);
+        const yaw = (yawDeg * Math.PI) / 180;
+        const edges = [-1, 1].map((side) => bearing(
+          position[0] + (side * Math.cos(yaw) * room[id].width) / 2,
+          position[2] - (side * Math.sin(yaw) * room[id].width) / 2,
+        ));
+        const gap = Math.max(Math.min(...edges) - (near + half), near - half - Math.max(...edges));
+        assert.ok(gap >= 0, `${id} covers her by ${(-gap).toFixed(2)}° at ${lean} m`);
+      }
     }
   });
 
@@ -42,7 +56,7 @@ for (const [name, room] of Object.entries(ROOM)) {
     for (const id of IDS) {
       const s = room[id];
       const bottom = deg(Math.atan((s.riseM - s.height / 2 - PANEL_GRIP_M) / s.distanceM));
-      const top = deg(Math.atan((s.riseM + s.height / 2 + PANEL_HEADER_M(s.height)) / s.distanceM));
+      const top = deg(Math.atan((s.riseM + s.height / 2) / s.distanceM));
       if (id === 'board') assert.ok(bottom > dockTop, `${id} grip at ${bottom.toFixed(1)}°, dock top ${dockTop.toFixed(1)}°`);
       assert.ok(top < 25 && bottom > -25, `${id} spans ${bottom.toFixed(1)}..${top.toFixed(1)}°`);
     }
@@ -53,12 +67,13 @@ for (const [name, room] of Object.entries(ROOM)) {
       const { width, height, distanceM } = room.board;
       const face = boardFace(width, height, distanceM, band);
       const floor = minHitSize(distanceM, false, band);
-      assert.ok(face.keys.row.keyWidth >= floor - 1e-9 && face.keys.height >= floor - 1e-9, band);
-      assert.equal(face.keys.ids.length, face.keys.row.count);
-      for (const need of ['draw', 'eraser', 'undo', 'clear'] as const) assert.ok(face.keys.ids.includes(need), `${band} lost ${need}`);
+      assert.ok(face.tray.row.keyWidth >= floor - 1e-9 && face.tray.height >= floor - 1e-9, band);
+      assert.equal(face.tray.ids.length, face.tray.row.count);
+      for (const need of ['draw', 'eraser', 'undo', 'clear'] as const) assert.ok(face.tray.ids.includes(need), `${band} lost ${need}`);
       assert.ok(Math.abs(face.paper.width / face.paper.height - 1.6) < 1e-9);
-      assert.ok(face.paper.y - face.paper.height / 2 >= face.keys.y + face.keys.height / 2);
-      assert.ok(face.paper.y + face.paper.height / 2 <= height / 2 && face.paper.width <= width);
+      const rise = face.paper.y - face.paper.height / 2 - (face.tray.y + face.tray.height / 2);
+      assert.ok(Math.abs(rise - TOOL_RISE_M) < 1e-9, 'the tools stand clear of the paper');
+      assert.ok(face.paper.y + face.paper.height / 2 <= height / 2 + 1e-9 && face.paper.width <= width + 1e-9);
     }
   });
 }
@@ -102,4 +117,50 @@ test('a key row fills its width', () => {
   assert.equal(row.count, 5);
   assert.ok(Math.abs(row.x(0) - row.keyWidth / 2 + 0.66) < 1e-9);
   assert.ok(Math.abs(row.x(4) + row.keyWidth / 2 - 0.66) < 1e-9);
+});
+
+const at = (bearingDeg: number, distanceM = 2, riseM = 0) => roomPose([0.4, 1.4, 1], 30, { bearingDeg, distanceM, riseM });
+const bearingOf = (position: readonly [number, number, number]) => 30 - deg(Math.atan2(-(position[0] - 0.4), -(position[2] - 1)));
+
+test('a panel put down over Natalie comes to rest beside her', () => {
+  const her = ROOM.calm.natalie;
+  for (const width of [0.5, 1, 1.4, 2]) {
+    for (const distanceM of [0.9, 1.6, 2, 3]) {
+      for (let bearing = -60; bearing <= 90; bearing += 3) {
+        const put = at(bearing, distanceM, 0.1);
+        const rest = clearOfNatalie([0.4, 1.4, 1], 30, her, put, width);
+        const off = Math.abs(bearingOf(rest.position) - her.bearingDeg);
+        const clear = halfAngle(width, distanceM) + halfAngle(NATALIE_WIDTH_M, her.distanceM);
+        assert.ok(off >= clear, `${width} m at ${bearing}° still covers her`);
+        assert.ok(Math.abs(rest.position[1] - put.position[1]) < 1e-9);
+        assert.ok(Math.abs(Math.hypot(rest.position[0] - 0.4, rest.position[2] - 1) - distanceM) < 1e-9);
+        if (Math.abs(bearing - her.bearingDeg) > clear + NATALIE_AIR_DEG) assert.equal(rest, put);
+      }
+    }
+  }
+});
+
+test('it goes to the side it was put down on, and stays put when put there again', () => {
+  const her = ROOM.calm.natalie;
+  const eye = [0.4, 1.4, 1] as const;
+  const right = clearOfNatalie(eye, 30, her, at(her.bearingDeg + 2), 0.66);
+  const left = clearOfNatalie(eye, 30, her, at(her.bearingDeg - 2), 0.66);
+  assert.ok(bearingOf(right.position) > her.bearingDeg && bearingOf(left.position) < her.bearingDeg);
+  assert.equal(clearOfNatalie(eye, 30, her, right, 0.66), right);
+});
+
+test('a stretched board moves its neighbours along instead of covering them', () => {
+  const eye = [0.4, 1.4, 1] as const;
+  const { natalie: her, lesson, board, chat } = ROOM.calm;
+  const grown = { pose: clearOfNatalie(eye, 30, her, at(6), 1.9), width: 1.9 };
+  const edge = bearingOf(grown.pose.position) - halfAngle(1.9, 2);
+  const moved = stepAside(eye, 30, her, grown, { pose: at(lesson.bearingDeg), width: lesson.width });
+  assert.ok(bearingOf(moved.position) + halfAngle(lesson.width, 2) < edge);
+  /* The chat is already past her, so it has no reason to move. */
+  const words = { pose: at(chat.bearingDeg, chat.distanceM), width: chat.width };
+  assert.equal(stepAside(eye, 30, her, grown, words), words.pose);
+  /* A lesson that grows pushes the board toward her, and the board goes round. */
+  const wide = { pose: at(-20), width: 2.2 };
+  const past = stepAside(eye, 30, her, wide, { pose: at(board.bearingDeg), width: board.width });
+  assert.ok(bearingOf(past.position) - halfAngle(board.width, 2) > her.bearingDeg + halfAngle(NATALIE_WIDTH_M, her.distanceM));
 });

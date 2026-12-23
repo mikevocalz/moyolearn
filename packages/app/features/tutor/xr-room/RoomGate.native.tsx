@@ -15,10 +15,11 @@
 // SOT-KEYWORDS: xr room gate suspense use rive preloader natalie loading fallback
 
 import { Suspense, use, useEffect, type ComponentType, type ReactNode } from 'react';
-import { ViroNode, ViroSpinner, ViroUI, ViroUICard, ViroUISlot, ViroUIText } from '@reactvision/react-viro';
+import { ViroNode, ViroSpinner, ViroUI } from '@reactvision/react-viro';
 import { minHitSize, PRELOADER, roomPose, XR_MATERIAL, type SpatialBand, type XrVector3 } from '@acme/ui/xr';
 import type { TutorXrLoaderArtProps } from '../tutor-xr-screen.types.ts';
 import { RoomButton } from './RoomButton.native.tsx';
+import { RoomText, Sheet } from './RoomType.native.tsx';
 import { roomIsReady, useXrRoom } from './xr-room.store.ts';
 
 /** Long enough to read as a door opening rather than a flicker. */
@@ -63,7 +64,6 @@ interface LoaderProps {
 function RoomLoader({ eye, yawDeg, band, Art, onExit }: LoaderProps) {
   const natalie = useXrRoom((s) => s.natalie);
   const slow = useXrRoom((s) => s.slow);
-  const { colors } = ViroUI.useTheme();
   const pose = roomPose(eye, yawDeg, PRELOADER);
   const { width } = PRELOADER;
   const key = minHitSize(PRELOADER.distanceM, false, band);
@@ -76,21 +76,18 @@ function RoomLoader({ eye, yawDeg, band, Art, onExit }: LoaderProps) {
   const keyW = keys === 2 ? 0.52 : 0.6;
   return (
     <ViroNode position={pose.position} rotation={[0, pose.yawDeg, 0]}>
-      <ViroUICard width={width} height={height}>
-        <ViroUISlot height={height}>
-          <ViroNode position={[0, height / 2 - 0.05 - artH / 2, 0.004]}>
-            {Art ? <Art height={artH} /> : (
-              <ViroSpinner type="light" materials={[XR_MATERIAL.spinner]} scale={[0.25, 0.25, 0.25]} renderingOrder={ViroUI.ORDER.highlight} ignoreEventHandling />
-            )}
-          </ViroNode>
-          <ViroUIText text={line} width={width - 0.14} y={height / 2 - 0.05 - artH - 0.05} lines={1} align="center" color={colors.text} />
-          <RoomButton label="Back to lesson" width={keyW} height={key} x={keys === 2 ? -keyW / 2 - 0.02 : 0} y={-height / 2 + 0.05 + key / 2} onPress={onExit} />
-          {keys === 2 ? (
-            <RoomButton label="Start without Natalie" tone="primary" width={keyW} height={key} x={keyW / 2 + 0.02} y={-height / 2 + 0.05 + key / 2}
-              onPress={() => useXrRoom.getState().openRoom()} />
-          ) : null}
-        </ViroUISlot>
-      </ViroUICard>
+      <Sheet width={width} height={height} />
+      <ViroNode position={[0, height / 2 - 0.05 - artH / 2, 0.004]}>
+        {Art ? <Art height={artH} /> : (
+          <ViroSpinner type="light" materials={[XR_MATERIAL.spinner]} scale={[0.25, 0.25, 0.25]} renderingOrder={ViroUI.ORDER.highlight} ignoreEventHandling />
+        )}
+      </ViroNode>
+      <RoomText text={line} width={width - 0.14} y={height / 2 - 0.05 - artH - 0.05} size={48} weight="700" align="center" />
+      <RoomButton label="Back to lesson" tone="solid" fontSize={40} width={keyW} height={key} x={keys === 2 ? -keyW / 2 - 0.02 : 0} y={-height / 2 + 0.05 + key / 2} onPress={onExit} />
+      {keys === 2 ? (
+        <RoomButton label="Start without Natalie" tone="lead" fontSize={40} width={keyW} height={key} x={keyW / 2 + 0.02} y={-height / 2 + 0.05 + key / 2}
+          onPress={() => useXrRoom.getState().openRoom()} />
+      ) : null}
     </ViroNode>
   );
 }
