@@ -116,10 +116,17 @@ node tools/bin/expotools.js prebuild prune all
 
 # Keep only the composed artifacts, in the layout the plugin reads:
 # <package>/output/<debug|release|headers>/xcframeworks/*
+# .spm-deps/<product>/<debug|release>/<product>.xcframework
+# The plugin takes a module's SwiftPM dependencies (libavif, SDWebImage, ...)
+# from $EXPO_PRECOMPILED_MODULES_PATH/.spm-deps and falls back to the copy the
+# npm package bundles. Dropping .spm-deps made the app embed expo-image's
+# bundled libavif, built against libdav1d, next to our libaom ExpoImage build,
+# and dyld exited it at launch on the missing libdav1d.framework.
 rm -rf "$OUT"
 mkdir -p "$OUT"
 rsync -a --prune-empty-dirs \
   --include='*/' --include='*/output/*/xcframeworks/**' --include='@expo/*/output/*/xcframeworks/**' \
+  --include='.spm-deps/**' \
   --exclude='*' \
   "$EXPO/packages/precompile/.build/" "$OUT/"
 echo "Expo XCFrameworks written to $OUT"
