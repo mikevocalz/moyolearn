@@ -16,7 +16,7 @@
 //      modules/board-texture · quickdraw-spatial-adapter.ts · @viro-external/ui
 // SOT-KEYWORDS: xr live whiteboard room controller muse stylus tutor voice session native
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactElement } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
   ViroAmbientLight,
@@ -34,6 +34,7 @@ import {
 import {
   Button,
   countImages,
+  isSkiaWhiteboard,
   MAX_TUTOR_IMAGES,
   Text,
   useInstanceStore,
@@ -190,6 +191,12 @@ const active: {
   head: null,
   scene: null,
 };
+
+/**
+ * QuickDraw on Skia has no page to put on the paper, so the scene draws the
+ * document: Forge where the build links it, else a picture with live strokes.
+ */
+const useDrawnBoard = () => useInstanceStore(() => ({ drawn: isSkiaWhiteboard() })).getState().drawn;
 
 /** The engine handle, as a stable reader — see `strokeOpen` in `BoardScene`. */
 const readEngine = () => active.engine;
@@ -398,6 +405,7 @@ function BoardScene() {
   const placement = useXrSession((s) => s.placement);
   /* Forge preview is opt-in and requires the linked native backend. */
   const nativeBoard = useNativeBoardEnabled();
+  const drawnBoard = useDrawnBoard();
   const eye = useMemo<XrVector3>(
     () => workspaceHeadOf(placement, BOARD_PLACE.distanceM, BOARD_PLACE.dropM),
     [placement],
@@ -419,10 +427,10 @@ function BoardScene() {
   const skipped = useXrSession((s) => s.skippedRecords);
   const boardTextureBound = useXrSession((s) => s.boardTextureBound);
   useEffect(() => {
-    if (boardTextureBound || VISIONOS) return;
+    if (boardTextureBound || VISIONOS || drawnBoard) return;
     const timer = setTimeout(() => useXrRoom.setState({ boardLate: true }), BOARD_LATE_MS);
     return () => clearTimeout(timer);
-  }, [boardTextureBound]);
+  }, [boardTextureBound, drawnBoard]);
   useEffect(() => {
     if (!clearArmed) return;
     const timer = setTimeout(() => setClearArmed(false), CLEAR_ARMED_MS);
@@ -479,7 +487,7 @@ function BoardScene() {
     DRAWABLE ON EITHER PRESENTATION. Gating on the bind alone left a board that
     never bound with every control disabled forever.
   */
-  const boardDrawable = boardTextureBound || VISIONOS || raster.uri !== null;
+  const boardDrawable = boardTextureBound || VISIONOS || drawnBoard || raster.uri !== null;
   const pendingInk = useMemo(() => uncoveredRecords(store, raster.covered), [store, raster.covered]);
 
   const composedState = panelStateOf(phase);
@@ -619,13 +627,17 @@ function BoardScene() {
   };
 
   const paper = ({ width, height }: { width: number; height: number }) => {
+    const forge = (fallback: ReactElement) => nativeBoard && session && foreground
+      ? <NativeBoardPaper doc={session.doc} width={width} height={height} position={PAGE_POSITION} fallback={fallback} />
+      : fallback;
     if (!boardTextureBound) {
-      return (
+      const picture = (
         <>
           <XrBoardRaster uri={raster.uri} width={width} height={height} />
           <XrBoardInk store={pendingInk} width={width} height={height} onSkippedCount={useXrSession.getState().setSkipped} />
         </>
       );
+      return drawnBoard ? forge(picture) : picture;
     }
     /* The WebView board, the default paper and the native board's fallback. */
     const page = (
@@ -641,9 +653,7 @@ function BoardScene() {
         position={PAGE_POSITION}
       />
     );
-    return nativeBoard && session && foreground
-      ? <NativeBoardPaper doc={session.doc} width={width} height={height} position={PAGE_POSITION} fallback={page} />
-      : page;
+    return forge(page);
   };
 
   const dockRows: DockKey[][] = [
@@ -818,6 +828,7 @@ interface ScreenState {
 export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadLessonArt }: TutorXrScreenProps) {
   const penConnection = useForgePenConnection(VISIONOS);
   const boardExport = useForgeBoardExport();
+  const drawnBoard = useDrawnBoard();
   useEffect(() => {
     active.onSavePng = () => { void boardExport.save(active.engine); };
     return () => { active.onSavePng = () => undefined; };
@@ -1381,10 +1392,11 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadLess
         material={XR_MATERIAL.boardLive}
         pageWidth={boardSurfacePixels.width}
         pageHeight={boardSurfacePixels.height}
-        live={ready && immersive}
+        live={ready && immersive && !drawnBoard}
         onBound={handleBound}
       >
         <WhiteboardBoard
+          offscreen
           ref={engine}
           history={session.doc}
           onChange={handleChange}

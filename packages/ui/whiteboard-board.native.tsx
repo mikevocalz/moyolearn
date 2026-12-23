@@ -1,6 +1,8 @@
 'use client';
-// The drawing surface itself — native. The same Quickdraw engine, served to a
-// WebView as one inlined HTML page.
+// The drawing surface itself — native. `WhiteboardBoard`, at the end, picks the
+// engine: QuickDraw on Skia (`whiteboard-board-skia.native.tsx`), or the page
+// below, which serves the same engine to a WebView as one inlined HTML page.
+// The page stays for builds without Skia and as the way back.
 //
 // WHY A WEBVIEW AND NOT SKIA. `docs/design/reset/00-repo-baseline.md:34` names
 // `LearningCanvas` as the mount point for a Skia/WebGPU renderer, and this is
@@ -149,6 +151,8 @@ import {
 } from 'react';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 import { BOARD_HTML, createBridge } from '@quickdrawjs/react-native';
+import { useInstanceStore } from './use-instance-store.ts';
+import { isSkiaWhiteboard } from './whiteboard-engine';
 import { WHITEBOARD_HISTORY_SHIM } from './whiteboard-history.ts';
 // The RN binding declares `Snapshot` but does not re-export it. Type-only, so
 // nothing from the browser package reaches the native bundle.
@@ -156,6 +160,7 @@ import type { Snapshot } from '@quickdrawjs/core';
 import {
   WHITEBOARD_CALIBRATION_FIXTURE,
   WHITEBOARD_CALIBRATION_TOLERANCE_PX,
+  WHITEBOARD_OPENING_INK,
   whiteboardPageDrift,
   whiteboardPagePoint,
 } from './whiteboard.types.ts';
@@ -454,8 +459,8 @@ function calibrationResult(
   return { ok: true, worst, points };
 }
 
-export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps>(
-  function WhiteboardBoard({ history, onChange, onReady, onCalibration, onHistory }, ref) {
+const WebViewWhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps>(
+  function WebViewWhiteboardBoard({ history, onChange, onReady, onCalibration, onHistory }, ref) {
     /*
       `ComponentRef<typeof WebView>`, not `WebView`. react-native-webview 14 —
       the version SDK 58 pins — declares the export as
@@ -743,6 +748,7 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
         /* `mounted` is the engine reporting an editor exists — the only moment a
            diff can safely be applied, and what `onReady` means to callers. */
         case 'mounted':
+          bridgeRef.current?.post({ type: 'setStyle', key: 'color', value: WHITEBOARD_OPENING_INK });
           callbacks.current.onReady?.();
           /*
             THE FIRST CALIBRATION RUNS HERE AND NOT AT `ready`. At `ready` the
@@ -848,10 +854,10 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
         the same two reasons: keep the paper, and give the recogniser pixels it
         can segment.
       */
-      exportPng: async (opts) =>
+      exportPng: async ({ scale = 2, page } = {}) =>
         (await bridgeRef.current?.request<string | null>({
           type: 'exportPng',
-          opts: { background: true, scale: opts?.scale ?? 2 },
+          opts: { background: true, scale, bounds: page && { x: 0, y: 0, w: page.width, h: page.height } },
         })) ?? null,
       getSnapshot: async () => (await bridgeRef.current?.request<Snapshot | null>({ type: 'getSnapshot' })) ?? null,
       applyDiff: (diff) => bridgeRef.current?.post({ type: 'applyDiff', diff }),
@@ -940,5 +946,22 @@ export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps
         onShouldStartLoadWithRequest={(request) => request.url === 'about:blank' && request.isTopFrame}
       />
     );
+  },
+);
+
+/*
+  REQUIRED, NOT IMPORTED. Skia throws on import where its native module is not
+  linked, which would take the whole app down on visionOS. Read once per mount:
+  a board must not change engine under a child's hand.
+*/
+export const WhiteboardBoard = forwardRef<WhiteboardHandle, WhiteboardBoardProps>(
+  function WhiteboardBoard(props, ref) {
+    const engine = useInstanceStore(() => ({
+      Board: isSkiaWhiteboard() && !props.webView
+        ? (require('./whiteboard-board-skia.native.tsx') as typeof import('./whiteboard-board-skia.native.tsx')).SkiaWhiteboardBoard
+        : WebViewWhiteboardBoard,
+    }));
+    const { Board } = engine.getState();
+    return <Board {...props} ref={ref} />;
   },
 );

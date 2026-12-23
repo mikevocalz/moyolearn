@@ -51,6 +51,13 @@ export type WhiteboardInk =
   | 'violet';
 
 /**
+ * The colour a board opens with. Set on every engine, never left to it: the
+ * engine's own default moved from black to blue, and a tray that shows black
+ * over a pen that writes blue is a tray that lies.
+ */
+export const WHITEBOARD_OPENING_INK: WhiteboardInk = 'black';
+
+/**
  * The document, as Quickdraw serialises it.
  *
  * `unknown` rather than the vendor's `Snapshot`: that type lives in
@@ -80,6 +87,16 @@ export interface WhiteboardDiff {
 /** Who made a change. `remote` never enters the local undo stack. */
 export type WhiteboardDiffSource = 'user' | 'remote';
 
+export interface WhiteboardExportOptions {
+  scale?: number;
+  /**
+   * Picture this page from its top left corner, blank space included, rather
+   * than a crop of the ink. For a picture laid over the paper it came from:
+   * stretched over the paper, a crop puts every mark in the wrong place.
+   */
+  page?: { readonly width: number; readonly height: number };
+}
+
 export interface WhiteboardHandle {
   /**
    * The board as a PNG data URL, or `null` when there is nothing drawn.
@@ -95,7 +112,7 @@ export interface WhiteboardHandle {
    * 1400×1960 page is megabytes of base64 across the bridge for a surface
    * whose pixels land at 1.5 m. That caller asks for 1.
    */
-  exportPng(opts?: { scale?: number }): Promise<string | null>;
+  exportPng(opts?: WhiteboardExportOptions): Promise<string | null>;
   /** The document, for the session to keep. Cheap, but not free — debounce it. */
   getSnapshot(): Promise<WhiteboardSnapshot | null>;
   /** Fold in a change from the document — a restore, a merge, or a peer. */
@@ -341,6 +358,14 @@ export interface WhiteboardHistoryOwner {
 }
 
 export interface WhiteboardBoardProps {
+  /**
+   * The board is shown somewhere else and driven by `injectPointer`; draw
+   * nothing here. Read at mount. The WebView page ignores it: that page is what
+   * the headset takes its texture from.
+   */
+  offscreen?: boolean;
+  /** Always the WebView page, for engineering routes that test its texture. */
+  webView?: boolean;
   /** Session-owned history for keyboard and imperative commands. */
   history?: WhiteboardHistoryOwner;
   /** A document to restore at mount. Read once; later changes are ignored. */

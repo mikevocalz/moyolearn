@@ -5,7 +5,7 @@
 // build to the phone. No `exports` subpath either: Metro resolves an exports
 // target literally and platform extensions are never applied to it.
 //
-// Native: Quickdraw's engine inside a WebView. Web: the same engine in a div.
+// Native: QuickDraw on Skia, or in a WebView. Web: the same engine in a div.
 // SOT: packages/ui/whiteboard-board.native.tsx
 // SOT-KEYWORDS: whiteboard board anchor platform fork quickdraw resolution
 export { WhiteboardBoard } from './whiteboard-board.web';

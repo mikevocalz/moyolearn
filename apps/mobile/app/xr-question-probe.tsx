@@ -245,6 +245,7 @@ export default function XrQuestionProbeRoute() {
         }}
       >
         <WhiteboardBoard
+          webView
           ref={(handle) => {
             xrLayoutEngine.current = handle;
           }}
