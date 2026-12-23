@@ -515,17 +515,11 @@ async function main() {
     agent = await installAgent(process.env.RUNNER_TEMP, log);
     agentState = await mkdtemp(join(process.env.RUNNER_TEMP, 'moyo-device-state-'));
     agentEnv = agentEnvironment(process.env, agentState);
-    if (values.platform === 'ios') {
-      receipt.startupBudget = IOS_STARTUP_BUDGET;
-      await saveReceipt();
-      // Daemon attachment precedes the tool's boot deadline. The outer limit
-      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
-      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
-        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
-      });
-    }
-    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     server = await startAnonymousApi(apiLog);
+    // Bundle before the iPad boots. The hosted macOS runner has 7 GB and 3
+    // cores; with the simulator up, Metro (about 5 GB at peak for this graph)
+    // swaps and took 420 s, past the preflight budget. Alone it has the host,
+    // and the app's launch request reuses the graph Metro keeps in memory.
     // `bun run <bin>` resolves the workspace's installed expo (no download) and
     // honours its node shebang, matching the former `bun run --filter mobile exec`.
     metro = spawn('bun', ['run', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
@@ -538,6 +532,16 @@ async function main() {
     const bundle = await hashMetroBundle(bundleUrl, { log });
     receipt.metroBundleSha256 = bundle.sha256;
     receipt.metroBundleRequest = bundle;
+    if (values.platform === 'ios') {
+      receipt.startupBudget = IOS_STARTUP_BUDGET;
+      await saveReceipt();
+      // Daemon attachment precedes the tool's boot deadline. The outer limit
+      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
+      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
+        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
+      });
+    }
+    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     const junit = join(artifacts, 'junit.xml');
     if (values.platform === 'android') reverseKeeper = keepAndroidReverse(receipt.device.serial, [METRO_PORT, API_PORT], { log });
     // A long Metro bundle can outlast the daemon's idle window. Its fresh

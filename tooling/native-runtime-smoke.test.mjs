@@ -497,3 +497,16 @@ test('the Android reverse keeper records and re-adds a dropped mapping, one tick
   assert.equal(stats.lastError, 'adb: device offline');
   assert.ok(lines.some((line) => line.includes('"event":"missing"') && line.includes('8081')));
 });
+
+test('Metro bundles before the iPad simulator boots and the app installs', () => {
+  // On the 7 GB macOS runner a booted simulator pushes Metro into swap; the
+  // bundle preflight has to finish while Metro has the host to itself.
+  const source = file('./native-runtime-smoke.mjs');
+  const main = source.slice(source.indexOf('async function main()'));
+  const preflight = main.indexOf('await hashMetroBundle(');
+  const boot = main.indexOf("phase: 'boot-ipad-simulator'");
+  const install = main.indexOf("phase: 'install-native-app'");
+  assert.ok(preflight > 0 && boot > 0 && install > 0);
+  assert.ok(preflight < boot, 'bundle preflight must precede the simulator boot');
+  assert.ok(preflight < install, 'bundle preflight must precede the app install');
+});
