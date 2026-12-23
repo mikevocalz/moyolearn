@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, pinAndroidMetroHost, ANDROID_METRO_HOST, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
+  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, ANDROID_EMULATOR_HOST, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
   IOS_LAUNCH_PRIVACY_GRANTS,
 } from './native-runtime-smoke.mjs';
@@ -337,13 +337,12 @@ test('failed Android diagnostic collection stays bounded and still retains the o
     ['-s', 'emulator-5554', 'shell', 'dumpsys', 'activity', 'exit-info', 'com.moyolearn.app'],
     ['-s', 'emulator-5554', 'logcat', '-b', 'main', '-d', '-v', 'threadtime', '-t', '1500',
       'ReactNativeJS:V', 'ReactNative:V', 'ReactHost:V', 'OkHttp:V', 'AndroidRuntime:V', '*:S'],
-    ['-s', 'emulator-5554', 'reverse', '--list'],
-    ['-s', 'emulator-5554', 'shell', "(printf 'GET /status HTTP/1.0\\r\\nHost: 127.0.0.1:8081\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 8081"],
+    ['-s', 'emulator-5554', 'shell', "(printf 'GET /status HTTP/1.0\\r\\nHost: 10.0.2.2:8081\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 10.0.2.2 8081"],
     ['-s', 'emulator-5554', 'shell', 'getprop init.svc.adbd; ps -A -o PID,STIME,ELAPSED,NAME | grep -E "adbd|PID"; '
       + 'cat /proc/meminfo | head -6; logcat -b all -d -v threadtime | grep -iE "adbd|lmkd|lowmemorykiller|am_kill|am_low_memory" | tail -n 200'],
   ]);
   assert.deepEqual(result.files, ['android-crash.log', 'android-app-exit-info.log', 'android-react-native.log',
-    'android-port-reverse.log', 'android-metro-reachability.log', 'android-adbd.log']);
+    'android-metro-reachability.log', 'android-adbd.log']);
   assert.equal(result.warnings.length, 2);
   assert.match(result.warnings[0], /android-crash-buffer failed \(17\)/);
   const crash = readFileSync(join(destination, result.files[0]));
@@ -461,44 +460,6 @@ test('runtime workflows preserve existing native build gates and add blocking ex
   assert.match(emulator, /runner\.temp }}\/moyo-android-runtime/);
 });
 
-test('the Android reverse keeper records and re-adds a dropped mapping, one tick at a time', async () => {
-  const calls = []; const lines = [];
-  let listing = 'emulator-5554 tcp:8081 tcp:8081\nemulator-5554 tcp:39001 tcp:39001';
-  let active = 0; let maxActive = 0; let failNext = false;
-  const keeper = keepAndroidReverse('emulator-5554', [8081, 39001], {
-    intervalMs: 5,
-    log: { write: (line) => lines.push(line) },
-    run: async (args) => {
-      active += 1; maxActive = Math.max(maxActive, active);
-      calls.push(args.join(' '));
-      await new Promise((done) => setTimeout(done, 12));
-      active -= 1;
-      if (failNext) { failNext = false; throw new Error('adb: device offline'); }
-      if (args[1] === '--list') return listing;
-      if (args[1] === 'tcp:8081') listing += '\nemulator-5554 tcp:8081 tcp:8081';
-      return '';
-    },
-  });
-  await new Promise((done) => setTimeout(done, 30));
-  assert.ok(!calls.some((call) => call.startsWith('reverse tcp:')), 'nothing re-added while both mappings exist');
-  listing = 'emulator-5554 tcp:39001 tcp:39001';
-  await new Promise((done) => setTimeout(done, 60));
-  failNext = true;
-  await new Promise((done) => setTimeout(done, 40));
-  const stats = await keeper.stop();
-  const count = calls.length;
-  await new Promise((done) => setTimeout(done, 30));
-  assert.equal(calls.length, count, 'no call after stop');
-  assert.equal(maxActive, 1, 'ticks never overlap');
-  assert.equal(calls.filter((call) => call === 'reverse tcp:8081 tcp:8081').length, 1);
-  assert.ok(!calls.includes('reverse tcp:39001 tcp:39001'));
-  assert.equal(stats.readded, 1);
-  assert.deepEqual(stats.missing.map((entry) => entry.port), [8081]);
-  assert.equal(stats.failures, 1);
-  assert.equal(stats.lastError, 'adb: device offline');
-  assert.ok(lines.some((line) => line.includes('"event":"missing"') && line.includes('8081')));
-});
-
 test('Metro bundles before the iPad simulator boots and the app installs', () => {
   // On the 7 GB macOS runner a booted simulator pushes Metro into swap; the
   // bundle preflight has to finish while Metro has the host to itself.
@@ -512,25 +473,24 @@ test('Metro bundles before the iPad simulator boots and the app installs', () =>
   assert.ok(preflight < install, 'bundle preflight must precede the app install');
 });
 
-test('the Android emulator resolves Metro on loopback, never 10.0.2.2', async () => {
-  // Expo's --localhost dev server refuses a 10.0.2.2 Host header with 403.
-  const calls = [];
-  let root = false; let prop = '';
-  const run = async (args) => {
-    calls.push(args.join(' '));
-    if (args.join(' ') === 'shell id -u') return root ? '0\n' : '2000\n';
-    if (args[0] === 'root') { root = true; return 'restarting adbd as root'; }
-    if (args[1] === 'setprop') { prop = args[3]; return ''; }
-    if (args[1] === 'getprop') return `${prop}\n`;
-    return '';
-  };
-  assert.equal(await pinAndroidMetroHost('emulator-5554', { run }), ANDROID_METRO_HOST);
-  assert.match(ANDROID_METRO_HOST, /^127\./);
-  assert.deepEqual(calls, ['shell id -u', 'root', 'wait-for-device', 'shell id -u', `shell setprop metro.host ${ANDROID_METRO_HOST}`, 'shell getprop metro.host']);
-  await assert.rejects(pinAndroidMetroHost('emulator-5554', { run: async (args) => (args.join(' ') === 'shell id -u' ? '2000' : '') }), /refused root/);
+test('the Android emulator reaches Metro and the API at its host alias, not through adb reverse', () => {
+  // adb reverse mappings dropped mid-flow on CI; 10.0.2.2 is the emulator's own
+  // route to the runner's loopback, and Metro still listens on 127.0.0.1 only.
+  assert.equal(ANDROID_EMULATOR_HOST, '10.0.2.2');
+  const android = metroEnvironment({ PATH: '/usr/bin' }, { platform: 'android' });
+  assert.equal(android.REACT_NATIVE_PACKAGER_HOSTNAME, '10.0.2.2');
+  for (const key of ['EXPO_PUBLIC_APP_URL', 'NEXT_PUBLIC_APP_URL', 'EXPO_PUBLIC_AUTH_URL', 'NEXT_PUBLIC_AUTH_URL']) {
+    assert.equal(android[key], 'http://10.0.2.2:39001');
+  }
+  const ios = metroEnvironment({ PATH: '/usr/bin' }, { platform: 'ios' });
+  assert.equal(ios.REACT_NATIVE_PACKAGER_HOSTNAME, undefined);
+  assert.equal(ios.EXPO_PUBLIC_APP_URL, 'http://127.0.0.1:39001');
   const source = file('./native-runtime-smoke.mjs');
   const main = source.slice(source.indexOf('async function main()'));
-  assert.ok(main.indexOf('pinAndroidMetroHost(serial)') < main.indexOf("'reverse', `tcp:${port}`"), 'adb root restarts adbd, so pin before adding reverses');
+  assert.ok(!main.includes("'reverse'"), 'no adb reverse in the run');
+  assert.match(main, /metroEnvironment\(process\.env, \{ platform: values\.platform \}\)/);
+  assert.match(main, /'--metro-host', values\.platform === 'android' \? ANDROID_EMULATOR_HOST : '127\.0\.0\.1'/);
+  assert.ok(source.includes("server.listen(API_PORT, '127.0.0.1'"), 'the API stays on loopback');
 });
 
 test('the iPad simulator is granted every permission the app asks for at launch', () => {
