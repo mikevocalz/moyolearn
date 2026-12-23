@@ -1080,17 +1080,12 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     board on the way in.
   */
   const key = boardSessionKey(sessionId);
-  const sessionRef = useRef<BoardSession | null>(null);
-  const heldKeyRef = useRef(key);
-  if (sessionRef.current === null) {
-    heldKeyRef.current = key;
-    sessionRef.current = acquireBoardSession(key, boardPersistence);
-  } else if (heldKeyRef.current !== key) {
-    releaseBoardSession(heldKeyRef.current);
-    heldKeyRef.current = key;
-    sessionRef.current = acquireBoardSession(key, boardPersistence);
+  const sessionRef = useRef<{ key: string; session: BoardSession } | null>(null);
+  if (sessionRef.current === null || sessionRef.current.key !== key) {
+    sessionRef.current = { key, session: acquireBoardSession(key, boardPersistence) };
   }
-  const session = sessionRef.current as BoardSession;
+  const sessionHold = sessionRef.current;
+  const session = sessionHold.session;
 
   /*
     A CHANGED KEY IS A DIFFERENT BOARD, AND THIS SCREEN CAN SEE ONE CHANGE.
@@ -1112,10 +1107,8 @@ export function TutorXrScreen({ ageBand, onExit, onAsk, asking = false, loadBoar
     session.setSessionId(sessionId);
   }, [session, sessionId]);
 
-  /* Release the current hold once on unmount; a key change releases the old hold above. */
-  useEffect(() => () => {
-    if (heldKeyRef.current) releaseBoardSession(heldKeyRef.current);
-  }, []);
+  /* Release the exact hold captured by this committed render on key change or unmount. */
+  useEffect(() => () => releaseBoardSession(sessionHold.key), [session]);
 
   /*
     LEAVING IS A STATE BEFORE IT IS A POP. `exiting` stops the panel handing the
