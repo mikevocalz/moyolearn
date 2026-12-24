@@ -195,3 +195,6 @@ export {
 
 // stage board — the CRM kanban (J-component-plan §4). Sub-barrel owns the surface.
 export * from './stage-board';
+
+export { CalendarDatePicker, type CalendarDatePickerProps } from './CalendarDatePicker';
+export { dayKey as calendarDayKey, pickerDate as calendarPickerDate } from './CalendarDatePicker.types';

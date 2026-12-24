@@ -1,6 +1,8 @@
 'use client';
 import { Schedule } from './Schedule.tsx';
-import { DEMO_DAY } from './fixtures.ts';
+import { View, Text } from '@acme/ui/tw';
+import { Button } from '@acme/ui';
+import { useScheduleDay } from './use-schedule-day.ts';
 import { useNow } from './use-now.ts';
 import type { Slot } from './slots.ts';
 import { useScheduleStore } from './store.ts';
@@ -17,34 +19,48 @@ export interface ScheduleScreenProps {
 }
 
 export function ScheduleScreen({ onNewBooking, fill }: ScheduleScreenProps = {}) {
-  const selectEvent = useScheduleStore((state) => state.selectEvent);
+  const setPendingSlot = useScheduleStore((state) => state.setPendingSlot);
   const now = useNow();
+  const selectedDate = useScheduleStore((state) => state.selectedDate);
+  const view = useScheduleStore((state) => state.view);
+  const selectDate = useScheduleStore((state) => state.selectDate);
+  const clearMoves = useScheduleStore((state) => state.clearMoves);
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York';
+  const selected = selectedDate ? new Date(selectedDate) : new Date();
+  const dateKey = [
+    selected.getFullYear(),
+    String(selected.getMonth() + 1).padStart(2, '0'),
+    String(selected.getDate()).padStart(2, '0'),
+  ].join('-');
+  const { day, loading, error, retry } = useScheduleDay(dateKey, timeZone, view);
 
   const handleBook = (slot: Slot) => {
-    // Until booking creation lands, confirming a slot selects it, which is what
-    // the grid and the slot list both read for their selected state.
-    selectEvent(slot.start.toISOString());
+    setPendingSlot(slot.start.toISOString());
+    onNewBooking?.();
   };
+
+  if (!day) {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 p-6">
+        <Text className="text-base font-semibold text-text">
+          {loading ? 'Loading your calendar…' : 'Calendar unavailable'}
+        </Text>
+        {error ? (
+          <>
+            <Text className="text-sm text-text-muted">We couldn’t load this organization’s schedule.</Text>
+            <Button title="Try again" variant="outline" onPress={retry} />
+          </>
+        ) : null}
+      </View>
+    );
+  }
 
   return (
     <Schedule
-      day={DEMO_DAY}
+      day={day}
+      onDateChange={(date) => { clearMoves(); selectDate(date.toISOString()); }}
       now={now}
-      /*
-        DEMO_DAY names itself on the surface. The screen's own doc line has
-        said "swap DEMO_DAY for a query" since it was written, and the contract
-        records the same gap — but only the code knew: five portraits and a full
-        day of lessons read as an org's real Wednesday to everyone else.
-      */
-      exampleData
       onBook={handleBook}
-      /*
-        Passed through UNDEFAULTED. The fallback here was
-        `() => selectEvent(null)`, so on web — the only host that passes no
-        handler — the screen's primary action deselected an event and returned
-        the calendar unchanged. `Schedule` shuts the control and states why
-        instead of firing at nothing.
-      */
       onNewBooking={onNewBooking}
       fill={fill}
     />

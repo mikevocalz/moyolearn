@@ -25,7 +25,7 @@ jobs:
           swift --version
       - run: pnpm install --frozen-lockfile
       - name: Verify runtime acceptance contracts
-        run: node --test tooling/native-runtime-smoke.test.mjs
+        run: node --test tooling/native-runtime-smoke.test.mjs tooling/patch-expo-image-avif-dependency.test.mjs
       - name: Expo XCFramework cache key
         id: expo-key
         run: |
@@ -56,11 +56,37 @@ jobs:
         run: |
           set -o pipefail
           node tooling/ios-spm.mjs 2>&1 | tee "$RUNNER_TEMP/moyo-spm.log"
+      # SwiftPM clones remote packages (MMKV, ...) from GitHub here. A dropped
+      # connection left a half-made cache entry and failed the build (run
+      # 51258917205), so resolve first, retrying on a clean cache entry.
+      - name: Resolve remote SwiftPM packages
+        working-directory: apps/mobile/ios
+        run: |
+          for attempt in 1 2 3; do
+            if xcodebuild -resolvePackageDependencies -project Moyo.xcodeproj -scheme Moyo -derivedDataPath "$RUNNER_TEMP/moyo-derived"; then exit 0; fi
+            echo "::warning::SwiftPM package resolution failed (attempt $attempt of 3)"
+            rm -rf "$HOME/Library/Caches/org.swift.swiftpm/repositories" "$RUNNER_TEMP/moyo-derived/SourcePackages"
+            sleep $((attempt * 15))
+          done
+          exit 1
       - name: Build iOS Simulator app
         working-directory: apps/mobile/ios
         run: |
           set -o pipefail
           xcodebuild -project Moyo.xcodeproj -scheme Moyo -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/moyo-derived" -IDEBuildingContinueBuildingAfterErrors=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/moyo-ios-build.log"
+      # The iPad checks need the 7 GB host's memory. On run 51543566006 it had
+      # 1.5 GB free going in, with Spotlight indexing the new build (fifteen
+      # mdworker_shared) and ibtoold still resident, and launchApp's xcrun then
+      # timed out at 15 s with 120 MB free and 176k swap-outs. Stop indexing and
+      # end the build's leftover tool processes; nothing after this compiles.
+      - name: Free host memory for the simulator
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          sudo killall -9 mds_stores mdworker_shared corespotlightd 2>/dev/null || true
+          for name in SWBBuildService XCBBuildService SourceKitService swift-frontend ibtoold clang; do
+            pkill -9 -x "$name" 2>/dev/null || true
+          done
+          sudo purge 2>/dev/null || true
       # The runtime checks have run this 7 GB host into swap (run 45663399211:
       # 72 MB free, 2.5 GB swapped out). Record what holds memory going in.
       - name: Record host memory before the runtime checks
@@ -83,8 +109,22 @@ jobs:
           dir="$RUNNER_TEMP/moyo-ios-runtime"
           [ -d "$dir" ] || exit 0
           tail -n 120 "$dir/runtime.log" || true
+          # Metro's own output: a preflight that times out says why only here.
+          tail -n 200 "$dir/metro.log" || true
           find "$dir" -name daemon.log -exec tail -n 80 {} \; || true
           find "$dir" -name runner.log -exec tail -n 120 {} \; || true
+          # The device tool's own account of the failed step, with the whole
+          # screen it saw (the summary above lists only the first refs).
+          find "$dir/attempts" \( -name failure.txt -o -name result.txt \) -exec sh -c 'echo "== $1"; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
+          # Why the device tool started, kept or stopped each XCTest runner,
+          # every session's request-log lifecycle, the host's memory and its
+          # largest processes when the step failed (from #169's ec69ff1 and
+          # 08ac0d4: a prepared runner exited as the flow opened the app and
+          # a fresh one missed its 45 s start window on a memory-starved host).
+          find "$dir" -name daemon.log -exec grep -h '"phase":"ios_runner' {} \; | tail -n 80 || true
+          find "$dir" -name '*.ndjson' -exec grep -hE '"phase":"(ios_runner_[a-z_]*|request_(start|failed|success)|record_action)"' {} \; | sort -u | cut -c1-500 | tail -n 200 || true
+          find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
+          find "$dir" -name ios-host-processes.log -exec sh -c 'sort -rn "$1" | head -n 25' _ {} \; || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
           grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true
       - uses: actions/upload-artifact@v4

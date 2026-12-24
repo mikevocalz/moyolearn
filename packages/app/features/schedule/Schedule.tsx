@@ -2,11 +2,9 @@
 // org.schedule's resource-major calendar — columns are tutors and rooms, never
 // clients (doc 36 §3.4's binding orientation, restated in the contract).
 //
-// The day it draws is STILL the fixture (`schedule/fixtures.ts` — the
-// contract's own Status: "real UI on DEMO_DAY fixtures"), so the surface says
-// so on itself rather than presenting five invented tutors as an org's roster.
-// The label is the ops-overview revenue idiom, and it leaves with the live
-// sessions read, not before.
+// The day is loaded from the authenticated organization's Sessions records.
+// `exampleData` remains available to Storybook and explicit demos, but the live
+// route never labels a fixture as an organization's actual roster.
 //
 // `onNewBooking` is OPTIONAL by type for the same reason: a host that can
 // open the booking sheet passes one, and a host that cannot gets a disabled
@@ -28,6 +26,7 @@ import { View, Text, Pressable } from '@acme/ui/tw';
 import { Badge, Button, Card, Container, Dial, EmptyState, Heading, LoadingSkeleton, SegmentedControl, useSizeClass } from '@acme/ui';
 import { Calendar } from '@acme/ui/icons';
 import { BookingSurface } from './BookingSurface.tsx';
+import { MiniCalendar } from './MiniCalendar';
 import { ScheduleGrid } from './ScheduleGrid.tsx';
 import type { ScheduleDay } from './model.ts';
 import { formatTimeRange } from './format.ts';
@@ -53,6 +52,8 @@ export interface ScheduleProps {
    * the reason stated, rather than firing at nothing.
    */
   onNewBooking?: () => void;
+  /** Request another day from the host; the host must load its availability. */
+  onDateChange?: (date: Date) => void;
 }
 
 const VIEWS: { value: ScheduleView; label: string }[] = [
@@ -61,20 +62,22 @@ const VIEWS: { value: ScheduleView; label: string }[] = [
 ];
 
 /**
- * Today's Schedule.
+ * Schedule.
  *
  * Knows nothing about the split view it is rendered in — it reads the WINDOW
  * size class, exactly as it would if it were the only thing on screen. That is
  * what lets the detail pane host it without either side importing the other.
  */
 export function Schedule({
-  fill, day, now, loading = false, exampleData = false, onBook, onNewBooking }: ScheduleProps) {
+  fill, day, now, loading = false, exampleData = false, onBook, onNewBooking, onDateChange }: ScheduleProps) {
   const sizeClass = useSizeClass();
   const view = useScheduleStore((state) => state.view);
   const setView = useScheduleStore((state) => state.setView);
   const selectedEventId = useScheduleStore((state) => state.selectedEventId);
   const selectEvent = useScheduleStore((state) => state.selectEvent);
 
+  const visibleMonth = useScheduleStore((state) => state.visibleMonth);
+  const showMonth = useScheduleStore((state) => state.showMonth);
   const [firstResource] = day.resources;
   /*
     Look the event UP; do not try to read a time out of its id.
@@ -162,9 +165,16 @@ export function Schedule({
           // The disabled control's reason, on screen rather than in a tooltip:
           // an aria-disabled button with no stated cause reads as broken.
           <Text className="text-caption text-text-muted">
-            Booking isn&apos;t open on this surface yet — sessions are created from the mobile
-            schedule while the write path is being wired.
+            Booking isn&apos;t enabled on this surface yet.
           </Text>
+        ) : null}
+
+        {onDateChange ? (
+          <View className="w-full max-w-[360px]">
+            <MiniCalendar month={visibleMonth ? new Date(visibleMonth) : day.dayStart} selected={day.dayStart} today={now}
+              onMonthChange={(date) => showMonth(date.toISOString())}
+              onSelect={(date) => { selectEvent(null); onDateChange(date); }} />
+          </View>
         ) : null}
 
         {loading ? (
@@ -172,8 +182,8 @@ export function Schedule({
         ) : day.resources.length === 0 ? (
           <EmptyState
             icon={<Calendar className="text-text-muted" />}
-            title="No one is scheduled today"
-            description="Add an instructor to this day to start booking lessons."
+            title="No one is scheduled for this date"
+            description="Choose another date or create a session to start filling the calendar."
           />
         ) : sizeClass === 'compact' && firstResource ? (
           <BookingSurface day={day} resource={firstResource} onBook={onBook} />

@@ -21,6 +21,14 @@ const FLOW = join(ROOT, 'tooling/fixtures/native-runtime/render-lifecycle.yaml')
 export const IOS_STARTUP_BUDGET = Object.freeze({ daemonMs: 120_000, bootMs: 600_000, processMs: 750_000 });
 export const RUNTIME_TEST_BUDGET = Object.freeze({ flowMs: 600_000, reportingMs: 60_000, processMs: 780_000 });
 export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
+// The app asks for these at launch (packages/app/features/permissions), and the
+// iOS alert covers the first screen the flow waits for. Granting them on the
+// CI-owned simulator first means no alert appears; the flow tests rendering.
+// agent-device builds its XCTest runner on first use. Cold, that build took
+// about 5.5 minutes inside the flow and outlived the flow's first wait (run
+// 51380099004), so the runner is prepared on its own budget beforehand.
+export const IOS_RUNNER_PREPARE_BUDGET = Object.freeze({ prepareMs: 900_000, processMs: 960_000 });
+export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
 export const AGENT_DEVICE = Object.freeze({
   version: '0.21.37',
   url: 'https://registry.npmjs.org/agent-device/-/agent-device-0.21.37.tgz',
@@ -515,17 +523,11 @@ async function main() {
     agent = await installAgent(process.env.RUNNER_TEMP, log);
     agentState = await mkdtemp(join(process.env.RUNNER_TEMP, 'moyo-device-state-'));
     agentEnv = agentEnvironment(process.env, agentState);
-    if (values.platform === 'ios') {
-      receipt.startupBudget = IOS_STARTUP_BUDGET;
-      await saveReceipt();
-      // Daemon attachment precedes the tool's boot deadline. The outer limit
-      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
-      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
-        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
-      });
-    }
-    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     server = await startAnonymousApi(apiLog);
+    // Bundle before the iPad boots. The hosted macOS runner has 7 GB and 3
+    // cores; with the simulator up, Metro (about 5 GB at peak for this graph)
+    // swaps and timed out the preflight (run 51258917205). Alone it has the
+    // host, and the app's launch request reuses the graph Metro keeps.
     metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
       cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -536,6 +538,25 @@ async function main() {
     const bundle = await hashMetroBundle(bundleUrl, { log });
     receipt.metroBundleSha256 = bundle.sha256;
     receipt.metroBundleRequest = bundle;
+    if (values.platform === 'ios') {
+      receipt.startupBudget = IOS_STARTUP_BUDGET;
+      await saveReceipt();
+      // Daemon attachment precedes the tool's boot deadline. The outer limit
+      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
+      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
+        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
+      });
+    }
+    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
+    if (values.platform === 'ios') {
+      for (const service of IOS_LAUNCH_PRIVACY_GRANTS) {
+        await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
+      }
+      receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
+      await command(process.execPath, [agent, 'prepare', 'ios-runner', ...deviceFlags, '--timeout', String(IOS_RUNNER_PREPARE_BUDGET.prepareMs)], {
+        env: agentEnv, log, phase: 'prepare-ios-runner', timeout: IOS_RUNNER_PREPARE_BUDGET.processMs,
+      });
+    }
     const junit = join(artifacts, 'junit.xml');
     if (values.platform === 'android') reverseKeeper = keepAndroidReverse(receipt.device.serial, [METRO_PORT, API_PORT], { log });
     // A long Metro bundle can outlast the daemon's idle window. Its fresh

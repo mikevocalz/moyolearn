@@ -42,10 +42,25 @@
  * SOT-KEYWORDS: webgpu dawn smoke triangle cube three renderer present fps native-3d adr-111
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PixelRatio, View } from 'react-native';
+import { type LayoutChangeEvent, PixelRatio, View } from 'react-native';
 import { Canvas, type CanvasRef, type NativeCanvas } from 'react-native-webgpu';
 import * as THREE from 'three/webgpu';
 import { Button, SafeArea, Text } from '@acme/ui';
+
+/**
+ * True once the probe's box has a real size. `getContext('webgpu')` measures
+ * the canvas view synchronously, and a probe that draws before its first
+ * layout gets a 0-size surface: the triangle then reports "presented at 0x0"
+ * and the cube divides by a zero height. Each probe waits for this first.
+ */
+function useLaidOut() {
+  const [laidOut, setLaidOut] = useState(false);
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) setLaidOut(true);
+  }, []);
+  return { laidOut, onLayout };
+}
 
 /** Which probe is mounted. Exactly one at a time — one surface, one owner. */
 type Probe = 'none' | 'triangle' | 'cube';
@@ -99,8 +114,10 @@ function createFpsMeter(report: (fps: number) => void) {
  */
 function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
+  const { laidOut, onLayout } = useLaidOut();
 
   useEffect(() => {
+    if (!laidOut) return;
     let cancelled = false;
     (async () => {
       try {
@@ -169,10 +186,10 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
     return () => {
       cancelled = true;
     };
-  }, [onResult]);
+  }, [onResult, laidOut]);
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" onLayout={onLayout}>
       <View className="flex-1 bg-primary" />
       <Canvas ref={ref} style={{ position: 'absolute', inset: 0 }} />
     </View>
@@ -187,8 +204,10 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
 function CubeProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
   const [fps, setFps] = useState<number | null>(null);
+  const { laidOut, onLayout } = useLaidOut();
 
   useEffect(() => {
+    if (!laidOut) return;
     const context = ref.current?.getContext('webgpu');
     if (!context) {
       onResult('cube FAILED: getContext("webgpu") returned null');
@@ -248,10 +267,10 @@ function CubeProbe({ onResult }: { onResult: (line: string) => void }) {
       geometry.dispose();
       material.dispose();
     };
-  }, [onResult]);
+  }, [onResult, laidOut]);
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" onLayout={onLayout}>
       <Canvas ref={ref} style={{ flex: 1 }} />
       <View className="absolute left-group top-group">
         <Text variant="data" tone="inverse">

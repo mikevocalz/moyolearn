@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
+  IOS_LAUNCH_PRIVACY_GRANTS,
 } from './native-runtime-smoke.mjs';
 
 const file = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -496,4 +497,47 @@ test('the Android reverse keeper records and re-adds a dropped mapping, one tick
   assert.equal(stats.failures, 1);
   assert.equal(stats.lastError, 'adb: device offline');
   assert.ok(lines.some((line) => line.includes('"event":"missing"') && line.includes('8081')));
+});
+
+test('the iPad simulator is granted every permission the app asks for at launch', () => {
+  const keys = file('../packages/app/features/permissions/permissions.types.ts')
+    .match(/PERMISSION_KEYS = \[([^\]]*)\]/)[1].match(/'([a-z]+)'/g).map((key) => key.slice(1, -1));
+  assert.deepEqual([...IOS_LAUNCH_PRIVACY_GRANTS].sort(), keys.sort());
+});
+
+test('Metro bundles before the iPad simulator boots and the app installs', () => {
+  // On the 7 GB macOS runner a booted simulator pushes Metro into swap; the
+  // bundle preflight has to finish while Metro has the host to itself.
+  const source = file('./native-runtime-smoke.mjs');
+  const main = source.slice(source.indexOf('async function main()'));
+  const preflight = main.indexOf('await hashMetroBundle(');
+  const boot = main.indexOf("phase: 'boot-ipad-simulator'");
+  const install = main.indexOf("phase: 'install-native-app'");
+  assert.ok(preflight > 0 && boot > 0 && install > 0);
+  assert.ok(preflight < boot, 'bundle preflight must precede the simulator boot');
+  assert.ok(preflight < install, 'bundle preflight must precede the app install');
+});
+
+test('the iPad XCTest runner is prepared after install and before the flow runs', () => {
+  // A cold runner build inside the flow outlives the flow's first wait.
+  const source = file('./native-runtime-smoke.mjs');
+  const main = source.slice(source.indexOf('async function main()'));
+  const install = main.indexOf("phase: 'install-native-app'");
+  const prepare = main.indexOf("phase: 'prepare-ios-runner'");
+  const flow = main.indexOf("phase: 'execute-render-lifecycle'");
+  assert.ok(install > 0 && prepare > 0 && flow > 0);
+  assert.ok(install < prepare && prepare < flow, 'runner prepare must sit between install and the flow');
+  assert.match(main, /'prepare', 'ios-runner', \.\.\.deviceFlags, '--timeout'/);
+});
+
+test('every deep link in the flow answers iOS\'s "Open in" prompt on iOS only', () => {
+  // The simulator holds the app behind "Open in “Moyo”?" until it is answered.
+  const flow = file('./fixtures/native-runtime/render-lifecycle.yaml');
+  const links = [...flow.matchAll(/^- openLink: .+$/gm)];
+  assert.ok(links.length > 0);
+  for (const link of links) {
+    const after = flow.slice(link.index + link[0].length).split('\n').filter((line) => line && !line.trimStart().startsWith('#')).slice(0, 8).join('\n');
+    // The wait comes first: a busy runner fails a tap but a wait retries it.
+    assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n(?: {6}- extendedWaitUntil:\n {10}visible: Open\n {10}timeout: \d+\n) {6}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
+  }
 });

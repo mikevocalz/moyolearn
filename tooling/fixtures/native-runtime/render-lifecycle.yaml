@@ -13,6 +13,18 @@ appId: com.moyolearn.app
     visible: Welcome to Moyo
     timeout: 120000
 - openLink: moyo://native-3d-smoke
+# iOS asks "Open in “Moyo”?" before a simulator follows a custom-scheme link,
+# and the alert holds the app behind it (run 51465296781). Android opens it.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # The runner can still be busy capturing the screen the link opened
+      # (RUNNER_BUSY, run 51514037245); a wait retries that, a tap does not.
+      - extendedWaitUntil:
+          visible: Open
+          timeout: 60000
+      - tapOn: Open
 - extendedWaitUntil:
     visible: Native 3D smoke
     timeout: 120000
@@ -61,6 +73,18 @@ appId: com.moyolearn.app
     visible: Welcome to Moyo
     timeout: 120000
 - openLink: moyo://native-3d-smoke
+# iOS asks "Open in “Moyo”?" before a simulator follows a custom-scheme link,
+# and the alert holds the app behind it (run 51465296781). Android opens it.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      # The runner can still be busy capturing the screen the link opened
+      # (RUNNER_BUSY, run 51514037245); a wait retries that, a tap does not.
+      - extendedWaitUntil:
+          visible: Open
+          timeout: 60000
+      - tapOn: Open
 - extendedWaitUntil:
     visible: Native 3D smoke
     timeout: 120000
