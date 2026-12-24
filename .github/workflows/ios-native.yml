@@ -113,6 +113,12 @@ jobs:
           # (run 51508399493 lost its prepared runner 8 s after prepare and
           # waited 6 minutes for a new one), and the host's memory then.
           find "$dir" -name daemon.log -exec grep -h '"phase":"ios_runner' {} \; | tail -n 80 || true
+          # The same for every session's request log, without connect retries:
+          # run 51521185056 showed the prepared runner exiting as the flow
+          # opened the app, then a fresh runner missing its 45 s start window.
+          find "$dir" -name '*.ndjson' -exec grep -hE '"phase":"(ios_runner_[a-z_]*|request_(start|failed|success)|record_action)"' {} \; | sort -u | cut -c1-500 | tail -n 200 || true
+          # Which processes held the host's memory when the step failed.
+          find "$dir" -name ios-host-processes.log -exec sh -c 'sort -rn "$1" | head -n 25' _ {} \; || true
           find "$dir" -name '*.ndjson' -exec sh -c 'echo "== $1"; tail -n 60 "$1" | cut -c1-600' _ {} \; 2>/dev/null || true
           find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
           grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true
