@@ -510,3 +510,14 @@ test('the iPad XCTest runner is prepared after install and before the flow runs'
   assert.ok(install < prepare && prepare < flow, 'runner prepare must sit between install and the flow');
   assert.match(main, /'prepare', 'ios-runner', \.\.\.deviceFlags, '--timeout'/);
 });
+
+test('every deep link in the flow answers iOS\'s "Open in" prompt on iOS only', () => {
+  // The simulator holds the app behind "Open in “Moyo”?" until it is answered.
+  const flow = file('./fixtures/native-runtime/render-lifecycle.yaml');
+  const links = [...flow.matchAll(/^- openLink: .+$/gm)];
+  assert.ok(links.length > 0);
+  for (const link of links) {
+    const after = flow.slice(link.index + link[0].length).split('\n').filter((line) => line && !line.startsWith('#')).slice(0, 5).join('\n');
+    assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n {6}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
+  }
+});
