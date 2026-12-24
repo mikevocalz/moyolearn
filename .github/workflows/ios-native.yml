@@ -109,6 +109,12 @@ jobs:
           # screen it saw (the summary above lists only the first refs).
           find "$dir/attempts" \( -name failure.txt -o -name result.txt \) -exec sh -c 'echo "== $1"; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
+          # Why the device tool started, kept or stopped each XCTest runner
+          # (run 51508399493 lost its prepared runner 8 s after prepare and
+          # waited 6 minutes for a new one), and the host's memory then.
+          find "$dir" -name daemon.log -exec grep -h '"phase":"ios_runner' {} \; | tail -n 80 || true
+          find "$dir" -name '*.ndjson' -exec sh -c 'echo "== $1"; tail -n 60 "$1" | cut -c1-600' _ {} \; 2>/dev/null || true
+          find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
           grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true
       - uses: actions/upload-artifact@v4
         if: always()
