@@ -74,6 +74,19 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project Moyo.xcodeproj -scheme Moyo -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/moyo-derived" -IDEBuildingContinueBuildingAfterErrors=YES ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/moyo-ios-build.log"
+      # The iPad checks need the 7 GB host's memory. On run 51543566006 it had
+      # 1.5 GB free going in, with Spotlight indexing the new build (fifteen
+      # mdworker_shared) and ibtoold still resident, and launchApp's xcrun then
+      # timed out at 15 s with 120 MB free and 176k swap-outs. Stop indexing and
+      # end the build's leftover tool processes; nothing after this compiles.
+      - name: Free host memory for the simulator
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          sudo killall -9 mds_stores mdworker_shared corespotlightd 2>/dev/null || true
+          for name in SWBBuildService XCBBuildService SourceKitService swift-frontend ibtoold clang; do
+            pkill -9 -x "$name" 2>/dev/null || true
+          done
+          sudo purge 2>/dev/null || true
       # The runtime checks have run this 7 GB host into swap (run 45663399211:
       # 72 MB free, 2.5 GB swapped out). Record what holds memory going in.
       - name: Record host memory before the runtime checks
