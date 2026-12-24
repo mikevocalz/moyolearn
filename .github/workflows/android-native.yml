@@ -135,6 +135,9 @@ jobs:
           tail -n 120 "$dir/runtime.log" || true
           [ -f "$dir/junit.xml" ] && grep -A20 "<failure" "$dir/junit.xml" | head -n 80 || true
           find "$dir" -name runner.log -exec tail -n 120 {} \; || true
+          # The device tool's own account of the failed step, with the whole
+          # screen it saw (the summary above lists only the first refs).
+          find "$dir/attempts" \( -name failure.txt -o -name result.txt \) -exec sh -c 'echo "== $1"; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
           find "$dir" -name android-crash.log -exec tail -n 80 {} \; || true
           find "$dir" -name android-react-native.log -exec tail -n 120 {} \; || true
           find "$dir" -name android-port-reverse.log -exec tail -n 60 {} \; || true
