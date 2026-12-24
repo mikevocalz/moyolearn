@@ -376,7 +376,7 @@ test('iOS failure diagnostics keep this run\'s app log and only this app\'s new 
     console.log('Moyo: dyld: Library not loaded');
   `);
   chmodSync(join(bin, 'xcrun'), 0o755);
-  for (const [tool, output] of [['vm_stat', 'Pages free: 1024.'], ['ps', '4194304 98.0 node']]) {
+  for (const [tool, output] of [['vm_stat', 'Pages free: 1024.'], ['ps', '4194304 98.0 node'], ['top', 'PID COMMAND MEM CMPRS\n4242 node 4096M 2048M']]) {
     writeFileSync(join(bin, tool), `#!${process.execPath}\n console.log(${JSON.stringify(output)});\n`);
     chmodSync(join(bin, tool), 0o755);
   }
@@ -396,7 +396,8 @@ test('iOS failure diagnostics keep this run\'s app log and only this app\'s new 
   assert.match(args[9], /^[6-7]m$/);
   assert.deepEqual(args.slice(10), ['--predicate', 'process == "Moyo" OR eventMessage CONTAINS "com.moyolearn.app"']);
   assert.deepEqual(result, { files: ['ios-app-log.log', 'ios-host-vm-stat.log', 'ios-host-processes.log',
-    'ios-crash-Moyo-2026-11-25-120438.ips'], warnings: [] });
+    'ios-host-memory-top.log', 'ios-crash-Moyo-2026-11-25-120438.ips'], warnings: [] });
+  assert.match(readFileSync(join(destination, 'ios-host-memory-top.log'), 'utf8'), /CMPRS/);
   assert.match(readFileSync(join(destination, 'ios-host-vm-stat.log'), 'utf8'), /Pages free/);
   assert.match(readFileSync(join(destination, 'ios-host-processes.log'), 'utf8'), /node/);
   assert.match(readFileSync(join(destination, 'ios-app-log.log'), 'utf8'), /Library not loaded/);
