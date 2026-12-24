@@ -103,6 +103,15 @@ jobs:
           # The device tool's own account of the failed step, with the whole
           # screen it saw (the summary above lists only the first refs).
           find "$dir/attempts" \( -name failure.txt -o -name result.txt \) -exec sh -c 'echo "== $1"; head -c 20000 "$1"; echo' _ {} \; 2>/dev/null || true
+          # Why the device tool started, kept or stopped each XCTest runner,
+          # every session's request-log lifecycle, the host's memory and its
+          # largest processes when the step failed (from #169's ec69ff1 and
+          # 08ac0d4: a prepared runner exited as the flow opened the app and
+          # a fresh one missed its 45 s start window on a memory-starved host).
+          find "$dir" -name daemon.log -exec grep -h '"phase":"ios_runner' {} \; | tail -n 80 || true
+          find "$dir" -name '*.ndjson' -exec grep -hE '"phase":"(ios_runner_[a-z_]*|request_(start|failed|success)|record_action)"' {} \; | sort -u | cut -c1-500 | tail -n 200 || true
+          find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
+          find "$dir" -name ios-host-processes.log -exec sh -c 'sort -rn "$1" | head -n 25' _ {} \; || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
           grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true
       - uses: actions/upload-artifact@v4
