@@ -37,12 +37,14 @@ jobs:
       # Gradle fetches the settings plugins (foojay-resolver-convention for
       # @react-native/gradle-plugin) from the Plugin Portal. That fetch has
       # failed twice on this job (runs 51297963187, 51508739189) and passed on
-      # the same code minutes later, so resolve them first, retrying.
+      # the same code minutes later, so resolve them first, retrying. The JVM
+      # arguments match the assemble's so it reuses this daemon: a second
+      # daemon filled swap and the runner was shut down (run 51509464429).
       - name: Resolve Gradle settings plugins
         working-directory: apps/mobile/android
         run: |
           for attempt in 1 2 3; do
-            if bash gradlew help --max-workers=1 -q; then exit 0; fi
+            if bash gradlew help -q --max-workers=1 --no-parallel '-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g'; then exit 0; fi
             echo "::warning::Gradle plugin resolution failed (attempt $attempt of 3)"
             sleep $((attempt * 20))
           done
@@ -114,12 +116,14 @@ jobs:
       # Gradle fetches the settings plugins (foojay-resolver-convention for
       # @react-native/gradle-plugin) from the Plugin Portal. That fetch has
       # failed twice on this job (runs 51297963187, 51508739189) and passed on
-      # the same code minutes later, so resolve them first, retrying.
+      # the same code minutes later, so resolve them first, retrying. The JVM
+      # arguments match the assemble's so it reuses this daemon: a second
+      # daemon filled swap and the runner was shut down (run 51509464429).
       - name: Resolve Gradle settings plugins
         working-directory: apps/mobile/android
         run: |
           for attempt in 1 2 3; do
-            if bash gradlew help --max-workers=1 -q; then exit 0; fi
+            if bash gradlew help -q --max-workers=1 --no-parallel '-Dorg.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g'; then exit 0; fi
             echo "::warning::Gradle plugin resolution failed (attempt $attempt of 3)"
             sleep $((attempt * 20))
           done
