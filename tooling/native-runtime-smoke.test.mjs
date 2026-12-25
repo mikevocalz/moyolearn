@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
-  IOS_LAUNCH_PRIVACY_GRANTS,
+  IOS_LAUNCH_PRIVACY_GRANTS, IOS_METRO_MAX_WORKERS, idleSimulatorServices, metroStartArgs,
 } from './native-runtime-smoke.mjs';
 
 const file = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -377,7 +377,7 @@ test('iOS failure diagnostics keep this run\'s app log and only this app\'s new 
     console.log('Moyo: dyld: Library not loaded');
   `);
   chmodSync(join(bin, 'xcrun'), 0o755);
-  for (const [tool, output] of [['vm_stat', 'Pages free: 1024.'], ['ps', '4194304 98.0 node']]) {
+  for (const [tool, output] of [['vm_stat', 'Pages free: 1024.'], ['ps', '4194304 98.0 node'], ['top', 'PID COMMAND MEM CMPRS\n4242 node 4096M 2048M']]) {
     writeFileSync(join(bin, tool), `#!${process.execPath}\n console.log(${JSON.stringify(output)});\n`);
     chmodSync(join(bin, tool), 0o755);
   }
@@ -397,7 +397,8 @@ test('iOS failure diagnostics keep this run\'s app log and only this app\'s new 
   assert.match(args[9], /^[6-7]m$/);
   assert.deepEqual(args.slice(10), ['--predicate', 'process == "Moyo" OR eventMessage CONTAINS "com.moyolearn.app"']);
   assert.deepEqual(result, { files: ['ios-app-log.log', 'ios-host-vm-stat.log', 'ios-host-processes.log',
-    'ios-crash-Moyo-2026-11-25-120438.ips'], warnings: [] });
+    'ios-host-memory-top.log', 'ios-crash-Moyo-2026-11-25-120438.ips'], warnings: [] });
+  assert.match(readFileSync(join(destination, 'ios-host-memory-top.log'), 'utf8'), /CMPRS/);
   assert.match(readFileSync(join(destination, 'ios-host-vm-stat.log'), 'utf8'), /Pages free/);
   assert.match(readFileSync(join(destination, 'ios-host-processes.log'), 'utf8'), /node/);
   assert.match(readFileSync(join(destination, 'ios-app-log.log'), 'utf8'), /Library not loaded/);
@@ -540,4 +541,36 @@ test('every deep link in the flow answers iOS\'s "Open in" prompt on iOS only', 
     // The wait comes first: a busy runner fails a tap but a wait retries it.
     assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n(?: {6}- extendedWaitUntil:\n {10}visible: Open\n {10}timeout: \d+\n) {6}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
   }
+});
+
+test('iOS Metro keeps one transform worker in this harness; Android and developers are unchanged', () => {
+  assert.equal(IOS_METRO_MAX_WORKERS, 1);
+  assert.deepEqual(metroStartArgs('ios', 8081), ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', '8081', '--max-workers', '1']);
+  assert.deepEqual(metroStartArgs('android', 8081), ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', '8081']);
+  assert.doesNotMatch(file('../apps/mobile/metro.config.js'), /maxWorkers/);
+  assert.match(file('native-runtime-smoke.mjs'), /spawn\('pnpm', metroStartArgs\(values\.platform, METRO_PORT\)/);
+});
+
+test('only running simulator background apps are stopped, never SpringBoard, photos, the runner or Moyo', () => {
+  const listed = [
+    'PID\tStatus\tLabel',
+    '101\t0\tcom.apple.chronod',
+    '-\t0\tcom.apple.news.NewsToday2',
+    '102\t0\tcom.apple.SpringBoard',
+    '103\t0\tUIKitApplication:com.apple.mobilecal[1a2b][rb-legacy]',
+    '104\t0\tUIKitApplication:com.moyolearn.app[9c]',
+    '105\t0\tcom.apple.healthd',
+    '106\t0\tcom.apple.assetsd',
+    '107\t0\tcom.apple.photos.PhotosReliveWidget',
+    '108\t0\tcom.apple.WorkflowKit.BackgroundShortcutRunner',
+    '109\t0\tcom.callstack.agentdevice.runner.uitests.xctrunner',
+    '110\t0\tcom.apple.PosterBoard',
+  ].join('\n');
+  assert.deepEqual(idleSimulatorServices(listed), [
+    'com.apple.chronod', 'UIKitApplication:com.apple.mobilecal[1a2b][rb-legacy]', 'com.apple.healthd',
+    'com.apple.WorkflowKit.BackgroundShortcutRunner',
+  ]);
+  const harness = file('native-runtime-smoke.mjs');
+  assert.ok(harness.indexOf("phase: 'boot-ipad-simulator'") < harness.indexOf('stopIdleSimulatorServices(receipt.device.udid'));
+  assert.ok(harness.indexOf('stopIdleSimulatorServices(receipt.device.udid') < harness.indexOf("phase: 'install-native-app'"));
 });

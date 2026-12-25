@@ -24,6 +24,45 @@ export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
 // The app asks for these at launch (packages/app/features/permissions), and the
 // iOS alert covers the first screen the flow waits for. Granting them on the
 // CI-owned simulator first means no alert appears; the flow tests rendering.
+// The 7 GB hosted Mac runs out of memory with the iPad simulator, Metro and
+// the app up together (runs 51543719667 and 51543566006: about 100 MB free,
+// 3.4 GB swapped out, simctl calls timing out). In this CI-only harness Metro
+// keeps one transform worker on iOS: each idle worker holds its heap after
+// the preflight bundle. Developers' own `expo start` is unchanged.
+export const IOS_METRO_MAX_WORKERS = 1;
+// The simulator's own background apps were the largest resident processes
+// on the host (150-420 MB each). None of them is part of what the check
+// tests, so they are stopped after boot. SpringBoard, the photo library,
+// the XCTest runner and the app itself are never matched.
+export const IOS_SIMULATOR_IDLE_SERVICES = /widget|chronod|news|health|mobilecal|calendar|reminders|fitness|workout|shortcut|amsengagementd|weather|stocks|family/i;
+const IOS_SIMULATOR_KEPT_SERVICES = /springboard|assetsd|photos\.|posterboard|backboard|frontboard|xctest|agentdevice|moyolearn|testmanager/i;
+
+export function metroStartArgs(platform, port) {
+  const args = ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(port)];
+  return platform === 'ios' ? [...args, '--max-workers', String(IOS_METRO_MAX_WORKERS)] : args;
+}
+
+// `launchctl list` prints PID, status and label per line. Pick the running
+// background services the check does not need.
+export function idleSimulatorServices(launchctlList) {
+  return launchctlList.split('\n').map((line) => line.trim().split(/\s+/)).filter((fields) => fields.length >= 3)
+    .filter(([pid]) => /^\d+$/.test(pid))
+    .map((fields) => fields.slice(2).join(' '))
+    .filter((label) => IOS_SIMULATOR_IDLE_SERVICES.test(label) && !IOS_SIMULATOR_KEPT_SERVICES.test(label));
+}
+
+async function stopIdleSimulatorServices(udid, log) {
+  const listed = await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'list'], { log, phase: 'list-simulator-services', timeout: 60_000 });
+  const labels = idleSimulatorServices(listed);
+  const stopped = [];
+  for (const label of labels) {
+    try {
+      await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'remove', label], { log, phase: 'stop-simulator-service', timeout: 15_000 });
+      stopped.push(label);
+    } catch (error) { log?.write(`Could not stop ${label}: ${error.message}\n`); }
+  }
+  return stopped;
+}
 // agent-device builds its XCTest runner on first use. Cold, that build took
 // about 5.5 minutes inside the flow and outlived the flow's first wait (run
 // 51380099004), so the runner is prepared on its own budget beforehand.
@@ -202,6 +241,8 @@ export async function retainIosFailureDiagnostics(device, destination, {
   // Memory and process evidence for a host too loaded to run simctl in time.
   await retainCommandOutput(destination, 'ios-host-vm-stat.log', 'ios-host-vm-stat', 'vm_stat', [], { env, files, warnings });
   await retainCommandOutput(destination, 'ios-host-processes.log', 'ios-host-processes', 'ps', ['-axm', '-o', 'rss=,%cpu=,comm='], { env, files, warnings, timeout: 60_000 });
+  // ps counts resident memory only; top also shows what each process holds compressed.
+  await retainCommandOutput(destination, 'ios-host-memory-top.log', 'ios-host-memory-top', 'top', ['-l', '1', '-o', 'mem', '-n', '25', '-stats', 'pid,command,mem,cmprs'], { env, files, warnings, timeout: 60_000 });
   let reports = [];
   try { reports = await readdir(reportsDir, { withFileTypes: true }); } catch (error) {
     if (error.code !== 'ENOENT') warnings.push(`crash report listing failed (${error.code ?? error.name})`);
@@ -528,7 +569,7 @@ async function main() {
     // cores; with the simulator up, Metro (about 5 GB at peak for this graph)
     // swaps and timed out the preflight (run 51258917205). Alone it has the
     // host, and the app's launch request reuses the graph Metro keeps.
-    metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
+    metro = spawn('pnpm', metroStartArgs(values.platform, METRO_PORT), {
       cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
@@ -546,11 +587,15 @@ async function main() {
       await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
         env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
       });
+      // Best effort: a service that will not stop leaves the run as it was.
+      receipt.stoppedSimulatorServices = await stopIdleSimulatorServices(receipt.device.udid, log)
+        .catch((error) => { receipt.simulatorServicesWarning = error.message; return []; });
+      await command('vm_stat', [], { log, phase: 'host-memory-after-boot', timeout: 20_000 }).catch(() => {});
     }
     await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     if (values.platform === 'ios') {
       for (const service of IOS_LAUNCH_PRIVACY_GRANTS) {
-        await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
+        await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 90_000 });
       }
       receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
       await command(process.execPath, [agent, 'prepare', 'ios-runner', ...deviceFlags, '--timeout', String(IOS_RUNNER_PREPARE_BUDGET.prepareMs)], {

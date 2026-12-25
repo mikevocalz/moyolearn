@@ -93,7 +93,8 @@ jobs:
         run: |
           sysctl -n hw.memsize hw.ncpu
           vm_stat
-          ps -axo rss=,comm= | sort -rn | head -25
+          # Resident and compressed memory per process (ps counts resident only).
+          top -l 1 -o mem -n 25 -stats pid,command,mem,cmprs | tail -n 26 || ps -axo rss=,comm= | sort -rn | head -25
       - name: Execute iPad simulator rendering and lifecycle checks
         env:
           MOYO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -123,6 +124,7 @@ jobs:
           # a fresh one missed its 45 s start window on a memory-starved host).
           find "$dir" -name daemon.log -exec grep -h '"phase":"ios_runner' {} \; | tail -n 80 || true
           find "$dir" -name '*.ndjson' -exec grep -hE '"phase":"(ios_runner_[a-z_]*|request_(start|failed|success)|record_action)"' {} \; | sort -u | cut -c1-500 | tail -n 200 || true
+          find "$dir" -name ios-host-memory-top.log -exec cat {} \; || true
           find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
           find "$dir" -name ios-host-processes.log -exec sh -c 'sort -rn "$1" | head -n 25' _ {} \; || true
           find "$dir" -name ios-app-log.log -exec tail -n 120 {} \; || true
