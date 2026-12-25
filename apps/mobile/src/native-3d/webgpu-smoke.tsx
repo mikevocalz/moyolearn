@@ -55,10 +55,21 @@ import { Text } from '@acme/ui/html';
  * layout gets a 0-size surface: the triangle then reports "presented at 0x0"
  * and the cube divides by a zero height. Each probe waits for this first.
  */
+/**
+ * Progress lines for the device check, console only (never on screen, so the
+ * flow still asserts exactly what it did). The check prints the Metro log on
+ * failure; run 51756117868 timed out on the triangle with no result line at
+ * all, so these say which await it was still in.
+ */
+function trace(step: string) {
+  console.info(`[native-3d-smoke] ${step}`);
+}
+
 function useLaidOut() {
   const [laidOut, setLaidOut] = useState(false);
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
+    trace(`layout ${width}x${height}`);
     if (width > 0 && height > 0) setLaidOut(true);
   }, []);
   return { laidOut, onLayout };
@@ -119,13 +130,17 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
   const { laidOut, onLayout } = useLaidOut();
 
   useEffect(() => {
+    trace(`triangle: mounted, laid out ${laidOut}`);
     if (!laidOut) return;
     let cancelled = false;
     (async () => {
       try {
+        trace('triangle: requesting adapter');
         const adapter = await navigator.gpu.requestAdapter();
         if (!adapter) throw new Error('requestAdapter() returned null');
+        trace('triangle: requesting device');
         const device = await adapter.requestDevice();
+        trace('triangle: device ready');
         const format = navigator.gpu.getPreferredCanvasFormat();
         const canvasRef = ref.current;
         if (!canvasRef) throw new Error('canvas ref was empty after mount');
@@ -148,6 +163,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         surface.height = surface.clientHeight * PixelRatio.get();
 
         context.configure({ device, format, alphaMode: 'premultiplied' });
+        trace(`triangle: configured ${surface.width}x${surface.height}`);
 
         const pipeline = device.createRenderPipeline({
           layout: 'auto',
@@ -178,6 +194,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         pass.draw(3);
         pass.end();
         device.queue.submit([encoder.finish()]);
+        trace('triangle: submitted');
         context.present();
 
         onResult(`triangle: submitted and presented at ${surface.width}x${surface.height}`);
