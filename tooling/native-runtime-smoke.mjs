@@ -25,6 +25,45 @@ export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
 // iOS alert covers the first screen the flow waits for. Granting them on the
 // CI-owned simulator first means no alert appears; the flow tests rendering.
 export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
+// The 7 GB hosted Mac runs out of memory with the iPad simulator, Metro and
+// the app up together (runs 51543719667 and 51543566006: about 100 MB free,
+// 3.4 GB swapped out, simctl calls timing out). In this CI-only harness Metro
+// keeps one transform worker on iOS: each idle worker holds its heap after
+// the preflight bundle. Developers' own `expo start` is unchanged.
+export const IOS_METRO_MAX_WORKERS = 1;
+// The simulator's own background apps were the largest resident processes
+// on the host (150-420 MB each). None of them is part of what the check
+// tests, so they are stopped after boot. SpringBoard, the photo library,
+// the XCTest runner and the app itself are never matched.
+export const IOS_SIMULATOR_IDLE_SERVICES = /widget|chronod|news|health|mobilecal|calendar|reminders|fitness|workout|shortcut|amsengagementd|weather|stocks|family/i;
+const IOS_SIMULATOR_KEPT_SERVICES = /springboard|assetsd|photos\.|posterboard|backboard|frontboard|xctest|agentdevice|moyolearn|testmanager/i;
+
+export function metroStartArgs(platform, port) {
+  const args = ['run', 'expo', 'start', '--localhost', '--port', String(port)];
+  return platform === 'ios' ? [...args, '--max-workers', String(IOS_METRO_MAX_WORKERS)] : args;
+}
+
+// `launchctl list` prints PID, status and label per line. Pick the running
+// background services the check does not need.
+export function idleSimulatorServices(launchctlList) {
+  return launchctlList.split('\n').map((line) => line.trim().split(/\s+/)).filter((fields) => fields.length >= 3)
+    .filter(([pid]) => /^\d+$/.test(pid))
+    .map((fields) => fields.slice(2).join(' '))
+    .filter((label) => IOS_SIMULATOR_IDLE_SERVICES.test(label) && !IOS_SIMULATOR_KEPT_SERVICES.test(label));
+}
+
+async function stopIdleSimulatorServices(udid, log) {
+  const listed = await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'list'], { log, phase: 'list-simulator-services', timeout: 60_000 });
+  const labels = idleSimulatorServices(listed);
+  const stopped = [];
+  for (const label of labels) {
+    try {
+      await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'remove', label], { log, phase: 'stop-simulator-service', timeout: 15_000 });
+      stopped.push(label);
+    } catch (error) { log?.write(`Could not stop ${label}: ${error.message}\n`); }
+  }
+  return stopped;
+}
 // agent-device builds its XCTest runner on first use. Cold, that build took
 // about 5.5 minutes inside the flow and outlived the flow's first wait (#165,
 // run 51380099004), so the runner is prepared on its own budget beforehand.
@@ -509,7 +548,7 @@ async function main() {
     // and the app's launch request reuses the graph Metro keeps in memory.
     // `bun run <bin>` resolves the workspace's installed expo (no download) and
     // honours its node shebang, matching the former `bun run --filter mobile exec`.
-    metro = spawn('bun', ['run', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
+    metro = spawn('bun', metroStartArgs(values.platform, METRO_PORT), {
       cwd: join(ROOT, 'apps/mobile'), env: metroEnvironment(process.env, { platform: values.platform }), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
@@ -527,6 +566,10 @@ async function main() {
       await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
         env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
       });
+      // Best effort: a service that will not stop leaves the run as it was.
+      receipt.stoppedSimulatorServices = await stopIdleSimulatorServices(receipt.device.udid, log)
+        .catch((error) => { receipt.simulatorServicesWarning = error.message; return []; });
+      await command('vm_stat', [], { log, phase: 'host-memory-after-boot', timeout: 20_000 }).catch(() => {});
     }
     await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     if (values.platform === 'ios') {

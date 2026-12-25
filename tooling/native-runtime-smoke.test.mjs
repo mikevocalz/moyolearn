@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import {
   AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, ANDROID_EMULATOR_HOST, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
-  IOS_LAUNCH_PRIVACY_GRANTS,
+  IOS_LAUNCH_PRIVACY_GRANTS, IOS_METRO_MAX_WORKERS, idleSimulatorServices, metroStartArgs,
 } from './native-runtime-smoke.mjs';
 
 const file = (path) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -522,4 +522,36 @@ test('every deep link in the flow answers iOS\'s "Open in" prompt on iOS only', 
     // The wait comes first: a busy runner fails a tap but a wait retries it.
     assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n(?: {6}- extendedWaitUntil:\n {10}visible: Open\n {10}timeout: \d+\n) {6}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
   }
+});
+
+test('iOS Metro keeps one transform worker in this harness; Android and developers are unchanged', () => {
+  assert.equal(IOS_METRO_MAX_WORKERS, 1);
+  assert.deepEqual(metroStartArgs('ios', 8081), ['run', 'expo', 'start', '--localhost', '--port', '8081', '--max-workers', '1']);
+  assert.deepEqual(metroStartArgs('android', 8081), ['run', 'expo', 'start', '--localhost', '--port', '8081']);
+  assert.doesNotMatch(file('../apps/mobile/metro.config.js'), /maxWorkers/);
+  assert.match(file('native-runtime-smoke.mjs'), /spawn\('bun', metroStartArgs\(values\.platform, METRO_PORT\)/);
+});
+
+test('only running simulator background apps are stopped, never SpringBoard, photos, the runner or Moyo', () => {
+  const listed = [
+    'PID\tStatus\tLabel',
+    '101\t0\tcom.apple.chronod',
+    '-\t0\tcom.apple.news.NewsToday2',
+    '102\t0\tcom.apple.SpringBoard',
+    '103\t0\tUIKitApplication:com.apple.mobilecal[1a2b][rb-legacy]',
+    '104\t0\tUIKitApplication:com.moyolearn.app[9c]',
+    '105\t0\tcom.apple.healthd',
+    '106\t0\tcom.apple.assetsd',
+    '107\t0\tcom.apple.photos.PhotosReliveWidget',
+    '108\t0\tcom.apple.WorkflowKit.BackgroundShortcutRunner',
+    '109\t0\tcom.callstack.agentdevice.runner.uitests.xctrunner',
+    '110\t0\tcom.apple.PosterBoard',
+  ].join('\n');
+  assert.deepEqual(idleSimulatorServices(listed), [
+    'com.apple.chronod', 'UIKitApplication:com.apple.mobilecal[1a2b][rb-legacy]', 'com.apple.healthd',
+    'com.apple.WorkflowKit.BackgroundShortcutRunner',
+  ]);
+  const harness = file('native-runtime-smoke.mjs');
+  assert.ok(harness.indexOf("phase: 'boot-ipad-simulator'") < harness.indexOf('stopIdleSimulatorServices(receipt.device.udid'));
+  assert.ok(harness.indexOf('stopIdleSimulatorServices(receipt.device.udid') < harness.indexOf("phase: 'install-native-app'"));
 });
