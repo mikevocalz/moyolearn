@@ -333,7 +333,7 @@ test('failed Android diagnostic collection stays bounded and still retains the o
     env: { ...runtimeEnvironment(process.env), PATH: bin },
   });
   assert.deepEqual(readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse), [
-    ['-s', 'emulator-5554', 'logcat', '-b', 'crash', '-d', '-v', 'threadtime', '-t', '400'],
+    ['-s', 'emulator-5554', 'logcat', '-b', 'crash', '-d', '-v', 'threadtime', '-t', '4000'],
     ['-s', 'emulator-5554', 'shell', 'dumpsys', 'activity', 'exit-info', 'com.moyolearn.app'],
     ['-s', 'emulator-5554', 'logcat', '-b', 'main', '-d', '-v', 'threadtime', '-t', '1500',
       'ReactNativeJS:V', 'ReactNative:V', 'ReactHost:V', 'OkHttp:V', 'AndroidRuntime:V', '*:S'],
