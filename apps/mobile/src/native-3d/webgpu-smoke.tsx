@@ -128,6 +128,11 @@ function createFpsMeter(report: (fps: number) => void) {
 function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
   const { laidOut, onLayout } = useLaidOut();
+  const rendered = useRef(false);
+  if (!rendered.current) {
+    rendered.current = true;
+    trace('triangle: first render');
+  }
 
   useEffect(() => {
     trace(`triangle: mounted, laid out ${laidOut}`);
@@ -305,6 +310,26 @@ export function WebGpuSmoke() {
   const [adapter, setAdapter] = useState<AdapterReport | null>(null);
   const [log, setLog] = useState<readonly string[]>([]);
 
+  // While a probe is selected, a console heartbeat shows whether the JS
+  // thread is still running. On the iPad check the triangle logged nothing
+  // after its tap (run 51773366281): this tells a frozen JS thread from a
+  // tap that never reached the button.
+  useEffect(() => {
+    trace(`probe: ${probe}`);
+    if (probe === 'none') return;
+    let beats = 0;
+    const timer = setInterval(() => {
+      beats += 1;
+      trace(`heartbeat ${probe} ${beats * 2}s`);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [probe]);
+
+  const select = useCallback((next: Probe) => {
+    trace(`tap: ${next}`);
+    setProbe(next);
+  }, []);
+
   const append = useCallback((line: string) => {
     // Also to the console, so a device check that times out on a line still
     // finds it in the Metro log (the device tool lists only part of the screen).
@@ -370,9 +395,9 @@ export function WebGpuSmoke() {
               : `adapter FAILED: ${adapter.description}`}
         </Text>
         <View className="flex-row gap-group">
-          <Button {...buttonLook()} title="Triangle" onPress={() => setProbe('triangle')} />
-          <Button {...buttonLook()} title="Cube" onPress={() => setProbe('cube')} />
-          <Button {...buttonLook()} title="Stop" onPress={() => setProbe('none')} />
+          <Button {...buttonLook()} title="Triangle" onPress={() => select('triangle')} />
+          <Button {...buttonLook()} title="Cube" onPress={() => select('cube')} />
+          <Button {...buttonLook()} title="Stop" onPress={() => select('none')} />
         </View>
         {log.map((line) => (
           <Text key={line} variant="caption" tone="muted">
