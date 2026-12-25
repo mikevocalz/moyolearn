@@ -86,11 +86,32 @@ export function verifyHeader(name, bytes) {
   if (actual !== ADMISSION.headersSha256[name]) throw new Error(`skia-graphite: header checksum mismatch for ${name} (${actual})`);
 }
 
+// raw.githubusercontent.com answers 429/5xx now and then (a 503 failed
+// install on run 51756117745). Those, and network errors, get three more
+// tries with backoff; any other status fails at once. The checksum below is
+// what makes the bytes acceptable, however many tries they took.
+export async function fetchHeaderBytes(name, { fetchImpl = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), attempts = 4 } = {}) {
+  let failure;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(`${ADMISSION.headersBaseUrl}${name}`, { signal: AbortSignal.timeout(60_000) });
+    } catch (error) {
+      failure = new Error(`skia-graphite: header download failed for ${name} (${error.message})`);
+    }
+    if (response?.ok) return Buffer.from(await response.arrayBuffer());
+    if (response) {
+      failure = new Error(`skia-graphite: header download failed for ${name} (${response.status})`);
+      if (response.status !== 429 && response.status < 500) throw failure;
+    }
+    if (attempt < attempts) await sleep(2_000 * 2 ** (attempt - 1));
+  }
+  throw failure;
+}
+
 async function fetchPrivateHeaders(destination) {
   for (const name of GRAPHITE_HEADERS) {
-    const response = await fetch(`${ADMISSION.headersBaseUrl}${name}`, { signal: AbortSignal.timeout(60_000) });
-    if (!response.ok) throw new Error(`skia-graphite: header download failed for ${name} (${response.status})`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await fetchHeaderBytes(name);
     verifyHeader(name, bytes);
     writeFileSync(join(destination, name), bytes);
   }
