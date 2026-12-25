@@ -289,6 +289,9 @@ export function WebGpuSmoke() {
   const [log, setLog] = useState<readonly string[]>([]);
 
   const append = useCallback((line: string) => {
+    // Also to the console, so a device check that times out on a line still
+    // finds it in the Metro log (the device tool lists only part of the screen).
+    console.info(`[native-3d-smoke] ${line}`);
     setLog((previous) => [...previous, line]);
   }, []);
 
