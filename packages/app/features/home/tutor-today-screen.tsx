@@ -8,8 +8,7 @@
 // SOT: docs/pack/36-role-navigation-flows.md §3.3
 // SOT-KEYWORDS: tutor today screen sessions timeline shell landing
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { TutorTodayContent } from './tutor-today-content';
 
 export function TutorTodayScreen() {

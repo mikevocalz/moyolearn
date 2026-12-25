@@ -33,6 +33,7 @@ export const loadSessions: LoadSessions = async (ctx, window) => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: 'sessions',
+    overrideAccess: true,
     where: {
       and: [
         { orgId: { equals: ctx.orgId } },

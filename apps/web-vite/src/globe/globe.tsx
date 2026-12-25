@@ -27,7 +27,7 @@
  * from inside a renderer it is part of.
  *
  * ── Why the drag surface is a raw <div> ────────────────────────────────────
- * `@acme/ui/primitives`' `View` is react-native-web's View, whose prop types
+ * `@acme/ui/html`' `View` is react-native-web's View, whose prop types
  * (React Native's `ViewProps`) model neither `onPointerDown` nor `onKeyDown`.
  * This element has no semantics to lose — it is a direct-manipulation surface
  * on a web-only page, and RNW would render exactly this div anyway. Every
@@ -46,7 +46,7 @@
  * SOT-KEYWORDS: globe island lazy mounted gate tier switch ssr prerender drag
  *               keyboard a11y alt text reduced motion fallback
  */
-import { Figcaption, Figure } from '@acme/ui/primitives';
+import { Figcaption, Figure } from '@acme/ui/html';
 import { Suspense, lazy, useCallback, useEffect, useRef } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import './globe.css';

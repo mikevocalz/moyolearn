@@ -19,7 +19,7 @@
  *
  * Followed, not invented: `ViroVideo` with a `require`d clip and `loop`, as
  * `@reactvision/react-viro`'s ViroVideo.d.ts documents; the `XrRail` contract
- * from `packages/ui/xr/XrRail.types.ts`; the route shape (`ViroXRSceneNavigator`
+ * from `packages/app/components/xr/XrRail.types.ts`; the route shape (`ViroXRSceneNavigator`
  * + `ViroARScene` + `ViroController`) from `apps/mobile/app/xr-layout-probe.tsx`.
  *
  * SOT: apps/mobile/app/device-validation-probe.tsx · apps/mobile/assets/validation/README.md
@@ -27,7 +27,7 @@
  */
 import React from 'react';
 import { ViroARScene, ViroController, ViroNode, ViroVideo } from '@reactvision/react-viro';
-import { XrRail, spatialDistance } from '@acme/ui/xr';
+import { XrRail, spatialDistance } from '@acme/app/components/xr';
 import { videoSurfaceLayout, type ValidationProbeRequest } from './device-validation-params';
 
 // Metro requires a static asset reference.

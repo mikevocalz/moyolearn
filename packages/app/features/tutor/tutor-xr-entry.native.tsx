@@ -11,10 +11,10 @@
 // `@reactvision/react-viro` at all — see `tutor-xr-entry.tsx`.
 // SOT: packages/app/features/tutor/tutor-xr-screen.native.tsx
 // SOT-KEYWORDS: tutor xr entry lazy loader native viro suspense route boundary
-
 import { Component, Suspense, lazy, type ReactNode } from 'react';
-import { View } from '@acme/ui/primitives';
-import { Button, Text } from '@acme/ui';
+import { View, Text } from '@acme/ui/html';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import type { TutorXrScreenProps } from './tutor-xr-screen.types.ts';
 
 const TutorXrScreen = lazy(async () => ({
@@ -28,7 +28,7 @@ class XrEntryBoundary extends Component<{ onExit(): void; children: ReactNode },
     if (this.state.failed) return <View className="flex-1 items-center justify-center bg-surface gap-stack p-group">
       <Text variant="body">Your spatial workspace could not open.</Text>
       <Text variant="caption" tone="muted">Your lesson and working are still saved.</Text>
-      <Button title="Back to lesson" onPress={this.props.onExit} />
+      <Button {...buttonLook()} title="Back to lesson" onPress={this.props.onExit} />
     </View>;
     return this.props.children;
   }
@@ -49,7 +49,7 @@ export function TutorXrEntry(props: TutorXrScreenProps) {
           <Text variant="caption" tone="muted">
             Your working is saved. Nothing is lost if you go back.
           </Text>
-          <Button title="Back to lesson" onPress={props.onExit} />
+          <Button {...buttonLook()} title="Back to lesson" onPress={props.onExit} />
         </View>
       }
     >

@@ -1,7 +1,12 @@
 import { Tabs } from 'expo-router';
-import { Bell, Calendar, LayoutGrid, Shield } from '@acme/ui/icons';
+import { Bell, Calendar, LayoutGrid, Shield } from '@acme/app/components/icons';
 import { ShellHeader } from '../../../../components/ShellHeader';
-import { ShellPaneEdges, ShellTabBar, useShellNavigationPlacement, type ShellTabItem } from '../../../../components/ShellTabBar';
+import {
+  ShellPaneEdges,
+  ShellTabBar,
+  useShellNavigationPlacement,
+  type ShellTabItem,
+} from '../../../../components/ShellTabBar';
 
 /**
  * Org companion tabs — doc 36 §3.4: Overview · Schedule · Inbox · Safety. The

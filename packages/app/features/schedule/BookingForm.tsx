@@ -1,7 +1,9 @@
 'use client';
-import { View, Text, Pressable } from '@acme/ui/tw';
-import { Section } from '@acme/ui/primitives';
-import { Avatar, Button, Container, notify, useAppForm, useFormStore } from '@acme/ui';
+import { View, Span, Pressable, Section, Container } from '@acme/ui/html';
+import { notify, avatarFrame, buttonLook } from '../../components';
+import { useAppForm, useFormStore } from '@nyc-tron/ui/components/forms/app-form';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { DEMO_DAY, DEMO_RESOURCES } from './fixtures.ts';
 import { slotsForResource } from './slots.ts';
 import { formatTime } from './format.ts';
@@ -106,10 +108,10 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
           mid-row. Sections are spaced far enough apart to read as groups. */}
       <View className="gap-7">
       <Section className="gap-1">
-        <Text className="font-display text-xl text-text">New booking</Text>
-        <Text className="text-sm text-text-muted">
+        <Span className="font-display text-xl text-text">New booking</Span>
+        <Span className="text-sm text-text-muted">
           Pick who is teaching and when. You can add notes after.
-        </Text>
+        </Span>
       </Section>
 
       <form.AppField
@@ -118,11 +120,11 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
           onChange: ({ value }) => (value.trim() ? undefined : 'Give the booking a name'),
         }}
       >
-        {(field) => <field.TextField label="What is it?" placeholder="Theory lesson" />}
+        {(field) => <field.TextField id="bookingform-what-is-it" label="What is it?" placeholder="Theory lesson" />}
       </form.AppField>
 
       <Section className="gap-element">
-        <Text className="text-sm font-medium text-text">Instructor</Text>
+        <Span className="text-sm font-medium text-text">Instructor</Span>
         <View className="flex-row flex-wrap gap-element">
           {DEMO_RESOURCES.map((resource) => {
             const active = resource.id === resourceId;
@@ -139,12 +141,12 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
                   active ? 'bg-primary' : 'bg-surface'
                 }`}
               >
-                <Avatar size="sm" name={resource.name} />
-                <Text
+                <Avatar rounded={false} className={avatarFrame} size="sm" name={resource.name} />
+                <Span
                   className={`text-sm font-medium ${active ? 'text-on-primary' : 'text-text'}`}
                 >
                   {resource.name}
-                </Text>
+                </Span>
               </Pressable>
             );
           })}
@@ -153,17 +155,17 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
 
       <Section className="gap-stack">
         <View className="flex-row items-baseline justify-between">
-          <Text className="text-sm font-medium text-text">Available times</Text>
+          <Span className="text-sm font-medium text-text">Available times</Span>
           {/* Duration stated ONCE here instead of repeated in every chip — the
               chips then only carry the start time, which is the part that
               actually differs and the part being scanned. */}
-          <Text className="text-xs text-text-muted">30 min each</Text>
+          <Span className="text-xs text-text-muted">30 min each</Span>
         </View>
 
         {slots.length === 0 ? (
-          <Text className="text-sm text-text-muted">
+          <Span className="text-sm text-text-muted">
             Fully booked today. Try another instructor.
-          </Text>
+          </Span>
         ) : (
           SLOT_GROUPS.map((group) => {
             const inGroup = slots.filter(
@@ -175,9 +177,9 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
               <View key={group} className="gap-element">
                 {/* Chunked into morning/afternoon so the eye scans a short
                     list twice instead of one undifferentiated block of ten. */}
-                <Text className="text-xs font-semibold uppercase text-text-muted">
+                <Span className="text-xs font-semibold uppercase text-text-muted">
                   {group}
-                </Text>
+                </Span>
                 <View className="flex-row flex-wrap gap-element">
                   {inGroup.map((slot) => {
                     const iso = slot.start.toISOString();
@@ -195,13 +197,13 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
                           active ? 'bg-primary' : 'bg-surface'
                         }`}
                       >
-                        <Text
+                        <Span
                           className={`text-base font-semibold ${
                             active ? 'text-on-primary' : 'text-text'
                           }`}
                         >
                           {formatTime(slot.start, DEMO_DAY.timeZone)}
-                        </Text>
+                        </Span>
                       </Pressable>
                     );
                   })}
@@ -227,9 +229,9 @@ export function BookingForm({ onDone, onOpenEditorSettings }: BookingFormProps) 
       {/* Cancel sits beside Create so there is an explicit exit, not just a
           swipe-down. Secondary weight, so it never competes with the action. */}
       <View className="flex-row gap-stack border-t-2 border-border/20 pt-5">
-        <Button variant="outline" title="Cancel" onPress={onDone} className="flex-1" />
+        <Button {...buttonLook({ variant: 'outline', className: 'flex-1' })} title="Cancel" onPress={onDone} />
         <form.AppForm>
-          <form.SubmitButton title="Create booking" className="flex-[2]" />
+          <form.SubmitButton {...buttonLook({ className: 'flex-[2]' })} title="Create booking" />
         </form.AppForm>
       </View>
       </View>

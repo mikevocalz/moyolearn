@@ -179,6 +179,7 @@ async function findSubmission(
 ): Promise<HomeworkSubmission | null> {
   const { docs } = await payload.find({
     collection: 'homeworkSubmissions',
+    overrideAccess: true,
     where: { submissionId: { equals: submissionId }, learnerAuthId: { equals: learnerAuthId } },
     limit: 1,
     depth: 0,
@@ -195,6 +196,7 @@ async function findQuestions(
 ): Promise<HomeworkQuestion[]> {
   const { docs } = await payload.find({
     collection: 'homeworkQuestions',
+    overrideAccess: true,
     where: { submissionId: { equals: submissionId }, learnerAuthId: { equals: learnerAuthId } },
     sort: 'orderIndex',
     pagination: false,
@@ -212,6 +214,7 @@ export const loadSubmissionOwner: LoadSubmissionOwner = async (submissionId) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'homeworkSubmissions',
+      overrideAccess: true,
       where: { submissionId: { equals: submissionId } },
       select: { learnerAuthId: true },
       limit: 1,
@@ -255,6 +258,7 @@ export async function loadSubmissionByTutorSession(
   return withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'homeworkSubmissions',
+      overrideAccess: true,
       where: { tutorSessionId: { equals: tutorSessionId }, learnerAuthId: { equals: ctx.learnerId } },
       sort: '-createdAt',
       limit: 1,
@@ -270,6 +274,7 @@ export const listSubmissions: ListHomeworkSubmissions = async (learnerAuthId) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'homeworkSubmissions',
+      overrideAccess: true,
       where: { learnerAuthId: { equals: learnerAuthId } },
       sort: '-createdAt',
       limit: TIMELINE_LIMIT,
@@ -280,6 +285,7 @@ export const listSubmissions: ListHomeworkSubmissions = async (learnerAuthId) =>
     // One read for every question on the page, counted per submission.
     const questions = await payload.find({
       collection: 'homeworkQuestions',
+      overrideAccess: true,
       where: {
         learnerAuthId: { equals: learnerAuthId },
         submissionId: { in: docs.map((doc) => doc.submissionId) },
@@ -339,6 +345,7 @@ export const createSubmission: CreateHomeworkSubmission = async (_ctx, row) =>
       if (!first) throw new Error('A submission needs at least one question');
       const submission = await payload.create({
         collection: 'homeworkSubmissions',
+        overrideAccess: true,
         data: {
           submissionId: row.submissionId,
           learnerAuthId: row.learnerAuthId,
@@ -362,6 +369,7 @@ export const createSubmission: CreateHomeworkSubmission = async (_ctx, row) =>
         questions.push(
           await payload.create({
             collection: 'homeworkQuestions',
+            overrideAccess: true,
             data: {
               questionId: question.questionId,
               submissionId: row.submissionId,
@@ -419,6 +427,7 @@ export const reviseQuestion: ReviseHomeworkQuestion = async (learnerAuthId, subm
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'homeworkQuestions',
+      overrideAccess: true,
       where: {
         questionId: { equals: questionId },
         submissionId: { equals: submissionId },
@@ -431,6 +440,7 @@ export const reviseQuestion: ReviseHomeworkQuestion = async (learnerAuthId, subm
     if (!row) return null;
     const updated = await payload.update({
       collection: 'homeworkQuestions',
+      overrideAccess: true,
       id: row.id,
       data: {
         revisions: [...asRevisions(row.revisions), revision],
@@ -459,6 +469,7 @@ export const startSubmission: StartHomeworkSubmission = async (learnerAuthId, su
       if (row.status === 'in-progress') {
         const updated = row.tutorSessionId === tutorSessionId ? row : await payload.update({
           collection: 'homeworkSubmissions',
+          overrideAccess: true,
           id: row.id,
           data: { tutorSessionId },
           depth: 0,
@@ -475,6 +486,7 @@ export const startSubmission: StartHomeworkSubmission = async (learnerAuthId, su
       const first = questions[firstIndex];
       const updated = await payload.update({
         collection: 'homeworkSubmissions',
+        overrideAccess: true,
         id: row.id,
         data: first
           ? { tutorSessionId, status: 'in-progress', currentIndex: firstIndex, currentQuestionId: first.questionId }
@@ -515,6 +527,7 @@ export const revisePriorWork: ReviseHomeworkPriorWork = async (learnerAuthId, su
       }
       const updated = await payload.update({
         collection: 'homeworkQuestions',
+        overrideAccess: true,
         id: question.id,
         data: {
           priorWork: revision.priorWork,
@@ -530,6 +543,7 @@ export const revisePriorWork: ReviseHomeworkPriorWork = async (learnerAuthId, su
       const first = revisedQuestions[firstIndex];
       await payload.update({
         collection: 'homeworkSubmissions',
+        overrideAccess: true,
         id: row.id,
         data: first
           ? { status: 'ready', currentIndex: firstIndex, currentQuestionId: first.questionId }
@@ -593,6 +607,7 @@ export const advanceSubmission: AdvanceHomeworkSubmission = async (learnerAuthId
 
       await payload.update({
         collection: 'homeworkQuestions',
+        overrideAccess: true,
         id: from.id,
         data: {
           outcome: input.outcome,
@@ -610,6 +625,7 @@ export const advanceSubmission: AdvanceHomeworkSubmission = async (learnerAuthId
       const next = questions[nextIndex];
       const updated = await payload.update({
         collection: 'homeworkSubmissions',
+        overrideAccess: true,
         id: row.id,
         data: next
           ? { currentIndex: nextIndex, currentQuestionId: next.questionId, status: 'in-progress' }
@@ -621,6 +637,7 @@ export const advanceSubmission: AdvanceHomeworkSubmission = async (learnerAuthId
       if (next && !next.startedAt) {
         await payload.update({
           collection: 'homeworkQuestions',
+          overrideAccess: true,
           id: next.id,
           data: { startedAt: at },
           depth: 0,
@@ -663,6 +680,7 @@ export const createPracticeSet: CreatePracticeSet = async (ctx, set) =>
   withPayload(async (payload) => {
     const row = await payload.create({
       collection: 'homeworkPracticeSets',
+      overrideAccess: true,
       data: {
         practiceSetId: set.practiceSetId,
         submissionId: set.submissionId,
@@ -682,6 +700,7 @@ export const createPracticeSet: CreatePracticeSet = async (ctx, set) =>
 async function findPracticeSet(payload: Payload, ctx: ProtectedCtx, practiceSetId: string) {
   const { docs } = await payload.find({
     collection: 'homeworkPracticeSets',
+    overrideAccess: true,
     where: { practiceSetId: { equals: practiceSetId }, guardianAuthId: { equals: ctx.learnerId } },
     limit: 1,
     depth: 0,
@@ -702,6 +721,7 @@ export const approvePracticeSet: ApprovePracticeSet = async (ctx, practiceSetId)
     if (row.status === 'approved') return practiceView(row);
     const updated = await payload.update({
       collection: 'homeworkPracticeSets',
+      overrideAccess: true,
       id: row.id,
       data: { status: 'approved' },
       depth: 0,

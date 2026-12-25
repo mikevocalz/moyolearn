@@ -89,6 +89,7 @@ export const loadLeads: LoadLeads = async (ctx) => {
   return withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'leads',
+      overrideAccess: true,
       where: { orgId: { equals: ctx.orgId } },
       limit: 1000,
       /*
@@ -117,6 +118,7 @@ export const loadLead: LoadLead = async (ctx, leadId) => {
     */
     const { docs } = await payload.find({
       collection: 'leads',
+      overrideAccess: true,
       where: { and: [{ id: { equals: id } }, { orgId: { equals: ctx.orgId } }] },
       limit: 1,
     });
@@ -129,6 +131,7 @@ export const createLeadRecord: CreateLeadRecord = async (ctx, input) => {
   return withPayload(async (payload) => {
     const doc = await payload.create({
       collection: 'leads',
+      overrideAccess: true,
       data: {
         /*
           The tenant is written from `ctx` HERE, never accepted from input —
@@ -165,6 +168,7 @@ export const saveLeadStage: SaveLeadStage = async (ctx, leadId, patch) => {
     */
     const { docs } = await payload.update({
       collection: 'leads',
+      overrideAccess: true,
       where: { and: [{ id: { equals: id } }, { orgId: { equals: ctx.orgId } }] },
       data: patch,
     });

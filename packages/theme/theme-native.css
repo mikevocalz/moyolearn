@@ -339,6 +339,8 @@
       --color-focus: #3B6DF6;
       --color-danger: #D31F2B;
       --color-on-danger: #FFFFFF;
+      --color-success: #28613A;
+      --color-info: #0C6A68;
       --color-highlighter: #34B2AD;
       --color-on-highlighter: #0D0C0B;
       --color-highlighter-underlay: rgba(255, 225, 77, 0.24);
@@ -441,6 +443,8 @@
       --color-focus: #5C8AFF;
       --color-danger: #FF7A85;
       --color-on-danger: #3D0508;
+      --color-success: #7DB98B;
+      --color-info: #6FCAC5;
       --color-highlighter: #12A7A3;
       --color-on-highlighter: #0D0C0B;
       --color-highlighter-underlay: rgba(242, 199, 0, 0.24);

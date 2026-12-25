@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { preloadNatalie, useAppSession } from '@acme/app';
-import { Dial, RoleScope } from '@acme/ui';
+import { Dial, RoleScope } from '@acme/app/components';
 import { ShellHeader } from '../../components/ShellHeader';
 
 /**

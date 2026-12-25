@@ -28,7 +28,7 @@ import expo.modules.kotlin.views.ExpoView
  * `ViewGroup`'s own children — the pattern React Native's own modal host uses
  * for the same reason. Answer `getChildCount` from `ViewGroup` after the hand-off
  * and the renderer is told the tree it just built is empty.
- * SOT: apps/mobile/modules/board-texture/README.md · packages/ui/xr/BoardTextureHost.native.tsx
+ * SOT: apps/mobile/modules/board-texture/README.md · packages/app/components/xr/BoardTextureHost.native.tsx
  * SOT-KEYWORDS: board texture host view android view texture sink webview reparent expo group view
  */
 class BoardTextureHostView(context: Context, appContext: AppContext) :

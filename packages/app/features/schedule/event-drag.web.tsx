@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 
 export interface EventDragProps {
   children: ReactNode;

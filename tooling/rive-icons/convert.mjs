@@ -34,7 +34,7 @@ const OUT = resolve(REPO, 'probes/rive-panel/rive-board-chrome/build/icons.frag.
 // idBase keeps every emitted element carrying a deterministic id so `rive`
 // never has to write ids back into the generated region.
 const ICON_COLOR = 'FFE9F4FA';
-// Centres come from packages/ui/xr/board-chrome-layout.ts TOOL_ROW/INK_ROW:
+// Centres come from packages/app/components/xr/board-chrome-layout.ts TOOL_ROW/INK_ROW:
 // cx = rect.x + rect.w/2, cy = 72 (icon sits in the upper half of the 44..132
 // cell so the micro-label rides underneath at y=104).
 const ICONS = [

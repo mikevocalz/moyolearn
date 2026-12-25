@@ -10,8 +10,7 @@
  * SOT-KEYWORDS: page section heading content legal footer web-vite
  */
 import { ReactNode } from 'react';
-import { Heading } from '@acme/ui/typography';
-import { View } from '@acme/ui/primitives';
+import { Heading, View } from '@acme/ui/html';
 
 interface PageSectionProps {
   readonly title: string;

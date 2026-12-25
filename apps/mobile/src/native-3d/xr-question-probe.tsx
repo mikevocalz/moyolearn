@@ -18,7 +18,7 @@
  *
  * SOT: packages/app/features/tutor/xr-question.store.ts ·
  *      packages/app/features/tutor/xr-question-evaluator.ts ·
- *      packages/ui/xr/question-fixtures.ts · ./xr-question-panel.tsx
+ *      packages/app/components/xr/question-fixtures.ts · ./xr-question-panel.tsx
  * SOT-KEYWORDS: xr question probe scene fixture sequence flow store evaluator transition timers
  */
 
@@ -31,12 +31,15 @@ import {
   fixtureById,
   spatialSpacing,
   XR_FIXTURE_SEQUENCE,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 import {
   answerReady,
   useXrQuestionFlow,
 } from '@acme/app/features/tutor/xr-question.store.ts';
-import { draftAnswerText, evaluateXrAnswer } from '@acme/app/features/tutor/xr-question-evaluator.ts';
+import {
+  draftAnswerText,
+  evaluateXrAnswer,
+} from '@acme/app/features/tutor/xr-question-evaluator.ts';
 import { useTutorStore } from '@acme/app/features/tutor/tutor.store.ts';
 import { xrLocalHint } from '@acme/app/features/tutor/xr-local-tutor.ts';
 import { xrVoiceSession } from './xr-voice-session.ts';

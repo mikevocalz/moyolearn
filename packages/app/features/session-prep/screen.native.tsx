@@ -3,8 +3,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S5
 // SOT-KEYWORDS: session-prep screen feature native
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { SessionPrepContent } from './session-prep-content';
 
 export function SessionPrepScreen() {

@@ -3,8 +3,8 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding flow screen feature native
 
-import { ScrollView } from '@acme/ui/tw';
-import { Container, SafeArea } from '@acme/ui';
+import { ScrollView, Container } from '@acme/ui/html';
+import { SafeArea } from '../../../components';
 import { OnboardingFlowContent } from './flow-content';
 
 export function OnboardingFlowScreen({ flow }: { flow: string }) {

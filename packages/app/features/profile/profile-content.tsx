@@ -35,25 +35,15 @@
 // SOT: design/screens/learner/learner.you/contract.md · docs/38-front-door-and-flow.md §FD-24 ·
 //      docs/design/overhaul-v2/G-navigation-maps.md §2
 // SOT-KEYWORDS: profile you learner identity switch profile fd-24 band settings gate account states
-
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
-import {
-  Avatar,
-  BottomSheet,
-  Button,
-  Card,
-  FadeIn,
-  Heading,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-  ScaleIn,
-  Text,
-  useInstanceStore,
-  useStore,
-} from '@acme/ui';
-import { Settings as SettingsIcon, ChevronRight } from '@acme/ui/icons';
+import { Section, View, Heading, Text } from '@acme/ui/html';
+import { FadeIn, PressScale, ReadFailure, ScaleIn, useInstanceStore, useStore, skeletonPulse, avatarFrame, buttonLook, cardLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Sheet } from '@nyc-tron/ui/components/overlays/Sheet';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Settings as SettingsIcon, ChevronRight } from '@acme/app/components/icons';
 import { authClient, ContextSwitcher, useAppSession } from '../../providers/session';
 import type { ActiveContextKind } from '../../providers/session';
 import { ProfileSwitcher } from '../switch-profile/profile-switcher';
@@ -94,10 +84,10 @@ export function ProfileContent() {
     return (
       <View className="gap-group">
         <View className="flex-row items-center gap-5">
-          <LoadingSkeleton variant="avatar" className="h-20 w-20" />
-          <LoadingSkeleton variant="line" className="max-w-48" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'h-20 w-20'}`} variant="avatar" />
+          <LoadingSkeleton className={`${skeletonPulse} ${'max-w-48'}`} variant="line" />
         </View>
-        <LoadingSkeleton variant="card" count={2} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={2} />
       </View>
     );
   }
@@ -140,7 +130,7 @@ function LearnerProfile() {
         <Section className="gap-stack">
           <View className="flex-row flex-wrap items-center gap-5">
             <ScaleIn delay={60}>
-              <Avatar name={name} size="xl" />
+              <Avatar rounded={false} className={avatarFrame} name={name} size="xl" />
             </ScaleIn>
             <View className="min-w-40 flex-1 gap-1">
               <Heading level={1} size={scale.title}>
@@ -159,9 +149,8 @@ function LearnerProfile() {
           entry (contract `entry_points`: "FD-24 sheet mounts from this screen"). */}
       <FadeIn delay={80}>
         <Button
-          variant="primary"
+          {...buttonLook({ variant: 'primary', className: scale.target })}
           title="Switch profile"
-          className={scale.target}
           onPress={() => sheet.setState({ open: true })}
         />
       </FadeIn>
@@ -242,7 +231,7 @@ function LearnerProfile() {
         </FadeIn>
       ) : null}
 
-      <BottomSheet title="Who's here?" open={open} onClose={() => sheet.setState({ open: false })}>
+      <Sheet closeLabel="Close" title="Who's here?" open={open} onOpenChange={(next) => { if (!next) sheet.setState({ open: false }); }}>
         {/*
           `absent`, deliberately: this screen owns no biometric or family-PIN
           surface, and a padlocked Grown-ups row with nothing behind it is a hole
@@ -250,7 +239,7 @@ function LearnerProfile() {
           real; the guardian door stays where it can actually be authenticated.
         */}
         <ProfileSwitcher grownUps={{ kind: 'absent' }} onSwitched={() => sheet.setState({ open: false })} />
-      </BottomSheet>
+      </Sheet>
     </View>
   );
 }
@@ -284,7 +273,7 @@ function AccountProfile() {
         onRetry={() => {
           void authClient.getSession();
         }}
-        action={<Button variant="primary" title="Sign in" onPress={() => router.push('/')} />}
+        action={<Button {...buttonLook({ variant: 'primary' })} title="Sign in" onPress={() => router.push('/')} />}
       />
     );
   }
@@ -295,7 +284,7 @@ function AccountProfile() {
         <Section className="gap-4">
           <View className="flex-row flex-wrap items-center gap-5">
             <ScaleIn delay={60}>
-              <Avatar name={user.name} size="xl" />
+              <Avatar rounded={false} className={avatarFrame} name={user.name} size="xl" />
             </ScaleIn>
             <View className="min-w-40 flex-1 gap-1">
               <Heading level={1} size="display-sm">
@@ -308,7 +297,7 @@ function AccountProfile() {
       </FadeIn>
 
       <FadeIn delay={80}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <View className="gap-1">
             <Text variant="heading">Account</Text>
             <Text variant="caption" tone="muted">

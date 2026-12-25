@@ -1,9 +1,10 @@
 'use client';
 // Explore — mirrors the liquid-glass template (title, search, category pills,
 // featured rail, resource grid) on kit tokens with Legend Motion staggers.
-import { Heart, Eye } from '@acme/ui/icons';
-import { Section, View, Text as TWText, ScrollView, Pressable } from '@acme/ui/tw';
-import { Heading, PressScale, SearchBar, Text, FadeIn, ScaleIn } from '@acme/ui';
+import { Heart, Eye } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, ScrollView, Pressable, Heading, Text } from '@acme/ui/html';
+import { PressScale, FadeIn, ScaleIn } from '../../components';
+import { SearchBar } from '@nyc-tron/ui/components/forms/SearchBar';
 import { WELL, INK } from '../home/home.data';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
@@ -30,7 +31,7 @@ export function ExploreContent() {
       </FadeIn>
 
       <FadeIn delay={60}>
-        <SearchBar value={query} onChangeText={setQuery} debounceMs={250} placeholder="Search resources…" />
+        <SearchBar value={query} onChangeText={setQuery} label="Search resources" placeholder="Search resources…" />
       </FadeIn>
 
       {/* Category pills */}

@@ -20,17 +20,13 @@
 //   https://mobbin.com/screens/c20a7fbc-a50f-4f54-8d4f-4fec4bf84ca1 (Nike Run Club — month headers with a one-line roll-up, cards carry labelled counts rather than a bar). Structure only.
 // SOT: docs/work/pr-100/contract.md §Routes · docs/design/homework-end-to-end-2026.md §Screen contract (Parent Daily Work) · docs/design/mobbin/homework-timeline.md
 // SOT-KEYWORDS: guardian homework timeline dated list outcomes words subject title question count
-
 import { useRouter } from 'solito/navigation';
-import {
-  Button,
-  Card,
-  EmptyState,
-  LoadingSkeleton,
-  ReadFailure,
-  Text,
-} from '@acme/ui';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
+import { ReadFailure, skeletonPulse, cardLook, emptyStateIconTile, buttonLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, Section, View, Span as TWText } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import type { HomeworkSubmissionSummary } from './homework.types.ts';
 import {
@@ -73,10 +69,10 @@ export function GuardianHomeworkTimeline({
   const name = childName ?? 'your child';
 
   if (learnerAuthId === undefined) {
-    if (wards.loading) return <LoadingSkeleton variant="card" count={1} />;
+    if (wards.loading) return <LoadingSkeleton className={skeletonPulse} variant="card" count={1} />;
     if (wards.error !== null) return null;
     return (
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <TWText className="text-base text-text">No child linked yet</TWText>
         <TWText className="text-sm text-text-muted">
           Homework appears here once a child is linked to your account.
@@ -86,7 +82,7 @@ export function GuardianHomeworkTimeline({
   }
 
   if (loading) {
-    return <LoadingSkeleton variant="card" count={2} />;
+    return <LoadingSkeleton className={skeletonPulse} variant="card" count={2} />;
   }
 
   if (error !== null && submissions.length === 0) {
@@ -101,12 +97,12 @@ export function GuardianHomeworkTimeline({
   if (submissions.length === 0) {
     return (
       <EmptyState
-        icon={<Text className="text-title">✎</Text>}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
         title={`No homework for ${name} yet`}
         description={`When a worksheet is uploaded for ${name}, each day’s work lands here, question by question.`}
         action={
           onUpload ? (
-            <Button title={`Upload work for ${name}`} variant="outline" onPress={onUpload} />
+            <Button {...buttonLook({ variant: 'outline' })} title={`Upload work for ${name}`} onPress={onUpload} />
           ) : undefined
         }
       />
@@ -146,7 +142,7 @@ export function GuardianHomeworkTimeline({
         );
       })}
       {truncated && onSeeAll ? (
-        <Button title="All homework" variant="ghost" className="self-start" onPress={onSeeAll} />
+        <Button {...buttonLook({ variant: 'ghost', className: 'self-start' })} title="All homework" onPress={onSeeAll} />
       ) : null}
     </View>
   );
@@ -164,8 +160,8 @@ function TimelineRow({ row }: { row: HomeworkSubmissionSummary }) {
   const outcomesSentence = lines.map((l) => l.text).join(', ');
   return (
     <Card
+      {...cardLook({ className: 'gap-element' })}
       role="listitem"
-      className="gap-element"
       aria-label={`${row.subject}. ${row.title}. ${questionCountText(row.questionCount)}. ${
         outcomesSentence.length > 0 ? outcomesSentence : (row.alreadyDoneCount ?? 0) > 0 ? 'No problems worked with Moyo yet' : 'Not started'
       }. ${row.alreadyDoneCount ?? 0} already done before upload.`}
@@ -195,9 +191,8 @@ function TimelineRow({ row }: { row: HomeworkSubmissionSummary }) {
       )}
       {row.subject.trim().toLowerCase() === 'math' ? (
         <Button
+          {...buttonLook({ variant: 'outline', className: 'self-start' })}
           title="Review math practice"
-          variant="outline"
-          className="self-start"
           aria-label={`Review math practice for ${row.title}`}
           onPress={() => router.push(`/homework/${encodeURIComponent(row.submissionId)}/practice`)}
         />

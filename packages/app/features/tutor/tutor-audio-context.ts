@@ -4,7 +4,7 @@
 // Creates a single session AudioContext and provides the small platform-specific
 // surface the shared queue needs. The public types are deliberately opaque so
 // the queue never depends on Web Audio implementation details.
-// SOT: docs/pack/32-tutor-voice-tone.md §3 · packages/ui/audio/AudioPlayer.web.tsx
+// SOT: docs/pack/32-tutor-voice-tone.md §3 · packages/app/components/audio/AudioPlayer.web.tsx
 // SOT-KEYWORDS: tutor audio web audio context decode buffer source
 
 export interface TutorAudioBuffer {

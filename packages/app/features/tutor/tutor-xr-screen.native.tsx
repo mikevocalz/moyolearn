@@ -11,7 +11,6 @@
 // SOT: board-session.ts · XrTriPanel.native.tsx · modules/board-texture
 //      quickdraw-spatial-adapter.ts · @viro-external/ui
 // SOT-KEYWORDS: xr live whiteboard controller muse stylus tutor voice session native
-
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import {
@@ -29,19 +28,9 @@ import {
   requestRequiredPermissions,
   type ViroTrackingState,
 } from '@reactvision/react-viro';
-import {
-  Button,
-  countImages,
-  MAX_TUTOR_IMAGES,
-  Text,
-  WhiteboardBoard,
-  type WhiteboardCalibration,
-  type WhiteboardHistory,
-  type WhiteboardDiff,
-  type WhiteboardDiffSource,
-  type WhiteboardHandle,
-} from '@acme/ui';
-import { View as UiView } from '@acme/ui/primitives';
+import { countImages, MAX_TUTOR_IMAGES, WhiteboardBoard, type WhiteboardCalibration, type WhiteboardHistory, type WhiteboardDiff, type WhiteboardDiffSource, type WhiteboardHandle, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View as UiView } from '@acme/ui/html';
 import { MusePenInput, QuickDrawSpatialSurface } from '@viro-external/ui';
 import { useForgePenConnection } from './forge-pen-connection.native';
 import { useForgeBoardExport } from './forge-board-export-ui.native';
@@ -81,7 +70,7 @@ import {
   type XrHeadPose,
   type XrVector3,
   type XrSurfaceInput,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 import { buttonSizeForBand } from '../capture';
 import {
   acquireBoardSession,
@@ -99,7 +88,11 @@ import { useBoardRaster } from './board-raster.native.ts';
 import { XrNatalie } from './XrNatalie.native.tsx';
 import { useTutorStore } from './tutor.store.ts';
 import type { ComponentType } from 'react';
-import type { TutorXrQuestionPanelProps, TutorXrBoardPanelProps, TutorXrScreenProps } from './tutor-xr-screen.types.ts';
+import type {
+  TutorXrQuestionPanelProps,
+  TutorXrBoardPanelProps,
+  TutorXrScreenProps,
+} from './tutor-xr-screen.types.ts';
 import { SPATIAL_PERMISSIONS, spatialPermissionsGranted } from './xr-capability.ts';
 /* Bare specifier, so the `.native` fork is what a native bundle resolves and
    nothing on a web resolver's path ever names the renderer. */
@@ -1685,16 +1678,14 @@ function XrGate({
         */}
         <UiView className="flex-row flex-wrap gap-group">
           <Button
+            {...buttonLook({ variant: 'outline', size: size })}
             title="Turn on the camera"
-            variant="outline"
-            size={size}
             onPress={onGrant}
             aria-label="Turn on the camera and open the spatial board"
           />
           <Button
+            {...buttonLook({ variant: 'outline', size: size })}
             title="Not now"
-            variant="outline"
-            size={size}
             onPress={onDecline}
             aria-label="Not now — go back to the normal board"
           />
@@ -1713,9 +1704,8 @@ function XrGate({
         <Text variant="heading">{copy.heading}</Text>
         <Text variant="body">{copy.body}</Text>
         <Button
+          {...buttonLook({ variant: 'outline', size: size })}
           title="Back to my board"
-          variant="outline"
-          size={size}
           onPress={onExit}
           aria-label="Back to my board"
         />

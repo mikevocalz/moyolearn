@@ -6,12 +6,13 @@
 // under 13 to create their own account; guardians own learner profiles (R9).
 // SOT: docs/pack/04-screen-briefs.md §S14
 // SOT-KEYWORDS: onboarding consent role three-store promise guardian educator business
-
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Heading, PressScale, Switch, FadeIn } from '@acme/ui';
-import { Check } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { PressScale, FadeIn, buttonLook } from '../../components';
+import { Switch } from '@nyc-tron/ui/components/forms/Switch';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Check } from '@acme/app/components/icons';
 import { useSessionStore } from '../../providers/session/store';
 import { PERSONAS } from '../../fixtures/personas';
 import { onboardingPath } from './flow/flow';
@@ -155,17 +156,17 @@ export function OnboardingContent() {
               <Switch
                 label="I agree to the Terms of Use"
                 value={consents.terms}
-                onChange={(terms) => setConsents((c) => ({ ...c, terms }))}
+                onValueChange={(terms) => setConsents((c) => ({ ...c, terms }))}
               />
               <Switch
                 label="I agree to the Privacy Policy"
                 value={consents.privacy}
-                onChange={(privacy) => setConsents((c) => ({ ...c, privacy }))}
+                onValueChange={(privacy) => setConsents((c) => ({ ...c, privacy }))}
               />
               <Switch
                 label="Send me product updates (optional)"
                 value={consents.analytics}
-                onChange={(analytics) => setConsents((c) => ({ ...c, analytics }))}
+                onValueChange={(analytics) => setConsents((c) => ({ ...c, analytics }))}
               />
             </View>
           </Section>
@@ -176,14 +177,14 @@ export function OnboardingContent() {
         <View className="flex-row gap-element">
           {step !== 'promise' ? (
             <Button
-              variant="outline"
+              {...buttonLook({ variant: 'outline' })}
               title="Back"
               onPress={() =>
                 setStep((s) => (s === 'consent' ? 'role' : 'promise'))
               }
             />
           ) : null}
-          <Button variant="primary" title={step === 'consent' ? 'Get started' : 'Continue'} onPress={handleNext} disabled={!canNext} />
+          <Button {...buttonLook({ variant: 'primary', disabled: !canNext })} title={step === 'consent' ? 'Get started' : 'Continue'} onPress={handleNext} disabled={!canNext} />
         </View>
       </FadeIn>
     </View>

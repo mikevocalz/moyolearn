@@ -1,7 +1,8 @@
 'use client';
-import { View, Text, Pressable } from '@acme/ui/tw';
-import { IconButton } from '@acme/ui';
-import { ChevronLeft, ChevronRight } from '@acme/ui/icons';
+import { View, Span, Pressable } from '@acme/ui/html';
+import { iconButtonLook } from '../../components';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
+import { ChevronLeft, ChevronRight } from '@acme/app/components/icons';
 import {
   WEEKDAY_INITIALS,
   addMonths,
@@ -51,8 +52,7 @@ export function MiniCalendar({
     <View className="gap-element rounded-md border-2 border-border bg-surface-raised p-3 shadow-card">
       <View className="flex-row items-center justify-between">
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Previous month"
           // A real left chevron, never a rotated right one: a Tailwind rotate
           // resolves to a transform that react-native-svg cannot parse, which
@@ -60,10 +60,9 @@ export function MiniCalendar({
           icon={<ChevronLeft className="text-text-muted" />}
           onPress={() => onMonthChange(addMonths(month, -1))}
         />
-        <Text className="font-display text-sm text-text">{formatMonthTitle(month)}</Text>
+        <Span className="font-display text-sm text-text">{formatMonthTitle(month)}</Span>
         <IconButton
-          variant="ghost"
-          size="sm"
+          {...iconButtonLook({ variant: 'ghost', size: 'sm' })}
           aria-label="Next month"
           icon={<ChevronRight className="text-text-muted" />}
           onPress={() => onMonthChange(addMonths(month, 1))}
@@ -74,7 +73,7 @@ export function MiniCalendar({
         <View role="row" className="flex-row">
           {WEEKDAY_INITIALS.map((initial) => (
             <View key={initial} role="columnheader" className="flex-1 items-center py-1">
-              <Text className="text-xs font-semibold uppercase text-text-muted">{initial}</Text>
+              <Span className="text-xs font-semibold uppercase text-text-muted">{initial}</Span>
             </View>
           ))}
         </View>
@@ -102,7 +101,7 @@ export function MiniCalendar({
                         : ''
                   }`}
                 >
-                  <Text
+                  <Span
                     className={`text-xs ${
                       isSelected
                         ? 'font-semibold text-on-primary'
@@ -112,7 +111,7 @@ export function MiniCalendar({
                     }`}
                   >
                     {date.getDate()}
-                  </Text>
+                  </Span>
                 </View>
               </Pressable>
               </View>

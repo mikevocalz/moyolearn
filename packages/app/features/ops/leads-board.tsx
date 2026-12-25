@@ -9,7 +9,7 @@
 // accessible door for keyboard and screen-reader users, and the only door on
 // platforms where drag is not wired. 'At risk' renders as a lane (the scorer's
 // verdicts must be readable in the pipeline) but accepts no drops.
-// SOT: design/screens/org/org.crm/contract.md · docs/pack/28-crm-spec.md §3 · packages/ui/stage-board
+// SOT: design/screens/org/org.crm/contract.md · docs/pack/28-crm-spec.md §3 · packages/app/components/stage-board
 // SOT-KEYWORDS: leads board kanban view stage columns drag drop crm pipeline optimistic
 // Mobbin: https://mobbin.com/screens/582464c2-f4b2-4ad1-b267-804451ee22d4 (Lightfield —
 //   Table/Board is one toggle in the toolbar; both faces share the filters above) ·
@@ -22,14 +22,10 @@
 //   "Board view / List view" switch sits with the filters, not on the board).
 //   Structure only.
 import type { ReactNode } from 'react';
-import {
-  LoadingSkeleton,
-  Menu,
-  StageBoard,
-  type StageBoardCard,
-  type StageBoardColumn,
-} from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/primitives';
+import { StageBoard, type StageBoardCard, type StageBoardColumn, skeletonPulse } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Pressable, HtmlText, View } from '@acme/ui/html';
 import { STAGES, STAGE_TONE, type Lead } from './ops.data';
 import { MANUAL_STAGES, boardStageChange, type StageChange } from './stage-change';
 import type { OpsDensity } from './ops.prefs';
@@ -123,24 +119,24 @@ export function LeadsBoard({
         aria-label={`Open lead: ${card.lead.family}`}
         className="min-w-0 flex-1 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
-        <Text className="text-label font-semibold text-text underline decoration-border-strong underline-offset-2">
+        <HtmlText className="text-label font-semibold text-text underline decoration-border-strong underline-offset-2">
           {card.lead.family}
-        </Text>
-        <Text className="text-caption text-text-muted">
+        </HtmlText>
+        <HtmlText className="text-caption text-text-muted">
           {card.lead.learner} · {card.lead.subject}
-        </Text>
-        <Text className="font-mono text-caption text-text-muted">
+        </HtmlText>
+        <HtmlText className="font-mono text-caption text-text-muted">
           {card.lead.value} · next {card.lead.nextSession}
-        </Text>
+        </HtmlText>
       </Pressable>
-      <Menu
-        title="Move to"
-        actions={MANUAL_STAGES.map((stage) => ({
+      <MenuButton
+        label="Move to"
+        items={MANUAL_STAGES.map((stage) => ({
           id: stage,
-          title: stage,
+          label: stage,
           disabled: pending || stage === card.lead.stage,
         }))}
-        onAction={(id) => {
+        onSelect={(id) => {
           const change = boardStageChange(card.lead.id, card.lead.stage, id);
           if (change) moveStage(change);
         }}
@@ -149,12 +145,12 @@ export function LeadsBoard({
             details/summary and a real <button> inside <summary> eats the click
             (the Display menu's lesson). */}
         <View className="min-h-target-adult flex-row items-center gap-element rounded-control border-2 border-border bg-surface-raised px-element">
-          <Text className="text-caption font-semibold text-text">Move</Text>
-          <Text aria-hidden className="text-caption text-text-muted">
+          <HtmlText className="text-caption font-semibold text-text">Move</HtmlText>
+          <HtmlText aria-hidden className="text-caption text-text-muted">
             ▾
-          </Text>
+          </HtmlText>
         </View>
-      </Menu>
+      </MenuButton>
     </View>
   );
 
@@ -171,8 +167,8 @@ export function LeadsBoard({
             key={lane}
             className="w-72 flex-none gap-stack rounded-card border-2 border-border bg-surface-sunken p-inset-tight"
           >
-            <LoadingSkeleton variant="line" />
-            <LoadingSkeleton variant="card" count={lane === 1 ? 1 : 2} />
+            <LoadingSkeleton className={skeletonPulse} variant="line" />
+            <LoadingSkeleton className={skeletonPulse} variant="card" count={lane === 1 ? 1 : 2} />
           </View>
         ))}
       </View>

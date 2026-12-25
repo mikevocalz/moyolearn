@@ -2,12 +2,13 @@
 import { useRef } from 'react';
 import { Modal } from 'react-native';
 import { createStore, useStore } from 'zustand';
-import { Button, DropZone, MotionView } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { CloudUpload, Paperclip, X } from '@acme/ui/icons';
+import { MotionView, buttonLook } from '../../components';
+import { DropZone } from '@nyc-tron/ui/components/files/DropZone';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { CloudUpload, Paperclip, X } from '@acme/app/components/icons';
 import { attach, IDLE_PROGRESS, type AttachProgress, type Attachment } from './attachment.ts';
 import { pickFile } from './pick-file';
-
 import { useAttachStore } from './attach.store.ts';
 
 function createProgressStore() {
@@ -87,7 +88,7 @@ export function AttachSheet() {
       <View className="w-full max-w-lg gap-4 overflow-hidden rounded-card border-2 border-border bg-surface-raised p-5 shadow-overlay">
         <View className="flex-row items-center gap-element">
           <Paperclip size={20} className="text-accent" />
-          <Text className="flex-1 text-lg font-semibold text-text md:text-xl">Attach a file</Text>
+          <Span className="flex-1 text-lg font-semibold text-text md:text-xl">Attach a file</Span>
           <Pressable
             aria-label="Close"
             onPress={onClose}
@@ -102,12 +103,11 @@ export function AttachSheet() {
             to drag from, and a drop zone whose only fallback is a button
             somewhere else reads as broken on those devices. */}
         <DropZone
-          active={hovering}
           title={hovering ? 'Release to attach' : 'Drag and drop a file here'}
           description="Or browse from your device. Images, documents and audio."
           onEnter={() => store.current?.getState().setHovering(true)}
           onExit={() => store.current?.getState().setHovering(false)}
-          className="h-64 p-4"
+          className={`h-64 p-4 ${hovering ? 'border-focus ring-4 ring-focus/10' : ''}`}
           onDrop={({ assets }) => {
             store.current?.getState().setHovering(false);
             const asset = assets[0];
@@ -120,30 +120,30 @@ export function AttachSheet() {
             <View className="h-16 w-16 items-center justify-center rounded-md border-2 border-border bg-surface-raised shadow-card">
               <CloudUpload size={28} className={hovering ? 'text-accent' : 'text-text-muted'} />
             </View>
-            <Text className="text-center text-base font-semibold text-text md:text-lg">
+            <Span className="text-center text-base font-semibold text-text md:text-lg">
               {hovering ? 'Release to attach' : 'Drag and drop a file here'}
-            </Text>
+            </Span>
             <Pressable
               role="button"
               aria-label="Browse files"
               onPress={() => void choose()}
               className="min-h-11 items-center justify-center rounded-md border-2 border-border bg-surface-raised px-4 py-2 transition-colors duration-fast hover:bg-surface-sunken active:bg-surface-sunken motion-reduce:transition-none"
             >
-              <Text className="text-sm font-medium text-text md:text-base">Browse files</Text>
+              <Span className="text-sm font-medium text-text md:text-base">Browse files</Span>
             </Pressable>
-            <Text className="text-center text-xs text-text-muted md:text-sm">
+            <Span className="text-center text-xs text-text-muted md:text-sm">
               Images, documents and audio
-            </Text>
+            </Span>
           </View>
         </DropZone>
 
         {progress.phase === 'idle' ? null : (
           <View className="gap-element">
             <View className="flex-row items-baseline justify-between gap-element">
-              <Text numberOfLines={1} className="flex-1 text-sm text-text md:text-base">
+              <Span numberOfLines={1} className="flex-1 text-sm text-text md:text-base">
                 {progress.name}
-              </Text>
-              <Text className="text-sm font-semibold text-text-muted md:text-base">
+              </Span>
+              <Span className="text-sm font-semibold text-text-muted md:text-base">
                 {progress.phase === 'done'
                   ? 'Attached'
                   : progress.phase === 'error'
@@ -151,7 +151,7 @@ export function AttachSheet() {
                     : indeterminate
                       ? 'Attaching…'
                       : `${percent}%`}
-              </Text>
+              </Span>
             </View>
 
             {/* The track is full-width; the fill is the measured ratio. An
@@ -166,13 +166,13 @@ export function AttachSheet() {
             </View>
 
             {progress.error ? (
-              <Text className="text-sm text-danger">{progress.error}</Text>
+              <Span className="text-sm text-danger">{progress.error}</Span>
             ) : null}
           </View>
         )}
 
         <View className="flex-row justify-end">
-          <Button variant="outline" title="Cancel" onPress={onClose} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Cancel" onPress={onClose} />
         </View>
         </View>
       </View>

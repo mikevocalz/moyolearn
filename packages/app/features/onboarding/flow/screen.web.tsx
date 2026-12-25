@@ -4,8 +4,7 @@
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding flow screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { OnboardingFlowContent } from './flow-content';
 
 export function OnboardingFlowScreen({ flow }: { flow: string }) {

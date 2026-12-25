@@ -1,6 +1,6 @@
 // SOT-KEYWORDS: youtube embed bridge stories video playlist player editor
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Text, View } from '@acme/ui/tw';
+import { Span, View } from '@acme/ui/html';
 import { YouTubeEmbed, type PlaylistItem } from './YouTubeEmbed';
 import { youTubeEmbedUrl, youTubeTarget } from './youtube';
 
@@ -24,9 +24,9 @@ export const SingleVideo: Story = {
   render: (args) => (
     <View className="w-full gap-stack bg-surface p-inset">
       <YouTubeEmbed {...args} />
-      <Text className="text-caption text-text-muted">
+      <Span className="text-caption text-text-muted">
         react-native-youtube-bridge on native; an iframe on web. Same props either side.
-      </Text>
+      </Span>
     </View>
   ),
 };
@@ -41,12 +41,12 @@ export const Playlist: Story = {
   render: (args) => (
     <View className="w-full gap-stack bg-surface p-inset">
       <YouTubeEmbed {...args} />
-      <Text className="text-caption text-text-muted">
+      <Span className="text-caption text-text-muted">
         Playlist only — starts at the first item and keeps the rest queued.
-      </Text>
-      <Text className="font-mono text-caption text-text-muted">
+      </Span>
+      <Span className="font-mono text-caption text-text-muted">
         {youTubeEmbedUrl({ videoId: null, playlistId: LIST_ID })}
-      </Text>
+      </Span>
     </View>
   ),
 };
@@ -61,9 +61,9 @@ export const VideoWithinAPlaylist: Story = {
   render: (args) => (
     <View className="w-full gap-stack bg-surface p-inset">
       <YouTubeEmbed {...args} />
-      <Text className="font-mono text-caption text-text-muted">
+      <Span className="font-mono text-caption text-text-muted">
         {youTubeEmbedUrl({ videoId: VIDEO_ID, playlistId: LIST_ID })}
-      </Text>
+      </Span>
     </View>
   ),
 };
@@ -90,14 +90,14 @@ export const ParsedFromPastedUrls: Story = {
           {urls.map((u) => {
             const t = youTubeTarget(u);
             return (
-              <Text key={u} className="font-mono text-caption text-text">
+              <Span key={u} className="font-mono text-caption text-text">
                 {u}
                 {'\n'}
                 {'  → '}
                 {t === null
                   ? 'not YouTube (or a viewer-private list)'
                   : `video ${t.videoId ?? '—'} · list ${t.playlistId ?? '—'}`}
-              </Text>
+              </Span>
             );
           })}
         </View>

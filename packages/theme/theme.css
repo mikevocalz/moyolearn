@@ -330,6 +330,8 @@
   --color-focus: light-dark(#3B6DF6, #5C8AFF);
   --color-danger: light-dark(#D31F2B, #FF7A85);
   --color-on-danger: light-dark(#FFFFFF, #3D0508);
+  --color-success: light-dark(#28613A, #7DB98B);
+  --color-info: light-dark(#0C6A68, #6FCAC5);
   --color-highlighter: light-dark(#34B2AD, #12A7A3);
   --color-on-highlighter: light-dark(#0D0C0B, #0D0C0B);
   --color-highlighter-underlay: light-dark(rgba(255, 225, 77, 0.24), rgba(242, 199, 0, 0.24));

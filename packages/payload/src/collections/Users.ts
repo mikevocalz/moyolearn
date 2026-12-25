@@ -22,6 +22,8 @@ export const Users: CollectionConfig = {
     None of that applies to an append-only record of a child's session.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   auth: true,
   // Preserve Payload's internal-staff gate while protecting the exact IDs
   // entrusted with Moyo sales. A different staff session cannot take over an

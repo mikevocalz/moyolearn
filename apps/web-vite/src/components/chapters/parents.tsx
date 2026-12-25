@@ -43,8 +43,10 @@ import {
   monthlyPriceSentence,
   CONSUMER_PLANS,
 } from '@acme/auth/plan-catalog';
-import { Container, Heading, Text } from '@acme/ui/typography';
 import {
+  Container,
+  Heading,
+  Text,
   Figcaption,
   Figure,
   Link,
@@ -53,7 +55,7 @@ import {
   Paragraph,
   Section,
   View,
-} from '@acme/ui/primitives';
+} from '@acme/ui/html';
 import { useMotionScene } from '@/motion';
 import type { MotionScene } from '@/motion';
 import { Photo } from '@/components/photo';

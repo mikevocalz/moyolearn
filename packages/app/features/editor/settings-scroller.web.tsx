@@ -1,5 +1,5 @@
 'use client';
-import { ScrollView } from '@acme/ui/tw';
+import { ScrollView } from '@acme/ui/html';
 import type { SettingsScrollerProps } from './settings-scroller.types.ts';
 
 /**

@@ -43,8 +43,7 @@
  *               doors learner door annotation shantell split-reveal thunk draw
  *               web-vite marketing
  */
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { Link, Paragraph, Section, View } from '@acme/ui/primitives';
+import { Container, Heading, Text, Link, Paragraph, Section, View } from '@acme/ui/html';
 import { APP_LEARNER, APP_LOGIN, APP_START } from '@/app-links';
 import { useMotionScene } from '@/motion';
 import type { MotionScene } from '@/motion';

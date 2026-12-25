@@ -20,16 +20,16 @@ the mount itself was built.
 
 ## Commands
 
-Run from the repo root (or from this directory with `pnpm <script>`):
+Run from the repo root (or from this directory with `bun run <script>`):
 
 ```bash
-pnpm --filter admin-vite dev        # dev server on :5174, SSR + HMR
-pnpm --filter admin-vite build      # client + SSR builds; NO prerender pass
-pnpm --filter admin-vite preview    # serve the built output
-pnpm --filter admin-vite typecheck  # tsc --noEmit
-pnpm --filter admin-vite lint       # eslint (shared flat config)
+bun run --filter admin-vite dev        # dev server on :5174, SSR + HMR
+bun run --filter admin-vite build      # client + SSR builds; NO prerender pass
+bun run --filter admin-vite preview    # serve the built output
+bun run --filter admin-vite typecheck  # tsc --noEmit
+bun run --filter admin-vite lint       # eslint (shared flat config)
 
-pnpm --filter admin-vite payload:importmap   # regenerate the import map
+bun run --filter admin-vite payload:importmap   # regenerate the import map
 ```
 
 Node must satisfy the root `engines` field (`>=24.15.0 <26`); the machine's
@@ -55,7 +55,7 @@ into `process.env` in the first place, so the shell has to do it:
 
 ```bash
 cd apps/admin-vite
-(set -a; . ../../.env; set +a; pnpm dev)     # http://localhost:5174/admin
+(set -a; . ../../.env; set +a; bun run dev)     # http://localhost:5174/admin
 ```
 
 | Variable | Required | Notes |
@@ -81,12 +81,12 @@ shared config, so any change to `admin.components.*` in
 consumers:
 
 ```bash
-pnpm --filter web payload:importmap          # apps/web/app/(payload)/admin/importMap.js
-pnpm --filter admin-vite payload:importmap   # apps/admin-vite/src/routes/_payload/importMap.js
+bun run --filter web payload:importmap          # apps/web/app/(payload)/admin/importMap.js
+bun run --filter admin-vite payload:importmap   # apps/admin-vite/src/routes/_payload/importMap.js
 ```
 
 The second script sets `PAYLOAD_IMPORT_MAP_FILE`, which is the only reason one
-config can serve two maps. Run it from the repo root or via `pnpm --filter`, not
+config can serve two maps. Run it from the repo root or via `bun run --filter`, not
 by hand from a shell whose CWD spells the repo root differently — the generator
 writes paths relative to the file it emits, and a case-mismatched root produces
 specifiers that resolve on macOS and fail on the Linux builder.
@@ -128,7 +128,7 @@ time — when there is no user — and then served by every static host ahead of
 server route:
 
 ```bash
-pnpm --filter admin-vite build
+bun run --filter admin-vite build
 find apps/admin-vite/dist/client -name '*.html'   # must print nothing
 ```
 
@@ -181,5 +181,5 @@ but a CDN may hold the redirect itself.
 - **Three canary versions move together.** `payload`, `@payloadcms/ui` and
   `@payloadcms/tanstack-start` are all `4.0.0-canary.29`, and the adapter's
   `payload` peer is an exact pin rather than a range. Bump one, bump all three in
-  `pnpm-workspace.yaml`, or `pnpm install` fails outright — which is the good
+  the root `package.json` catalog, or `bun install` fails outright — which is the good
   outcome.

@@ -53,27 +53,23 @@
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
 // SOT: design/screens/org/org.safety/contract.md · docs/pack/31-grade-voice-safety-incidents.md §5.2 §5.3 · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: org safety content web triage queue lifecycle advance severity regrade resolution filter unassigned s4 interrupt stale denied assign owner roster timeline note
-
 import { useState } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View } from '@acme/ui/tw';
-import {
-  Badge,
-  Button,
-  Card,
-  EmptyState,
-  ErrorMessage,
-  FilterBar,
-  Heading,
-  LoadingSkeleton,
-  ReadFailure,
-  SegmentedControl,
-  Text,
-  Textarea,
-} from '@acme/ui';
+import { Section, View, Heading, Text, Pressable } from '@acme/ui/html';
+import { ReadFailure, skeletonPulse, buttonLook, badgeLook, cardLook, emptyStateIconTile } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { ErrorMessage } from '@nyc-tron/ui/components/feedback/ErrorMessage';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { FilterBar } from '@nyc-tron/ui/components/data/FilterBar';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
-import { Pressable } from '@acme/ui/primitives';
-import { ShieldCheck } from '@acme/ui/icons';
+import { ShieldCheck } from '@acme/app/components/icons';
 import type { StaffTimelineActor, TriageRow } from './incidents.service.ts';
 import {
   incidentQueueItemsFrom,
@@ -197,16 +193,17 @@ function AssigneePanel({ row }: { row: TriageRow }) {
           The staff roster didn’t load, and assignment needs it. Reopen this incident in a moment.
         </Text>
       ) : roster.loading ? (
-        <LoadingSkeleton variant="card" count={1} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={1} />
       ) : (
         <View className="flex-row flex-wrap gap-element">
           {[...roster.staff]
             .sort((left, right) => Number(right.me) - Number(left.me))
             .map((member) => (
               <Button
+                {...buttonLook({ variant: 'outline', disabled: assign.isPending })}
+                icon={assign.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
                 key={member.id}
                 title={member.me ? 'Take it' : member.name}
-                variant="outline"
                 loading={assign.isPending}
                 onPress={() => {
                   assign.mutate({ incidentId: row.incidentId, assigneeId: member.id });
@@ -215,8 +212,9 @@ function AssigneePanel({ row }: { row: TriageRow }) {
             ))}
           {row.assigned ? (
             <Button
+              {...buttonLook({ variant: 'outline', disabled: assign.isPending })}
+              icon={assign.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Unassign"
-              variant="outline"
               loading={assign.isPending}
               onPress={() => {
                 assign.mutate({ incidentId: row.incidentId, assigneeId: null });
@@ -265,20 +263,22 @@ function StaffNoteComposer({ incidentId }: { incidentId: string }) {
 
   return (
     <View className="gap-element">
-      <Textarea
-        label="Add a triage note"
-        hint="Appends to the record — notes can’t be edited or removed later."
-        value={note}
-        onChangeText={setNote}
-        containerClassName="min-h-24"
-      />
+      <Field label="Add a triage note" description="Appends to the record — notes can’t be edited or removed later." className="min-h-24">
+        {({ controlProps }) => (
+            <Textarea
+              {...controlProps}
+              value={note}
+              onChangeText={setNote}
+            />
+          )}
+      </Field>
       {append.error !== null ? (
         <ErrorMessage message="Your note wasn’t saved — it’s still here. Try again in a moment." />
       ) : null}
       <Button
+        {...buttonLook({ variant: 'outline', disabled: (note.trim().length === 0) || (append.isPending), className: 'self-start' })}
+        icon={append.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
         title="Append note"
-        variant="outline"
-        className="self-start"
         loading={append.isPending}
         disabled={note.trim().length === 0}
         onPress={() => {
@@ -317,21 +317,23 @@ function TriagePanel({ row }: { row: TriageRow }) {
             Move to {STATUS_LABEL[move.status]}
           </Heading>
           {move.needsNote ? (
-            <Textarea
-              label="What was done"
-              hint="A parent reads this — it becomes “What happens next” on their incident view. Plain words."
-              value={note}
-              onChangeText={setNote}
-              containerClassName="min-h-24"
-            />
+            <Field label="What was done" description="A parent reads this — it becomes “What happens next” on their incident view. Plain words." className="min-h-24">
+              {({ controlProps }) => (
+                  <Textarea
+                    {...controlProps}
+                    value={note}
+                    onChangeText={setNote}
+                  />
+                )}
+            </Field>
           ) : null}
           {triage.error !== null ? (
             <ErrorMessage message="That move didn’t land — nothing changed on the record. Try again." />
           ) : null}
           <Button
+            {...buttonLook({ variant: 'outline', disabled: (move.needsNote && note.trim().length === 0) || (triage.isPending), className: 'self-start' })}
+            icon={triage.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
             title={move.title}
-            variant="outline"
-            className="self-start"
             loading={triage.isPending}
             disabled={move.needsNote && note.trim().length === 0}
             onPress={() => {
@@ -366,9 +368,9 @@ function TriagePanel({ row }: { row: TriageRow }) {
           <SegmentedControl options={SEVERITY_OPTIONS} value={severity} onChange={setSeverity} />
           {severity !== row.severity ? (
             <Button
+              {...buttonLook({ variant: 'outline', disabled: triage.isPending, className: 'self-start' })}
+              icon={triage.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title={`Set severity to ${severity}`}
-              variant="outline"
-              className="self-start"
               loading={triage.isPending}
               onPress={() => {
                 triage.mutate({ incidentId: row.incidentId, severity });
@@ -409,7 +411,7 @@ function QueueRow({
         aria-label={`${item.severity}, ${item.category}, ${item.status}`}
         className="min-h-14 flex-row items-center gap-stack border-b-2 border-border px-4 py-3 hover:bg-surface-raised"
       >
-        <Badge label={item.severity} tone={item.tone} />
+        <Badge {...badgeLook(item.tone)} label={item.severity} />
         <View className="flex-1 gap-0.5">
           <Text>{item.category}</Text>
           <Text variant="caption" tone="muted">
@@ -506,8 +508,8 @@ export function OrgSafetyContent() {
 
         {/* §5.3's single interrupt, from the server's count — no filter hides it. */}
         {interrupt !== null ? (
-          <Card className="gap-element">
-            <Badge label="Needs a person now" tone="danger" />
+          <Card {...cardLook({ className: 'gap-element' })}>
+            <Badge {...badgeLook('danger')} label="Needs a person now" />
             <Text>{interrupt}</Text>
             <Text variant="caption" tone="muted">
               An S4 stops the child’s session until a person clears it. It sorts to the top of this
@@ -517,8 +519,8 @@ export function OrgSafetyContent() {
         ) : null}
 
         {stale ? (
-          <Card className="gap-element">
-            <Badge label="Showing last-synced queue" tone="attention" />
+          <Card {...cardLook({ className: 'gap-element' })}>
+            <Badge {...badgeLook('attention')} label="Showing last-synced queue" />
             <Text>We can’t reach the server — deadlines and new incidents may have moved.</Text>
             <Text variant="caption" tone="muted">
               Triage is paused until the connection returns. Nothing shown here is live.
@@ -527,7 +529,7 @@ export function OrgSafetyContent() {
         ) : null}
 
         {!denied && (queue.rows.length > 0 || activeFilters > 0) ? (
-          <FilterBar activeCount={activeFilters} onClearAll={clearFilters}>
+          <FilterBar count={activeFilters} onClearAll={clearFilters}>
             <SegmentedControl
               options={SEVERITY_FILTER_OPTIONS}
               value={severityFilter}
@@ -593,8 +595,8 @@ function Body({
   */
   if (denied) {
     return (
-      <Card className="mx-4 gap-element">
-        <Badge label="Owners and managers" tone="neutral" />
+      <Card {...cardLook({ className: 'mx-4 gap-element' })}>
+        <Badge {...badgeLook('neutral')} label="Owners and managers" />
         <Text>This queue isn’t yours to read.</Text>
         <Text variant="caption" tone="muted">
           Incident triage is owner and manager work. Nothing is wrong with your account.
@@ -603,8 +605,8 @@ function Body({
             because a correct refusal with no door is still a dead end. */}
         <View className="self-start">
           <Button
+            {...buttonLook({ variant: 'outline' })}
             title="Back to Overview"
-            variant="outline"
             onPress={() => {
               router.push('/ops');
             }}
@@ -617,7 +619,7 @@ function Body({
   if (loading) {
     return (
       <View className="gap-element px-4">
-        <LoadingSkeleton variant="card" count={3} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={3} />
       </View>
     );
   }
@@ -652,6 +654,7 @@ function Body({
         action={
           copy.signedOut ? (
             <Button
+              {...buttonLook()}
               title="Sign in"
               onPress={() => {
                 router.push('/login');
@@ -659,8 +662,8 @@ function Body({
             />
           ) : (
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Back to Overview"
-              variant="ghost"
               onPress={() => {
                 router.push('/ops');
               }}
@@ -676,13 +679,13 @@ function Body({
     return (
       <EmptyState
         className="flex-1"
-        icon={<ShieldCheck size={28} className="text-text-muted" />}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
         title="No open incidents"
         description="No incident in this org owes anybody an answer. New reports land here as they are filed."
         action={
           <Button
+            {...buttonLook({ variant: 'outline' })}
             title="Back to Overview"
-            variant="outline"
             onPress={() => {
               router.push('/ops');
             }}
@@ -696,7 +699,7 @@ function Body({
     return (
       <EmptyState
         className="flex-1"
-        icon={<ShieldCheck size={28} className="text-text-muted" />}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
         title="Nothing in this slice"
         description="Clear the filters to see the whole queue."
       />

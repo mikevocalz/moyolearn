@@ -16,11 +16,18 @@
 // Mobbin: https://mobbin.com/screens/eaf43a41-dda3-4d9c-886b-21160666710b (Workable — the current file is the control, "Replace file or drag and drop here" inline, no box) · https://mobbin.com/screens/b4b8871e-e48c-4937-a9cc-260e9401a567 (HoneyBook — single image replace states the size limit up front) · https://mobbin.com/screens/35939a24-39ba-41e1-b3c1-9f38c2a99187 (Magnific — rules printed under the target, not discovered by rejection). Structure only.
 // SOT: docs/pack/30-upload-surfaces-spec.md §1, §6 · docs/pack/29-bunny-media-spec.md §3
 // SOT-KEYWORDS: replace target avatar logo drop optimistic revert retry upload surface
-import { Button, DropZone, FileTrigger, PasteWrapper, ProgressBar, Text, useInstanceStore, useStore } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { FileTrigger, PasteWrapper, useInstanceStore, useStore, buttonLook } from '../../components';
+import { DropZone } from '@nyc-tron/ui/components/files/DropZone';
+import { ProgressBar } from '@nyc-tron/ui/components/feedback/ProgressBar';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View } from '@acme/ui/html';
 import { MAX_BYTES, type MediaKind, type PresignResult } from './media.types.ts';
 import { useBunnyUpload } from './use-bunny-upload';
-import { acceptForKinds, validateCandidates, type CandidateFile } from './upload-surfaces.shared.ts';
+import {
+  acceptForKinds,
+  validateCandidates,
+  type CandidateFile,
+} from './upload-surfaces.shared.ts';
 import { pickUploadFiles } from './pick-upload-files';
 import { fileSize } from './file-size';
 
@@ -100,8 +107,8 @@ export function ReplaceTarget({
   return (
     <View className={`gap-element self-start ${className ?? ''}`}>
       <DropZone
-        bare
-        active={hovering}
+        unstyled
+        className={hovering ? 'rounded-card ring-4 ring-focus/30' : undefined}
         onEnter={() => store.setState((s) => ({ ...s, hovering: true }))}
         onExit={() => store.setState((s) => ({ ...s, hovering: false }))}
         onDrop={({ assets }) => {
@@ -147,9 +154,8 @@ export function ReplaceTarget({
 
       {uploader.busy ? (
         <ProgressBar
-          ratio={uploader.ratio}
+          {...(uploader.ratio === null ? { indeterminate: true } : { value: uploader.ratio * 100, showValue: true })}
           label={`Uploading ${staged?.name ?? 'file'}`}
-          valueText={uploader.ratio === null ? null : `${Math.round(uploader.ratio * 100)}%`}
         />
       ) : null}
 
@@ -159,9 +165,8 @@ export function ReplaceTarget({
             {uploader.error ?? 'That didn’t save.'}
           </Text>
           <Button
+            {...buttonLook({ variant: 'outline', size: 'sm' })}
             title="Retry"
-            variant="outline"
-            size="sm"
             onPress={() => {
               const file = store.getState().staged;
               if (file !== null) void run(file);

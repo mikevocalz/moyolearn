@@ -4,8 +4,9 @@
 // SOT-KEYWORDS: crop preview original page rotate reset source preservation
 import { useEffect, useRef, useState } from 'react';
 import * as ImageManipulator from 'expo-image-manipulator';
-import { Button, Image, Text } from '@acme/ui';
-import { ScrollView } from '@acme/ui/primitives';
+import { Image, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, ScrollView } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
 export interface CropPreviewProps {
@@ -78,32 +79,26 @@ export function CropPreview({
           : 'Check that all of your work is visible.'}
       </Text>
       <Button
+        {...buttonLook({ variant: 'outline', size: size, disabled: busy })}
         title="Rotate"
-        variant="outline"
-        size={size}
         onPress={rotate}
         disabled={busy}
       />
       <Button
+        {...buttonLook({ variant: 'ghost', size: size, disabled: busy })}
         title="Reset"
-        variant="ghost"
-        size={size}
         onPress={() => setWorkingUri(source)}
         disabled={busy}
       />
       <Button
+        {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: busy })}
         title="Use this page"
-        variant="highlighter"
-        size={size}
-        fullWidth
         onPress={() => onCrop(workingUri)}
         disabled={busy}
       />
       <Button
+        {...buttonLook({ variant: 'outline', size: size, fullWidth: true, disabled: busy })}
         title="Retake"
-        variant="outline"
-        size={size}
-        fullWidth
         onPress={onCancel}
         disabled={busy}
       />

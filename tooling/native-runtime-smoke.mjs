@@ -21,6 +21,53 @@ const FLOW = join(ROOT, 'tooling/fixtures/native-runtime/render-lifecycle.yaml')
 export const IOS_STARTUP_BUDGET = Object.freeze({ daemonMs: 120_000, bootMs: 600_000, processMs: 750_000 });
 export const RUNTIME_TEST_BUDGET = Object.freeze({ flowMs: 600_000, reportingMs: 60_000, processMs: 780_000 });
 export const METRO_BUNDLE_TIMEOUT_MS = 360_000;
+// The app asks for these at launch (packages/app/features/permissions), and the
+// iOS alert covers the first screen the flow waits for. Granting them on the
+// CI-owned simulator first means no alert appears; the flow tests rendering.
+export const IOS_LAUNCH_PRIVACY_GRANTS = Object.freeze(['microphone', 'camera', 'photos']);
+// The 7 GB hosted Mac runs out of memory with the iPad simulator, Metro and
+// the app up together (runs 51543719667 and 51543566006: about 100 MB free,
+// 3.4 GB swapped out, simctl calls timing out). In this CI-only harness Metro
+// keeps one transform worker on iOS: each idle worker holds its heap after
+// the preflight bundle. Developers' own `expo start` is unchanged.
+export const IOS_METRO_MAX_WORKERS = 1;
+// The simulator's own background apps were the largest resident processes
+// on the host (150-420 MB each). None of them is part of what the check
+// tests, so they are stopped after boot. SpringBoard, the photo library,
+// the XCTest runner and the app itself are never matched.
+export const IOS_SIMULATOR_IDLE_SERVICES = /widget|chronod|news|health|mobilecal|calendar|reminders|fitness|workout|shortcut|amsengagementd|weather|stocks|family/i;
+const IOS_SIMULATOR_KEPT_SERVICES = /springboard|assetsd|photos\.|posterboard|backboard|frontboard|xctest|agentdevice|moyolearn|testmanager/i;
+
+export function metroStartArgs(platform, port) {
+  const args = ['run', 'expo', 'start', '--localhost', '--port', String(port)];
+  return platform === 'ios' ? [...args, '--max-workers', String(IOS_METRO_MAX_WORKERS)] : args;
+}
+
+// `launchctl list` prints PID, status and label per line. Pick the running
+// background services the check does not need.
+export function idleSimulatorServices(launchctlList) {
+  return launchctlList.split('\n').map((line) => line.trim().split(/\s+/)).filter((fields) => fields.length >= 3)
+    .filter(([pid]) => /^\d+$/.test(pid))
+    .map((fields) => fields.slice(2).join(' '))
+    .filter((label) => IOS_SIMULATOR_IDLE_SERVICES.test(label) && !IOS_SIMULATOR_KEPT_SERVICES.test(label));
+}
+
+async function stopIdleSimulatorServices(udid, log) {
+  const listed = await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'list'], { log, phase: 'list-simulator-services', timeout: 60_000 });
+  const labels = idleSimulatorServices(listed);
+  const stopped = [];
+  for (const label of labels) {
+    try {
+      await command('xcrun', ['simctl', 'spawn', udid, 'launchctl', 'remove', label], { log, phase: 'stop-simulator-service', timeout: 15_000 });
+      stopped.push(label);
+    } catch (error) { log?.write(`Could not stop ${label}: ${error.message}\n`); }
+  }
+  return stopped;
+}
+// agent-device builds its XCTest runner on first use. Cold, that build took
+// about 5.5 minutes inside the flow and outlived the flow's first wait (#165,
+// run 51380099004), so the runner is prepared on its own budget beforehand.
+export const IOS_RUNNER_PREPARE_BUDGET = Object.freeze({ prepareMs: 900_000, processMs: 960_000 });
 export const AGENT_DEVICE = Object.freeze({
   version: '0.21.37',
   url: 'https://registry.npmjs.org/agent-device/-/agent-device-0.21.37.tgz',
@@ -68,13 +115,32 @@ export function runtimeEnvironment(base) {
   };
 }
 
-export function metroEnvironment(base) {
-  return {
+// The stock Android emulator reaches the runner's loopback at 10.0.2.2
+// (https://developer.android.com/studio/run/emulator-networking). The app
+// talks to Metro and the anonymous API there rather than through adb reverse:
+// a reverse mapping lives in the adb connection, and runs showed it dropped
+// mid-flow, so a lazy route bundle or a cold relaunch fetched in that gap
+// failed ("Could not load bundle", "Unable to load script").
+export const ANDROID_EMULATOR_HOST = '10.0.2.2';
+
+export function metroEnvironment(base, { platform } = {}) {
+  const environment = {
     ...runtimeEnvironment(base),
     // Expo's --localhost binds the first resolved localhost address. Keep it
-    // on IPv4 to match the readiness URL and adb reverse, without exposing it
-    // on a LAN interface or discarding existing Node memory/debug settings.
+    // on IPv4 to match the readiness URL, without exposing it on a LAN
+    // interface or discarding existing Node memory/debug settings.
     NODE_OPTIONS: [base.NODE_OPTIONS, '--dns-result-order=ipv4first'].filter(Boolean).join(' '),
+  };
+  if (platform !== 'android') return environment;
+  const origin = `http://${ANDROID_EMULATOR_HOST}:${API_PORT}`;
+  return {
+    ...environment,
+    EXPO_PUBLIC_APP_URL: origin, NEXT_PUBLIC_APP_URL: origin,
+    EXPO_PUBLIC_AUTH_URL: origin, NEXT_PUBLIC_AUTH_URL: origin,
+    // Metro still listens on 127.0.0.1 only. Expo CLI 58.1.25+ refuses a
+    // non-loopback Host header (the emulator sends 10.0.2.2:8081) unless the
+    // packager hostname is named; naming it also makes Expo's URLs use it.
+    REACT_NATIVE_PACKAGER_HOSTNAME: ANDROID_EMULATOR_HOST,
   };
 }
 
@@ -149,19 +215,17 @@ export async function retainAndroidFailureDiagnostics(device, destination, { env
   await mkdir(destination, { recursive: true });
   const files = []; const warnings = [];
   const diagnostics = [
-    ['android-crash.log', 'android-crash-buffer', ['logcat', '-b', 'crash', '-d', '-v', 'threadtime', '-t', '400']],
+    ['android-crash.log', 'android-crash-buffer', ['logcat', '-b', 'crash', '-d', '-v', 'threadtime', '-t', '4000']],
     ['android-app-exit-info.log', 'android-app-exit-info', ['shell', 'dumpsys', 'activity', 'exit-info', APP_ID]],
     ['android-react-native.log', 'android-react-native-log', ['logcat', '-b', 'main', '-d', '-v', 'threadtime', '-t', '1500',
       'ReactNativeJS:V', 'ReactNative:V', 'ReactHost:V', 'OkHttp:V', 'AndroidRuntime:V', '*:S']],
-    // Whether the device can still reach Metro through the harness's reverse.
-    ['android-port-reverse.log', 'android-port-reverse', ['reverse', '--list']],
-    // Keep nc's stdin open while Metro answers: on EOF toybox nc half-closes the
-    // socket, and adbd's reverse forwarder then closes the whole stream, which
-    // can drop the reply. The sleep bounds the read; nc exits when Metro closes.
+    // Whether the device can still reach Metro at the emulator's host alias.
+    // Keep nc's stdin open while Metro answers: on EOF toybox nc half-closes
+    // the socket, which can drop the reply. The sleep bounds the read.
     ['android-metro-reachability.log', 'android-metro-reachability',
-      ['shell', `(printf 'GET /status HTTP/1.0\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 127.0.0.1 ${METRO_PORT}`]],
-    // A reverse mapping lives in adbd. When adbd restarts, every mapping and open
-    // adb shell is dropped. Record when adbd last started and why memory ran low.
+      ['shell', `(printf 'GET /status HTTP/1.0\\r\\nHost: ${ANDROID_EMULATOR_HOST}:${METRO_PORT}\\r\\n\\r\\n'; sleep 5) | toybox nc -w 5 ${ANDROID_EMULATOR_HOST} ${METRO_PORT}`]],
+    // When adbd restarts, every open adb shell is dropped. Record when adbd
+    // last started and why memory ran low.
     ['android-adbd.log', 'android-adbd', ['shell', 'getprop init.svc.adbd; ps -A -o PID,STIME,ELAPSED,NAME | grep -E "adbd|PID"; '
       + 'cat /proc/meminfo | head -6; logcat -b all -d -v threadtime | grep -iE "adbd|lmkd|lowmemorykiller|am_kill|am_low_memory" | tail -n 200']],
   ];
@@ -194,6 +258,8 @@ export async function retainIosFailureDiagnostics(device, destination, {
   // Memory and process evidence for a host too loaded to run simctl in time.
   await retainCommandOutput(destination, 'ios-host-vm-stat.log', 'ios-host-vm-stat', 'vm_stat', [], { env, files, warnings });
   await retainCommandOutput(destination, 'ios-host-processes.log', 'ios-host-processes', 'ps', ['-axm', '-o', 'rss=,%cpu=,comm='], { env, files, warnings, timeout: 60_000 });
+  // ps counts resident memory only; top also shows what each process holds compressed.
+  await retainCommandOutput(destination, 'ios-host-memory-top.log', 'ios-host-memory-top', 'top', ['-l', '1', '-o', 'mem', '-n', '25', '-stats', 'pid,command,mem,cmprs'], { env, files, warnings, timeout: 60_000 });
   let reports = [];
   try { reports = await readdir(reportsDir, { withFileTypes: true }); } catch (error) {
     if (error.code !== 'ENOENT') warnings.push(`crash report listing failed (${error.code ?? error.name})`);
@@ -326,46 +392,6 @@ export async function hashMetroBundle(url, { log, timeout = METRO_BUNDLE_TIMEOUT
   }
 }
 
-// A reverse mapping lives in adbd, so an adbd or adb-server restart during the
-// flow silently drops it. A cold relaunch then shows "Unable to load script"
-// while Metro is still up. Each tick lists the mappings, records any that went
-// missing (the evidence a later diagnostic can no longer see, since this puts
-// them back), and re-adds only those. One tick at a time; a slow adb skips ticks.
-export function keepAndroidReverse(serial, ports, {
-  run = (args) => command('adb', ['-s', serial, ...args], { timeout: 10_000, phase: 'android-reverse-refresh' }),
-  intervalMs = 5_000, log,
-} = {}) {
-  const stats = { checks: 0, missing: [], readded: 0, failures: 0, lastError: null };
-  let stopped = false; let running = null;
-  const note = (line) => log?.write(`[android-reverse] ${JSON.stringify({ at: new Date().toISOString(), ...line })}\n`);
-  const tick = async () => {
-    try {
-      const listing = await run(['reverse', '--list']);
-      stats.checks += 1;
-      for (const port of ports) {
-        if (stopped) return;
-        if (new RegExp(`tcp:${port}\\s+tcp:${port}(\\s|$)`).test(listing)) continue;
-        stats.missing.push({ port, at: new Date().toISOString() });
-        note({ event: 'missing', port });
-        await run(['reverse', `tcp:${port}`, `tcp:${port}`]);
-        stats.readded += 1;
-      }
-    } catch (error) {
-      stats.failures += 1; stats.lastError = error.message;
-      note({ event: 'failure', message: error.message });
-    }
-  };
-  const timer = setInterval(() => {
-    if (stopped || running) return;
-    running = tick().finally(() => { running = null; });
-  }, intervalMs);
-  timer.unref?.();
-  return {
-    stats,
-    async stop() { stopped = true; clearInterval(timer); await running; return stats; },
-  };
-}
-
 export function command(executable, args, {
   env = runtimeEnvironment(process.env), log, timeout = 120_000, cwd = ROOT,
   phase = `${basename(executable)} ${args[0] ?? ''}`.trim(),
@@ -476,7 +502,7 @@ async function main() {
     runUrl: `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
     runAttempt: process.env.GITHUB_RUN_ATTEMPT ?? null,
     tool: AGENT_DEVICE, appId: APP_ID, flowBudget: RUNTIME_TEST_BUDGET,
-    pnpmLockSha256: await hashFile(join(ROOT, 'pnpm-lock.yaml')),
+    lockfile: 'bun.lock', lockSha256: await hashFile(join(ROOT, 'bun.lock')),
     flowSha256: await hashFile(FLOW),
     limitations: [
       'Virtual-device execution only; not physical hardware, touch latency, thermal or frame-budget acceptance.',
@@ -486,7 +512,7 @@ async function main() {
       'Positive FPS proves the native render loop executes; retained screenshots still require visual inspection.',
     ],
   };
-  let agent; let agentState; let agentEnv; let metro; let server; let deviceFlags; let failure; let reverseKeeper;
+  let agent; let agentState; let agentEnv; let metro; let server; let deviceFlags; let failure;
   const saveReceipt = () => writeFile(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`);
   try {
     await saveReceipt();
@@ -509,25 +535,21 @@ async function main() {
       receipt.device.apiLevel = await command('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.version.sdk']);
       receipt.device.buildFingerprint = await command('adb', ['-s', serial, 'shell', 'getprop', 'ro.build.fingerprint']);
       deviceFlags = ['--platform', 'android', '--serial', serial];
-      for (const port of [METRO_PORT, API_PORT]) await command('adb', ['-s', serial, 'reverse', `tcp:${port}`, `tcp:${port}`], { log });
+      receipt.device.metroHost = ANDROID_EMULATOR_HOST;
     }
     await saveReceipt();
     agent = await installAgent(process.env.RUNNER_TEMP, log);
     agentState = await mkdtemp(join(process.env.RUNNER_TEMP, 'moyo-device-state-'));
     agentEnv = agentEnvironment(process.env, agentState);
-    if (values.platform === 'ios') {
-      receipt.startupBudget = IOS_STARTUP_BUDGET;
-      await saveReceipt();
-      // Daemon attachment precedes the tool's boot deadline. The outer limit
-      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
-      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
-        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
-      });
-    }
-    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
     server = await startAnonymousApi(apiLog);
-    metro = spawn('pnpm', ['--filter', 'mobile', 'exec', 'expo', 'start', '--localhost', '--port', String(METRO_PORT)], {
-      cwd: ROOT, env: metroEnvironment(process.env), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
+    // Bundle before the iPad boots. The hosted macOS runner has 7 GB and 3
+    // cores; with the simulator up, Metro (about 5 GB at peak for this graph)
+    // swaps and took 420 s, past the preflight budget. Alone it has the host,
+    // and the app's launch request reuses the graph Metro keeps in memory.
+    // `bun run <bin>` resolves the workspace's installed expo (no download) and
+    // honours its node shebang, matching the former `bun run --filter mobile exec`.
+    metro = spawn('bun', metroStartArgs(values.platform, METRO_PORT), {
+      cwd: join(ROOT, 'apps/mobile'), env: metroEnvironment(process.env, { platform: values.platform }), detached: true, stdio: ['ignore', 'pipe', 'pipe'],
     });
     metro.stdout.pipe(metroLog, { end: false }); metro.stderr.pipe(metroLog, { end: false });
     metro.on('error', (error) => { log.write(`Metro process error: ${error.message}\n`); });
@@ -536,12 +558,34 @@ async function main() {
     const bundle = await hashMetroBundle(bundleUrl, { log });
     receipt.metroBundleSha256 = bundle.sha256;
     receipt.metroBundleRequest = bundle;
+    if (values.platform === 'ios') {
+      receipt.startupBudget = IOS_STARTUP_BUDGET;
+      await saveReceipt();
+      // Daemon attachment precedes the tool's boot deadline. The outer limit
+      // must cover both budgets plus shutdown/scheduling margin on a cold VM.
+      await command(process.execPath, [agent, 'boot', ...deviceFlags, '--timeout', String(IOS_STARTUP_BUDGET.bootMs)], {
+        env: agentEnv, log, phase: 'boot-ipad-simulator', timeout: IOS_STARTUP_BUDGET.processMs,
+      });
+      // Best effort: a service that will not stop leaves the run as it was.
+      receipt.stoppedSimulatorServices = await stopIdleSimulatorServices(receipt.device.udid, log)
+        .catch((error) => { receipt.simulatorServicesWarning = error.message; return []; });
+      await command('vm_stat', [], { log, phase: 'host-memory-after-boot', timeout: 20_000 }).catch(() => {});
+    }
+    await command(process.execPath, [agent, 'install', APP_ID, artifact, ...deviceFlags], { env: agentEnv, log, phase: 'install-native-app', timeout: 500_000 });
+    if (values.platform === 'ios') {
+      for (const service of IOS_LAUNCH_PRIVACY_GRANTS) {
+        await command('xcrun', ['simctl', 'privacy', receipt.device.udid, 'grant', service, APP_ID], { log, phase: `grant-ios-${service}`, timeout: 30_000 });
+      }
+      receipt.iosPrivacyGrants = IOS_LAUNCH_PRIVACY_GRANTS;
+      await command(process.execPath, [agent, 'prepare', 'ios-runner', ...deviceFlags, '--timeout', String(IOS_RUNNER_PREPARE_BUDGET.prepareMs)], {
+        env: agentEnv, log, phase: 'prepare-ios-runner', timeout: IOS_RUNNER_PREPARE_BUDGET.processMs,
+      });
+    }
     const junit = join(artifacts, 'junit.xml');
-    if (values.platform === 'android') reverseKeeper = keepAndroidReverse(receipt.device.serial, [METRO_PORT, API_PORT], { log });
     // A long Metro bundle can outlast the daemon's idle window. Its fresh
     // attachment precedes the unchanged per-attempt test deadline too.
     await command(process.execPath, [agent, 'test', FLOW, '--maestro', ...deviceFlags,
-      '--metro-host', '127.0.0.1', '--metro-port', String(METRO_PORT),
+      '--metro-host', values.platform === 'android' ? ANDROID_EMULATOR_HOST : '127.0.0.1', '--metro-port', String(METRO_PORT),
       '--env', `EVIDENCE_DIR=${artifacts}`, '--timeout', String(RUNTIME_TEST_BUDGET.flowMs), '--retries', '0',
       '--artifacts-dir', join(artifacts, 'attempts'), '--reporter', 'default', '--reporter', `junit:${junit}`,
     ], { env: agentEnv, log, phase: 'execute-render-lifecycle', timeout: RUNTIME_TEST_BUDGET.processMs });
@@ -555,7 +599,6 @@ async function main() {
     receipt.status = 'failed'; receipt.failure = error.message; failure = error;
     receipt.failureDetails = runtimeFailureDetails(error, metro);
   } finally {
-    if (reverseKeeper) receipt.androidReverseRefresh = await reverseKeeper.stop();
     if (failure && receipt.device?.kind === 'Android emulator') {
       await retainAndroidFailureDiagnostics(receipt.device, artifacts)
         .then((diagnostics) => { receipt.androidFailureDiagnostics = diagnostics; })

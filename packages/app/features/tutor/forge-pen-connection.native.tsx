@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState, Modal, Platform } from 'react-native';
 import { useStore } from 'zustand';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View } from '@acme/ui/html';
 import { getForgeBluetooth } from '@nitro-forge/bluetooth-v1';
 import {
   createAndroidBlePenPort, createPenConnectionController, PenConnectionDialog,
@@ -74,8 +75,8 @@ export function useForgePenConnection(visionOS: boolean) {
         <View className="bg-surface rounded-xl p-inset gap-element" style={{ width: '100%', maxWidth: 480 }} accessibilityViewIsModal>
           <Text variant="heading">Connect your pen</Text>
           <Text>{error ?? 'Pen connection is unavailable.'}</Text>
-          <Button title="Try again" onPress={initialize} />
-          <Button title="Close" variant="outline" onPress={close} />
+          <Button {...buttonLook()} title="Try again" onPress={initialize} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Close" onPress={close} />
         </View>
       </View>
     </Modal>

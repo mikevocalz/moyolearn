@@ -2,7 +2,6 @@
 // GuidedFrame — native live camera view with Skia edge overlay and capture trigger.
 // SOT: docs/pack/24-homework-capture-spec.md §2
 // SOT-KEYWORDS: guidedframe camera capture takephoto visioncamera native age band skia realtime hints
-
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet } from 'react-native';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
@@ -15,8 +14,9 @@ import {
   usePhotoOutput,
 } from 'react-native-vision-camera';
 import type { CameraRef } from 'react-native-vision-camera';
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 import type { CapturePhoto } from './types';
 
@@ -126,17 +126,15 @@ export function GuidedFrame({
         </Text>
         {onPickPhoto ? (
           <Button
+            {...buttonLook({ variant: 'outline', size: buttonSize })}
             title="Choose photo"
-            variant="outline"
-            size={buttonSize}
             onPress={onPickPhoto}
           />
         ) : null}
         {onBack ? (
           <Button
+            {...buttonLook({ variant: 'ghost', size: buttonSize })}
             title="Cancel"
-            variant="ghost"
-            size={buttonSize}
             onPress={onBack}
           />
         ) : null}
@@ -152,17 +150,15 @@ export function GuidedFrame({
         </Text>
         {onPickPhoto ? (
           <Button
+            {...buttonLook({ variant: 'outline', size: buttonSize })}
             title="Choose photo"
-            variant="outline"
-            size={buttonSize}
             onPress={onPickPhoto}
           />
         ) : null}
         {onBack ? (
           <Button
+            {...buttonLook({ variant: 'ghost', size: buttonSize })}
             title="Cancel"
-            variant="ghost"
-            size={buttonSize}
             onPress={onBack}
           />
         ) : null}
@@ -198,27 +194,23 @@ export function GuidedFrame({
       <View className="absolute bottom-0 left-0 right-0 p-inset gap-element">
         {onPickPhoto ? (
           <Button
+            {...buttonLook({ variant: 'outline', size: buttonSize, disabled: busy })}
             title="Choose photo"
-            variant="outline"
-            size={buttonSize}
             onPress={onPickPhoto}
             disabled={busy}
           />
         ) : null}
         <Button
+          {...buttonLook({ variant: 'highlighter', size: buttonSize, fullWidth: true, disabled: busy || !active })}
           title={busy ? 'Taking photo…' : captureLabel}
           disabled={busy || !active}
-          variant="highlighter"
-          size={buttonSize}
-          fullWidth
           onPress={handleCapture}
           aria-label="Take picture of your work"
         />
         {onBack ? (
           <Button
+            {...buttonLook({ variant: 'ghost', size: buttonSize, disabled: busy })}
             title="Cancel"
-            variant="ghost"
-            size={buttonSize}
             onPress={onBack}
             disabled={busy}
           />

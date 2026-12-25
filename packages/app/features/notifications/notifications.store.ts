@@ -14,7 +14,7 @@
 // SOT: design/screens/org/org.inbox/contract.md · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: org inbox notifications store items exit target schedule crm zustand
 import { create } from 'zustand';
-import { Calendar, MessageCircle, UserPlus } from '@acme/ui/icons';
+import { Calendar, MessageCircle, UserPlus } from '@acme/app/components/icons';
 import { leadsRootPath } from '../ops';
 
 export interface Notification {

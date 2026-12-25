@@ -3,7 +3,7 @@
 // prove the gate trips; the registry tests are the gate itself.
 //
 // Refresh the snapshot after an intended change with
-//   UPDATE_MOTION_SNAPSHOTS=1 pnpm --filter @acme/motion test
+//   UPDATE_MOTION_SNAPSHOTS=1 bun run --filter @acme/motion test
 // and review the diff: every changed number is a frame that now looks different.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

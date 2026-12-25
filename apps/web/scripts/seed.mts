@@ -1,6 +1,6 @@
 // Dev seed. Writes the mock cast's ORG-side rows into Payload.
 //
-// Run: `pnpm --filter web seed`
+// Run: `bun run --filter web seed`
 //
 // It is a script rather than a migration on purpose. Migrations describe schema;
 // this describes demo content, and a migration that inserts rows fires again on
@@ -35,6 +35,7 @@ const payload = await getPayload({ config });
 for (const org of MOCK_ORGS) {
   const { docs } = await payload.find({
     collection: 'organizations',
+    overrideAccess: true,
     where: { slug: { equals: org.slug } },
     limit: 1,
   });
@@ -49,10 +50,10 @@ for (const org of MOCK_ORGS) {
   if (docs[0]?.id) {
     // Orgs ARE updated in place, unlike leads: name, logo and accent are
     // presentation the seed owns, and nobody moves them by hand in the admin.
-    await payload.update({ collection: 'organizations', id: docs[0].id, data });
+    await payload.update({ collection: 'organizations', overrideAccess: true, id: docs[0].id, data });
     console.log(`org      ~ ${org.slug}`);
   } else {
-    await payload.create({ collection: 'organizations', data });
+    await payload.create({ collection: 'organizations', overrideAccess: true, data });
     console.log(`org      + ${org.slug}`);
   }
 }
@@ -137,6 +138,7 @@ for (const learner of MOCK_LEARNERS) {
 for (const [slug, rows] of Object.entries(PIPELINES)) {
   const existing = await payload.find({
     collection: 'leads',
+    overrideAccess: true,
     where: { orgId: { equals: slug } },
     limit: 1,
   });
@@ -145,7 +147,7 @@ for (const [slug, rows] of Object.entries(PIPELINES)) {
     continue;
   }
   for (const data of rows) {
-    await payload.create({ collection: 'leads', data });
+    await payload.create({ collection: 'leads', overrideAccess: true, data });
   }
   console.log(`leads    + ${slug} (${rows.length})`);
 }
@@ -161,6 +163,7 @@ for (const guardian of MOCK_GUARDIANS) {
   for (const learnerId of guardian.learnerIds) {
     const link = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         and: [
           { guardianAuthId: { equals: guardian.id } },
@@ -172,6 +175,7 @@ for (const guardian of MOCK_GUARDIANS) {
     if (link.docs.length === 0) {
       await payload.create({
         collection: 'guardianships',
+        overrideAccess: true,
         data: {
           guardianAuthId: guardian.id,
           learnerAuthId: learnerId,
@@ -190,6 +194,7 @@ for (const guardian of MOCK_GUARDIANS) {
     */
     const consent = await payload.find({
       collection: 'consents',
+      overrideAccess: true,
       where: {
         and: [
           { guardianAuthId: { equals: guardian.id } },
@@ -201,6 +206,7 @@ for (const guardian of MOCK_GUARDIANS) {
     if (consent.docs.length === 0) {
       await payload.create({
         collection: 'consents',
+        overrideAccess: true,
         data: {
           learnerAuthId: learnerId,
           guardianAuthId: guardian.id,

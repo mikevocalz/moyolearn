@@ -13,9 +13,14 @@
 // current one). Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding teacher s25 class roster join code guardian assignment
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Badge, Button, Card, Dial, FadeIn, Heading, PressScale, Text, Textarea, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, PressScale, badgeLook, buttonLook, cardLook } from '../../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
 import { parseInvitees } from '../business/steps';
 import { useTeacherOnboarding } from './store';
 import {
@@ -45,9 +50,9 @@ export function TeacherOnboardingContent({ onExit }: { onExit: () => void }) {
               Step {index} of {total}
             </Text>
             <View className="flex-row items-center gap-element">
-              {draft.code ? <Badge tone="primary" label={draft.code} /> : null}
+              {draft.code ? <Badge {...badgeLook('primary')} label={draft.code} /> : null}
               {/* H3/H4: the same way out S21 offers. */}
-              <Button variant="ghost" size="sm" title="Save & exit" onPress={onExit} />
+              <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Save & exit" onPress={onExit} />
             </View>
           </View>
         </FadeIn>
@@ -61,14 +66,14 @@ export function TeacherOnboardingContent({ onExit }: { onExit: () => void }) {
               A few minutes: your class, how students join, and one assignment out the door.
             </TWText>
             <Button
+              {...buttonLook({ variant: draft.google ? 'outline' : 'primary' })}
               title="Continue with Google"
-              variant={draft.google ? 'outline' : 'primary'}
               onPress={() => patch({ google: true })}
             />
             <Text variant="label" tone="muted">
               or use your school email
             </Text>
-            <TextField
+            <TextField id="teacher-onboarding-content-email"
               label="Email"
               value={draft.email}
               onChangeText={(email: string) => patch({ email, google: false })}
@@ -81,15 +86,15 @@ export function TeacherOnboardingContent({ onExit }: { onExit: () => void }) {
             <Heading level={1} size="title">
               Your class
             </Heading>
-            <TextField
+            <TextField id="teacher-onboarding-content-school"
               label="School"
-              hint="Optional."
+              helperText="Optional."
               value={draft.school}
               onChangeText={(school: string) => patch({ school })}
             />
-            <TextField
+            <TextField id="teacher-onboarding-content-class-name"
               label="Class name"
-              hint="What you call it — students will see this."
+              helperText="What you call it — students will see this."
               value={draft.className}
               onChangeText={(className: string) => patch({ className })}
             />
@@ -158,11 +163,11 @@ export function TeacherOnboardingContent({ onExit }: { onExit: () => void }) {
         ) : null}
 
         <View className="flex-row items-center gap-element">
-          {back ? <Button variant="outline" title="Back" onPress={() => setStep(back)} /> : null}
+          {back ? <Button {...buttonLook({ variant: 'outline' })} title="Back" onPress={() => setStep(back)} /> : null}
           <Button
+            {...buttonLook({ disabled: !canAdvance(step, draft), className: 'flex-1' })}
             title={step === 'assignment' ? 'Send it' : 'Continue'}
             disabled={!canAdvance(step, draft)}
-            className="flex-1"
             onPress={() => {
               if (step === 'assignment') sendAssignment();
               advance();
@@ -190,10 +195,10 @@ function Roster({ onSetGuardianEmails }: { onSetGuardianEmails: (emails: string[
         How students join
       </Heading>
       {options.map((option) => (
-        <Card key={option.method} className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })} key={option.method}>
           <View className="flex-row items-center justify-between">
             <TWText className="text-body font-semibold text-text">{option.label}</TWText>
-            {option.method === 'class-code' ? <Badge tone="primary" label={draft.code} /> : null}
+            {option.method === 'class-code' ? <Badge {...badgeLook('primary')} label={draft.code} /> : null}
           </View>
           {/* Duolingo states what the code grants before anyone uses it. */}
           <TWText className="text-body text-text">{option.grants}</TWText>
@@ -205,12 +210,15 @@ function Roster({ onSetGuardianEmails }: { onSetGuardianEmails: (emails: string[
             </TWText>
           ) : (
             <View className="gap-stack">
-              <Textarea
-                label="Guardian email addresses"
-                hint="Theirs, not the students'. Paste a list — commas, spaces or new lines all work."
-                value={draft.guardianEmails.join('\n')}
-                onChangeText={(text: string) => onSetGuardianEmails(parseInvitees(text))}
-              />
+              <Field label="Guardian email addresses" description="Theirs, not the students'. Paste a list — commas, spaces or new lines all work.">
+                {({ controlProps }) => (
+                    <Textarea
+                      {...controlProps}
+                      value={draft.guardianEmails.join('\n')}
+                      onChangeText={(text: string) => onSetGuardianEmails(parseInvitees(text))}
+                    />
+                  )}
+              </Field>
               <Text variant="label" tone="muted">
                 {draft.guardianEmails.length === 0
                   ? 'You can send these later — the class works without them.'

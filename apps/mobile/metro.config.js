@@ -1,6 +1,7 @@
 const path = require("node:path");
 const { getDefaultConfig } = require("expo/metro-config");
 const { withUniwindConfig } = require("uniwind/metro");
+const { withTronHost } = require("../../tooling/tron-host/metro.cjs");
 
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
@@ -276,6 +277,14 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     ? viroPreviousResolver(resolverContext, name, platform)
     : resolverContext.resolveRequest(resolverContext, name, platform);
 };
+
+/*
+  NYC-Tron UI on WEB only: `react-native` imported from inside
+  node_modules/@nyc-tron/** resolves to the semantic web host
+  (@acme/ui/html/tron-host), so Expo web emits the same <button>/<span> DOM as
+  Next and Vite. iOS/Android/visionOS are untouched (docs/ui/nyc-tron.md).
+*/
+config.resolver.resolveRequest = withTronHost(config.resolver.resolveRequest);
 
 module.exports = withUniwindConfig(config, {
   cssEntryFile: "./global.css",

@@ -22,12 +22,15 @@
 // adds a status and an alert list and no action that costs money.
 // SOT: docs/pack/04-screen-briefs.md §S12 · docs/pack/07-security-child-ai-safety-spec.md §S26 · docs/pack/12-systems-design-prompt.md §5
 // SOT-KEYWORDS: ai activity permissions consent retention observation parent safety status paused alert crisis guardian
-
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, EmptyState, Heading, PressScale, Switch, Text, FadeIn } from '@acme/ui';
-import { Users } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, PressScale, FadeIn, emptyStateIconTile, buttonLook, cardLook } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Switch } from '@nyc-tron/ui/components/forms/Switch';
+import { Users } from '@acme/app/components/icons';
 // Child selection rides family.store (G-8 fix) — this screen no longer owns
 // "which child"; it reads the same seam home, reports, and calendar read.
 import { useActiveLearnerId, useFamilyStore } from '../family/family.store';
@@ -114,13 +117,13 @@ export function AiActivityContent() {
       {children.length === 0 ? (
         <FadeIn delay={160}>
           <EmptyState
-            icon={<Users className="h-8 w-8 text-text-muted" />}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<Users className="h-8 w-8 text-text-muted" />}</View>}
             title="No children on this account yet"
             description="Permissions, what Natalie learns, and what she keeps are each about one child. Add one and they appear here."
             action={
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title="Add a child"
-                variant="outline"
                 onPress={() => router.push('/onboarding/guardian')}
               />
             }
@@ -133,12 +136,12 @@ export function AiActivityContent() {
               <Text variant="label" tone="muted">Permissions</Text>
               <View className="gap-element">
                 {CONSENTS.map((consent) => (
-                  <Card key={consent.id} className="gap-element">
+                  <Card {...cardLook({ className: 'gap-element' })} key={consent.id}>
                     <Switch
                       label={consent.label}
                       value={values[consent.id] ?? false}
                       disabled={consent.locked}
-                      onChange={(next) => setConsent(consent.id, next)}
+                      onValueChange={(next) => setConsent(consent.id, next)}
                     />
                     <TWText className="text-sm text-text-muted">{consent.effect}</TWText>
                   </Card>
@@ -166,8 +169,8 @@ export function AiActivityContent() {
                   a delete offered next to three of six rows would be a delete whose
                   reach the parent cannot see. */}
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title="See everything Natalie remembers"
-                variant="outline"
                 onPress={() => router.push('/memory')}
               />
             </Section>

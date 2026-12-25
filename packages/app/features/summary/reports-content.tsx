@@ -14,22 +14,15 @@
 // SOT: docs/pack/34-session-summary-reports.md §5 · docs/pack/08-visual-hierarchy-spacing-spec.md
 // SOT-KEYWORDS: reports feed screen guardian cards headline mastery delta viewed hot dial
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  LoadingSkeleton,
-  MasteryBar,
-  ReadFailure,
-  Text,
-  isCollapsed,
-  useAdaptivePaneSelection,
-  useWindowSizeClass,
-} from '@acme/ui';
-import { Pressable, View } from '@acme/ui/primitives';
+import { MasteryBar, ReadFailure, isCollapsed, useAdaptivePaneSelection, useWindowSizeClass, skeletonPulse, buttonLook, emptyStateIconTile, cardLook, badgeLook, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { WifiOff } from '@acme/app/components/icons';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Heading, Text, Pressable, View } from '@acme/ui/html';
 import { LEVEL_LABEL } from './report-blocks.tsx';
 import { useGuardianReports } from './use-reports.ts';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
@@ -85,15 +78,16 @@ export function ReportsScreen() {
           you are looking at" when a list is actually on screen. */}
       {stale ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Showing your last saved reports"
           description="We couldn’t reach the server just now, so this list may be missing the newest session."
-          action={{ label: 'Try again', onPress: retry }}
+          action={<Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title={'Try again'} onPress={retry} />}
         />
       ) : null}
 
       {loading ? (
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       ) : coldFailure ? (
         <ReadFailure
           /* This list is a narrow pane inside AdaptivePanes at expanded widths;
@@ -109,6 +103,7 @@ export function ReportsScreen() {
           action={
             failure.signedOut ? (
               <Button
+                {...buttonLook()}
                 title="Sign in"
                 onPress={() => {
                   router.push('/login');
@@ -116,8 +111,8 @@ export function ReportsScreen() {
               />
             ) : (
               <Button
+                {...buttonLook({ variant: 'ghost' })}
                 title="Go to Family"
-                variant="ghost"
                 onPress={() => {
                   router.push('/children');
                 }}
@@ -128,7 +123,7 @@ export function ReportsScreen() {
       ) : reports.length === 0 ? (
         /* Only an ANSWERED zero reaches this branch — see the split above. */
         <EmptyState
-          icon={<Text className="text-title">✎</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Text className="text-title">✎</Text>}</View>}
           title="No reports yet"
           description="A report lands here after each tutoring session ends."
         />
@@ -149,16 +144,15 @@ export function ReportsScreen() {
             >
               {/* Selected fill uses the doc 08 §4.6 selection token — the same
                   underlay the DataTable row uses, never a border colour. */}
-              <Card
-                className={`gap-group ${
+              <Card {...cardLook({ className: `gap-group ${
                   paneOpen && card.sessionId === selectedId ? 'bg-highlighter-underlay' : ''
-                }`}
+                }` })}
               >
                 <View className="flex-row items-start justify-between gap-group">
                   <Text variant="body" className="flex-1 font-semibold text-text">
                     {card.headline}
                   </Text>
-                  {!card.viewed ? <Badge label="New" tone="primary" /> : null}
+                  {!card.viewed ? <Badge {...badgeLook('primary')} label="New" /> : null}
                 </View>
                 {card.topMovement !== null ? (
                   <View className="gap-element">

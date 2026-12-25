@@ -65,7 +65,7 @@ Checked against `tooling/web-designer-pro/references/finish.md:297-312` and the 
 **3.1 Coral accent** (finish.md §7 "red or red-orange accent", `:302`). Tokens: `siteColors.moyoHeart`
 and its alias `moyoEarth` on the site; `palette['moyo-coral']`, `surface-accent` ("the coral hairline
 strip") and `tenant-accent` in the product (`tokens.ts`). Reason: coral is one of
-the four inks in the Moyo mark (`packages/ui/logo-fill.ts`, recorded at `tokens.ts`), and it
+the four inks in the Moyo mark (`packages/app/components/logo-fill.ts`, recorded at `tokens.ts`), and it
 carries the name: "Moyo means heart. The one colour allowed to shout" (`docs/site/tokens.md:70`).
 Limit: one heart moment per page (`docs/site/tokens.md:299`); the hero spends it on the learner door
 alone (`hero.tsx:20-24`, `DOOR_LEARNER` at `:80`). In the product the action colour is `moyo-mango`
@@ -255,7 +255,7 @@ STRIKE when the surface's precondition is missing, DEFER when a decision blocks 
 
 ### S2. Front-door reveal (DEFER)
 
-- **Concept.** The open-book M of the mark (`packages/ui/MoyoMark.tsx`; path
+- **Concept.** The open-book M of the mark (`packages/app/components/MoyoMark.tsx`; path
   data in `apps/mobile/components/splash/moyo-paths.ts`) folds open into the
   welcome's two panes.
 - **Blocker.** The welcome has no two panes. `PublicEntryContent`

@@ -5,8 +5,7 @@
  * SOT-KEYWORDS: route about page mission team content page web-vite
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { List, ListItem, Paragraph } from '@acme/ui/primitives';
-import { Text } from '@acme/ui/typography';
+import { List, ListItem, Paragraph, Text } from '@acme/ui/html';
 import { SitePage } from '@/components/site-page';
 import { PageSection } from '@/components/page-section';
 import { about } from '@/copy/content-pages';

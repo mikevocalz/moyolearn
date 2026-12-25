@@ -35,6 +35,8 @@ export const HomeworkQuestions: CollectionConfig = {
     the account cascade, which is the retention promise inverted.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'questionId',
     defaultColumns: ['submissionId', 'orderIndex', 'outcome', 'cropExpiresAt'],

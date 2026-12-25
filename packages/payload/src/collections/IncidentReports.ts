@@ -53,6 +53,8 @@ export const IncidentReports: CollectionConfig = {
     draft/publish, revert — and none of that applies to a case file.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'incidentId',
     defaultColumns: ['occurredAt', 'severity', 'category', 'status', 'slaDueAt', 'legalHold'],

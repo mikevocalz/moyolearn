@@ -5,8 +5,7 @@
  * SOT-KEYWORDS: temporary chapters lab verification prerender
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { Heading } from '@acme/ui/typography';
-import { Main } from '@acme/ui/primitives';
+import { Heading, Main } from '@acme/ui/html';
 import { TutorRoomChapter } from '@/components/chapters/tutor-room';
 import { WorldChapter } from '@/components/chapters/world';
 

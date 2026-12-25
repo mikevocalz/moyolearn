@@ -8,8 +8,8 @@
 // string, because the server never sends one.
 // SOT-KEYWORDS: child switcher stories chips guardian family store overflow active
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useInstanceStore } from '@acme/ui';
-import { Text, View } from '@acme/ui/tw';
+import { useInstanceStore } from '../../components';
+import { Span, View } from '@acme/ui/html';
 import { ChildSwitcher } from './child-switcher';
 import { useFamilyStore, type ChildSummary } from './family.store';
 
@@ -43,9 +43,9 @@ function Seeded({
   const selected = useFamilyStore((s) => s.selectedLearnerId);
   return (
     <View className="gap-stack bg-surface p-inset">
-      <Text className="font-mono text-caption text-text-muted">
+      <Span className="font-mono text-caption text-text-muted">
         selectedLearnerId: {selected ?? '(none — first child is active)'}
-      </Text>
+      </Span>
       <ChildSwitcher />
     </View>
   );

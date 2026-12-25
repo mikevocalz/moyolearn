@@ -32,7 +32,7 @@
  * SOT-KEYWORDS: globe tier c static svg silhouette no webgl fallback prerender
  *               orthographic viewbox rings
  */
-import { View } from '@acme/ui/primitives';
+import { View } from '@acme/ui/html';
 import { ATMOSPHERE_RINGS, RADIAN } from './composition';
 import { SILHOUETTE_PATHS, SILHOUETTE_RADIUS } from './generated/silhouette';
 import { GLOBE_SCREEN_FRACTION } from './projection';

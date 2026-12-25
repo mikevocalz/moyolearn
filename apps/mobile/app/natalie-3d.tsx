@@ -21,7 +21,9 @@
  */
 import { Suspense, lazy, useState } from 'react';
 import { View } from 'react-native';
-import { Button, SafeArea, Text } from '@acme/ui';
+import { SafeArea, buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text } from '@acme/ui/html';
 
 /*
   The `.native` file by name, not by platform resolution. This route only ever
@@ -48,6 +50,7 @@ export default function Natalie3DRoute() {
         </Text>
         <View className="flex-row gap-group">
           <Button
+            {...buttonLook()}
             title={speaking ? 'Stop speaking' : 'Speak'}
             onPress={() => setSpeaking((was) => !was)}
           />

@@ -63,6 +63,7 @@ export async function loadExpiredTranscripts(cutoff: Date): Promise<SessionTrans
     for (let page = 1; ; page += 1) {
       const result = await payload.find({
         collection: 'sessionTranscripts',
+        overrideAccess: true,
         where: { expiresAt: { less_than_equal: cutoff.toISOString() } },
         limit: PAGE_SIZE,
         page,
@@ -101,6 +102,7 @@ export async function loadFactsDerivedFrom(
       for (let page = 1; ; page += 1) {
         const result = await payload.find({
           collection: 'studentModelFacts',
+          overrideAccess: true,
           where: { derivedFrom: { in: ids } },
           limit: PAGE_SIZE,
           page,
@@ -143,6 +145,7 @@ export async function deleteTranscripts(sessionIds: readonly string[]): Promise<
     for (const ids of chunk(sessionIds, ID_CHUNK)) {
       const result = await payload.delete({
         collection: 'sessionTranscripts',
+        overrideAccess: true,
         where: { sessionId: { in: ids } },
         depth: 0,
       });
@@ -167,6 +170,7 @@ export async function deleteFacts(factIds: readonly string[]): Promise<number> {
     for (const ids of chunk(factIds, ID_CHUNK)) {
       const result = await payload.delete({
         collection: 'studentModelFacts',
+        overrideAccess: true,
         where: { factId: { in: ids } },
         depth: 0,
       });
@@ -203,6 +207,7 @@ export async function updateFactProvenance(facts: readonly DerivedFact[]): Promi
     for (const fact of facts) {
       const result = await payload.update({
         collection: 'studentModelFacts',
+        overrideAccess: true,
         where: { factId: { equals: fact.id } },
         data: { derivedFrom: [...fact.derivedFrom] },
         depth: 0,

@@ -14,8 +14,7 @@
 // SOT: packages/app/features/tutor/tutor-xr-entry.native.tsx
 // SOT-KEYWORDS: tutor xr entry web no xr unsupported anchor platform fork
 
-import { View } from '@acme/ui/primitives';
-import { Text } from '@acme/ui';
+import { View, Text } from '@acme/ui/html';
 import type { TutorXrScreenProps } from './tutor-xr-screen.types.ts';
 
 export function TutorXrEntry({ onExit }: TutorXrScreenProps) {

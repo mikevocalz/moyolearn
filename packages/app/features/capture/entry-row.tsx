@@ -22,9 +22,16 @@
 // SOT: docs/pack/24-homework-capture-spec.md §1 · design/screens/learner/learner.capture/contract.md
 // SOT-KEYWORDS: capture entry row choose share snap primary camera options age band
 
-import { Heading, PressScale, Text } from '@acme/ui';
-import { View } from '@acme/ui/tw';
-import { Camera, FileUp, Image as ImageIcon, Keyboard, Mic, type IconProps } from '@acme/ui/icons';
+import { PressScale } from '../../components';
+import { Heading, Text, View } from '@acme/ui/html';
+import {
+  Camera,
+  FileUp,
+  Image as ImageIcon,
+  Keyboard,
+  Mic,
+  type IconProps,
+} from '@acme/app/components/icons';
 import { captureLabelsForBand, type AgeBand } from './age-band';
 import { CaptureMode } from './types';
 

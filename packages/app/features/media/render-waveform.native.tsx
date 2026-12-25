@@ -2,16 +2,16 @@
 // recording. Server-side rendering would mean shipping the audio to us first,
 // which is the one thing the client-direct upload architecture exists to avoid.
 //
-// It matches `packages/ui/audio/Waveform` deliberately: square-ended, flat-filled
+// It matches `packages/app/components/audio/Waveform` deliberately: square-ended, flat-filled
 // bars, `BAR_COUNT` of them, padded from the LEFT. That component's header
 // explains why — rounded gradient bars are what every other voice-note UI uses,
 // and this product has hard edges and flat colour everywhere else. An inline
 // image that does not match the live meter would read as a different control.
-// SOT: packages/ui/audio/Waveform.tsx
+// SOT: packages/app/components/audio/Waveform.tsx
 // SOT-KEYWORDS: waveform render png skia native voice note inline editor
 import { Group, Rect, drawAsImage } from '@shopify/react-native-skia';
 import { File, Paths } from 'expo-file-system';
-import { BAR_COUNT, MIN_BAR, barHeight } from '@acme/ui';
+import { BAR_COUNT, MIN_BAR, barHeight } from '../../components';
 import type { RenderWaveform, RenderedWaveform } from './render-waveform.types.ts';
 
 /*

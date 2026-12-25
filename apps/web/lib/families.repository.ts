@@ -47,6 +47,7 @@ export const loadFamilies: LoadFamilies = async (ctx) => {
   return withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'families',
+      overrideAccess: true,
       where: { orgId: { equals: ctx.orgId } },
       limit: 1000,
       // Alphabetical here is incidental — the service re-sorts attention-first;
@@ -71,6 +72,7 @@ export const loadFamily: LoadFamily = async (ctx, familyId) => {
     */
     const { docs } = await payload.find({
       collection: 'families',
+      overrideAccess: true,
       where: { and: [{ id: { equals: id } }, { orgId: { equals: ctx.orgId } }] },
       limit: 1,
     });
@@ -95,6 +97,7 @@ export const saveFamilyContacts: SaveFamilyContacts = async (ctx, familyId, cont
     */
     const { docs } = await payload.update({
       collection: 'families',
+      overrideAccess: true,
       where: { and: [{ id: { equals: id } }, { orgId: { equals: ctx.orgId } }] },
       data: { contacts },
     });
@@ -109,6 +112,7 @@ export const upsertFamilyByName: UpsertFamilyByName = async (ctx, name) => {
     const find = async () => {
       const { docs } = await payload.find({
         collection: 'families',
+        overrideAccess: true,
         where: { and: [{ orgId: { equals: ctx.orgId } }, { name: { equals: key } }] },
         limit: 1,
       });
@@ -121,6 +125,7 @@ export const upsertFamilyByName: UpsertFamilyByName = async (ctx, name) => {
     try {
       const created = await payload.create({
         collection: 'families',
+        overrideAccess: true,
         /*
           The tenant is written from `ctx` HERE, never accepted from input —
           the service already refused a session with no org, so the assertion

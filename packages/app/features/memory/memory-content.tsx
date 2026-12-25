@@ -59,9 +59,11 @@
 // SOT: docs/pack/07-security-child-ai-safety-spec.md §4 §S27 ·
 //      docs/design/reset/04-guardian-fixture-audit.md §P0
 // SOT-KEYWORDS: memory s27 transparency erasure guardian delete forget-all p0 fixture
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dial, Dialog, FadeIn, Heading, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Dialog } from '@nyc-tron/ui/components/overlays/Dialog';
 import { useMemoryStore } from './memory.store';
 
 export function MemoryContent() {
@@ -111,30 +113,30 @@ export function MemoryContent() {
       )}
 
       <FadeIn delay={80}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Text variant="heading">Forget everything</Text>
           <TWText className="text-base text-text-muted">
             Deletes everything Natalie remembers about your child and every session she can still
             read. Your child keeps their account and their work; Natalie starts over knowing
             nothing.
           </TWText>
-          <Button title="Forget everything" variant="danger" onPress={askForgetAll} />
+          <Button {...buttonLook({ variant: 'danger' })} title="Forget everything" onPress={askForgetAll} />
         </Card>
       </FadeIn>
 
       <Dialog
         open={forgetAllOpen}
-        onClose={cancelErase}
+        onOpenChange={(next) => { if (!next) cancelErase(); }}
         title="Forget everything?"
         description="Everything Natalie remembers and every session she can still read are deleted. Your child's account, their plan and their past work are not touched."
-        actions={
+        footer={
           <>
-            <Button title="Cancel" variant="ghost" onPress={cancelErase} />
+            <Button {...buttonLook({ variant: 'ghost' })} title="Cancel" onPress={cancelErase} />
             {/* `void`: onPress is fire-and-forget on both platforms and the
                 store owns the failure path, which renders as `eraseError`. */}
             <Button
+              {...buttonLook({ variant: 'danger' })}
               title="Forget everything"
-              variant="danger"
               onPress={() => {
                 void confirmForgetAll();
               }}

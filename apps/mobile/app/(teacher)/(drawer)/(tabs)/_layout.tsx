@@ -1,7 +1,12 @@
 import { Tabs } from 'expo-router';
-import { GraduationCap, Home, ListChecks, Plus, User, Video } from '@acme/ui/icons';
+import { GraduationCap, Home, ListChecks, Plus, User, Video } from '@acme/app/components/icons';
 import { ShellHeader } from '../../../../components/ShellHeader';
-import { ShellPaneEdges, ShellTabBar, useShellNavigationPlacement, type ShellTabItem } from '../../../../components/ShellTabBar';
+import {
+  ShellPaneEdges,
+  ShellTabBar,
+  useShellNavigationPlacement,
+  type ShellTabItem,
+} from '../../../../components/ShellTabBar';
 
 /**
  * Teacher tabs. Doc 36 §3.3 defines NO teacher tab set — it makes the

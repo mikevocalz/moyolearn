@@ -1,0 +1,207 @@
+diff --git a/Package.swift b/Package.swift
+new file mode 100644
+index 0000000000000000000000000000000000000000..2f2fee35ef88698240d91a4c009fe276b77110e8
+--- /dev/null
++++ b/Package.swift
+@@ -0,0 +1,121 @@
++// swift-tools-version: 6.0
++// SwiftPM manifest for react-native-executorch 1.0.0, for React Native's SwiftPM
++// autolinking. The package ships only react-native-executorch.podspec; this
++// manifest is that podspec written out for the configuration the root
++// package.json's `react-native-executorch` block selects (rne-build-config.json):
++// OpenCV on, Phonemis off, XNNPACK + Core ML backends on, MLX off.
++//
++// What the podspec links and how it arrives here:
++//   - ExecutorchLib.xcframework (s.ios.vendored_frameworks): downloaded by the
++//     package's postinstall (scripts/download-libs.js) into third-party/ios/;
++//   - opencv2.xcframework, the `opencv-rne` 4.11.0 pod. It has no SwiftPM release,
++//     so tooling/ios-spm.mjs repackages it from the pod's git tag into
++//     third-party/ios/ before `react-native spm` resolves packages;
++//   - libthreadpool and the XNNPACK / Core ML backend archives (OTHER_LDFLAGS,
++//     per SDK). The backends register themselves from static constructors, so
++//     they are force-loaded exactly as the podspec does. tooling/ios-spm.mjs lays
++//     the per-SDK archives out under third-party/ios/spm-libs/<PLATFORM_NAME>/;
++//   - libz and libsqlite3 (s.libraries; sqlite3 is Core ML's).
++// MLX is left out on purpose: the podspec copies mlx.metallib into the app's main
++// bundle, where the runtime looks for it next to the force-loaded binary, and a
++// SwiftPM resource lands in the package's own bundle instead, so MLX would load
++// and then fail to find its kernels. Models then resolve to their Core ML or
++// XNNPACK export, which the registry's DEFAULT does on its own.
++// ExecutorchLib's simulator slice is arm64 only, as the podspec's
++// EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64 says.
++//
++// Package references are plain relative paths from the autolinking symlink at
++// ios/build/generated/autolinking/libs/rnexecutorch (package.json swiftpmConfig).
++
++import Foundation
++import PackageDescription
++
++// Absolute, because linker flags are not resolved against the package directory.
++let packageDir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().path
++let perSdkLibs = "\(packageDir)/third-party/ios/spm-libs/${PLATFORM_NAME}"
++
++let headerPaths = [
++    // Package root: holds react-native-spm-prefix.h for the -include flag.
++    ".",
++    "cpp",
++    "third-party/include",
++    "third-party/include/cpuinfo",
++    "third-party/include/pthreadpool",
++    "third-party/include/executorch/extension/llm/tokenizers/include",
++    "third-party/include/executorch/extension/llm/tokenizers/third-party/json/include",
++    "third-party/include/executorch/extension/llm/tokenizers/third-party/re2",
++    "third-party/include/executorch/extension/llm/tokenizers/third-party/abseil-cpp",
++]
++
++let prefixHeader = ["-include", "react-native-spm-prefix.h"]
++
++// The podspec's OTHER_CPLUSPLUSFLAGS and GCC_PREPROCESSOR_DEFINITIONS for this
++// configuration, plus RCT_NEW_ARCH_ENABLED that install_modules_dependencies set.
++let defines: [(String, String)] = [
++    ("RCT_NEW_ARCH_ENABLED", "1"),
++    ("EXECUTORCH_ENABLE_EXECUTION_PROFILING", "1"),
++    ("RNE_ENABLE_OPENCV", "1"),
++    ("RNE_ENABLE_XNNPACK", "1"),
++    ("RNE_ENABLE_COREML", "1"),
++]
++
++let package = Package(
++    name: "rnexecutorch",
++    platforms: [.iOS("17.0")],
++    products: [
++        .library(name: "rnexecutorch", targets: ["rnexecutorch"]),
++    ],
++    dependencies: [
++        .package(name: "ReactNative", path: "../../../../xcframeworks"),
++        .package(name: "React-GeneratedCode", path: "../../../ios"),
++    ],
++    targets: [
++        .binaryTarget(name: "ExecutorchLib", path: "third-party/ios/ExecutorchLib.xcframework"),
++        .binaryTarget(name: "opencv2", path: "third-party/ios/opencv2.xcframework"),
++        .target(
++            name: "rnexecutorch",
++            dependencies: [
++                "ExecutorchLib",
++                "opencv2",
++                .product(name: "ReactHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeHeaders", package: "ReactNative"),
++                .product(name: "ReactNativeDependenciesHeaders", package: "ReactNative"),
++                .product(name: "ReactAppHeaders", package: "React-GeneratedCode"),
++            ],
++            path: ".",
++            // Phonemis is off, so its bridge is left out as the podspec does.
++            exclude: [
++                "cpp/extensions/speech/phonemizer.cpp",
++                "cpp/extensions/speech/phonemizer.h",
++                "ios/PrivacyInfo.xcprivacy",
++            ],
++            sources: ["ios", "cpp"],
++            resources: [.copy("ios/PrivacyInfo.xcprivacy")],
++            publicHeadersPath: "spm/public",
++            cSettings: defines.map { .define($0.0, to: $0.1) }
++                + headerPaths.map { .headerSearchPath($0) }
++                + [.unsafeFlags(prefixHeader)],
++            cxxSettings: defines.map { .define($0.0, to: $0.1) }
++                + headerPaths.map { .headerSearchPath($0) }
++                + [
++                    .define("DEBUG", .when(configuration: .debug)),
++                    .define("NDEBUG", .when(configuration: .release)),
++                    .unsafeFlags(prefixHeader + ["-Wno-documentation"]),
++                ],
++            linkerSettings: [
++                .linkedFramework("Accelerate"),
++                .linkedFramework("CoreML"),
++                .linkedFramework("Foundation"),
++                .linkedFramework("UIKit"),
++                .linkedLibrary("z"),
++                .linkedLibrary("sqlite3"),
++                .unsafeFlags([
++                    "-L\(perSdkLibs)", "-lthreadpool",
++                    "-force_load", "\(perSdkLibs)/libXnnpackBackend.a",
++                    "-force_load", "\(perSdkLibs)/libCoreMLBackend.a",
++                ]),
++            ]
++        ),
++    ],
++    cxxLanguageStandard: .cxx20
++)
+diff --git a/package.json b/package.json
+index 823a0ed12ed78a8dd35d77e9d476a5d6b5e538c6..1aa4375721d9409e9a6a85a5886de8c8d7975f4d 100644
+--- a/package.json
++++ b/package.json
+@@ -184,5 +184,8 @@
+     "languages": "kotlin-objc",
+     "tools": [],
+     "version": "0.57.2"
++  },
++  "swiftpmConfig": {
++    "name": "rnexecutorch"
+   }
+ }
+diff --git a/react-native-spm-prefix.h b/react-native-spm-prefix.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..3069ce79cba7f4ec19f6ad6c468290b42605536d
+--- /dev/null
++++ b/react-native-spm-prefix.h
+@@ -0,0 +1,9 @@
++// Mirrors CocoaPods' default prefix header so Objective-C sources that rely on an
++// implicit Foundation/UIKit import compile under SwiftPM, which has no
++// prefix-header mechanism.
++#ifdef __OBJC__
++#import <Foundation/Foundation.h>
++#if __has_include(<UIKit/UIKit.h>)
++#import <UIKit/UIKit.h>
++#endif
++#endif
+diff --git a/scripts/download-libs.js b/scripts/download-libs.js
+index 1784266155eb7f0a3eb082c7877b6d4d89ab3079..21271d44fa862bb83cd93897d3aea5cc43bef45d 100644
+--- a/scripts/download-libs.js
++++ b/scripts/download-libs.js
+@@ -466,7 +466,36 @@ function ensureDir(dir) {
+ // sharing CACHE_DIR. Writing `dest` directly let one copy truncate a checksum
+ // or tarball while another was reading it. The rename is atomic, so a reader
+ // sees either the previous file or the complete new one.
+-function download(url, dest) {
++// Retries a download that a dropped connection, rate limit or server error
++// broke. A GitHub release asset can reset mid-transfer (ECONNRESET) or answer
++// 429/5xx for a moment, and failing the whole install on one such blip fails
++// every CI job that installs. Other HTTP statuses (404, 403) are permanent and
++// fail at once. The checksum check after the download is unchanged.
++const DOWNLOAD_ATTEMPTS = 4;
++function isTransientDownloadError(err) {
++  const status = /^HTTP (\d+) /.exec(err && err.message ? err.message : '');
++  if (status) {
++    const code = Number(status[1]);
++    return code === 429 || code >= 500;
++  }
++  return true;
++}
++async function download(url, dest) {
++  for (let attempt = 1; ; attempt++) {
++    try {
++      return await downloadOnce(url, dest);
++    } catch (err) {
++      if (attempt >= DOWNLOAD_ATTEMPTS || !isTransientDownloadError(err)) throw err;
++      const waitMs = 2000 * 2 ** (attempt - 1);
++      console.warn(
++        `[react-native-executorch] ${err.message} for ${url}; retrying in ${waitMs / 1000}s (attempt ${attempt + 1} of ${DOWNLOAD_ATTEMPTS})`
++      );
++      await new Promise((r) => setTimeout(r, waitMs));
++    }
++  }
++}
++
++function downloadOnce(url, dest) {
+   const tmp = `${dest}.${process.pid}-${randomBytes(4).toString('hex')}.tmp`;
+   return new Promise((resolve, reject) => {
+     const file = fs.createWriteStream(tmp);
+diff --git a/spm/public/rnexecutorch.h b/spm/public/rnexecutorch.h
+new file mode 100644
+index 0000000000000000000000000000000000000000..c49d6d2280f62bdf4cdb2047bebf8bee5c5a3906
+--- /dev/null
++++ b/spm/public/rnexecutorch.h
+@@ -0,0 +1,4 @@
++// SwiftPM needs a public headers directory. The module's entry is the
++// TurboModule class, which React Native finds through autolinking, not through
++// this header; it stays a forwarder so ios/ keeps its codegen import private.
++#pragma once

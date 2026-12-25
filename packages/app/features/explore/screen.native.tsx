@@ -1,6 +1,5 @@
 'use client';
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { ExploreContent } from './explore-content';
 
 export function ExploreScreen() {

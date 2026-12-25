@@ -1,7 +1,7 @@
 // Root host that renders every promoted window at the main surface origin.
 // SOT: Harlem Might docs/spatial-layout/adr/0005-spatial-shell-rail-window.md
 // SOT-KEYWORDS: spatial window host origin pressability quest rail
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { metaWindows } from './metaWindows';
 import { PanelWindowHost, panelWindows } from './panelWindows';
 import { useSpatialWindowHostStore } from './spatialWindowHost.store';

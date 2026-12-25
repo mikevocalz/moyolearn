@@ -17,21 +17,15 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding business s24 org roster csv import invite payments milestones
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Badge,
-  Button,
-  Card,
-  Dial,
-  FadeIn,
-  Heading,
-  PressScale,
-  Select,
-  Text,
-  Textarea,
-  TextField,
-} from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, PressScale, badgeLook, buttonLook, cardLook } from '../../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Select } from '@nyc-tron/ui/components/Select';
 // The universal document picker already exists in the editor feature; a second
 // one here is exactly the duplicate the pattern rule forbids.
 import { pickFile } from '../../editor/pick-file';
@@ -85,10 +79,10 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
             <View className="flex-row items-center gap-element">
               {/* Uxcel keeps the trial state visible during setup, not only after.
                   Copy stays on doc 05 §6: what you set up stays. */}
-              <Badge label={trialChip(trialDaysLeft, draft.activation)} />
+              <Badge {...badgeLook()} label={trialChip(trialDaysLeft, draft.activation)} />
               {/* H3/H4: the same way out S21 offers. An operator interrupted
                   mid-import must not have to finish to keep the org. */}
-              <Button variant="ghost" size="sm" title="Save & exit" onPress={onExit} />
+              <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Save & exit" onPress={onExit} />
             </View>
           </View>
         </FadeIn>
@@ -98,14 +92,14 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
             <Heading level={1} size="title">
               Set up your business
             </Heading>
-            <TextField
+            <TextField id="business-onboarding-content-business-name"
               label="Business name"
               value={draft.orgName}
               onChangeText={(orgName: string) => patch({ orgName })}
             />
-            <TextField
+            <TextField id="business-onboarding-content-locations"
               label="Locations"
-              hint="Comma separated. Leave blank if you're online only."
+              helperText="Comma separated. Leave blank if you're online only."
               value={draft.locations.join(', ')}
               onChangeText={(text: string) =>
                 patch({ locations: text.split(',').map((s) => s.trim()).filter(Boolean) })
@@ -149,7 +143,7 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
               we&apos;ll work out your column names, and you can correct us below.
             </TWText>
             <Button
-              variant="outline"
+              {...buttonLook({ variant: 'outline' })}
               title="Choose a CSV"
               onPress={() => {
                 void pickFile()
@@ -166,18 +160,22 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
             <Heading level={1} size="title">
               Invite your tutors
             </Heading>
-            <Textarea
-              label="Their email addresses"
-              hint="Paste a list — commas, spaces or new lines all work."
-              value={draft.tutorEmails.join('\n')}
-              onChangeText={(text: string) => setInvitees(parseInvitees(text))}
-            />
+            <Field label="Their email addresses" description="Paste a list — commas, spaces or new lines all work.">
+              {({ controlProps }) => (
+                  <Textarea
+                    {...controlProps}
+                    value={draft.tutorEmails.join('\n')}
+                    onChangeText={(text: string) => setInvitees(parseInvitees(text))}
+                  />
+                )}
+            </Field>
             <Text variant="label" tone="muted">
               {draft.tutorEmails.length === 0
                 ? 'No valid addresses yet'
                 : `${draft.tutorEmails.length} ready to invite`}
             </Text>
             <Button
+              {...buttonLook({ disabled: draft.tutorEmails.length === 0 })}
               title="Send invites"
               disabled={draft.tutorEmails.length === 0}
               onPress={() => {
@@ -200,6 +198,7 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
             {/* Merchant onboarding is embedded (doc 05 §5.2); this hands off and
                 comes back, which is why completion is a state change, not a step. */}
             <Button
+              {...buttonLook({ disabled: draft.activation.merchantOnboarded })}
               title={draft.activation.merchantOnboarded ? 'Payments connected' : 'Connect payments'}
               disabled={draft.activation.merchantOnboarded}
               onPress={() => {
@@ -222,18 +221,18 @@ export function BusinessOnboardingContent({ onExit, trialDaysLeft = 30 }: Busine
         <View className="gap-element">
           <View className="flex-row items-center gap-element">
             {back ? (
-              <Button variant="outline" title="Back" onPress={() => setStep(back)} />
+              <Button {...buttonLook({ variant: 'outline' })} title="Back" onPress={() => setStep(back)} />
             ) : null}
             <Button
+              {...buttonLook({ disabled: !canAdvance(step, draft), className: 'flex-1' })}
               title={forward ? 'Continue' : 'Go to your dashboard'}
               disabled={!canAdvance(step, draft)}
-              className="flex-1"
               onPress={advance}
             />
           </View>
           {/* Todoist gives skipping its own full-width button rather than a link
               in the corner — on the steps where it is genuinely allowed. */}
-          {skip ? <Button variant="ghost" title={skip} onPress={advance} /> : null}
+          {skip ? <Button {...buttonLook({ variant: 'ghost' })} title={skip} onPress={advance} /> : null}
         </View>
       </View>
     </Dial>
@@ -253,7 +252,7 @@ function RosterReview({ onConfirm }: { onConfirm: () => void }) {
   const roles = Object.keys(ROLE_LABELS) as ColumnRole[];
 
   return (
-    <Card className="gap-stack">
+    <Card {...cardLook({ className: 'gap-stack' })}>
       <Text variant="label" tone="muted">
         Your columns
       </Text>
@@ -261,15 +260,10 @@ function RosterReview({ onConfirm }: { onConfirm: () => void }) {
         <Select
           key={header || `column-${i}`}
           label={header || `Column ${i + 1}`}
-          value={roster.mapping[i]}
+          value={roster.mapping[i] ?? ''}
           onValueChange={(role: string) => remap(i, role as ColumnRole)}
-        >
-          {roles.map((role) => (
-            <option key={role} value={role}>
-              {ROLE_LABELS[role]}
-            </option>
-          ))}
-        </Select>
+          options={roles.map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
+        />
       ))}
 
       {/* WCAG 4.1.3: the count changes when a column is re-mapped, and a
@@ -295,6 +289,7 @@ function RosterReview({ onConfirm }: { onConfirm: () => void }) {
         </View>
       ) : null}
       <Button
+        {...buttonLook({ disabled: roster.ready === 0 })}
         title={`Import ${roster.ready} students`}
         disabled={roster.ready === 0}
         onPress={onConfirm}
@@ -313,7 +308,7 @@ function Checklist() {
   const { done, total, next } = milestoneProgress(activation);
 
   return (
-    <Card className="gap-stack">
+    <Card {...cardLook({ className: 'gap-stack' })}>
       <View className="flex-row items-center justify-between">
         <Text variant="label" tone="muted">
           Setup

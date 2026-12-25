@@ -1,6 +1,10 @@
 import type { NextConfig } from 'next'
 import { withPayload } from '@payloadcms/next/withPayload'
-import { withSentryConfig } from '@sentry/nextjs'
+// Sentry 11 moved the build wrapper off the runtime entry onto `@sentry/nextjs/config`.
+import { withSentryConfig } from '@sentry/nextjs/config'
+import { createRequire } from 'node:module'
+
+const require = createRequire(import.meta.url)
 
 // Turbopack (Next 16 default). webpack is unusable in this workspace — its
 // FileSystemInfo snapshot walker dies with RangeError on the pnpm symlink
@@ -65,10 +69,12 @@ const nextConfig: NextConfig = {
 
     // Barrel-file tree shaking. `lucide-react` is already in Next's built-in
     // list (node_modules/next/dist/server/config.js) and the user list is
-    // merged with it, so only the workspace barrels are named here — both
-    // re-export their whole surface from a single index.
+    // merged with it, so only the workspace barrels are named here — each
+    // re-exports its whole surface from a single index. The product-component
+    // barrel is a subpath (`@acme/app/components`, formerly the `@acme/ui`
+    // root), and the match is on the import specifier, so it is named itself.
     optimizePackageImports: [
-      '@acme/ui',
+      '@acme/app/components',
       '@acme/app',
       'react-native-gesture-handler',
       '@tanstack/react-table',
@@ -101,6 +107,8 @@ const nextConfig: NextConfig = {
     '@acme/ui',
     '@acme/app',
     '@acme/payload',
+    '@nyc-tron/ui',
+    '@nyc-tron/core',
     '@expo/html-elements',
     'expo-paste-input',
     'expo-drag-drop-content-view',
@@ -124,6 +132,22 @@ const nextConfig: NextConfig = {
   },
 
   turbopack: {
+    /*
+      NYC-Tron UI on web. Tron's components import `react-native` and put
+      Tailwind classes in `className`, which react-native-web drops. This rule
+      rewrites the `react-native` imports of @nyc-tron's OWN files to the
+      semantic web host (@acme/ui/html/tron-host: real <button>/<span>,
+      className honoured). resolveAlias below cannot do it — it is global, and
+      app code must keep plain react-native-web. docs/ui/nyc-tron.md.
+    */
+    rules: {
+      '*.js': [
+        {
+          condition: { path: /node_modules\/@nyc-tron\/(ui|core)\/dist\// },
+          loaders: [require.resolve('../../tooling/tron-host/turbopack-loader.cjs')],
+        },
+      ],
+    },
     resolveAlias: {
       'react-native': 'react-native-web',
       // RNGH's compiled ESM files name native .js siblings explicitly. Its
@@ -150,7 +174,7 @@ const nextConfig: NextConfig = {
   fetch is left for the extension to block.
 
   Source maps upload only when `SENTRY_AUTH_TOKEN` exists (CI), so a local
-  `pnpm --filter web build` neither fails nor phones home. `SENTRY_ORG` and
+  `bun run --filter web build` neither fails nor phones home. `SENTRY_ORG` and
   `SENTRY_PROJECT` come from env — never inlined.
 */
 export default withSentryConfig(withPayload(nextConfig, { devBundleServerPackages: false }), {

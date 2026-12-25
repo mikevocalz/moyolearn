@@ -16,8 +16,8 @@ const config = await buildConfig({
     push: false, schemaName: 'payload',
   }),
   collections: [
-    { slug: 'users', auth: true, fields: [] },
-    { slug: 'media', upload: true, access: { read: () => true }, fields: [{ name: 'alt', type: 'text' }] },
+    { slug: 'users', auth: true, authorship: false, fields: [] },
+    { slug: 'media', upload: true, authorship: false, access: { read: () => true }, fields: [{ name: 'alt', type: 'text' }] },
   ],
   plugins: [bunnyStorage({
     collections: { media: { prefix: e.BUNNY_MEDIA_PREFIX?.replace(/\/$/, '') || 'moyolearn', disablePayloadAccessControl: true } },
@@ -36,7 +36,8 @@ console.log('\n1. getPayload() -> BOOTED (the version guard and the missing expo
 const name = `patched-adapter-${Date.now()}.txt`;
 const data = Buffer.from('uploaded through the PATCHED bunny adapter on Payload 4');
 const doc = await payload.create({
-  collection: 'media', data: { alt: 'patch verification' },
+  collection: 'media',
+  overrideAccess: true, data: { alt: 'patch verification' },
   file: { name, data, mimetype: 'text/plain', size: data.length },
 });
 console.log('2. payload.create() -> OK · id', doc.id);
@@ -52,7 +53,7 @@ for (const p of [`moyolearn/${name}`, name]) {
   if (r.ok) { landed = p; console.log('   content matches:', (await r.text()) === data.toString()); }
 }
 if (landed) {
-  await payload.delete({ collection: 'media', id: doc.id });
+  await payload.delete({ collection: 'media', overrideAccess: true, id: doc.id });
   const after = await fetch(`https://${host}/${zone}/${landed}`, { headers: { AccessKey: key } });
   console.log(`4. after payload.delete -> ${after.status}${after.status === 404 ? '  delete cascaded to Bunny' : '  STILL PRESENT'}`);
 }

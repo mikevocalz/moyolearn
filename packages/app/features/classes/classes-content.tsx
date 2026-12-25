@@ -23,24 +23,17 @@
 // SOT: design/screens/teacher/teacher.classes/contract.md · packages/app/features/summary/reports-content.tsx
 // SOT-KEYWORDS: classes screen teacher list rows grade band code create class pane select push offline
 import { useRouter } from 'solito/navigation';
-import {
-  Avatar,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  LoadingSkeleton,
-  PressScale,
-  Text,
-  isCollapsed,
-  useAdaptivePaneSelection,
-  useAppForm,
-  useWindowSizeClass,
-} from '@acme/ui';
-import { GraduationCap } from '@acme/ui/icons';
-import { Pressable, View } from '@acme/ui/primitives';
+import { PressScale, isCollapsed, useAdaptivePaneSelection, useWindowSizeClass, skeletonPulse, cardLook, badgeLook, buttonLook, emptyStateIconTile, avatarFrame, statusTile, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { useAppForm } from '@nyc-tron/ui/components/forms/app-form';
+import { Heading, Text, Pressable, View } from '@acme/ui/html';
+import { GraduationCap, WifiOff, TriangleAlert } from '@acme/app/components/icons';
 import { GRADE_BANDS, type GradeBand } from '../onboarding/teacher/steps.ts';
 import { classDetailPath } from './classes-paths';
 import { useCreateClass, useTeacherClasses } from './use-classes.ts';
@@ -84,29 +77,30 @@ export function ClassesScreen() {
           contradictory sentences on one screen. */}
       {error !== null && classes.length > 0 ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Out of sync"
           description="Showing the last saved list — it may be stale until you reconnect."
         />
       ) : null}
 
       {loading ? (
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       ) : error !== null && classes.length === 0 ? (
         /* Error wins over empty (the tutor-incidents rule): "no classes" and
            "we could not check" are different sentences, so a cold failed read
            gets the retry — never the calm add-your-first-class prompt. */
-        <Card className="gap-element">
-          <Badge label="Not loaded" tone="attention" />
+        <Card {...cardLook({ className: 'gap-element' })}>
+          <Badge {...badgeLook('attention')} label="Not loaded" />
           <Text>We couldn&rsquo;t load your classes.</Text>
           <Text variant="caption" tone="muted">
             Nothing has changed in your classroom — this screen just needs a connection.
           </Text>
-          <Button title="Try again" variant="outline" className="self-start" onPress={retry} />
+          <Button {...buttonLook({ variant: 'outline', className: 'self-start' })} title="Try again" onPress={retry} />
         </Card>
       ) : classes.length === 0 ? (
         <EmptyState
-          icon={<GraduationCap size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
           title="No classes yet"
           description="Add your first class below — students join it with its class code."
         />
@@ -127,12 +121,11 @@ export function ClassesScreen() {
             >
               {/* Selected fill uses the doc 08 §4.6 selection token — the same
                   underlay the reports list uses, never a border colour. */}
-              <Card
-                className={`flex-row items-center gap-group ${
+              <Card {...cardLook({ className: `flex-row items-center gap-group ${
                   paneOpen && klass.id === selectedClassId ? 'bg-highlighter-underlay' : ''
-                }`}
+                }` })}
               >
-                <Avatar name={klass.name} />
+                <Avatar rounded={false} className={avatarFrame} name={klass.name} />
                 <View className="flex-1 gap-0.5">
                   <Text variant="body" className="font-semibold text-text">
                     {klass.name}
@@ -143,7 +136,7 @@ export function ClassesScreen() {
                     Join code {klass.code}
                   </Text>
                 </View>
-                <Badge label={bandLabel(klass.gradeBand)} tone="neutral" />
+                <Badge {...badgeLook('neutral')} label={bandLabel(klass.gradeBand)} />
               </Card>
             </Pressable>
           ))}
@@ -183,7 +176,7 @@ function CreateClassCard() {
   });
 
   return (
-    <Card className="gap-group">
+    <Card {...cardLook({ className: 'gap-group' })}>
       <Heading level={2} size="title" className="text-text">
         Add a class
       </Heading>
@@ -192,7 +185,12 @@ function CreateClassCard() {
           nothing pretends to have saved. */}
       {createClass.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="Couldn't create the class"
           description="Nothing was saved. Check your connection and try again."
         />
@@ -205,12 +203,12 @@ function CreateClassCard() {
         }}
       >
         {(field) => (
-          <field.TextField label="Class name" hint="What you call it — students will see this." />
+          <field.TextField id="classes-content-class-name" label="Class name" helperText="What you call it — students will see this." />
         )}
       </form.AppField>
 
       <form.AppField name="subject">
-        {(field) => <field.TextField label="Subject" hint="Optional." />}
+        {(field) => <field.TextField id="classes-content-subject" label="Subject" helperText="Optional." />}
       </form.AppField>
 
       <form.AppField
@@ -250,7 +248,7 @@ function CreateClassCard() {
       </form.AppField>
 
       <form.AppForm>
-        <form.SubmitButton title="Add class" variant="primary" />
+        <form.SubmitButton {...buttonLook({ variant: 'primary' })} title="Add class" />
       </form.AppForm>
     </Card>
   );

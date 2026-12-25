@@ -9,7 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { WhiteboardDiff, WhiteboardHandle, WhiteboardSnapshot } from '@acme/ui';
+import type { WhiteboardDiff, WhiteboardHandle, WhiteboardSnapshot } from '../../components';
 import {
   acquireBoardSession,
   boardSessionKey,

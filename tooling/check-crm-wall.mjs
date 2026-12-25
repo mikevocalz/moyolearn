@@ -33,7 +33,7 @@
 //      is fine; naming `guardianIncidents` in an ops file is the violation.
 //
 // TEXTUAL, like its sibling, and for the same reason: the question is "does this
-// file name that thing", which is a property of the source. `pnpm lint`.
+// file name that thing", which is a property of the source. `bun run lint`.
 // SOT: docs/pack/31-grade-voice-safety-incidents.md §4.2 · docs/pack/23-crm-spec.md §2 §4 · tooling/check-store-separation.mjs
 // SOT-KEYWORDS: crm wall incident reports sales signal ops leads module graph import path no read path build check doc 23
 import { existsSync, readFileSync, readdirSync, lstatSync } from 'node:fs';

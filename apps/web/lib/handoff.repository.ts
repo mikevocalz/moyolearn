@@ -18,13 +18,14 @@ import type { GuardianshipReader, HandoffStore } from '@acme/auth/server';
 export const handoffStore: HandoffStore = {
   async create(row) {
     const payload = await getPayload({ config });
-    await payload.create({ collection: 'handoff-codes', data: { ...row } });
+    await payload.create({ collection: 'handoff-codes', overrideAccess: true, data: { ...row } });
   },
 
   async findActive(codeHash, now) {
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection: 'handoff-codes',
+      overrideAccess: true,
       where: {
         and: [
           { codeHash: { equals: codeHash } },
@@ -43,6 +44,7 @@ export const handoffStore: HandoffStore = {
     const payload = await getPayload({ config });
     await payload.update({
       collection: 'handoff-codes',
+      overrideAccess: true,
       id,
       data: { redeemedAt: at.toISOString() },
     });
@@ -54,6 +56,7 @@ export const guardianshipReader: GuardianshipReader = {
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         and: [
           { guardianAuthId: { equals: guardianAuthId } },

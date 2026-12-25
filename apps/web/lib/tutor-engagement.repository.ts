@@ -38,6 +38,7 @@ export const loadTutorEngagements: LoadTutorEngagements = async (ctx) => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: 'tutorEngagements',
+    overrideAccess: true,
     where: {
       and: [{ tutorAuthId: { equals: ctx.learnerId } }, { status: { equals: 'active' } }],
     },

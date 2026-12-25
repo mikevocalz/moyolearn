@@ -8,7 +8,7 @@
 // `packages/app/core/telemetry-options.ts`.
 //
 // TEXTUAL, like every gate in this directory — the rules are "these files may
-// not say these things", which is a property of the source. `pnpm lint`.
+// not say these things", which is a property of the source. `bun run lint`.
 // SOT: docs/pack/35-sentry-free-tier.md §7 · packages/app/core/telemetry-options.ts
 // SOT-KEYWORDS: sentry invariants check gate sendDefaultPii replay traces tag allowlist offline capture grep lint
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';

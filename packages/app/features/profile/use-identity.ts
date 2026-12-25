@@ -18,7 +18,7 @@
 // The empty-string fallback is deliberate: it renders a blank well, and blank
 // is the honest drawing of an unknown person. A placeholder name would put a
 // second invented identity where the first one just left.
-// SOT: packages/app/providers/session/types.ts · packages/ui/Avatar.tsx ·
+// SOT: packages/app/providers/session/types.ts · packages/app/components/Avatar.tsx ·
 //      docs/design/reset/04-guardian-fixture-audit.md
 // SOT-KEYWORDS: identity name avatar session chrome header profile fixture initials
 

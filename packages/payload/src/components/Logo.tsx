@@ -10,10 +10,10 @@
  * font. A brand that depends on a stylesheet nobody wrote is a brand that is
  * missing; the SVG carries its own colour and geometry and cannot fail that way.
  *
- * SOT: packages/ui/MoyoLearnLogo.tsx · apps/mobile/assets/images/icon.png
+ * SOT: packages/app/components/MoyoLearnLogo.tsx · apps/mobile/assets/images/icon.png
  * SOT-KEYWORDS: payload admin logo brand graphics lockup wordmark moyo
  */
-import { MoyoLearnLogo } from '@acme/ui/brand';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
 
 export function Logo() {
   // 40px: Payload's login card sizes its own graphic at roughly this height, so

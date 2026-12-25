@@ -28,11 +28,13 @@
 //   it, count stated in the header). Structure only.
 // SOT: design/screens/teacher/teacher.conference/contract.md · packages/app/features/conference/conference.types.ts
 // SOT-KEYWORDS: conference hub screen schedule list demo example fixture next policy cap recording exits
-
 import { useRouter } from 'solito/navigation';
-import { ScrollView, View, Text as TWText } from '@acme/ui/tw';
-import { Banner, Button, Card, Container, Heading, Text } from '@acme/ui';
-import { Video } from '@acme/ui/icons';
+import { ScrollView, View, Span as TWText, Container, Heading, Text } from '@acme/ui/html';
+import { cardLook, buttonLook, statusTile, statusGlyph } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { Video, TriangleAlert } from '@acme/app/components/icons';
 import { classesRootPath } from '../classes/classes-paths';
 import { DEMO_DAY, formatTimeRange } from '../schedule/index.ts';
 import type { ScheduleEvent } from '../schedule/model.ts';
@@ -100,16 +102,15 @@ export function ConferenceHubScreen() {
                 a dead button. The empty state states the fact and offers the
                 exit that IS live, so it is still not a dead end.
               */
-              <Card className="gap-element">
+              <Card {...cardLook({ className: 'gap-element' })}>
                 <Text>No conferences are booked.</Text>
                 <Text variant="caption" tone="muted">
                   Booking a conference from here isn&rsquo;t built yet — conferences booked with
                   you appear on this list. To look a student up in the meantime, open their class.
                 </Text>
                 <Button
+                  {...buttonLook({ variant: 'outline', className: 'self-start' })}
                   title="Go to Classes"
-                  variant="outline"
-                  className="self-start"
                   onPress={() => {
                     router.push(classesRootPath());
                   }}
@@ -120,7 +121,12 @@ export function ConferenceHubScreen() {
                 {/* The fixture label, at the weight the risk deserves: these
                     rows are DEMO_DAY, not the teacher's real bookings. */}
                 <Banner
-                  tone="warning"
+                  tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
                   title="Example data"
                   description="These are sample conferences shown while the schedule is being connected. They are not your real bookings, and nothing here is scheduled with a guardian."
                 />
@@ -157,7 +163,7 @@ export function ConferenceHubScreen() {
               </>
             )}
 
-            <Card className="gap-element">
+            <Card {...cardLook({ className: 'gap-element' })}>
               <Text variant="label" tone="muted">
                 How conferences work here
               </Text>

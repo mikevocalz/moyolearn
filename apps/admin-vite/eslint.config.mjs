@@ -12,7 +12,7 @@ export default [
     to `src/**` would only pretend otherwise.
 
     `src/routes/_payload/importMap.js` is the sharpest case: Payload GENERATES
-    it, `pnpm --filter admin-vite payload:importmap` rewrites it wholesale, and
+    it, `bun run --filter admin-vite payload:importmap` rewrites it wholesale, and
     its imports are the panel's component registry.
   */
   {
@@ -24,7 +24,7 @@ export default [
     component, so four components from `@payloadcms/ui` arrive as four
     statements from the same module. `import/no-duplicates` is right about the
     shape and there is nobody to tell — the file is overwritten by
-    `pnpm --filter admin-vite payload:importmap` on every regeneration.
+    `bun run --filter admin-vite payload:importmap` on every regeneration.
   */
   {
     files: ['src/routes/_payload/importMap.js'],

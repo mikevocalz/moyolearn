@@ -3,8 +3,8 @@
 // No RESEND_API_KEY / AUTH_EMAIL_FROM: renders the verification mail and the
 // exact request headers to stdout and sends nothing. Both set: sends one real
 // message to the address given as the only argument.
-//   pnpm --filter @acme/auth email:proof                      # dry run
-//   RESEND_API_KEY=… AUTH_EMAIL_FROM=… pnpm --filter @acme/auth email:proof you@example.com
+//   bun run --filter @acme/auth email:proof                      # dry run
+//   RESEND_API_KEY=… AUTH_EMAIL_FROM=… bun run --filter @acme/auth email:proof you@example.com
 // SOT: docs/incidents/2026-09-22-login-lockout.md
 // SOT-KEYWORDS: auth email proof script resend verification dry-run
 

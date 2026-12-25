@@ -15,19 +15,19 @@
 // per-child guardian surface reads.
 //
 // This is the content component + store the FD-24 route (`account/switch`) and
-// the learner You tab mount inside `BottomSheet`. The chrome stays at the host,
+// the learner You tab mount inside NYC-Tron's `Sheet`. The chrome stays at the host,
 // which is why the `Who's here?` title lives there and not here: hosts that
-// render it bare wrap it in `SheetSurface`, the exported surface that carries
+// render it bare wrap it in a surface that carries
 // the same header without the portal.
 // Mobbin: mobbin.com/screens/65474c7d-3f9e-4cce-8dc4-57afeedeadb0 (Kit — "Who's there?": kid profiles switch freely while the padlocked adult "Boss" profile gates guardian surfaces) ·
 // mobbin.com/screens/f44beff7-45cf-4a89-b1b3-0fbeb8a2a6e1 (HBO Max — who's-watching picker where the lock badge rides the adult profile and a PIN stands between child and grown-up shell) ·
 // mobbin.com/screens/fbcb9fd4-1d7c-4aaf-9680-a1f7b671b47e (Disney+ — family profile grid: avatar + name per row, per-profile lock affordance, add-profile as the terminal item). Structure only.
 // SOT: docs/38-front-door-and-flow.md §FD-24 · docs/decisions/adr-106-account-sheet-is-profile-you.md · docs/design/overhaul-v2/J-component-plan.md §2 row 8
 // SOT-KEYWORDS: profile switcher fd-24 family device who's here grown-ups locked pin biometric switch profile continuity
-
-import { Avatar } from '@acme/ui';
-import { Lock, LoaderCircle } from '@acme/ui/icons';
-import { Pressable, Text, View } from '@acme/ui/tw';
+import { avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { Lock, LoaderCircle } from '@acme/app/components/icons';
 import {
   membershipForRole,
   setLastShellRole,
@@ -102,16 +102,16 @@ export function ProfileSwitcher({ grownUps, onSwitched }: ProfileSwitcherProps) 
 
   /*
     No heading here. FD-24's title is `Who's here?` and the CHROME owns it —
-    `BottomSheet`/`SheetSurface` already renders it as the dialog's accessible
+    NYC-Tron's `Sheet` already renders it as the dialog's accessible
     name, so a heading inside the content printed the same sentence twice, once
     as the sheet header and once as an h2 under it. The content is the list.
 
-    Rows are kit primitives, NOT `@acme/ui`'s `List`/`ListItem`. That component
+    Rows are kit primitives, NOT `@acme/app/components`' `List`/`ListItem`. That component
     is the platform list — a Compose LazyColumn behind an Expo `Host` — and a
     LazyColumn measured with an unbounded height throws
     `IllegalStateException: Vertically scrollable component was measured with an
     infinity maximum height constraints` and takes the process with it. Every
-    host this component has is a sheet, and `SheetSurface` always wraps its
+    host this component has is a sheet, and the `Sheet` always wraps its
     children in a ScrollView, so `List` here was a hard native crash on a
     child's surface — reproduced from both the learner You tab and the shell
     header. The row shape is `AvatarSheetSurface`'s row slot, which is the
@@ -131,9 +131,9 @@ export function ProfileSwitcher({ grownUps, onSwitched }: ProfileSwitcherProps) 
         titled sheet with an empty body.
       */}
       {learners.length === 0 && grownUps.kind === 'absent' ? (
-        <Text className="text-body text-text-muted">
+        <Span className="text-body text-text-muted">
           Nobody else is set up on this device yet.
-        </Text>
+        </Span>
       ) : null}
       {learners.map((child) => (
         <Pressable
@@ -143,8 +143,8 @@ export function ProfileSwitcher({ grownUps, onSwitched }: ProfileSwitcherProps) 
           className={row}
           onPress={() => switchToLearner(child)}
         >
-          <Avatar name={child.name} size="md" />
-          <Text className="flex-1 text-body text-text">{child.name}</Text>
+          <Avatar rounded={false} className={avatarFrame} name={child.name} size="md" />
+          <Span className="flex-1 text-body text-text">{child.name}</Span>
         </Pressable>
       ))}
       {grownUps.kind === 'present' ? (
@@ -153,11 +153,11 @@ export function ProfileSwitcher({ grownUps, onSwitched }: ProfileSwitcherProps) 
             <Lock size={18} className="text-text" />
           </View>
           <View className="flex-1 gap-0.5">
-            <Text className="text-body text-text">Grown-ups</Text>
+            <Span className="text-body text-text">Grown-ups</Span>
             {/* The gate's three resting positions each carry their own line —
                 a failed check must not read as "locked" and invite a silent
                 retry loop (see the store). */}
-            <Text className="text-caption text-text-muted">{GATE_COPY[gate.kind]}</Text>
+            <Span className="text-caption text-text-muted">{GATE_COPY[gate.kind]}</Span>
           </View>
           {gate.kind === 'verifying' ? (
             <LoaderCircle size={16} className="text-text-muted" />

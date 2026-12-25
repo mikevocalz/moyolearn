@@ -27,6 +27,8 @@ export const Guardianships: CollectionConfig = {
     None of that applies to an append-only record of a child's session.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: { useAsTitle: 'learnerAuthId' },
   // Identity is never a parameter (doc 11 §3) — scoping happens in the access
   // layer, so nothing here is readable without an authenticated request.

@@ -6,7 +6,7 @@
 // SOT-KEYWORDS: tutor api url constants base tutor view presentation
 
 import type { AgeBand } from '../capture/age-band.ts';
-import type { ResolvedTutorPresence } from '@acme/ui';
+import type { ResolvedTutorPresence } from '../../components';
 
 /** Re-exported so the tutor feature's existing importers keep one import site. */
 export { API_URL } from '../../core/api-url.ts';

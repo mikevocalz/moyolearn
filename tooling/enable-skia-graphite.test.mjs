@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ADMISSION, ABIS, enableSkiaGraphite, verifyHeader } from './enable-skia-graphite.mjs';
+import { ADMISSION, ABIS, enableSkiaGraphite, fetchHeaderBytes, verifyHeader } from './enable-skia-graphite.mjs';
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'moyo-graphite-test-'));
@@ -144,4 +144,24 @@ test('normalizes generated headers without optional upstream webgpu shims', asyn
   assert.equal(readFileSync(join(f.skia, 'cpp/dawn/include/webgpu/webgpu_cpp.h'), 'utf8'), 'fresh dawn/webgpu_cpp.h');
   assert.equal(existsSync(join(f.skia, 'cpp/dawn/include/dawn/webgpu.h')), false);
   assert.equal(readFileSync(join(f.skia, 'libs/.graphite-admission.json'), 'utf8'), JSON.stringify(ADMISSION));
+});
+
+test('header downloads retry 429, 5xx and network errors, and fail at once on other statuses', async () => {
+  const reply = (status, body = '') => ({ ok: status === 200, status, arrayBuffer: async () => new TextEncoder().encode(body).buffer });
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  const queue = [reply(503), () => { throw new Error('socket hang up'); }, reply(429), reply(200, 'header')];
+  const urls = [];
+  const fetchImpl = async (url) => { urls.push(url); const next = queue.shift(); return typeof next === 'function' ? next() : next; };
+  assert.equal((await fetchHeaderBytes('ResourceTypes.h', { fetchImpl, sleep })).toString(), 'header');
+  assert.deepEqual(waits, [2_000, 4_000, 8_000]);
+  assert.ok(urls.every((url) => url === `${ADMISSION.headersBaseUrl}ResourceTypes.h`));
+
+  let calls = 0;
+  await assert.rejects(fetchHeaderBytes('ResourceTypes.h', { fetchImpl: async () => { calls += 1; return reply(404); }, sleep }), /\(404\)/);
+  assert.equal(calls, 1);
+
+  calls = 0;
+  await assert.rejects(fetchHeaderBytes('ResourceTypes.h', { fetchImpl: async () => { calls += 1; return reply(503); }, sleep }), /\(503\)/);
+  assert.equal(calls, 4);
 });

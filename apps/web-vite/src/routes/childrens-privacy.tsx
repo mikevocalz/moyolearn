@@ -5,7 +5,7 @@
  * SOT-KEYWORDS: route childrens privacy coppa ferpa kids legal content page web-vite
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { Paragraph } from '@acme/ui/primitives';
+import { Paragraph } from '@acme/ui/html';
 import { SitePage } from '@/components/site-page';
 import { PageSection } from '@/components/page-section';
 import { childrens } from '@/copy/content-pages';

@@ -4,15 +4,21 @@
 // All activities share the app's design tokens and work on web, native and tablets.
 // SOT: docs/compute/moyo-science-lab.md
 // SOT-KEYWORDS: science lab subjects chemistry biology physics earth cross-platform learner curriculum
-
 import { useScienceValue } from './use-science-value';
 import { useRouter } from 'solito/navigation';
-import { Button, Card, Container, FadeIn, Heading, PressScale, Text } from '@acme/ui';
-import { View, ScrollView, Section, Text as TWText } from '@acme/ui/tw';
+import { FadeIn, PressScale, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Container, Heading, Text, View, ScrollView, Section, Span as TWText } from '@acme/ui/html';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { SCIENCE_SUBJECTS, type ScienceSubject } from './science.models';
-import { ChemistryExperiment, BiologyExperiment, PhysicsExperiment, EarthExperiment } from './science-experiments';
+import {
+  ChemistryExperiment,
+  BiologyExperiment,
+  PhysicsExperiment,
+  EarthExperiment,
+} from './science-experiments';
 
 export function ScienceLabScreen() {
   const { activeContext, status } = useAppSession();
@@ -27,7 +33,7 @@ export function ScienceLabScreen() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
         <Container width="detail" className="gap-group py-6 pb-48">
           {status === 'loading' ? (
-            <Card><Text tone="muted">Opening your science lab…</Text></Card>
+            <Card {...cardLook()}><Text tone="muted">Opening your science lab…</Text></Card>
           ) : (
             <>
               <FadeIn>
@@ -78,7 +84,7 @@ export function ScienceLabScreen() {
 
               {subject === 'chemistry' && advanced ? (
                 <FadeIn>
-                  <Card className="gap-stack">
+                  <Card {...cardLook({ className: 'gap-stack' })}>
                     <Text variant="label" tone="muted">ADVANCED MOLECULAR COMPUTING</Text>
                     <Heading level={2} size="title">From atoms to total molecular energies</Heading>
                     <Text tone="muted">
@@ -86,19 +92,19 @@ export function ScienceLabScreen() {
                       for two hydrogen bond lengths. This is a classical scientific
                       calculation, not a quantum computer.
                     </Text>
-                    <Button variant="outline" title="Open QDK Chemistry Lab" onPress={() => router.push('/chemistry-lab')} />
+                    <Button {...buttonLook({ variant: 'outline' })} title="Open QDK Chemistry Lab" onPress={() => router.push('/chemistry-lab')} />
                   </Card>
                 </FadeIn>
               ) : null}
 
-              <Card className="gap-element">
+              <Card {...cardLook({ className: 'gap-element' })}>
                 <Heading level={2} size="title">Think like a scientist</Heading>
                 <Text>
                   Notice what you changed, what stayed the same, and what the
                   experiment does not prove. Natalie can help you reason through
                   your homework in Tutor Room without doing it for you.
                 </Text>
-                <Button variant="outline" title="Ask Natalie about my science work" onPress={() => router.push('/tutor')} />
+                <Button {...buttonLook({ variant: 'outline' })} title="Ask Natalie about my science work" onPress={() => router.push('/tutor')} />
               </Card>
             </>
           )}

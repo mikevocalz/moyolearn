@@ -24,7 +24,7 @@
 // store is created: an eligible headset opens at `preparing`, which is the
 // phase that mounts the renderer, and the spatial route's first frame is the
 // scene rather than a flat card explaining that a check is running.
-// SOT: packages/ui/xr/XrPanel.types.ts · packages/app/features/tutor/xr-capability.ts
+// SOT: packages/app/components/xr/XrPanel.types.ts · packages/app/features/tutor/xr-capability.ts
 //      packages/app/features/tutor/xr-eligibility.ts
 //      docs/decisions/adr-117-spatial-whiteboard-bridge.md
 // SOT-KEYWORDS: xr session store zustand placement lifecycle recenter entering state machine spatial permission primer tracking opening phase direct entry
@@ -35,8 +35,8 @@ import {
   spatialDistance,
   type XrPanelState,
   type XrPlacement,
-} from '@acme/ui/xr';
-import type { WhiteboardInk, WhiteboardTool } from '@acme/ui';
+} from '@acme/app/components/xr';
+import type { WhiteboardInk, WhiteboardTool } from '../../components';
 import type { AgeBand } from '../capture/age-band.ts';
 /* Bare specifier on purpose: Metro takes the `.native` fork, which reads the
    renderer's platform constants, and every web resolver takes the anchor, which

@@ -120,14 +120,14 @@ The sharpest assertion it enables: **at rest pose, with every joint at identity 
 The real container stays covered through an env-gated case:
 
 ```bash
-MOYO_GNM_HEAD_BIN=~/.cache/moyo/gnm_head_web.bin pnpm --filter @acme/avatar test
+MOYO_GNM_HEAD_BIN=~/.cache/moyo/gnm_head_web.bin bun run --filter @acme/avatar test
 ```
 
 ## Running it
 
 ```bash
-pnpm --filter @acme/avatar typecheck   # tsc -b .  &&  tsc --noEmit -p tsconfig.tests.json
-pnpm --filter @acme/avatar test        # node --test
+bun run --filter @acme/avatar typecheck   # tsc -b .  &&  tsc --noEmit -p tsconfig.tests.json
+bun run --filter @acme/avatar test        # node --test
 ```
 
 `tsc -b .` builds the two kernel projects and then the package itself, emitting every declaration under `.types/`. The second invocation checks the test files, which the emitting project excludes — a declaration bundle has no business carrying test types. `turbo.json` declares `.types/**` as the task's output so the emit is cached rather than repeated.

@@ -35,15 +35,23 @@
 // SOT-KEYWORDS: account deletion screen fd-26 delete account confirm consequence list learner guardian withdraw consent apple 5.1.1
 import { useEffect } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Dialog, FadeIn, Heading, Text, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Dialog } from '@nyc-tron/ui/components/overlays/Dialog';
+import { TextField } from '@nyc-tron/ui/components/TextField';
 import { authClient, useAppSession } from '../../providers/session';
 import {
   ACCOUNT_DELETION_COPY as COPY,
   DELETE_CONFIRM_WORD,
   LEARNER_DELETION_COPY,
 } from './account-deletion.copy.ts';
-import { confirmArmed, useAccountDeletionStore, type LearnerRow } from './account-deletion.store.ts';
+import {
+  confirmArmed,
+  useAccountDeletionStore,
+  type LearnerRow,
+} from './account-deletion.store.ts';
 
 function Bullets({ lines }: { lines: readonly string[] }) {
   return (
@@ -77,7 +85,7 @@ function LearnerSection() {
 
   return (
     <FadeIn delay={200}>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <View className="gap-1">
           <Text variant="heading">{COPY.wardsHeading}</Text>
           <TWText className="text-base text-text-muted">{COPY.wardsLede}</TWText>
@@ -94,9 +102,8 @@ function LearnerSection() {
             >
               <TWText className="flex-1 text-base font-semibold text-text">{row.displayName}</TWText>
               <Button
+                {...buttonLook({ variant: 'outline', size: 'sm', disabled: working })}
                 title={COPY.learnerDeleteAction}
-                variant="outline"
-                size="sm"
                 disabled={working}
                 onPress={() => askDeleteLearner(row)}
               />
@@ -115,17 +122,17 @@ function LearnerDialog({ pending }: { pending: LearnerRow | null }) {
   return (
     <Dialog
       open={pending !== null}
-      onClose={cancel}
+      onOpenChange={(next) => { if (!next) cancel(); }}
       title={pending === null ? COPY.learnerDeleteAction : COPY.learnerDialogTitle(pending.displayName)}
       description={pending === null ? undefined : COPY.learnerDialogBody(pending.displayName)}
-      actions={
+      footer={
         <>
-          <Button title="Cancel" variant="ghost" onPress={cancel} />
+          <Button {...buttonLook({ variant: 'ghost' })} title="Cancel" onPress={cancel} />
           {/* `void`: onPress is fire-and-forget on both platforms and the store
               owns the failure path, which renders as `error`. */}
           <Button
+            {...buttonLook({ variant: 'danger' })}
             title={COPY.learnerDeleteAction}
-            variant="danger"
             onPress={() => {
               void confirm();
             }}
@@ -148,7 +155,7 @@ function LearnerNotice() {
         </Section>
       </FadeIn>
       <FadeIn delay={80}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <TWText className="text-base text-text-muted">{LEARNER_DELETION_COPY.body}</TWText>
         </Card>
       </FadeIn>
@@ -212,14 +219,14 @@ export function DeleteAccountContent() {
       )}
 
       <FadeIn delay={80}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <Text variant="heading">{COPY.removedHeading}</Text>
           <Bullets lines={COPY.removed} />
         </Card>
       </FadeIn>
 
       <FadeIn delay={140}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <Text variant="heading">{COPY.keptHeading}</Text>
           <Bullets lines={COPY.kept} />
         </Card>
@@ -228,14 +235,14 @@ export function DeleteAccountContent() {
       <LearnerSection />
 
       <FadeIn delay={260}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <View className="gap-1">
             <Text variant="heading">{COPY.timingHeading}</Text>
             <TWText className="text-base text-text-muted">{COPY.timing}</TWText>
           </View>
-          <TextField
+          <TextField id="delete-account-content-field-1"
             label={COPY.confirmLabel}
-            hint={COPY.confirmHint}
+            helperText={COPY.confirmHint}
             value={store.confirmText}
             onChangeText={store.setConfirmText}
             autoCapitalize="characters"
@@ -243,14 +250,14 @@ export function DeleteAccountContent() {
           />
           <View className="flex-row gap-stack">
             <Button
+              {...buttonLook({ variant: 'danger', disabled: !armed })}
               title={COPY.primary}
-              variant="danger"
               disabled={!armed}
               onPress={() => {
                 void submit();
               }}
             />
-            <Button title={COPY.secondary} variant="ghost" onPress={() => router.back()} />
+            <Button {...buttonLook({ variant: 'ghost' })} title={COPY.secondary} onPress={() => router.back()} />
           </View>
         </Card>
       </FadeIn>

@@ -44,7 +44,7 @@
  * NEVER BRANCH ON `reducedMotion` — only effects may. A tree that differs by
  * this value is a hydration mismatch by construction.
  *
- * Why Zustand and not the kit's `useReducedMotion` (packages/ui/motion.tsx):
+ * Why Zustand and not the kit's `useReducedMotion` (packages/app/components/motion.tsx):
  * the kit's hook is `useSyncExternalStore`, so it is only readable from a React
  * render. GSAP primitives run inside `gsap.context` callbacks, ticker callbacks
  * and ScrollTrigger handlers — none of which are renders — and they need a

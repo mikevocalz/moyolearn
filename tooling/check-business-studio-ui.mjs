@@ -16,7 +16,7 @@ export function studioViolations(source) {
   return rules.filter(([, pattern]) => pattern.test(source)).map(([name]) => name);
 }
 export async function checkStudio() {
-  const paths = ['apps/web/components/business/CampaignStudio.tsx', 'packages/ui/email-canvas.tsx', 'packages/ui/email-reorder.web.tsx'];
+  const paths = ['apps/web/components/business/CampaignStudio.tsx', 'packages/app/components/email-canvas.tsx', 'packages/app/components/email-reorder.web.tsx'];
   for (const path of paths) {
     const problems = studioViolations(await readFile(path, 'utf8'));
     if (problems.length) throw new Error(`${path}: ${problems.join(', ')}`);

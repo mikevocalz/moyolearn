@@ -2,7 +2,7 @@
 import {
   TrendingUp, Users, ShoppingCart, BarChart3,
   LineChart, MessageCircle, Calendar, CheckSquare,
-} from '@acme/ui/icons';
+} from '@acme/app/components/icons';
 export const STATS = [
   { label: 'Revenue', value: '$24.8k', change: '+12%', up: true, icon: TrendingUp, tone: 'primary' },
   { label: 'Users', value: '1,284', change: '+8%', up: true, icon: Users, tone: 'accent' },

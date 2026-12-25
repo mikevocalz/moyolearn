@@ -30,10 +30,11 @@
 // SOT: docs/pack/04-screen-briefs.md §S4 · design/screens/tutor/tutor.today/contract.md ·
 //      docs/design/reset/03-dispositions.md §4 · docs/design/mobbin/tutor-today.md
 // SOT-KEYWORDS: tutor today next session prep run list empty exits strike scoped read
-
-import { CalendarDays } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, EmptyState, Heading, Text, FadeIn } from '@acme/ui';
+import { CalendarDays } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, emptyStateIconTile, buttonLook } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { reviewDraftsPath } from './tutor-paths';
@@ -60,21 +61,21 @@ export function TutorTodayContent() {
             Run list
           </Text>
           <EmptyState
-            icon={<CalendarDays size={28} className="text-text-muted" />}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<CalendarDays size={28} className="text-text-muted" />}</View>}
             title="Your day isn't connected yet"
             description="Sessions live on the org's calendar, and this screen can't yet ask for only yours. Rather than guess at your day, it shows nothing until it can."
             action={
               <View className="flex-row flex-wrap justify-center gap-element">
                 <Button
+                  {...buttonLook({ variant: 'outline' })}
                   title="Prep a learner"
-                  variant="outline"
                   onPress={() => {
                     router.push('/session-prep');
                   }}
                 />
                 <Button
+                  {...buttonLook({ variant: 'outline' })}
                   title="Review drafts"
-                  variant="outline"
                   onPress={() => {
                     router.push(reviewDraftsPath());
                   }}

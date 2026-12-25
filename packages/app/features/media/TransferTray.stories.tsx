@@ -1,6 +1,6 @@
 // SOT-KEYWORDS: transfer tray stories rows tabs minimize retry two-phase
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { TransferTray } from './TransferTray';
 import { useTransferTray } from './transfer-tray.store';
 

@@ -31,6 +31,8 @@ export const TutorEngagements: CollectionConfig = {
     would be rows nothing ever sweeps.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'learnerAuthId',
     defaultColumns: ['tutorAuthId', 'learnerAuthId', 'orgId', 'status', 'startedAt'],

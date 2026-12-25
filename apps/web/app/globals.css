@@ -6,7 +6,9 @@
 
 @source '../components';
 @source '../../../packages/ui';
+@source '../../../node_modules/@nyc-tron/ui/dist';
 @source '../../../packages/app/features';
+@source '../../../packages/app/components';
 
 /* Token-driven scrollbar — token-driven, no plugin */
 html {
@@ -95,5 +97,16 @@ body {
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+/* Keep form controls visibly bounded when Windows High Contrast removes fills. */
+@media (forced-colors: active) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    border: 1px solid FieldText !important;
+    outline: 1px solid transparent;
+    forced-color-adjust: auto;
   }
 }

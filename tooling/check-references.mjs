@@ -20,7 +20,7 @@ const ROOT = join(import.meta.dirname, '..');
 const HEADER_LINES = 40;
 
 // Where a "surface" lives: feature screens and the shared kit.
-const ROOTS = ['packages/app/features', 'packages/ui'];
+const ROOTS = ['packages/app/features', 'packages/app/components', 'packages/ui'];
 
 // Not surfaces: tests, stories, types, platform forks (the base file carries the
 // citation), barrels, and machinery with no visual design to reference.
@@ -34,7 +34,7 @@ const SKIP =
   /\.(test|spec|stories|types)\.tsx?$|\.(web|native|ios|android)\.tsx?$|(^|\/)(index|store|steps|keys|screen)\.tsx?$/;
 
 // Same SKIP_DIR idiom as check-role-accent: without it the walk descends into
-// packages/ui/node_modules and demands Mobbin citations from expo-router's own
+// packages/*/node_modules and demands Mobbin citations from expo-router's own
 // components, which drowns this package's real surfaces in vendor noise.
 const SKIP_DIR = /node_modules|\.next|\.turbo|\.expo|\.probe|dist|build/;
 

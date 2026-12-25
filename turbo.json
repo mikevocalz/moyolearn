@@ -77,6 +77,8 @@
       ],
       "env": [
         "NODE_ENV",
+        "BETTER_AUTH_SECRET",
+        "BETTER_AUTH_URL",
         "SENTRY_AUTH_TOKEN",
         "SENTRY_ORG",
         "SENTRY_PROJECT",
@@ -93,7 +95,7 @@
         "public/pdfjs/**"
       ]
     },
-    "storybook#build": {
+    "@acme/storybook#build": {
       "dependsOn": [
         "^build",
         "transit"

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { buildConfig } from 'payload';
 import type { PayloadRequest } from 'payload';
 import sharp from 'sharp';
+import { sharpTransformer } from '@payloadcms/transformer-sharp';
 import { mcpPlugin } from '@payloadcms/plugin-mcp';
 import { bunnyStorage } from '@seshuk/payload-storage-bunny';
 import { Users } from './collections/Users';
@@ -64,7 +65,7 @@ export default buildConfig({
     // The login screen is the first Moyo surface a staff member sees, and
     // Payload's own wordmark there reads as "you have left the product".
     // Paths are resolved against `importMap.baseDir`, then compiled into
-    // importMap.js by `pnpm --filter web payload:importmap`.
+    // importMap.js by `bun run --filter web payload:importmap`.
     components: {
       afterNavLinks: ['./components/MarketingInquiriesView#MarketingInquiriesNav'],
       views: {
@@ -218,7 +219,15 @@ export default buildConfig({
   cors: [serverURL],
   csrf: [serverURL],
   secret: process.env.PAYLOAD_SECRET || '',
-  sharp,
+  /*
+    Payload 4 removed the top-level `sharp` option (it now refuses to boot with
+    it: config/assertNoLegacySharpConfig). Image work moved to a file transformer.
+    Passing the workspace's own `sharp` keeps one libvips in the process instead
+    of the transformer's bundled copy.
+  */
+  upload: {
+    transformers: [sharpTransformer({ sharp })],
+  },
   plugins: [
     /*
       Admin-panel uploads go to Bunny, not to local disk.

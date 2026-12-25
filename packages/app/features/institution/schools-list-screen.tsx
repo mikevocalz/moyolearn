@@ -31,9 +31,11 @@
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
 import type { OrgBranding } from '@acme/app';
-import { Button, Container, EmptyState, Heading, ReadFailure, SafeArea } from '@acme/ui';
-import { GraduationCap } from '@acme/ui/icons';
-import { View, Text as TWText } from '@acme/ui/tw';
+import { ReadFailure, SafeArea, buttonLook, emptyStateIconTile } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
+import { GraduationCap } from '@acme/app/components/icons';
 import type { InstitutionRead } from './institution.types.ts';
 
 export interface SchoolListScreenProps {
@@ -70,7 +72,7 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
           {schools.state === 'unavailable' ? (
             /*
               The kit's read-failure block — the one place the "answered zero"
-              vs "could not check" split is drawn (packages/ui/ReadFailure.tsx).
+              vs "could not check" split is drawn (packages/app/components/ReadFailure.tsx).
               No `readFailureCopy` here: that reads a CLIENT `ApiError`, and
               this read ran on the server, where the cause was already collapsed
               to `unavailable` so no refusal detail crosses the boundary.
@@ -84,8 +86,8 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
                  to be. */
               action={
                 <Button
+                  {...buttonLook({ variant: 'ghost' })}
                   title="Back to Outcomes"
-                  variant="ghost"
                   onPress={() => router.push('/')}
                 />
               }
@@ -98,13 +100,13 @@ export function SchoolListScreen({ schools, org, onRetry }: SchoolListScreenProp
               dead end.
             */
             <EmptyState
-              icon={<GraduationCap size={28} className="text-text-muted" />}
+              illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
               title="No schools rostered yet"
               description="Schools appear here once they’re added to this district. Rostering is done by Moyo support today — send the school names and we’ll create them."
               action={
                 <Button
+                  {...buttonLook({ variant: 'outline' })}
                   title="Back to Outcomes"
-                  variant="outline"
                   onPress={() => router.push('/')}
                 />
               }

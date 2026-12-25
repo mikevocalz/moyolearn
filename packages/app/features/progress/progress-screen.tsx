@@ -10,9 +10,8 @@
 // SOT-KEYWORDS: progress screen mastery chart learner persisted live review scaffolding
 
 import { useRouter } from 'solito/navigation';
-import { MasteryBar, Heading, Text, Container } from '@acme/ui';
-import { ScrollView } from '@acme/ui/tw';
-import { View } from '@acme/ui/primitives';
+import { MasteryBar } from '../../components';
+import { Heading, Text, Container, ScrollView, View } from '@acme/ui/html';
 /*
   The STORES, not the app barrel. This was `from '@acme/app'`, and the barrel
   re-exports this very file (`index.ts` -> `features/progress/screen.native.tsx`

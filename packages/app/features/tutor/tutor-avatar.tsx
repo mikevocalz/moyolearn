@@ -19,11 +19,11 @@
 // SOT: packages/avatar/src/tutor-stage.ts · packages/app/features/tutor/tutor-audio.ts
 //      docs/decisions/adr-111-native-3d-runtime.md · ./tutor-avatar-3d.native.tsx
 // SOT-KEYWORDS: tutor avatar presence 2d 3d handoff face bus speech driver viseme webgpu flag
-
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, MotionView, Text, isTutorRevealed, usePaneOpen } from '@acme/ui';
-import { View } from '@acme/ui/tw';
-import type { ResolvedTutorPresence } from '@acme/ui';
+import { MotionView, isTutorRevealed, usePaneOpen, avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Text, View } from '@acme/ui/html';
+import type { ResolvedTutorPresence } from '../../components';
 import type { AgeBand } from '../capture/age-band.ts';
 import { sampleCues } from './tutor-cues';
 import {
@@ -338,7 +338,7 @@ export function TutorAvatar({ tutorPresence, isSpeaking, tone, phase, ageBand }:
   if (!render3D) {
     return (
       <View className="flex-1 items-center justify-center bg-surface-stage">
-        <Avatar name="Natalie" size="xl" />
+        <Avatar rounded={false} className={avatarFrame} name="Natalie" size="xl" />
         {preparing ? (
           <Text variant="caption" tone="muted">
             {loaderCopyFor(ageBand)}
@@ -387,7 +387,7 @@ export function TutorAvatar({ tutorPresence, isSpeaking, tone, phase, ageBand }:
         animate={{ opacity: live3D ? 0 : 1 }}
         transition={{ type: 'timing', duration: REVEAL_MS }}
         pointerEvents="none">
-        <Avatar name="Natalie" size="xl" />
+        <Avatar rounded={false} className={avatarFrame} name="Natalie" size="xl" />
         {preparing ? (
           <Text variant="caption" tone="muted">
             {loaderCopyFor(ageBand)}

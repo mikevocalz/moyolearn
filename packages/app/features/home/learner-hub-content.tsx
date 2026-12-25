@@ -9,10 +9,10 @@
 // Breathwrk single-primary hub (mobbin.com/screens/0591b7d1-ac2c-4b5a-88f9-880730ab8545)
 // SOT: docs/pack/36-role-navigation-flows.md §3.1 · docs/pack/08-visual-hierarchy-spacing-spec.md §5
 // SOT-KEYWORDS: learner hub k-2 young band today tiles natalie voice-first hub-and-spoke
-
-import { Camera, MessageCircle, Star } from '@acme/ui/icons';
-import { Section, View } from '@acme/ui/tw';
-import { Avatar, FadeIn, Heading, MessageBubble, PressScale, Text } from '@acme/ui';
+import { Camera, MessageCircle, Star } from '@acme/app/components/icons';
+import { Section, View, Heading, Text } from '@acme/ui/html';
+import { FadeIn, MessageBubble, PressScale, avatarFrame } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor } from '../capture/age-band';
@@ -83,7 +83,7 @@ export function LearnerHubContent() {
               their tutor for the first time on this screen should meet the same
               person they meet inside the lesson. */}
           <View className="flex-row items-center gap-element">
-            <Avatar name="Natalie" size="lg" />
+            <Avatar rounded={false} className={avatarFrame} name="Natalie" size="lg" />
             {/* Left, with the bubble hugging its text rather than taking
                 `flex-1`: the mark and her line read as one greeting sitting at
                 the leading edge, in the same rhythm as the cards below it.

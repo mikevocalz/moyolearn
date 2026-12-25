@@ -24,8 +24,12 @@
 //   AI — the queue's segments are states of one list, not separate lists).
 //   Structure only.
 import { useRouter } from 'solito/navigation';
-import { Badge, Button, EmptyState, Heading, LoadingSkeleton, ReadFailure } from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+import { ReadFailure, badgeLook, skeletonPulse, buttonLook, emptyStateIconTile } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { STAGE_TONE, type Lead, type Stage } from './ops.data';
 import { MANUAL_STAGES } from './stage-change';
@@ -60,13 +64,13 @@ function EnrollmentRow({
   return (
     <View className="flex-row flex-wrap items-center justify-between gap-element rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
       <View className="min-w-0 flex-1 gap-0">
-        <Text className="text-body font-semibold text-text">{lead.family}</Text>
-        <Text className="text-caption text-text-muted">
+        <HtmlText className="text-body font-semibold text-text">{lead.family}</HtmlText>
+        <HtmlText className="text-caption text-text-muted">
           {lead.learner} · {lead.subject} · {lead.value}
-        </Text>
+        </HtmlText>
       </View>
       <View className="shrink-0 flex-row items-center gap-element">
-        <Badge label={lead.stage} tone={STAGE_TONE[lead.stage]} />
+        <Badge {...badgeLook(STAGE_TONE[lead.stage])} label={lead.stage} />
         {action}
       </View>
     </View>
@@ -92,19 +96,19 @@ export function EnrollmentScreen() {
         <Heading level={1} size="display-sm" className="text-text">
           Enrollment
         </Heading>
-        <Text className="text-body-lg text-text-muted">
+        <HtmlText className="text-body-lg text-text-muted">
           Finish converting families, then hand them to scheduling.
-        </Text>
+        </HtmlText>
       </View>
 
       {writeError ? (
         <View className="flex-row items-center gap-element rounded-control border-2 border-redpen px-inset-tight py-element">
-          <Text className="text-body text-redpen">{writeError}</Text>
+          <HtmlText className="text-body text-redpen">{writeError}</HtmlText>
         </View>
       ) : null}
 
       {status === 'pending' ? (
-        <LoadingSkeleton count={4} />
+        <LoadingSkeleton className={skeletonPulse} count={4} />
       ) : status === 'error' ? (
         /* The kit's read-failure block, not a fourth private copy of it — and
            the sentence comes from the cause, so a signed-out staffer is sent to
@@ -117,7 +121,7 @@ export function EnrollmentScreen() {
           }}
           action={
             enrollmentFailure.signedOut ? (
-              <Button title="Sign in" onPress={() => router.push('/login')} />
+              <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
             ) : null
           }
         />
@@ -129,13 +133,13 @@ export function EnrollmentScreen() {
                 ENROLLMENT_VIEW.limit rows and slices it, so a pipeline past
                 that size would quietly drop families from the queue — the
                 reader deserves the caveat the code lives with. */}
-            <Text className="text-caption text-text-muted">
+            <HtmlText className="text-caption text-text-muted">
               Reads the first {ENROLLMENT_VIEW.limit} pipeline rows — a larger pipeline pages on
               the Leads screen.
-            </Text>
+            </HtmlText>
             {inProgress.length === 0 ? (
               <EmptyState
-                icon={<Text className="text-title">＋</Text>}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
                 title="Nothing mid-conversion"
                 description="Every family in the pipeline is either enrolled or brand new — add leads on the Leads page."
               />
@@ -147,8 +151,8 @@ export function EnrollmentScreen() {
                     lead={lead}
                     action={
                       <Button
+                        {...buttonLook({ size: 'sm', disabled: pending })}
                         title="Complete enrollment"
-                        size="sm"
                         disabled={pending}
                         onPress={() => moveStage({ leadId: lead.id, to: 'Enrolled' })}
                       />
@@ -162,9 +166,9 @@ export function EnrollmentScreen() {
           <View className="gap-stack">
             <SectionHeader title="Enrolled — next steps" count={String(enrolled.length)} />
             {enrolled.length === 0 ? (
-              <Text className="text-body text-text-muted">
+              <HtmlText className="text-body text-text-muted">
                 Completed enrollments land here with their booking step.
-              </Text>
+              </HtmlText>
             ) : (
               <View className="gap-stack">
                 {enrolled.map((lead) => (
@@ -173,9 +177,8 @@ export function EnrollmentScreen() {
                     lead={lead}
                     action={
                       <Button
+                        {...buttonLook({ variant: 'outline', size: 'sm' })}
                         title="Book sessions"
-                        variant="outline"
-                        size="sm"
                         /*
                           DECISION — no ?familyId= passthrough: BookingForm's
                           props are onDone/onOpenEditorSettings only and the

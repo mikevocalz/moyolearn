@@ -42,10 +42,38 @@
  * SOT-KEYWORDS: webgpu dawn smoke triangle cube three renderer present fps native-3d adr-111
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PixelRatio, View } from 'react-native';
+import { type LayoutChangeEvent, PixelRatio, View } from 'react-native';
 import { Canvas, type CanvasRef, type NativeCanvas } from 'react-native-webgpu';
 import * as THREE from 'three/webgpu';
-import { Button, SafeArea, Text } from '@acme/ui';
+import { SafeArea, buttonLook } from '@acme/app/components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text } from '@acme/ui/html';
+
+/**
+ * True once the probe's box has a real size. `getContext('webgpu')` measures
+ * the canvas view synchronously, and a probe that draws before its first
+ * layout gets a 0-size surface: the triangle then reports "presented at 0x0"
+ * and the cube divides by a zero height. Each probe waits for this first.
+ */
+/**
+ * Progress lines for the device check, console only (never on screen, so the
+ * flow still asserts exactly what it did). The check prints the Metro log on
+ * failure; run 51756117868 timed out on the triangle with no result line at
+ * all, so these say which await it was still in.
+ */
+function trace(step: string) {
+  console.info(`[native-3d-smoke] ${step}`);
+}
+
+function useLaidOut() {
+  const [laidOut, setLaidOut] = useState(false);
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    trace(`layout ${width}x${height}`);
+    if (width > 0 && height > 0) setLaidOut(true);
+  }, []);
+  return { laidOut, onLayout };
+}
 
 /** Which probe is mounted. Exactly one at a time — one surface, one owner. */
 type Probe = 'none' | 'triangle' | 'cube';
@@ -99,14 +127,25 @@ function createFpsMeter(report: (fps: number) => void) {
  */
 function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
+  const { laidOut, onLayout } = useLaidOut();
+  const rendered = useRef(false);
+  if (!rendered.current) {
+    rendered.current = true;
+    trace('triangle: first render');
+  }
 
   useEffect(() => {
+    trace(`triangle: mounted, laid out ${laidOut}`);
+    if (!laidOut) return;
     let cancelled = false;
     (async () => {
       try {
+        trace('triangle: requesting adapter');
         const adapter = await navigator.gpu.requestAdapter();
         if (!adapter) throw new Error('requestAdapter() returned null');
+        trace('triangle: requesting device');
         const device = await adapter.requestDevice();
+        trace('triangle: device ready');
         const format = navigator.gpu.getPreferredCanvasFormat();
         const canvasRef = ref.current;
         if (!canvasRef) throw new Error('canvas ref was empty after mount');
@@ -129,6 +168,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         surface.height = surface.clientHeight * PixelRatio.get();
 
         context.configure({ device, format, alphaMode: 'premultiplied' });
+        trace(`triangle: configured ${surface.width}x${surface.height}`);
 
         const pipeline = device.createRenderPipeline({
           layout: 'auto',
@@ -159,6 +199,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         pass.draw(3);
         pass.end();
         device.queue.submit([encoder.finish()]);
+        trace('triangle: submitted');
         context.present();
 
         onResult(`triangle: submitted and presented at ${surface.width}x${surface.height}`);
@@ -169,10 +210,10 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
     return () => {
       cancelled = true;
     };
-  }, [onResult]);
+  }, [onResult, laidOut]);
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" onLayout={onLayout}>
       <View className="flex-1 bg-primary" />
       <Canvas ref={ref} style={{ position: 'absolute', inset: 0 }} />
     </View>
@@ -187,8 +228,10 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
 function CubeProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
   const [fps, setFps] = useState<number | null>(null);
+  const { laidOut, onLayout } = useLaidOut();
 
   useEffect(() => {
+    if (!laidOut) return;
     const context = ref.current?.getContext('webgpu');
     if (!context) {
       onResult('cube FAILED: getContext("webgpu") returned null');
@@ -248,10 +291,10 @@ function CubeProbe({ onResult }: { onResult: (line: string) => void }) {
       geometry.dispose();
       material.dispose();
     };
-  }, [onResult]);
+  }, [onResult, laidOut]);
 
   return (
-    <View className="flex-1">
+    <View className="flex-1" onLayout={onLayout}>
       <Canvas ref={ref} style={{ flex: 1 }} />
       <View className="absolute left-group top-group">
         <Text variant="data" tone="inverse">
@@ -267,7 +310,30 @@ export function WebGpuSmoke() {
   const [adapter, setAdapter] = useState<AdapterReport | null>(null);
   const [log, setLog] = useState<readonly string[]>([]);
 
+  // While a probe is selected, a console heartbeat shows whether the JS
+  // thread is still running. On the iPad check the triangle logged nothing
+  // after its tap (run 51773366281): this tells a frozen JS thread from a
+  // tap that never reached the button.
+  useEffect(() => {
+    trace(`probe: ${probe}`);
+    if (probe === 'none') return;
+    let beats = 0;
+    const timer = setInterval(() => {
+      beats += 1;
+      trace(`heartbeat ${probe} ${beats * 2}s`);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [probe]);
+
+  const select = useCallback((next: Probe) => {
+    trace(`tap: ${next}`);
+    setProbe(next);
+  }, []);
+
   const append = useCallback((line: string) => {
+    // Also to the console, so a device check that times out on a line still
+    // finds it in the Metro log (the device tool lists only part of the screen).
+    console.info(`[native-3d-smoke] ${line}`);
     setLog((previous) => [...previous, line]);
   }, []);
 
@@ -329,9 +395,9 @@ export function WebGpuSmoke() {
               : `adapter FAILED: ${adapter.description}`}
         </Text>
         <View className="flex-row gap-group">
-          <Button title="Triangle" onPress={() => setProbe('triangle')} />
-          <Button title="Cube" onPress={() => setProbe('cube')} />
-          <Button title="Stop" onPress={() => setProbe('none')} />
+          <Button {...buttonLook()} title="Triangle" onPress={() => select('triangle')} />
+          <Button {...buttonLook()} title="Cube" onPress={() => select('cube')} />
+          <Button {...buttonLook()} title="Stop" onPress={() => select('none')} />
         </View>
         {log.map((line) => (
           <Text key={line} variant="caption" tone="muted">

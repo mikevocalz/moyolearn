@@ -2,9 +2,17 @@
 // Mobbin: https://mobbin.com/screens/9c8e39a1-23fe-4f31-8d45-cda3c44e3ccc (Google photo homework entry and camera prompt) · https://mobbin.com/screens/2c66cb2e-4d24-4048-a31f-e096aebc990a (Quizlet numbered study sequence) · https://mobbin.com/screens/eb2dfe9f-185e-4fdc-887c-611714a660bc (Brilliant problem focus and accessible progression).
 // Review the detected QUESTIONS, not merely a page-sized OCR textarea.
 // Corrections stay learner-authored. Nothing here authorizes grading.
-import { useInstanceStore, useStore, Button, Dialog, Image, Text, Textarea } from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/tw';
-import { extractWorksheetQuestions, MAX_WORKSHEET_QUESTIONS, type WorksheetQuestion } from './worksheet-questions.ts';
+import { useInstanceStore, useStore, Image, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Dialog } from '@nyc-tron/ui/components/overlays/Dialog';
+import { Textarea } from '@nyc-tron/ui/components/forms/Textarea';
+import { Field } from '@nyc-tron/ui/components/forms/Field';
+import { Text, ScrollView, View } from '@acme/ui/html';
+import {
+  extractWorksheetQuestions,
+  MAX_WORKSHEET_QUESTIONS,
+  type WorksheetQuestion,
+} from './worksheet-questions.ts';
 import type { CapturePage } from './types.ts';
 import { buttonSizeForBand, type AgeBand } from './age-band.ts';
 import { PriorWorkMark } from '../homework/prior-work-mark';
@@ -131,9 +139,8 @@ export function WorksheetReview({
               /> : null}
               <View className="flex-row flex-wrap gap-element">
                 <Button
+                  {...buttonLook({ variant: 'ghost', size: 'sm', disabled: i === 0 })}
                   title="Earlier"
-                  variant="ghost"
-                  size="sm"
                   disabled={i === 0}
                   onPress={() => store.setState((s) => {
                     const reordered = [...s.questions];
@@ -142,9 +149,8 @@ export function WorksheetReview({
                   })}
                 />
                 <Button
+                  {...buttonLook({ variant: 'ghost', size: 'sm', disabled: i === questions.length - 1 })}
                   title="Later"
-                  variant="ghost"
-                  size="sm"
                   disabled={i === questions.length - 1}
                   onPress={() => store.setState((s) => {
                     const reordered = [...s.questions];
@@ -153,17 +159,15 @@ export function WorksheetReview({
                   })}
                 />
                 <Button
+                  {...buttonLook({ variant: 'outline', size: 'sm' })}
                   title="Correct"
-                  variant="outline"
-                  size="sm"
                   onPress={() => toEdit(question)}
                   aria-label={'Correct question ' + (i + 1)}
                 />
                 {questions.length > 1 ? (
                   <Button
+                    {...buttonLook({ variant: 'ghost', size: 'sm' })}
                     title="Remove"
-                    variant="ghost"
-                    size="sm"
                     onPress={() => store.setState({ removeId: question.id })}
                     aria-label={'Remove question ' + (i + 1)}
                   />
@@ -172,18 +176,16 @@ export function WorksheetReview({
             </View>
           ))}
         </View>
-        <Button title="Add a missing question" variant="outline" size={size} fullWidth disabled={questions.length >= MAX_WORKSHEET_QUESTIONS} onPress={addMissing} />
+        <Button {...buttonLook({ variant: 'outline', size: size, fullWidth: true, disabled: questions.length >= MAX_WORKSHEET_QUESTIONS })} title="Add a missing question" disabled={questions.length >= MAX_WORKSHEET_QUESTIONS} onPress={addMissing} />
         <Button
+          {...buttonLook({ variant: 'highlighter', size: size, fullWidth: true, disabled: !ready })}
           title={'Confirm ' + questions.length + ' questions'}
-          variant="highlighter"
-          size={size}
-          fullWidth
           disabled={!ready}
           onPress={() => {
             if (ready) onConfirm(questions, instructions);
           }}
         />
-        <Button title="Review the scan again" variant="ghost" size={size} fullWidth onPress={onBack} />
+        <Button {...buttonLook({ variant: 'ghost', size: size, fullWidth: true })} title="Review the scan again" onPress={onBack} />
         <Text variant="caption" tone="muted">
           The scan is only a starting point. Confirming questions does not grade or
           check answers; Natalie will guide you through them one at a time.
@@ -191,35 +193,39 @@ export function WorksheetReview({
       </ScrollView>
       <Dialog
         open={editId !== null}
-        onClose={() => store.setState({ editId: null, editText: '' })}
+        onOpenChange={(next) => { if (!next) store.setState({ editId: null, editText: '' }); }}
         title="Correct the question"
         description="Use the original worksheet to fix the transcription, including signs and fraction bars."
-        actions={
+        footer={
           <>
-            <Button title="Cancel" variant="outline" size="sm"
+            <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Cancel"
               onPress={() => store.setState({ editId: null, editText: '' })} />
-            <Button title="Save correction" size="sm" variant="highlighter"
+            <Button {...buttonLook({ variant: 'highlighter', size: 'sm', disabled: !editText.trim() })} title="Save correction"
               disabled={!editText.trim()} onPress={saveEdit} />
           </>
         }
       >
-        <Textarea
-          label="Question as written"
-          autoCorrect={false}
-          autoCapitalize="none"
-          value={editText}
-          onChangeText={(value) => store.setState({ editText: value })}
-        />
+        <Field label="Question as written">
+          {({ controlProps }) => (
+              <Textarea
+                {...controlProps}
+                autoCorrect={false}
+                autoCapitalize="none"
+                value={editText}
+                onChangeText={(value) => store.setState({ editText: value })}
+              />
+            )}
+        </Field>
       </Dialog>
       <Dialog
         open={removeId !== null}
-        onClose={() => store.setState({ removeId: null })}
+        onOpenChange={(next) => { if (!next) store.setState({ removeId: null }); }}
         title="Remove this question?"
         description="Only remove it if it is a duplicate or does not belong to the worksheet."
-        actions={
+        footer={
           <>
-            <Button title="Keep question" variant="outline" size="sm" onPress={() => store.setState({ removeId: null })} />
-            <Button title="Remove question" variant="primary" size="sm" onPress={() =>
+            <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Keep question" onPress={() => store.setState({ removeId: null })} />
+            <Button {...buttonLook({ variant: 'primary', size: 'sm' })} title="Remove question" onPress={() =>
               store.setState((s) => ({
                 questions: s.questions.filter((q) => q.id !== s.removeId),
                 removeId: null,

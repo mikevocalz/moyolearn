@@ -21,7 +21,7 @@
 // SOT-KEYWORDS: handoff qr code panel scan deep link universal views
 
 import { create as createQr } from 'qrcode';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 
 /** One horizontal run of same-coloured modules; `length` becomes flex weight. */
 interface ModuleRun {

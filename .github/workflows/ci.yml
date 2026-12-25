@@ -16,12 +16,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Install local PostgreSQL test binaries
         run: |
           sudo apt-get update
@@ -45,26 +46,27 @@ jobs:
           if git ls-files | grep -E '(^|/)\.env(\..*)?$' | grep -v '\.env\.example$'; then
             echo '::error::.env files must never be committed'; exit 1
           fi
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           # Single source of truth for the Node floor (Payload 4 canary requires >= 24.15.0, Expo breaks on 26).
           # Bump .nvmrc and the root package.json "engines" together.
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Module exports, protected learner routes and the motion-duration gate
         run: node --test tooling/check-barrels.test.mjs tooling/learner-routes.test.mjs tooling/check-motion-durations.test.mjs tooling/check-machine-routes.test.mjs tooling/check-store-separation.test.mjs tooling/check-dev-hatch.test.mjs
       - name: Prepare avatar assets for repository guards
         run: node apps/web/scripts/copy-avatar-assets.mjs
       - name: Repository guards and workspace lint
-        run: pnpm lint
+        run: bun run lint
       # --continue: without it turbo kills every sibling task on the first
       # failure, and each one then prints a bare ELIFECYCLE with no output. A
       # single missing eslint.config.mjs read as nine broken packages that way
       # (docs/issues/2026-09-13-turbo-lint-failures.md). The run still exits
       # non-zero, so this reports more without gating less.
-      - run: pnpm exec turbo run build typecheck test --continue
+      - run: bunx turbo run build typecheck test --continue
 
   # The release bundle must not carry the QA tooling. `expo export` with
   # EXPO_PUBLIC_AUTH_MODE=live and no `--dev` is the same Metro pass an EAS
@@ -84,12 +86,13 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Export the Android release bundle
         working-directory: apps/mobile
         env:
@@ -140,13 +143,14 @@ jobs:
       MOYO_MARKETING_TEST_DATABASE_URL: postgresql://postgres:synthetic-ci-only@127.0.0.1:5432/moyo_test
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter web marketing:test:db
+      - run: bun install --frozen-lockfile
+      - run: bun run --filter web marketing:test:db
 
   # Per-application build + artifact + runtime coverage.
   #
@@ -171,17 +175,22 @@ jobs:
     name: app (${{ matrix.app }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Synthetic runtime-only credentials for the unauthenticated route smoke test.
+      # No production secret or email provider is used by CI.
+      BETTER_AUTH_SECRET: 'moyo-ci-only-secret-not-for-production-2026-12-21'
+      BETTER_AUTH_URL: 'http://127.0.0.1:3101'
     strategy:
       fail-fast: false
       matrix:
         include:
-          # Next.js. Serves with PORT=<port> — note `pnpm --filter web start -- -p <port>`
+          # Next.js. Serves with PORT=<port> — note `bun run --filter web start -- -p <port>`
           # does NOT work, apps/web/scripts/next.mjs forwards argv as positionals.
           # `/` and `/login` are server-rendered with no database reachable.
           - app: web
             artifact: apps/web/.next/BUILD_ID
             port: '3101'
-            start: pnpm --filter web start
+            start: bun run --filter web start
             # `/` is NOT public — it is absent from PUBLIC_PATHS in apps/web/proxy.ts,
             # so a signed-out visitor is redirected to /login and `fetch` follows it.
             # This used to assert the marketing title and passed only because CI has
@@ -190,7 +199,7 @@ jobs:
             # exercising a configuration that never ships. Production answers
             # `/` with 307 -> /login. So the honest assertion is the login form,
             # which also proves the gate and the redirect chain both work.
-            routes: '[{"path":"/","expect":"<input type=\"password\""},{"path":"/login","expect":"<input type=\"password\""}]'
+            routes: '[{"path":"/","expect":"type=\"password\""},{"path":"/login","expect":"type=\"password\""}]'
           # TanStack Start on a nitro node-server. Marketing pages are prerendered,
           # so `/` and `/pricing` render fully without any backing service.
           - app: web-vite
@@ -206,20 +215,21 @@ jobs:
           # No `routes`: storybook is a static bundle with no server. `index.json` is
           # the story catalogue, so requiring a `"type":"story"` entry proves the build
           # indexed real stories rather than emitting an empty shell.
-          - app: storybook
+          - app: "@acme/storybook"
             artifact: apps/storybook/storybook-static/index.json
             artifact_contains: '"type":"story"'
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
 
       - name: Build ${{ matrix.app }}
-        run: pnpm exec turbo run build --filter=${{ matrix.app }}
+        run: bunx turbo run build --filter=${{ matrix.app }}
 
       - name: Assert the build produced a deployable artifact
         env:
@@ -335,6 +345,10 @@ jobs:
     # in software, and its shoot alone took 34 minutes on the first run
     # (run 41919727784), so the two apps in one job outran a 40-minute limit.
     timeout-minutes: 90
+    env:
+      # Synthetic runtime-only credentials for visual capture of the sign-in page.
+      BETTER_AUTH_SECRET: 'moyo-ci-only-secret-not-for-production-2026-12-21'
+      BETTER_AUTH_URL: 'http://127.0.0.1:3101'
     strategy:
       fail-fast: false
       matrix:
@@ -346,25 +360,26 @@ jobs:
             shoot: --wait 2500
           - app: web
             port: '3101'
-            start: pnpm --filter web start
+            start: bun run --filter web start
             url: http://127.0.0.1:3101/login
             shoot: --app --wait 1500
             dark: --app --dark --widths 390,1440 --wait 1500
             matrix_flags: --app
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       # Google Chrome ships on the runner image; Firefox and WebKit are the
       # matrix's optional engines and come from playwright-core's own installer.
       - name: Install Firefox and WebKit for the matrix
         run: node node_modules/playwright-core/cli.js install --with-deps firefox webkit
       - name: Build ${{ matrix.app }}
-        run: pnpm exec turbo run build --filter=${{ matrix.app }}
+        run: bunx turbo run build --filter=${{ matrix.app }}
       - name: Font fallbacks match their faces
         if: matrix.app == 'web-vite'
         run: node tooling/check-font-fallbacks.mjs

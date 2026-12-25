@@ -11,10 +11,12 @@
 // ShopBack code entry framing (mobbin.com/screens/4ff2f341-1c1a-46f4-aecc-c77cf150c471)
 // SOT: docs/pack/36-role-navigation-flows.md §2 §4.4
 // SOT-KEYWORDS: handoff redeem screen learner code entry sign-in child device
-
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, Button, Dial, FadeIn, MessageBubble, TextField, useInstanceStore } from '@acme/ui';
+import { Section, View, Span as TWText } from '@acme/ui/html';
+import { Dial, FadeIn, MessageBubble, useInstanceStore, avatarFrame, buttonLook } from '../../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { HANDOFF_CODE_LENGTH, isWellFormedHandoffCode, normalizeHandoffCode } from '@acme/auth';
 import { redeemHandoffCode } from './handoff.client';
 
@@ -53,7 +55,7 @@ export function HandoffRedeemContent({ onSignedIn, initialCode }: HandoffRedeemC
       <Section className="gap-group p-inset-roomy">
         <FadeIn>
           <View className="items-center gap-element">
-            <Avatar name="Moyo" size="xl" />
+            <Avatar rounded={false} className={avatarFrame} name="Moyo" size="xl" />
             <MessageBubble from="tutor">
               Hi! Type the code from your grown-up&apos;s screen and we can start.
             </MessageBubble>
@@ -65,7 +67,7 @@ export function HandoffRedeemContent({ onSignedIn, initialCode }: HandoffRedeemC
             {/* Uppercasing happens in the handler, so the field needs no
                 platform keyboard hints — a child sees capitals appear however
                 they type them. */}
-            <TextField
+            <TextField id="redeem-content-your-code"
               label="Your code"
               value={state.code}
               autoCapitalize="characters"
@@ -90,9 +92,8 @@ export function HandoffRedeemContent({ onSignedIn, initialCode }: HandoffRedeemC
               </TWText>
             ) : null}
             <Button
-              size="xl"
+              {...buttonLook({ size: 'xl', disabled: !ready || state.phase === 'checking', className: 'min-h-target-young w-full' })}
               title={state.phase === 'checking' ? 'Checking…' : "Let's go"}
-              className="min-h-target-young w-full"
               onPress={() => void redeem()}
               disabled={!ready || state.phase === 'checking'}
             />

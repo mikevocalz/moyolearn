@@ -34,20 +34,14 @@
 //   https://mobbin.com/screens/0c6dce7f-4bea-44df-bccc-d516dc87221d (Etsy web — the account action list opens as a panel anchored under its trigger in the header rather than a modal). Structure only.
 // SOT: docs/work/pr-100/contract.md §Routes · docs/design/homework-end-to-end-2026.md §Screen contract (Parent Home) · docs/design/mobbin/homework-assign-sheet.md
 // SOT-KEYWORDS: guardian assign sheet upload work for child bottom sheet anchored panel size class capture route
-
 import { useRef, type ComponentRef } from 'react';
 import { Modal, useWindowDimensions, View as RNView } from 'react-native';
 import { useRouter } from 'solito/navigation';
-import {
-  Avatar,
-  BottomSheet,
-  Button,
-  useInstanceStore,
-  useStore,
-  useWindowSizeClass,
-  isCollapsed,
-} from '@acme/ui';
-import { Pressable, View, Text as TWText } from '@acme/ui/tw';
+import { useInstanceStore, useStore, useWindowSizeClass, isCollapsed, avatarFrame, buttonLook } from '../../components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Sheet } from '@nyc-tron/ui/components/overlays/Sheet';
+import { Pressable, View, Span as TWText } from '@acme/ui/html';
 import type { ChildSummary } from '../family/family.store.ts';
 
 /** The guardian-shell capture route (apps/mobile/app/(guardian)/upload.tsx, apps/web/app/(guardian)/upload/page.tsx). */
@@ -143,7 +137,7 @@ export function GuardianAssignSheet({ child }: GuardianAssignSheetProps) {
   const body = (
     <View className="gap-stack">
       <View className="flex-row items-center gap-element">
-        <Avatar name={child.name} size="md" />
+        <Avatar rounded={false} className={avatarFrame} name={child.name} size="md" />
         <View className="min-w-0 flex-1">
           <TWText className="text-base font-semibold text-text">{child.name}</TWText>
           <TWText className="text-sm text-text-muted">
@@ -156,8 +150,8 @@ export function GuardianAssignSheet({ child }: GuardianAssignSheetProps) {
         saved. Then {child.name} starts question one with Natalie.
       </TWText>
       <View className="flex-row flex-wrap items-center gap-stack">
-        <Button title="Choose pages" onPress={goToCapture} />
-        <Button title="Not now" variant="ghost" onPress={close} />
+        <Button {...buttonLook()} title="Choose pages" onPress={goToCapture} />
+        <Button {...buttonLook({ variant: 'ghost' })} title="Not now" onPress={close} />
       </View>
     </View>
   );
@@ -168,17 +162,17 @@ export function GuardianAssignSheet({ child }: GuardianAssignSheetProps) {
     <View className="self-start">
       <RNView ref={triggerRef} collapsable={false}>
         <Button
+          {...buttonLook({ variant: 'outline' })}
           title={title}
-          variant="outline"
           onPress={toggle}
           aria-expanded={open}
           aria-haspopup="dialog"
         />
       </RNView>
       {compact ? (
-        <BottomSheet open={open} onClose={close} title={title}>
+        <Sheet closeLabel="Close" open={open} onOpenChange={(next) => { if (!next) close(); }} title={title}>
           {body}
-        </BottomSheet>
+        </Sheet>
       ) : (
         <Modal
           visible={open && placement !== null}

@@ -1,6 +1,5 @@
 'use client';
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { NotificationsContent } from './notifications-content';
 
 export function NotificationsScreen({ title }: { readonly title?: string }) {

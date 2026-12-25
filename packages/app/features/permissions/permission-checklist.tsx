@@ -24,11 +24,13 @@
 //         https://mobbin.com/screens/4c4618b0-43d7-4305-8698-41699d8083bd (order inside a row: icon, permission name, its one-line concrete reason, control trailing — and device permissions grouped apart from every other kind of switch) ·
 //         https://mobbin.com/flows/061f8e8e-0916-4118-b509-40f46b6fc2a1 (one trailing column carries either the state or the verb: granted rows read as inert state text, ungranted rows read as the action) ·
 //         https://mobbin.com/flows/2f0a2068-c929-428a-b0f9-9a4d26b17482 (a row with nothing left to do keeps its slot and goes inert with a check rather than disappearing, and the ask sits beside the reason it is being asked for)
-
 import { useState } from 'react';
-import { Button, Card, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { Camera, Check, Image, Mic } from '@acme/ui/icons';
+import { cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
+import { Text, View } from '@acme/ui/html';
+import { Camera, Check, Image, Mic } from '@acme/app/components/icons';
 import { usePermissions } from './permissions.store.ts';
 import { usePermissionRequester } from './permission-request';
 import {
@@ -105,7 +107,7 @@ export function PermissionChecklist({
         const copy = PERMISSION_COPY[key];
         const Icon = ICON[key];
         return (
-          <Card key={key} className="flex-row items-center gap-group p-4">
+          <Card {...cardLook({ className: 'flex-row items-center gap-group p-4' })} key={key}>
             <Icon
               className={state === 'granted' ? 'text-primary' : 'text-text-muted'}
               size={24}
@@ -131,8 +133,8 @@ export function PermissionChecklist({
               </View>
             ) : (
               <Button
-                variant={action === 'settings' ? 'outline' : 'primary'}
-                size="sm"
+                {...buttonLook({ variant: action === 'settings' ? 'outline' : 'primary', size: 'sm', disabled: (asking !== null) || (asking === key) })}
+                icon={(asking === key) ? <Spinner size="sm" label="Loading" /> : undefined}
                 disabled={asking !== null}
                 loading={asking === key}
                 title={action === 'settings' ? 'Open settings' : 'Allow'}

@@ -20,8 +20,17 @@
  * SOT-KEYWORDS: globe lab route demo tiers reduced motion prerender noindex
  *               performance override phase seam
  */
-import { Heading, Text } from '@acme/ui/typography';
-import { Button, List, ListItem, Main, Paragraph, Section, View } from '@acme/ui/primitives';
+import {
+  Heading,
+  Text,
+  Button,
+  List,
+  ListItem,
+  Main,
+  Paragraph,
+  Section,
+  View,
+} from '@acme/ui/html';
 import { createFileRoute } from '@tanstack/react-router';
 import { globeApi } from '@/globe/api';
 import { Globe } from '@/globe/globe';

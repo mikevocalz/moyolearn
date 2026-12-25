@@ -21,23 +21,16 @@
 // SOT: design/screens/teacher/teacher.classes/contract.md · docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: class detail screen teacher roster class code join students enrollment pane
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  List,
-  ListItem,
-  LoadingSkeleton,
-  Text,
-  isCollapsed,
-  useAdaptivePaneSelection,
-  useWindowSizeClass,
-} from '@acme/ui';
-import { Users } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+import { isCollapsed, useAdaptivePaneSelection, useWindowSizeClass, skeletonPulse, cardLook, badgeLook, buttonLook, emptyStateIconTile, statusGlyph } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { List, ListItem } from '@nyc-tron/ui/components/List';
+import { Heading, Text, View } from '@acme/ui/html';
+import { Users, WifiOff } from '@acme/app/components/icons';
 import { newAssignmentPath } from '../assignments/assign-paths';
 import { joinOptions } from '../onboarding/teacher/steps.ts';
 import { bandLabel } from './classes-content.tsx';
@@ -57,7 +50,7 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
   if (loading) {
     return (
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       </View>
     );
   }
@@ -72,17 +65,17 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
     */
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
-        <Card className="gap-element">
-          <Badge label="Not loaded" tone="attention" />
+        <Card {...cardLook({ className: 'gap-element' })}>
+          <Badge {...badgeLook('attention')} label="Not loaded" />
           <Text>We couldn&rsquo;t load this class.</Text>
           <Text variant="caption" tone="muted">
             Nothing has changed in the class — this screen just needs a connection.
           </Text>
           <View className="flex-row gap-group">
-            <Button title="Try again" variant="outline" onPress={retry} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Try again" onPress={retry} />
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Back to Classes"
-              variant="ghost"
               onPress={() => {
                 router.push(classesRootPath());
               }}
@@ -102,7 +95,7 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<Users size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<Users size={28} className="text-text-muted" />}</View>}
           title="Class not available"
           description="It may have been archived, or the link may be out of date."
         />
@@ -114,7 +107,8 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
     <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
       {error !== null ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Out of sync"
           description="Showing the last saved roster — it may be stale until you reconnect."
         />
@@ -125,7 +119,7 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
           <Heading level={1} size="display-sm" className="text-text">
             {klass.name}
           </Heading>
-          <Badge label={bandLabel(klass.gradeBand)} tone="neutral" />
+          <Badge {...badgeLook('neutral')} label={bandLabel(klass.gradeBand)} />
         </View>
         {klass.subject ? (
           <Text variant="body" tone="muted">
@@ -138,15 +132,14 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
           param so the form's picker arrives pre-filled (teacher.assign
           entry_points). */}
       <Button
+        {...buttonLook({ variant: 'outline', className: 'self-start' })}
         title="Assign work to this class"
-        variant="outline"
-        className="self-start"
         onPress={() => {
           router.push(newAssignmentPath(classId));
         }}
       />
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <Heading level={2} size="title" className="text-text">
           How students join
         </Heading>
@@ -182,7 +175,7 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
         {roster.length === 0 ? (
           /* Contract no_data path: class with no students → roster prompt. */
           <EmptyState
-            icon={<Users size={28} className="text-text-muted" />}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<Users size={28} className="text-text-muted" />}</View>}
             title="No students yet"
             description={`Share the code ${klass.code} — students appear here when they join.`}
           />
@@ -209,8 +202,8 @@ export function ClassDetailScreen({ classId }: { classId: string }) {
                 }`}
                 trailing={
                   <Badge
+                    {...badgeLook(row.status === 'active' ? 'success' : 'neutral')}
                     label={row.status === 'active' ? 'Active' : 'Inactive'}
-                    tone={row.status === 'active' ? 'success' : 'neutral'}
                   />
                 }
               >

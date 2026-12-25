@@ -1,6 +1,6 @@
 'use client';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { Settings2 } from '@acme/ui/icons';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { Settings2 } from '@acme/app/components/icons';
 import { CAPABILITY_BY_ID, type CapabilityContext, type EditorStateKey } from './capabilities.ts';
 import { iconFor } from './icon-map.ts';
 import { visibleToolbarIds } from './preferences.ts';
@@ -82,9 +82,9 @@ export function EditorToolbar({ context, activeState, onOpenSettings }: EditorTo
       ) : null}
 
       {ids.length === 0 ? (
-        <Text className="px-2 py-1 text-sm text-text-muted">
+        <Span className="px-2 py-1 text-sm text-text-muted">
           No buttons enabled — add some in editor settings.
-        </Text>
+        </Span>
       ) : null}
     </View>
   );

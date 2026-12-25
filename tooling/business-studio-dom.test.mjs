@@ -19,11 +19,11 @@ const entry = `
   import React, { useEffect, useRef } from 'react';
   import { createRoot } from 'react-dom/client';
   import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-  import { EmailReorderGroup, EmailBlockFrame } from ${file('packages/ui/email-reorder.web.tsx')};
-  import { View, Pressable } from ${file('packages/ui/tw.tsx')};
-  import { Text } from ${file('packages/ui/Text.tsx')};
-  import { useInstanceStore, useStore } from ${file('packages/ui/use-instance-store.ts')};
-  import { reorderEmailItems } from ${file('packages/ui/email-reorder.ts')};
+  import { EmailReorderGroup, EmailBlockFrame } from ${file('packages/app/components/email-reorder.web.tsx')};
+  import { View, Pressable } from ${file('packages/ui/html/tw.tsx')};
+  import { Text } from ${file('packages/ui/html/Text.tsx')};
+  import { useInstanceStore, useStore } from ${file('packages/app/components/use-instance-store.ts')};
+  import { reorderEmailItems } from ${file('packages/app/components/email-reorder.ts')};
   const AnimatedView = Animated.createAnimatedComponent(View);
   function RefProbe() {
     const ref = useRef(null);

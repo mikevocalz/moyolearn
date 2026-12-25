@@ -2,7 +2,7 @@
 // WCAG contrast gate over every foreground/background token pair, both themes.
 // Doc 02 §7.2: "automated WCAG contrast check over every fg/bg token pair;
 // failing pair fails the build." A palette that only looks accessible is a
-// child-outcome problem, so this runs in `pnpm lint`, not in review.
+// child-outcome problem, so this runs in `bun run lint`, not in review.
 //
 // Pairs are DERIVED wherever the token system can name them (on-* carried
 // foregrounds, accentRoles, resourceAccents × the classes the schedule really
@@ -115,6 +115,10 @@ const PAIRS = [
   ['border-soft', 'surface', 3],
   ['focus', 'surface', 3],
   ['danger', 'surface', 3],
+  ['success', 'surface', 3],
+  ['info', 'surface', 3],
+  ['success', 'surface-raised', 3],
+  ['info', 'surface-raised', 3],
 ];
 
 /**

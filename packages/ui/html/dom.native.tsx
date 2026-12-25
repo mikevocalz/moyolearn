@@ -165,3 +165,13 @@ function toNativeInputProps(
 
 export const LabelBase = (props: P) => <Text role={'label' as never} {...props} />;
 export const FormBase = (props: P) => <View role="form" {...props} />;
+
+// Touch has no file input: native pickers live in packages/app file-trigger.native.
+export interface FileInputBaseProps extends P {
+  accept?: string;
+  multiple?: boolean;
+  disabled?: boolean;
+  'aria-label'?: string;
+  onFiles?: (files: File[]) => void;
+}
+export const FileInputBase = (_props: FileInputBaseProps) => null;

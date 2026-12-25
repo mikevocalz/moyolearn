@@ -1,7 +1,7 @@
 // SOT-KEYWORDS: notes editor stories enriched rich-text toolbar session note
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Text, View } from '@acme/ui/tw';
+import { Span, View } from '@acme/ui/html';
 import { NotesEditor } from './NotesEditor';
 
 // `component:` is safe again now that react-docgen is off in .storybook/main.ts
@@ -45,8 +45,8 @@ export const EmittedHtml: Story = {
       <View className="gap-group bg-surface p-inset">
         <NotesEditor label="Session note" placeholder="Type to see the HTML" onChangeHtml={setHtml} />
         <View className="gap-element">
-          <Text className="text-label text-text">Stored value</Text>
-          <Text className="font-mono text-caption text-text-muted">{html || '(empty)'}</Text>
+          <Span className="text-label text-text">Stored value</Span>
+          <Span className="font-mono text-caption text-text-muted">{html || '(empty)'}</Span>
         </View>
       </View>
     );
