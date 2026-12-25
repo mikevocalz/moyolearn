@@ -53,10 +53,21 @@ import { Button, SafeArea, Text } from '@acme/ui';
  * layout gets a 0-size surface: the triangle then reports "presented at 0x0"
  * and the cube divides by a zero height. Each probe waits for this first.
  */
+/**
+ * Progress lines for the device check, console only (never on screen, so the
+ * flow still asserts exactly what it did). The check prints the Metro log on
+ * failure; run 51756117868 timed out on the triangle with no result line at
+ * all, so these say which await it was still in.
+ */
+function trace(step: string) {
+  console.info(`[native-3d-smoke] ${step}`);
+}
+
 function useLaidOut() {
   const [laidOut, setLaidOut] = useState(false);
   const onLayout = useCallback((event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
+    trace(`layout ${width}x${height}`);
     if (width > 0 && height > 0) setLaidOut(true);
   }, []);
   return { laidOut, onLayout };
@@ -115,15 +126,24 @@ function createFpsMeter(report: (fps: number) => void) {
 function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
   const ref = useRef<CanvasRef>(null);
   const { laidOut, onLayout } = useLaidOut();
+  const rendered = useRef(false);
+  if (!rendered.current) {
+    rendered.current = true;
+    trace('triangle: first render');
+  }
 
   useEffect(() => {
+    trace(`triangle: mounted, laid out ${laidOut}`);
     if (!laidOut) return;
     let cancelled = false;
     (async () => {
       try {
+        trace('triangle: requesting adapter');
         const adapter = await navigator.gpu.requestAdapter();
         if (!adapter) throw new Error('requestAdapter() returned null');
+        trace('triangle: requesting device');
         const device = await adapter.requestDevice();
+        trace('triangle: device ready');
         const format = navigator.gpu.getPreferredCanvasFormat();
         const canvasRef = ref.current;
         if (!canvasRef) throw new Error('canvas ref was empty after mount');
@@ -146,6 +166,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         surface.height = surface.clientHeight * PixelRatio.get();
 
         context.configure({ device, format, alphaMode: 'premultiplied' });
+        trace(`triangle: configured ${surface.width}x${surface.height}`);
 
         const pipeline = device.createRenderPipeline({
           layout: 'auto',
@@ -176,6 +197,7 @@ function TriangleProbe({ onResult }: { onResult: (line: string) => void }) {
         pass.draw(3);
         pass.end();
         device.queue.submit([encoder.finish()]);
+        trace('triangle: submitted');
         context.present();
 
         onResult(`triangle: submitted and presented at ${surface.width}x${surface.height}`);
@@ -286,7 +308,30 @@ export function WebGpuSmoke() {
   const [adapter, setAdapter] = useState<AdapterReport | null>(null);
   const [log, setLog] = useState<readonly string[]>([]);
 
+  // While a probe is selected, a console heartbeat shows whether the JS
+  // thread is still running. On the iPad check the triangle logged nothing
+  // after its tap (run 51773366281): this tells a frozen JS thread from a
+  // tap that never reached the button.
+  useEffect(() => {
+    trace(`probe: ${probe}`);
+    if (probe === 'none') return;
+    let beats = 0;
+    const timer = setInterval(() => {
+      beats += 1;
+      trace(`heartbeat ${probe} ${beats * 2}s`);
+    }, 2000);
+    return () => clearInterval(timer);
+  }, [probe]);
+
+  const select = useCallback((next: Probe) => {
+    trace(`tap: ${next}`);
+    setProbe(next);
+  }, []);
+
   const append = useCallback((line: string) => {
+    // Also to the console, so a device check that times out on a line still
+    // finds it in the Metro log (the device tool lists only part of the screen).
+    console.info(`[native-3d-smoke] ${line}`);
     setLog((previous) => [...previous, line]);
   }, []);
 
@@ -348,9 +393,9 @@ export function WebGpuSmoke() {
               : `adapter FAILED: ${adapter.description}`}
         </Text>
         <View className="flex-row gap-group">
-          <Button title="Triangle" onPress={() => setProbe('triangle')} />
-          <Button title="Cube" onPress={() => setProbe('cube')} />
-          <Button title="Stop" onPress={() => setProbe('none')} />
+          <Button title="Triangle" onPress={() => select('triangle')} />
+          <Button title="Cube" onPress={() => select('cube')} />
+          <Button title="Stop" onPress={() => select('none')} />
         </View>
         {log.map((line) => (
           <Text key={line} variant="caption" tone="muted">
