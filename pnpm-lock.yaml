@@ -337,8 +337,8 @@ catalogs:
       specifier: 0.21.4
       version: 0.21.4
     react-native-webgpu:
-      specifier: 0.30.0
-      version: 0.30.0
+      specifier: 1.0.0
+      version: 1.0.0
     react-native-webgpu-dawn:
       specifier: 158.1.0
       version: 158.1.0
@@ -822,7 +822,7 @@ importers:
         version: 0.21.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-native-webgpu:
         specifier: 'catalog:'
-        version: 0.30.0(e53dc774bce8484e6ed2aee830d8b4d7)
+        version: 1.0.0(e53dc774bce8484e6ed2aee830d8b4d7)
       react-native-webgpu-dawn:
         specifier: 'catalog:'
         version: 158.1.0
@@ -11032,8 +11032,8 @@ packages:
   react-native-webgpu-dawn@158.1.0:
     resolution: {integrity: sha512-r33YyVsxDOaaXriZje4YFqFWKWcrQ08lKZwqxPDnx8X0dZEWsiN/mi6z0sO6qb+TX70JmUH9VHY3gGJREHy93w==}
 
-  react-native-webgpu@0.30.0:
-    resolution: {integrity: sha512-zwJXARWSVZYRwxdVmpw0m+YsHilnLPtGG8Lf/JQFJUchPLHZxtAhT4JTKr7WA/33x8b1ffSrwwhJ8NQ6o7nDvQ==}
+  react-native-webgpu@1.0.0:
+    resolution: {integrity: sha512-biFlS027ggr2z1bztZItHH4ZBB4gqYQI2OJQiu1ngEDShNI4tV530cTnX5ZPI+HGbGJsedOiUbW+JI56EDVPiw==}
     peerDependencies:
       react: 19.3.1
       react-native: 0.88.1
@@ -23489,7 +23489,7 @@ snapshots:
 
   react-native-webgpu-dawn@158.1.0: {}
 
-  react-native-webgpu@0.30.0(e53dc774bce8484e6ed2aee830d8b4d7):
+  react-native-webgpu@1.0.0(e53dc774bce8484e6ed2aee830d8b4d7):
     dependencies:
       react: 19.3.1
       react-native: 0.88.1(patch_hash=2dc7814d909fc0d3f8bf8e6edc803c28c2fb22ccb3c6a61f3cd94d851b33423e)(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@types/react@19.3.2)(react@19.3.1)
