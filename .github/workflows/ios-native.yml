@@ -134,6 +134,9 @@ jobs:
           # Which processes held the host's memory when the step failed.
           find "$dir" -name ios-host-processes.log -exec sh -c 'sort -rn "$1" | head -n 25' _ {} \; || true
           find "$dir" -name ios-host-memory-top.log -exec cat {} \; || true
+          # What the device tool sees over the app when a step fails: every
+          # window, element frame and hittable flag.
+          find "$dir" -name ios-failure-snapshot.txt -exec head -c 60000 {} \; || true
           find "$dir" -name '*.ndjson' -exec sh -c 'echo "== $1"; tail -n 60 "$1" | cut -c1-600' _ {} \; 2>/dev/null || true
           find "$dir" -name ios-host-vm-stat.log -exec cat {} \; || true
           grep -o '"iosFailureDiagnostics":{[^}]*' "$dir/receipt.json" | head -c 2000 || true

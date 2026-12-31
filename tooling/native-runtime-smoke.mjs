@@ -612,6 +612,15 @@ async function main() {
         .then((diagnostics) => { receipt.androidFailureDiagnostics = diagnostics; })
         .catch((error) => { receipt.androidDiagnosticsWarning = error.message; });
     }
+    if (failure && receipt.device?.kind === 'iPad simulator' && agent && agentEnv) {
+      // The device tool's whole tree as it stands at the failure, with each
+      // element's frame and hittability and every window: on the iPad check
+      // taps landed on a button's frame and no React view saw a touch, so this
+      // shows what sits over the app (the default report lists 8 refs).
+      await command(process.execPath, [agent, 'snapshot', '--raw', ...deviceFlags], { env: agentEnv, log, phase: 'ios-failure-snapshot', timeout: 120_000 })
+        .then((tree) => writeFile(join(artifacts, 'ios-failure-snapshot.txt'), String(tree)))
+        .catch((error) => { receipt.iosSnapshotWarning = error.message; });
+    }
     if (failure && receipt.device?.kind === 'iPad simulator') {
       await retainIosFailureDiagnostics(receipt.device, artifacts, { since: receipt.startedAt })
         .then((diagnostics) => { receipt.iosFailureDiagnostics = diagnostics; })
