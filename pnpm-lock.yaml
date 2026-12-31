@@ -10137,7 +10137,7 @@ packages:
       react-dom: 19.3.1
 
   nitro-canvas-in-Vision@file:vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz:
-    resolution: {integrity: sha512-9X2dCrapYE74Z1RRJe6M9fxwESFW8MA6GGdlRdJrY7X+AjH2D3LDUSVGbiXHZ0vMW3BOCJbtPP0Sq2gLNF+7PQ==, tarball: file:vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz}
+    resolution: {integrity: sha512-kqFD8ftbcZVrpKyHjk0rqbFeMByB8l8mOPEEqycPJs+sgQnDZizacI9cq84scAkGbSnlaks3fA7cIcl08bswXg==, tarball: file:vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz}
     version: 0.0.2-rive.4-nitro-v1.0
     peerDependencies:
       nitro-core: '*'
