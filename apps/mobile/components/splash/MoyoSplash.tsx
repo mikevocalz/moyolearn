@@ -218,6 +218,16 @@ function WordmarkLayer({
 }
 
 export function MoyoSplash() {
+  /*
+    LEAVING, THEN GONE. The layer swallows taps while it is up, and Reanimated
+    keeps an `exiting` view on screen as a native view of its own until the
+    fade-out ends, with the props it had at unmount. If those props still take
+    touches, that ghost sits over the whole window: on the iPad simulator check
+    every tap after launch reached no React view at all (runs on 2ce1b12 and
+    10794b7: the button row measured at the tapped point, and not one touch
+    event fired). So the splash first stops taking touches, then unmounts.
+  */
+  const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
   /*
     The heart field's own level, on the splash's clock rather than a clock of
@@ -259,7 +269,7 @@ export function MoyoSplash() {
     SplashScreen.hideAsync().catch(() => {
       // Already hidden (Fast Refresh, or a second mount). Nothing to do.
     });
-    const timer = setTimeout(() => setGone(true), SPLASH_TOTAL);
+    const timer = setTimeout(() => setLeaving(true), SPLASH_TOTAL);
 
     /*
       THE HEARTS SWELL AND THEN GIVE WAY. They come up with the book, hold
@@ -305,6 +315,14 @@ export function MoyoSplash() {
     // Mount-scoped on purpose: see `reducedRef` above.
   }, []);
 
+  // One frame after `leaving` commits, so the view Reanimated keeps for the
+  // fade-out already carries pointerEvents="none".
+  useEffect(() => {
+    if (!leaving) return;
+    const frame = requestAnimationFrame(() => setGone(true));
+    return () => cancelAnimationFrame(frame);
+  }, [leaving]);
+
   if (gone) return null;
 
   const anim = (name: object, duration: number, delay = 0) =>
@@ -321,6 +339,7 @@ export function MoyoSplash() {
   return (
     <Animated.View
       exiting={FadeOut.duration(BEAT.out)}
+      pointerEvents={leaving ? 'none' : 'auto'}
       accessibilityRole="image"
       accessibilityLabel={`Moyo Learn. ${TAGLINE}`}
       /*
