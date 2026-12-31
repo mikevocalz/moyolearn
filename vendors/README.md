@@ -115,9 +115,18 @@ packed from.
 | `react-native-mmkv-4.3.2-nitro-v1.tgz` | [mikevocalz/react-native-mmkv-nitro-v1](https://github.com/mikevocalz/react-native-mmkv-nitro-v1/tree/nitro-v1) `ecb01694709e9305cc53c9b882bb9f9474fe77b8` | `b060b7531aa1cfc901da6408de38de232e161d1eeb0e1c32454fe2ba0cc70735` |
 | `react-native-nitro-fetch-1.6.2-nitro-v1.tgz` | [mikevocalz/react-native-nitro-fetch-nitro-v1](https://github.com/mikevocalz/react-native-nitro-fetch-nitro-v1/tree/nitro-v1) `5341e3fb29045a8a39150171e19733f5d2f9c142` | `7234e18c49360c43f9d11e7f730f108eae97a40737c6afe69c51bf692d307d70` |
 | `react-native-nitro-image-0.15.2-nitro-v1.tgz` | [mikevocalz/react-native-nitro-image-nitro-v1](https://github.com/mikevocalz/react-native-nitro-image-nitro-v1/tree/nitro-v1) `f0e028dc6c5ea2efc28461fed86d3c5aab747ad8` | `1a10d308cd955a37e34e5841972973933ba1bf2709eb88e71253eca1f8f57a65` |
-| `nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` | [mikevocalz/nitro-canvas-in-Vision-nitro-v1](https://github.com/mikevocalz/nitro-canvas-in-Vision-nitro-v1/tree/nitro-v1) `f3393b6331caafa0f6a1113dbedda85369f47598` | `63ec01adc7cee19b3f6cd15fb7b6154d45970d1757cd8300087b5b5d08f8db9e` |
+| `nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` | [mikevocalz/nitro-canvas-in-Vision-nitro-v1](https://github.com/mikevocalz/nitro-canvas-in-Vision-nitro-v1/tree/nitro-v1) `f3393b6331caafa0f6a1113dbedda85369f47598` | `60b9a1ca99c20f8a7509d9341778bc130cfac623adc538cb1967aa7367e49f9e` |
 | `expo-pico-core-1.0.0-nitro-v1.tgz` | [mikevocalz/expo-pico](https://github.com/mikevocalz/expo-pico/tree/nitro-v1) `13b799e230eaba5ec1812e8b301ac0ce0f9e10cc` | `eab4590b762533e2f31f59ba61a9a61077b4747ff851cd2f3132a22387bddebd` |
 | `react-native-vision-camera-5.2.3-nitro-v1.tgz` | [mikevocalz/react-native-vision-camera-nitro-v1](https://github.com/mikevocalz/react-native-vision-camera-nitro-v1/tree/nitro-v1) `19f6845ba90bbd9f3723394c66215f0ff5b5787d` | `33320156b896358ecc2798e546dd425f4df48ef550ce4bf4bab26588cdf9f146` |
+
+`nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` was repacked on Dec 31, 2026 with one
+local edit on top of the port commit above: `createRiveCanvasRuntime` loads the
+Android-only `RivePanelFactory` class inside the function instead of importing it
+at module scope. Metro's import-export transform reads every re-exported key when
+a module loads, which ran the generated getter and threw "HybridClass
+nitrocanvasinVision.RivePanelFactory is not registered" on iOS. React Native's
+error screen then covered the app and caught every tap (iOS native run
+52996057961). The same edit belongs in the port branch.
 
 Three patches were deleted with this move because their changes are inside the
 ports: `react-native-nitro-image.patch` and `react-native-vision-camera.patch`

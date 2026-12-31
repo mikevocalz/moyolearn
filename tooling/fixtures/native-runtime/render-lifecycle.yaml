@@ -34,16 +34,6 @@ appId: com.moyolearn.app
 - assertNotVisible: 'adapter FAILED:.*'
 - assertVisible: 'adapter: .+'
 - takeScreenshot: ${EVIDENCE_DIR}/01-adapter.png
-# On the iPad no touch reached any React view, the Triangle tap included
-# (runs on 10794b7 and 0849479). A tap on the adapter line first, which does
-# nothing, tells a window that takes its first tap to activate itself (the
-# smoke screen then logs the Triangle tap) from a layer
-# that swallows every touch (it logs neither).
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: 'adapter: .+'
 - tapOn: Triangle
 - extendedWaitUntil:
     visible: 'triangle: submitted and presented at [1-9][0-9]*x[1-9][0-9]*'

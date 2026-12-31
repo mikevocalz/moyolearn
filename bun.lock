@@ -3405,7 +3405,7 @@
 
     "nitro": ["nitro@3.0.261211-rc", "", { "dependencies": { "crossws": "^0.4.17", "env-runner": "^0.3.11", "h3": "^2.1.1", "ocache": "^0.3.2", "rou3": "^1.0.0", "srvx": "^1.0.10" }, "bin": { "nitro": "dist/cli/index.mjs" } }, "sha512-10t9Y/hRS+Cs6mb6fz8JSfF2K6fcRnQHec7vJFKv5wcVgpJghO/TA1gZkrSH4QjKsGr3ZNmuE9iUvaejPggdjg=="],
 
-    "nitro-canvas-in-Vision": ["nitro-canvas-in-Vision@./vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz", { "peerDependencies": { "nitro-core": "*", "react": "*", "react-native": ">=0.88.0", "react-native-nitro-modules": "*" }, "optionalPeers": ["nitro-core", "react-native-nitro-modules"] }, "sha512-9X2dCrapYE74Z1RRJe6M9fxwESFW8MA6GGdlRdJrY7X+AjH2D3LDUSVGbiXHZ0vMW3BOCJbtPP0Sq2gLNF+7PQ=="],
+    "nitro-canvas-in-Vision": ["nitro-canvas-in-Vision@./vendors/nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz", { "peerDependencies": { "nitro-core": "*", "react": "*", "react-native": ">=0.88.0", "react-native-nitro-modules": "*" }, "optionalPeers": ["nitro-core", "react-native-nitro-modules"] }, "sha512-kqFD8ftbcZVrpKyHjk0rqbFeMByB8l8mOPEEqycPJs+sgQnDZizacI9cq84scAkGbSnlaks3fA7cIcl08bswXg=="],
 
     "nitro-core": ["nitro-core@1.0.0-alpha.nightly.100.g107f6fc66597", "", {}, "sha512-of0bdyLBEL0qjz5xB+BqJhx9w4smvwEzUo4okAH/gO7Dc29PurnzW3LBKcRlZzRo54pW2z12c6E7hOKbAoavcw=="],
 
