@@ -330,6 +330,16 @@ export function WebGpuSmoke() {
     setProbe(next);
   }, []);
 
+  // Where the buttons are in the window, against the point the device tool
+  // taps (it tapped (81,156) on the iPad and onPress never ran), and whether
+  // the touch reaches the row at all or is cancelled on its way to the press.
+  const buttonRow = useRef<View>(null);
+  const traceButtonRow = useCallback(() => {
+    buttonRow.current?.measureInWindow((x, y, width, height) => {
+      trace(`buttons at ${Math.round(x)},${Math.round(y)} ${Math.round(width)}x${Math.round(height)}`);
+    });
+  }, []);
+
   const append = useCallback((line: string) => {
     // Also to the console, so a device check that times out on a line still
     // finds it in the Metro log (the device tool lists only part of the screen).
@@ -385,7 +395,13 @@ export function WebGpuSmoke() {
 
   return (
     <SafeArea edges={['top', 'bottom']} className="flex-1 bg-surface">
-      <View className="gap-stack p-group">
+      <View
+        className="gap-stack p-group"
+        onTouchStart={(event) => {
+          const { pageX, pageY } = event.nativeEvent;
+          trace(`screen touch ${Math.round(pageX)},${Math.round(pageY)}`);
+        }}
+      >
         <Text variant="heading">Native 3D smoke</Text>
         <Text variant="data" tone={adapter?.ok && !adapter.fallback ? 'default' : 'danger'}>
           {adapter === null
@@ -394,8 +410,24 @@ export function WebGpuSmoke() {
               ? `adapter: ${adapter.vendor} ${adapter.architecture} ${adapter.device} ${adapter.description}${adapter.fallback ? ' [SOFTWARE FALLBACK]' : ''}`
               : `adapter FAILED: ${adapter.description}`}
         </Text>
-        <View className="flex-row gap-group">
-          <Button {...buttonLook()} title="Triangle" onPress={() => select('triangle')} />
+        <View
+          ref={buttonRow}
+          className="flex-row gap-group"
+          onLayout={traceButtonRow}
+          onTouchStart={(event) => {
+            const { pageX, pageY } = event.nativeEvent;
+            trace(`touch start ${Math.round(pageX)},${Math.round(pageY)}`);
+          }}
+          onTouchEnd={() => trace('touch end')}
+          onTouchCancel={() => trace('touch cancel')}
+        >
+          <Button
+            {...buttonLook()}
+            title="Triangle"
+            onPressIn={() => trace('press in: triangle')}
+            onPressOut={() => trace('press out: triangle')}
+            onPress={() => select('triangle')}
+          />
           <Button {...buttonLook()} title="Cube" onPress={() => select('cube')} />
           <Button {...buttonLook()} title="Stop" onPress={() => select('none')} />
         </View>
