@@ -617,7 +617,11 @@ async function main() {
       // element's frame and hittability and every window: on the iPad check
       // taps landed on a button's frame and no React view saw a touch, so this
       // shows what sits over the app (the default report lists 8 refs).
-      await command(process.execPath, [agent, 'snapshot', '--raw', ...deviceFlags], { env: agentEnv, log, phase: 'ios-failure-snapshot', timeout: 120_000 })
+      // The test's session has ended by now, and a snapshot needs one: `open`
+      // without --relaunch attaches to the app as it stands (run 52986961173
+      // refused the bare snapshot with SESSION_NOT_FOUND).
+      await command(process.execPath, [agent, 'open', APP_ID, ...deviceFlags], { env: agentEnv, log, phase: 'ios-failure-attach', timeout: 120_000 })
+        .then(() => command(process.execPath, [agent, 'snapshot', '--raw', ...deviceFlags], { env: agentEnv, log, phase: 'ios-failure-snapshot', timeout: 120_000 }))
         .then((tree) => writeFile(join(artifacts, 'ios-failure-snapshot.txt'), String(tree)))
         .catch((error) => { receipt.iosSnapshotWarning = error.message; });
     }
