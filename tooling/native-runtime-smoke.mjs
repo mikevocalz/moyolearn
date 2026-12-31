@@ -115,13 +115,21 @@ export function runtimeEnvironment(base) {
   };
 }
 
+// Node sizes its default heap from the host's memory: about 2 GB on the 7 GB
+// macOS runner, and Metro died there at 2052 MB ("Ineffective mark-compacts
+// near heap limit", #169's run 52937362610 attempt 2) while bundling this
+// graph, which had peaked just under it on earlier runs. Raised for Metro and
+// its worker, which inherits NODE_OPTIONS; an inherited limit still wins.
+export const METRO_HEAP_MB = 4096;
+
 export function metroEnvironment(base) {
+  const heap = /--max-old-space-size=/.test(base.NODE_OPTIONS ?? '') ? undefined : `--max-old-space-size=${METRO_HEAP_MB}`;
   return {
     ...runtimeEnvironment(base),
     // Expo's --localhost binds the first resolved localhost address. Keep it
     // on IPv4 to match the readiness URL and adb reverse, without exposing it
     // on a LAN interface or discarding existing Node memory/debug settings.
-    NODE_OPTIONS: [base.NODE_OPTIONS, '--dns-result-order=ipv4first'].filter(Boolean).join(' '),
+    NODE_OPTIONS: [base.NODE_OPTIONS, heap, '--dns-result-order=ipv4first'].filter(Boolean).join(' '),
   };
 }
 

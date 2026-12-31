@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, runtimeEnvironment, runtimeFailureDetails,
+  AGENT_DEVICE, IOS_STARTUP_BUDGET, appBundleUrl, METRO_BUNDLE_TIMEOUT_MS, RUNTIME_TEST_BUDGET, agentEnvironment, anonymousApiReply, assertAndroidEmulator, command, keepAndroidReverse, hashMetroBundle, metroEnvironment, METRO_HEAP_MB, runtimeEnvironment, runtimeFailureDetails,
   retainAgentDiagnostics, retainAndroidFailureDiagnostics, retainIosFailureDiagnostics, selectIpad, verifyAgentArchive, verifyRuntimeEvidence,
   IOS_LAUNCH_PRIVACY_GRANTS, IOS_METRO_MAX_WORKERS, idleSimulatorServices, metroStartArgs,
 } from './native-runtime-smoke.mjs';
@@ -80,6 +80,9 @@ test('Metro keeps Node settings and resolves a real localhost listener on the IP
   const inherited = '--max-old-space-size=256 --dns-result-order=verbatim';
   const environment = metroEnvironment({ ...process.env, NODE_OPTIONS: inherited });
   assert.equal(environment.NODE_OPTIONS, `${inherited} --dns-result-order=ipv4first`);
+  // Without an inherited limit, Metro gets room above Node's host-sized default.
+  assert.equal(metroEnvironment({ PATH: '/usr/bin' }).NODE_OPTIONS,
+    `--max-old-space-size=${METRO_HEAP_MB} --dns-result-order=ipv4first`);
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', `
     import { createServer } from 'node:http';
     const server = createServer((_request, response) => response.end('packager-status:running'));
