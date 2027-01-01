@@ -45,6 +45,14 @@ export interface ScheduleEvent {
   start: Date;
   end: Date;
   kind: ScheduleEventKind;
+  /** Persisted CRM fields required when a teacher reschedules the event. */
+  learner?: string;
+  subject?: string;
+  mode?: 'virtual' | 'in-person';
+  joinUrl?: string;
+  room?: string;
+  learnerRef?: string;
+  status?: 'scheduled' | 'completed' | 'canceled' | 'missed';
 }
 
 export interface ScheduleDay {

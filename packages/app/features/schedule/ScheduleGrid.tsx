@@ -2,7 +2,9 @@
 import { useCallback, useRef } from 'react';
 import { View, Text, ScrollView } from '@acme/ui/tw';
 import { createStore, useStore } from 'zustand';
-import { Avatar } from '@acme/ui';
+import { Avatar, notify } from '@acme/ui';
+import { useQueryClient } from '@tanstack/react-query';
+import { API_URL } from '../../core/api-url.ts';
 import { ACCENT_CLASSES } from './accent-classes.ts';
 import { EventBlock } from './EventBlock.tsx';
 import { formatHourLabel } from './format.ts';
@@ -23,6 +25,8 @@ import { applyOverrides, rescheduleByMinutes, rescheduleByOffset, SNAP_MINUTES }
 import { EventDrag } from './event-drag';
 import { zonedMinutesOfDay, type ScheduleDay } from './model.ts';
 import { useScheduleStore } from './store.ts';
+import { dayKey } from './columns.ts';
+import { scheduleDayQueryKey } from './use-schedule-day.ts';
 
 export interface ScheduleGridProps {
   day: ScheduleDay;
@@ -52,6 +56,55 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
   const overrides = useScheduleStore((state) => state.overrides);
   const view = useScheduleStore((state) => state.view);
   const moveEvent = useScheduleStore((state) => state.moveEvent);
+  const clearMoves = useScheduleStore((state) => state.clearMoves);
+  const queryClient = useQueryClient();
+  const calendarDate = dayKey(day.dayStart, day.timeZone);
+
+  const persistMove = useCallback(async (
+    eventId: string,
+    moved: { start: Date; end: Date; resourceId: string },
+  ) => {
+    const event = day.events.find((candidate) => candidate.id === eventId);
+    if (!event?.learner || !event.mode) {
+      clearMoves();
+      notify.error('This session cannot be rescheduled', {
+        description: 'The saved booking is missing required scheduling details.',
+      });
+      return;
+    }
+    try {
+      const response = await fetch(`${API_URL}/api/ops/sessions`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          id: event.id,
+          tutorAuthId: moved.resourceId,
+          learner: event.learner,
+          ...(event.learnerRef ? { learnerRef: event.learnerRef } : {}),
+          ...(event.subject ? { subject: event.subject } : {}),
+          scheduledAt: moved.start.toISOString(),
+          endsAt: moved.end.toISOString(),
+          mode: event.mode,
+          ...(event.joinUrl ? { joinUrl: event.joinUrl } : {}),
+          ...(event.room ? { room: event.room } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error ?? `HTTP ${response.status}`);
+      }
+      await queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone, view) });
+      clearMoves();
+      notify.success('Session rescheduled');
+    } catch (error) {
+      clearMoves();
+      void queryClient.invalidateQueries({ queryKey: scheduleDayQueryKey(calendarDate, day.timeZone, view) });
+      notify.error('Session was not moved', {
+        description: error instanceof Error ? error.message : 'Try again.',
+      });
+    }
+  }, [day, calendarDate, view, queryClient, clearMoves]);
 
   const visibleResources =
     resourceFilter.length === 0
@@ -127,8 +180,9 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
         end: moved.end,
         resourceId: moved.resourceId,
       });
+      void persistMove(eventId, moved);
     },
-    [resolveCurrent, day, moveEvent],
+    [resolveCurrent, day, moveEvent, persistMove],
   );
 
   /** Commit a finished drag once, converting the pixel offset to a new time. */
@@ -148,11 +202,12 @@ export function ScheduleGrid({ day, now }: ScheduleGridProps) {
         end: moved.end,
         resourceId: moved.resourceId,
       });
+      void persistMove(eventId, moved);
       // Deliberately does NOT select: a drag is a move, not a selection, and
       // opening the details drawer mid-drag steals width from the grid you are
       // dragging in. Selection stays a tap.
     },
-    [resolveCurrent, day, hourHeight, moveEvent],
+    [resolveCurrent, day, hourHeight, moveEvent, persistMove],
   );
 
   const nowOffset = currentTimeOffset(now, day, hourHeight);

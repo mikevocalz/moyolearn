@@ -89,6 +89,78 @@ EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 CREATE INDEX IF NOT EXISTS "payload_locked_documents_rels_sessions_id_idx"
   ON "payload"."payload_locked_documents_rels" USING btree ("sessions_id");
 
+-- Refuse to install the invariant over an already-conflicting schedule.
+DO $moyo$
+BEGIN
+  IF EXISTS (
+    SELECT 1
+    FROM "payload"."sessions" AS a
+    JOIN "payload"."sessions" AS b
+      ON a.org_id = b.org_id
+     AND a.id < b.id
+     AND (
+       a.tutor_auth_id = b.tutor_auth_id
+       OR (a.learner_ref IS NOT NULL AND a.learner_ref = b.learner_ref)
+     )
+     AND a.status = 'scheduled'
+     AND b.status = 'scheduled'
+     AND a.scheduled_at < b.ends_at
+     AND a.ends_at > b.scheduled_at
+  ) THEN
+    RAISE EXCEPTION 'Existing scheduled sessions overlap; reconcile them before enabling the booking guard.';
+  END IF;
+END;
+$moyo$;
+
+-- Enforce zero double-booking at the database boundary. The advisory lock
+-- serializes writes for each (org, tutor) and (org, learner) pair before checking the half-open
+-- interval, so concurrent requests cannot both pass an application-only read.
+CREATE OR REPLACE FUNCTION "payload"."sessions_prevent_overlap"()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $moyo$
+BEGIN
+  IF NEW.status = 'scheduled' THEN
+    -- Acquire both participant locks in a stable order to avoid deadlocks.
+    IF NEW.learner_ref IS NULL THEN
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+    ELSIF hashtext('tutor:' || NEW.tutor_auth_id) <= hashtext('learner:' || NEW.learner_ref) THEN
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('learner:' || NEW.learner_ref));
+    ELSE
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('learner:' || NEW.learner_ref));
+      PERFORM pg_advisory_xact_lock(hashtext(NEW.org_id), hashtext('tutor:' || NEW.tutor_auth_id));
+    END IF;
+    IF EXISTS (
+      SELECT 1
+      FROM "payload"."sessions" AS existing
+      WHERE existing.org_id = NEW.org_id
+        AND (
+          existing.tutor_auth_id = NEW.tutor_auth_id
+          OR (NEW.learner_ref IS NOT NULL AND existing.learner_ref = NEW.learner_ref)
+        )
+        AND existing.status = 'scheduled'
+        AND existing.id IS DISTINCT FROM NEW.id
+        AND existing.scheduled_at < NEW.ends_at
+        AND existing.ends_at > NEW.scheduled_at
+    ) THEN
+      RAISE EXCEPTION 'session_overlap'
+        USING ERRCODE = '23P01',
+              CONSTRAINT = 'sessions_no_overlapping_participants';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$moyo$;
+
+DROP TRIGGER IF EXISTS "sessions_no_tutor_overlap" ON "payload"."sessions";
+DROP TRIGGER IF EXISTS "sessions_no_overlapping_participants" ON "payload"."sessions";
+CREATE TRIGGER "sessions_no_overlapping_participants"
+  BEFORE INSERT OR UPDATE OF "org_id", "tutor_auth_id", "learner_ref", "scheduled_at", "ends_at", "status"
+  ON "payload"."sessions"
+  FOR EACH ROW
+  EXECUTE FUNCTION "payload"."sessions_prevent_overlap"();
+
 -- Privileges, pinned as the siblings pin theirs: a calendar of which child
 -- meets which tutor when should not depend on a default set in a different
 -- migration to keep the anon key away from it.

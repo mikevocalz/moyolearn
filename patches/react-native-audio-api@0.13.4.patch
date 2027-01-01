@@ -350,3 +350,18 @@ index 0000000000000000000000000000000000000000..831e325019886cdb24e68593283dc893
 +// Umbrella placeholder for the RNAudioAPI target. Nothing imports it: the
 +// TurboModule is found by name at runtime and the C++ headers are reached through
 +// header search paths.
+diff --git a/common/cpp/audioapi/core/utils/worklets/SafeIncludes.h b/common/cpp/audioapi/core/utils/worklets/SafeIncludes.h
+--- a/common/cpp/audioapi/core/utils/worklets/SafeIncludes.h
++++ b/common/cpp/audioapi/core/utils/worklets/SafeIncludes.h
+@@ -14,6 +14,11 @@
+ #endif
+ 
+ #if RN_AUDIO_API_ENABLE_WORKLETS
++// react-native-worklets 0.15 refuses its C++ headers without a target API
++// version. 0.14.0 is the API this code was written against.
++#ifndef WORKLETS_STABLE_API_TARGET
++#define WORKLETS_STABLE_API_TARGET "0.14.0"
++#endif
+ #include <worklets/NativeModules/WorkletsModuleProxy.h>
+ #include <worklets/SharedItems/Serializable.h>
+ #include <worklets/WorkletRuntime/WorkletRuntime.h>

@@ -22,6 +22,8 @@ interface ScheduleState {
   visibleMonth: string | null;
   /** Whether the new-booking sheet is presented. */
   bookingOpen: boolean;
+  /** A slot selected from the calendar, consumed by the booking form. */
+  pendingSlot: string | null;
 
   setView: (view: ScheduleView) => void;
   setResourceFilter: (resourceIds: string[]) => void;
@@ -33,6 +35,8 @@ interface ScheduleState {
   showMonth: (month: string) => void;
   openBooking: () => void;
   closeBooking: () => void;
+  setPendingSlot: (slot: string | null) => void;
+  clearPendingSlot: () => void;
 }
 
 export const useScheduleStore = create<ScheduleState>((set) => ({
@@ -44,6 +48,7 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   overrides: {},
   visibleMonth: null,
   bookingOpen: false,
+  pendingSlot: null,
 
   setView: (view) => set({ view }),
   setResourceFilter: (resourceFilter) => set({ resourceFilter }),
@@ -56,4 +61,6 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
   showMonth: (visibleMonth) => set({ visibleMonth }),
   openBooking: () => set({ bookingOpen: true }),
   closeBooking: () => set({ bookingOpen: false }),
+  setPendingSlot: (pendingSlot) => set({ pendingSlot }),
+  clearPendingSlot: () => set({ pendingSlot: null }),
 }));
