@@ -521,9 +521,10 @@ test('every deep link in the flow answers iOS\'s "Open in" prompt on iOS only', 
   const links = [...flow.matchAll(/^- openLink: .+$/gm)];
   assert.ok(links.length > 0);
   for (const link of links) {
-    const after = flow.slice(link.index + link[0].length).split('\n').filter((line) => line && !line.trimStart().startsWith('#')).slice(0, 8).join('\n');
+    const after = flow.slice(link.index + link[0].length).split('\n').filter((line) => line && !line.trimStart().startsWith('#')).slice(0, 12).join('\n');
     // The wait comes first: a busy runner fails a tap but a wait retries it.
-    assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n(?: {6}- extendedWaitUntil:\n {10}visible: Open\n {10}timeout: \d+\n) {6}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
+    // iOS asks only until the link is first allowed, so the tap is conditional.
+    assert.match(after, /^- runFlow:\n {4}when:\n {6}platform: iOS\n {4}commands:\n {6}- extendedWaitUntil:\n {10}visible: 'Open\|Native 3D smoke'\n {10}timeout: \d+\n {6}- runFlow:\n {10}when:\n {12}visible: Open\n {10}commands:\n {12}- tapOn: Open$/, `no iOS prompt answer after ${link[0]}`);
   }
 });
 

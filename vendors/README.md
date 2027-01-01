@@ -122,9 +122,11 @@ packed from.
 `nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` was repacked on Dec 31, 2026 with one
 local edit on top of the port commit above: `createRiveCanvasRuntime` loads the
 Android-only `RivePanelFactory` class inside the function instead of importing it
-at module scope. Metro's import-export transform reads every re-exported key when
-a module loads, which ran the generated getter and threw "HybridClass
-nitrocanvasinVision.RivePanelFactory is not registered" on iOS. React Native's
+at module scope. Development builds load every route module when the router
+starts, so the rive-panel-probe route loaded this package on iOS too, and Metro's
+import-export transform reads every re-exported key when a module loads. That ran
+the generated getter and threw "HybridClass nitrocanvasinVision.RivePanelFactory
+is not registered". Release builds load the route only when opened. React Native's
 error screen then covered the app and caught every tap (iOS native run
 52996057961). The same edit belongs in the port branch.
 
