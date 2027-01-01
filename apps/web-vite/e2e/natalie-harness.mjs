@@ -22,7 +22,7 @@
  * dependence on the network during the run.
  *
  * Playwright is dev-only and hoisted at the workspace root; nothing here is in
- * the app's dependency graph or run by `pnpm lint`/`build`.
+ * the app's dependency graph or run by `bun run lint`/`build`.
  *
  * SOT: apps/web-vite/e2e/natalie-cold-resolve.mjs
  *      apps/web-vite/e2e/natalie-jaw-cycle.mjs
@@ -85,8 +85,8 @@ export function parseArgs(argv = process.argv.slice(2)) {
 /** Builds the prerendered site unless `--skip-build`, then insists it exists. */
 export function ensureBuild({ has }) {
   if (!has('skip-build')) {
-    log('[build] pnpm --filter web-vite build');
-    execFileSync('pnpm', ['--filter', 'web-vite', 'build'], { cwd: repoRoot, stdio: 'inherit' });
+    log('[build] bun run --filter web-vite build');
+    execFileSync('bun', ['run', '--filter', 'web-vite', 'build'], { cwd: repoRoot, stdio: 'inherit' });
   }
   if (!existsSync(join(publicDir, 'index.html'))) {
     throw new Error(`no prerendered output at ${publicDir} — drop --skip-build`);

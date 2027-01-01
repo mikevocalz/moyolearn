@@ -17,6 +17,7 @@ export const loadOrgBranding: LoadOrgBranding = async (slug) => {
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: 'organizations',
+    overrideAccess: true,
     where: { slug: { equals: slug } },
     limit: 1,
     /*

@@ -2,7 +2,7 @@
  * Read-only inventory for the Moyo Learn Better Auth -> Payload adapter move.
  *
  * Run from @acme/auth with DATABASE_URL set:
- *   pnpm --filter @acme/auth auth:adapter:preflight
+ *   bun run --filter @acme/auth auth:adapter:preflight
  *
  * No schema changes, no credentials, no email addresses or user IDs are logged.
  * A green result is ONLY an inventory result, never permission to cut over.
@@ -54,8 +54,9 @@ export function assessInventory(columns, counts) {
   const accountIssuer = present.get('better_auth.account')?.get('issuer');
   if (accountIssuer?.is_nullable === 'NO') {
     blockers.push(
-      'better_auth.account.issuer is NOT NULL (1.7.2-era schema); do not upgrade Better Auth ' +
-      'until its issuer index/constraint migration is generated, reviewed, and rehearsed.',
+      'better_auth.account.issuer is NOT NULL (1.7.2-era schema); Better Auth 1.7.31 never writes it, ' +
+      'so every account insert fails. Apply PHASE 1 of ' +
+      'packages/payload/migrations/better_auth_account_issuer.sql before deploying.',
     );
   }
 

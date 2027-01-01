@@ -23,16 +23,13 @@
 //   breadcrumb-style way back to the list at the top of the record).
 //   Structure only.
 import { Link } from 'solito/link';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  Heading,
-  LoadingSkeleton,
-  Menu,
-  SuppressibleValue,
-} from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+import { SuppressibleValue, badgeLook, skeletonPulse, emptyStateIconTile, buttonLook } from '../../components';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { STAGE_TONE, type Lead } from './ops.data';
 import { MANUAL_STAGES } from './stage-change';
 import { useLead } from './use-leads';
@@ -44,8 +41,8 @@ import { leadsRootPath } from './ops-paths';
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <View className="gap-0">
-      <Text className="text-caption text-text-muted">{label}</Text>
-      <Text className="font-mono text-data text-text">{value}</Text>
+      <HtmlText className="text-caption text-text-muted">{label}</HtmlText>
+      <HtmlText className="font-mono text-data text-text">{value}</HtmlText>
     </View>
   );
 }
@@ -64,47 +61,47 @@ function LeadRecord({ lead, queryKey }: { lead: Lead; queryKey: readonly unknown
       <View className="gap-stack">
         {/* The explicit way back — deep links arrive with no history to pop. */}
         <Link href={leadsRootPath()} aria-label="Back to leads">
-          <Text className="text-caption font-semibold text-text-muted">← Leads</Text>
+          <HtmlText className="text-caption font-semibold text-text-muted">← Leads</HtmlText>
         </Link>
         <View className="flex-row flex-wrap items-end justify-between gap-stack">
           <View className="min-w-0 gap-0">
             <Heading level={1} size="display-sm" className="text-text">
               {current.family}
             </Heading>
-            <Text className="text-body-lg text-text-muted">
+            <HtmlText className="text-body-lg text-text-muted">
               {current.learner}
               {current.subject ? ` · ${current.subject}` : ''}
-            </Text>
+            </HtmlText>
           </View>
           {/*
             The badge IS the control, exactly as it is in the table's Stage
             cell — reusing the pattern rather than inventing a second stage
             editor for the same value.
           */}
-          <Menu
-            title="Move to"
-            actions={MANUAL_STAGES.map((stage) => ({
+          <MenuButton
+            label="Move to"
+            items={MANUAL_STAGES.map((stage) => ({
               id: stage,
-              title: stage,
+              label: stage,
               disabled: pending || stage === current.stage,
             }))}
-            onAction={(id) => moveStage({ leadId: current.id, to: id as Lead['stage'] })}
+            onSelect={(id) => moveStage({ leadId: current.id, to: id as Lead['stage'] })}
           >
             <View className="min-h-target-adult flex-row items-center gap-element">
               <View className="shrink-0">
-                <Badge label={current.stage} tone={STAGE_TONE[current.stage]} />
+                <Badge {...badgeLook(STAGE_TONE[current.stage])} label={current.stage} />
               </View>
-              <Text aria-hidden className="shrink-0 text-caption text-text-muted">
+              <HtmlText aria-hidden className="shrink-0 text-caption text-text-muted">
                 ▾
-              </Text>
+              </HtmlText>
             </View>
-          </Menu>
+          </MenuButton>
         </View>
       </View>
 
       {writeError ? (
         <View className="flex-row items-center gap-element rounded-control border-2 border-redpen px-inset-tight py-element">
-          <Text className="text-body text-redpen">{writeError}</Text>
+          <HtmlText className="text-body text-redpen">{writeError}</HtmlText>
         </View>
       ) : null}
 
@@ -129,14 +126,14 @@ export function LeadDetailScreen({ leadId }: { leadId: string }) {
   const { lead, queryKey, status } = useLead(leadId);
 
   if (status === 'pending') {
-    return <LoadingSkeleton count={4} className="m-inset" />;
+    return <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={4} />;
   }
 
   if (status === 'error' || lead === null) {
     return (
       <View className={GUTTER}>
         <EmptyState
-          icon={<Text className="text-title">!</Text>}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">!</HtmlText>}</View>}
           title={lead === null && status !== 'error' ? 'Not in your pipeline' : 'Could not load this lead'}
           description={
             lead === null && status !== 'error'
@@ -145,7 +142,7 @@ export function LeadDetailScreen({ leadId }: { leadId: string }) {
           }
           action={
             <Link href={leadsRootPath()}>
-              <Button title="Back to leads" variant="outline" />
+              <Button {...buttonLook({ variant: 'outline' })} title="Back to leads" />
             </Link>
           }
         />

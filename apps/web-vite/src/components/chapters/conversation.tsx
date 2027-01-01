@@ -53,8 +53,7 @@
  * SOT-KEYWORDS: site chapter conversation refusal artifacts pencil underline
  *               cross-out lock-in claims arrows shantell draw web-vite
  */
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { List, ListItem, Paragraph, Section, View } from '@acme/ui/primitives';
+import { Container, Heading, Text, List, ListItem, Paragraph, Section, View } from '@acme/ui/html';
 import { useMotionScene } from '@/motion';
 import type { MotionScene } from '@/motion';
 

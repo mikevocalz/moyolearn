@@ -63,7 +63,7 @@
 // `/api/health/jobs`, and the cron doors' headers spell out which secret signs
 // what — so a line-oriented scan would find its own documentation and pass.
 //
-// Usage: pnpm check:machine
+// Usage: bun run check:machine
 // SOT: apps/web/proxy.ts · apps/web/vercel.json · .github/workflows/jobs-drain.yml ·
 //      apps/web/lib/jobs.ts · docs/design/jobs.md §4.2 §8.2
 // SOT-KEYWORDS: machine route bearer secret cron proxy public paths session gate 401 drain sweep health dead man switch

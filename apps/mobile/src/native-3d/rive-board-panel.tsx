@@ -35,12 +35,18 @@ import type { ReactNode } from 'react';
  * via its own cleanup) and the chrome's input is off — a panel in the hand
  * never draws and a stroke in the hand never moves the panel.
  *
- * SOT: packages/ui/xr/board-chrome-layout.ts · packages/ui/xr/board-chrome-commands.ts ·
- *      packages/ui/xr/XrBoardSurface.native.tsx · ./board-chrome-bind.ts
+ * SOT: packages/app/components/xr/board-chrome-layout.ts · packages/app/components/xr/board-chrome-commands.ts ·
+ *      packages/app/components/xr/XrBoardSurface.native.tsx · ./board-chrome-bind.ts
  * SOT-KEYWORDS: xr rive board chrome panel composition carrier content rect input arbitration live texture grip drag
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { ViroMaterials, ViroNode, ViroQuad, ViroRivePanel, ViroText } from '@reactvision/react-viro';
+import {
+  ViroMaterials,
+  ViroNode,
+  ViroQuad,
+  ViroRivePanel,
+  ViroText,
+} from '@reactvision/react-viro';
 import { worldMatrix, type RivePanel, type RiveCanvasOptions } from 'nitro-canvas-in-Vision';
 import {
   CONTENT_BAND,
@@ -56,8 +62,12 @@ import {
   useCarrierDrag,
   type XrSurfaceInput,
   type XrVector3,
-} from '@acme/ui/xr';
-import { bindBoardChrome, type BoardChromeHandlers, type BoardChromePresentation } from './board-chrome-bind';
+} from '@acme/app/components/xr';
+import {
+  bindBoardChrome,
+  type BoardChromeHandlers,
+  type BoardChromePresentation,
+} from './board-chrome-bind';
 import { NativeRiveChrome, chromeBindings, useNativeRiveEnabled } from './native-rive-chrome';
 
 /** The grip bar — same affordance as the Rive probe's, same amber. */

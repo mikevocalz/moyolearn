@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// §13 generators: `pnpm gen domain <name>` / `pnpm gen feature <name>` / `pnpm gen component <Name>`
+// §13 generators: `bun run gen domain <name>` / `bun run gen feature <name>` / `bun run gen component <Name>`
 // The generator IS the pattern (doc 11 §1): a shape that is emitted can't be
 // mistyped, which is stronger than any rule written down and hoped for.
 // SOT: docs/pack/11-architectural-guardrails.md §1, §3, §6 · CONTRIBUTING.md
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 const [kind, rawName] = process.argv.slice(2);
 if (!kind || !rawName) {
-  console.error('Usage: pnpm gen domain <kebab-name> | pnpm gen feature <kebab-name> | pnpm gen component <PascalName>');
+  console.error('Usage: bun run gen domain <kebab-name> | bun run gen feature <kebab-name> | bun run gen component <PascalName>');
   process.exit(1);
 }
 
@@ -166,7 +166,7 @@ if (kind === 'domain') {
       sot: 'docs/pack/09-screens-first-build-order.md',
       keywords: `${name} screen feature ${fork.toLowerCase()}`,
     }) +
-    `\nimport { View } from 'react-native';\nimport { Text } from '@acme/ui';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
+    `\nimport { Text, View } from '@acme/ui/html';\n\nexport function ${Name}Screen() {\n  return (\n    <View className="flex-1 items-center justify-center">\n      <Text>${Name}</Text>\n    </View>\n  );\n}\n`;
   write(join(dir, 'screen.native.tsx'), impl('Native'));
   write(join(dir, 'screen.web.tsx'), impl('Web'));
   write(
@@ -185,22 +185,29 @@ if (kind === 'domain') {
     console.error('component name must be PascalCase');
     process.exit(1);
   }
-  const dir = 'packages/ui';
+  // Product components live in packages/app/components (`@acme/app/components`);
+  // packages/ui holds only the semantic html layer, and the controls are
+  // NYC-Tron's — a new component composes them, it never re-implements one.
+  const dir = 'packages/app/components';
   write(
     join(dir, `${name}.tsx`),
     header({
       what: `${name} — presentational component.`,
-      why: 'Pure presentation: depends only on @acme/theme, never on a domain.',
+      why: 'Pure presentation: data arrives as props; never imports packages/app/features.',
       sot: 'docs/pack/10-types-components-spec.md',
       keywords: `${name.toLowerCase()} component ui presentational`,
     }) +
-      `\nimport { View } from 'react-native';\n\nexport interface ${name}Props {\n  className?: string;\n}\n\nexport function ${name}({ className }: ${name}Props) {\n  return <View className={className} />;\n}\n`,
+      // Semantic elements come from @acme/ui/html; controls (Button, Card,
+      // TextField…) from NYC-Tron's exact subpaths, with Moyo's look spread
+      // from tron-styles (docs/ui/nyc-tron.md). A raw react-native View would
+      // drop className on web.
+      `\nimport { View } from '@acme/ui/html';\n\nexport interface ${name}Props {\n  className?: string;\n}\n\nexport function ${name}({ className }: ${name}Props) {\n  return <View className={className} />;\n}\n`,
   );
   write(
     join(dir, `${name}.stories.tsx`),
     `import type { Meta, StoryObj } from '@storybook/react-vite';\nimport { ${name} } from './${name}';\n\nconst meta = {\n  title: 'UI/${name}',\n  component: ${name},\n} satisfies Meta<typeof ${name}>;\n\nexport default meta;\ntype Story = StoryObj<typeof meta>;\n\nexport const Default: Story = {};\n`,
   );
-  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/ui/index.ts — 'pnpm check:barrels' fails until you do.`);
+  console.log(`\nAdd "export { ${name} } from './${name}';" to packages/app/components/index.ts — 'bun run check:barrels' fails until you do.`);
 } else {
   console.error(`unknown generator '${kind}' — use 'domain', 'feature' or 'component'`);
   process.exit(1);

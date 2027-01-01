@@ -33,6 +33,7 @@ export const loadGuardianContacts: LoadGuardianContacts = async (learnerAuthId) 
   const payload = await getPayload({ config });
   const { docs } = await payload.find({
     collection: 'guardianships',
+    overrideAccess: true,
     where: {
       learnerAuthId: { equals: learnerAuthId },
       status: { equals: 'active' },

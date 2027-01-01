@@ -177,6 +177,7 @@ export const loadIncidentsForSession: LoadSessionIncidents = async (ctx, session
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: {
         and: [
           { relatedSessionId: { equals: sessionId } },
@@ -194,6 +195,7 @@ export const loadIncident: LoadIncident = async (incidentId) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: { incidentId: { equals: incidentId } },
       limit: 1,
     });
@@ -220,13 +222,14 @@ export const saveIncident: SaveIncident = async (report) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: { incidentId: { equals: report.incidentId } },
       limit: 1,
     });
     const existing = docs[0];
 
     if (existing === undefined) {
-      await payload.create({ collection: 'incidentReports', data: dataFrom(report) });
+      await payload.create({ collection: 'incidentReports', overrideAccess: true, data: dataFrom(report) });
       return;
     }
 
@@ -251,7 +254,7 @@ export const saveIncident: SaveIncident = async (report) =>
       }
     }
 
-    await payload.update({ collection: 'incidentReports', id: existing.id, data: dataFrom(report) });
+    await payload.update({ collection: 'incidentReports', overrideAccess: true, id: existing.id, data: dataFrom(report) });
   });
 
 /**
@@ -272,6 +275,7 @@ export const loadGuardianIncidents: LoadGuardianIncidents = async (ctx) =>
   withPayload(async (payload) => {
     const { docs: wards } = await payload.find({
       collection: 'guardianships',
+      overrideAccess: true,
       where: {
         guardianAuthId: { equals: ctx.learnerId },
         status: { equals: 'active' },
@@ -286,6 +290,7 @@ export const loadGuardianIncidents: LoadGuardianIncidents = async (ctx) =>
 
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: {
         subjectLearnerAuthId: { in: learnerIds },
         guardianVisible: { equals: true },
@@ -323,6 +328,7 @@ export const loadTutorIncidents: LoadTutorIncidents = async (ctx) =>
     // windowed read, not a bigger number.
     const owned = await payload.find({
       collection: 'sessions',
+      overrideAccess: true,
       where: { tutorAuthId: { equals: ctx.learnerId } },
       limit: 500,
     });
@@ -330,6 +336,7 @@ export const loadTutorIncidents: LoadTutorIncidents = async (ctx) =>
 
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where:
         sessionIds.length > 0
           ? {
@@ -364,6 +371,7 @@ export const loadIncidentQueue: LoadIncidentQueue = async () =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'incidentReports',
+      overrideAccess: true,
       where: { status: { not_in: ['resolved', 'closed'] } },
       sort: 'slaDueAt',
       limit: QUEUE_LIMIT,

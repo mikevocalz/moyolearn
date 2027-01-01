@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { answerReady, rivePhaseOf, useXrQuestionFlow } from './xr-question.store.ts';
-import type { XrLearningQuestion } from '@acme/ui/xr';
+import type { XrLearningQuestion } from '@acme/app/components/xr';
 
 const question = (id: string, over: Partial<XrLearningQuestion> = {}): XrLearningQuestion => ({
   id,

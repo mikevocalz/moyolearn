@@ -9,7 +9,11 @@
 // SOT-KEYWORDS: tutor xr screen props types platform neutral no viro
 
 import type { ComponentType, ReactNode } from 'react';
-import type { BoardChromeHandlers, BoardChromePresentation, XrSurfaceInput } from '@acme/ui/xr';
+import type {
+  BoardChromeHandlers,
+  BoardChromePresentation,
+  XrSurfaceInput,
+} from '@acme/app/components/xr';
 import type { AgeBand } from '../capture/age-band.ts';
 
 export interface TutorXrScreenProps {

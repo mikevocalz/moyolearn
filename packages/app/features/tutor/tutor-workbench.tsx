@@ -37,8 +37,8 @@ import {
   type WhiteboardDiff,
   type WhiteboardDiffSource,
   type WhiteboardHandle,
-} from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+} from '../../components';
+import { View } from '@acme/ui/html';
 import { buttonSizeForBand, type AgeBand } from '../capture';
 import {
   acquireBoardSession,

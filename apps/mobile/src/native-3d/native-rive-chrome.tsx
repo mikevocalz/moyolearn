@@ -26,7 +26,7 @@ import { useStore } from 'zustand';
 import type { RiveCanvasOptions } from 'nitro-canvas-in-Vision';
 import { deviceValidationFlags } from '@acme/app/features/tutor/device-validation-flags.ts';
 import { nativePanelsLinked } from '@acme/app/features/tutor/native-panels-linked.native.ts';
-import { inkToRive, toolToRive } from '@acme/ui/xr';
+import { inkToRive, toolToRive } from '@acme/app/components/xr';
 import type { BoardChromePresentation } from './board-chrome-bind';
 
 /** One view-model value, as native-panels' `RiveBindingValue` accepts it (the subset used here). */

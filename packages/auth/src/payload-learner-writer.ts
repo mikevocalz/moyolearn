@@ -8,8 +8,11 @@
 import type { Auth } from './server';
 import type { LearnerWriter } from './create-managed-learner';
 
+// `overrideAccess: true` is stated on every call: Payload 4's Local API now
+// defaults it to false, and this adapter has no `req.user` — the route that
+// binds it has already proved the guardian, exactly like the repositories.
 interface PayloadLike {
-  create(args: { collection: string; data: Record<string, unknown> }): Promise<unknown>;
+  create(args: { collection: string; data: Record<string, unknown>; overrideAccess?: boolean }): Promise<unknown>;
 }
 
 export function createPayloadLearnerWriter(auth: Auth, payload: PayloadLike): LearnerWriter {
@@ -57,11 +60,11 @@ export function createPayloadLearnerWriter(auth: Auth, payload: PayloadLike): Le
     },
 
     async createGuardianship(data) {
-      await payload.create({ collection: 'guardianships', data: { ...data, status: 'active' } });
+      await payload.create({ collection: 'guardianships', overrideAccess: true, data: { ...data, status: 'active' } });
     },
 
     async createConsent(data) {
-      await payload.create({ collection: 'consents', data: { ...data } });
+      await payload.create({ collection: 'consents', overrideAccess: true, data: { ...data } });
     },
   };
 }

@@ -1,6 +1,6 @@
 'use client';
-import { ScrollView } from '@acme/ui/tw';
-import { Container, SafeArea } from '@acme/ui';
+import { ScrollView, Container } from '@acme/ui/html';
+import { SafeArea } from '../../components';
 import { NotificationsContent } from './notifications-content';
 
 export function NotificationsScreen({ title }: { readonly title?: string }) {

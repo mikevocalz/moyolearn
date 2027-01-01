@@ -1,8 +1,24 @@
 // Keep native recognition candidates and uncertainty separate from reviewed evidence.
-// SOT: installed react-native-executorch/src/types/ocr.ts; ./reading-order.ts
+// SOT: installed react-native-executorch/src/extensions/cv/tasks/paddleOcr.ts; ./reading-order.ts
 // SOT-KEYWORDS: native ocr evidence geometry score cancellation queue source preservation
-import type { OCRDetection, OCRModule } from 'react-native-executorch';
 import { readingOrder } from './reading-order.ts';
+
+/**
+ * One recognized region as this module keeps it: the text, its axis-aligned box
+ * in decoded-image pixels and its score in [0, 1]. executorch 1.0 reports an
+ * oriented quad and a per-line confidence; read-attachment.native.ts projects
+ * that onto this shape, so the evidence contract does not move with the engine.
+ */
+export interface NativeOcrDetection {
+  text: string;
+  score: number;
+  bbox: { x1: number; y1: number; x2: number; y2: number };
+}
+
+/** What the reader needs from a loaded model: one source in, detections out. */
+export interface NativeOcrModel {
+  forward(source: string): Promise<NativeOcrDetection[]>;
+}
 
 const failureReasons = {
   empty: 'empty',
@@ -14,16 +30,16 @@ const failureReasons = {
 function metadata(source: string) {
   return {
     source,
-    engine: 'executorch-craft-crnn' as const,
-    engineVersion: '0.9.3' as const,
-    model: 'ocr-en' as const,
-    language: 'en' as const,
+    engine: 'executorch-ppocrv6' as const,
+    engineVersion: '1.0.0' as const,
+    model: 'ppocrv6-small' as const,
+    language: 'multilingual' as const,
     requiresSourceCheck: true,
     // These boxes refer to the decoder's image, not a verified master transform.
     coordinateSpace: 'executorch-decoded-image-pixels' as const,
     masterTransform: 'unverified' as const,
-    scoreGranularity: 'detection' as const,
-    confidenceMeaning: 'minimum-valid-detection-score-percent' as const,
+    scoreGranularity: 'line' as const,
+    confidenceMeaning: 'minimum-line-confidence-percent' as const,
   };
 }
 
@@ -33,13 +49,13 @@ export function nativeOcrFailure(source: string, status: keyof typeof failureRea
     status,
     reason: failureReasons[status],
     text: '',
-    detections: [] as OCRDetection[],
+    detections: [] as NativeOcrDetection[],
     confidence: undefined,
     geometryValid: false,
   };
 }
 
-export function nativeOcrEvidence(source: string, input: readonly OCRDetection[]) {
+export function nativeOcrEvidence(source: string, input: readonly NativeOcrDetection[]) {
   const detections = input.map((detection) => ({ ...detection, bbox: { ...detection.bbox } }));
   const geometryValid = detections.every(({ bbox }) =>
     Object.values(bbox).every(Number.isFinite) &&
@@ -62,7 +78,7 @@ export function nativeOcrEvidence(source: string, input: readonly OCRDetection[]
 }
 
 /** Serialize the installed singleton; cancellation discards results, not native buffers. */
-export function createNativeOcrReader(load: () => Promise<Pick<OCRModule, 'forward'>>, available: () => boolean) {
+export function createNativeOcrReader(load: () => Promise<NativeOcrModel>, available: () => boolean) {
   let queue: Promise<void> = Promise.resolve();
   return (source: string, signal?: AbortSignal) => {
     const run = queue.then(async () => {

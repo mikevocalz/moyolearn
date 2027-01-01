@@ -7,8 +7,8 @@
 // SOT-KEYWORDS: institution people list screen members district school
 
 import type { OrgBranding } from '@acme/app';
-import { Container, Heading, SafeArea } from '@acme/ui';
-import { View, Text as TWText } from '@acme/ui/tw';
+import { SafeArea } from '../../components';
+import { Container, Heading, View, Span as TWText } from '@acme/ui/html';
 import type { OrgMember } from './people.types.ts';
 
 export interface PeopleListScreenProps {

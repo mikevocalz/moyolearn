@@ -23,7 +23,7 @@
  * SOT-KEYWORDS: web-vite marketing landing route index compose chapters anchors prerender ssr
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { Main } from '@acme/ui/primitives';
+import { Main } from '@acme/ui/html';
 
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';

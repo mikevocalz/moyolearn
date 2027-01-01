@@ -23,22 +23,18 @@
 // SOT: design/screens/teacher/teacher.assign/contract.md · packages/app/features/classes/class-detail-content.tsx
 // SOT-KEYWORDS: assignment detail screen teacher status edit publish close extend due work items lifecycle
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  Card,
-  EmptyState,
-  Heading,
-  List,
-  ListItem,
-  LoadingSkeleton,
-  Text,
-  notify,
-  useAppForm,
-} from '@acme/ui';
-import { ListChecks } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+import { notify, skeletonPulse, cardLook, badgeLook, buttonLook, emptyStateIconTile, statusTile, statusGlyph } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { List, ListItem } from '@nyc-tron/ui/components/List';
+import { useAppForm } from '@nyc-tron/ui/components/forms/app-form';
+import { Spinner } from '@nyc-tron/ui/components/feedback/Spinner';
+import { Heading, Text, View } from '@acme/ui/html';
+import { ListChecks, WifiOff, TriangleAlert } from '@acme/app/components/icons';
 import { useTeacherClasses } from '../classes/use-classes.ts';
 import { STATUS_BADGE, dueLabel } from './assign-copy.ts';
 import { assignRootPath, editAssignmentPath } from './assign-paths';
@@ -54,7 +50,7 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
   if (loading) {
     return (
       <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       </View>
     );
   }
@@ -69,17 +65,17 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
     */
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
-        <Card className="gap-element">
-          <Badge label="Not loaded" tone="attention" />
+        <Card {...cardLook({ className: 'gap-element' })}>
+          <Badge {...badgeLook('attention')} label="Not loaded" />
           <Text>We couldn&rsquo;t load this assignment.</Text>
           <Text variant="caption" tone="muted">
             Nothing has changed in the assignment — this screen just needs a connection.
           </Text>
           <View className="flex-row gap-group">
-            <Button title="Try again" variant="outline" onPress={retry} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Try again" onPress={retry} />
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Back to Assign"
-              variant="ghost"
               onPress={() => {
                 router.push(assignRootPath());
               }}
@@ -99,7 +95,7 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
     return (
       <View className="mx-auto w-full max-w-2xl px-inset py-section">
         <EmptyState
-          icon={<ListChecks size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<ListChecks size={28} className="text-text-muted" />}</View>}
           title="Assignment not available"
           description="It may have been removed, or the link may be out of date."
         />
@@ -124,7 +120,8 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
     <View className="mx-auto w-full max-w-2xl gap-section px-inset py-section">
       {error !== null ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Out of sync"
           description="Showing the last saved version — it may be stale until you reconnect."
         />
@@ -134,7 +131,12 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
           exactly as listed, and the same button is the retry. */}
       {lifecycle.isError ? (
         <Banner
-          tone="warning"
+          tone="neutral"
+          icon={
+            <View className={`${statusTile.base} ${statusTile.warning}`}>
+              <TriangleAlert size={18} className={statusGlyph.warning} />
+            </View>
+          }
           title="That didn't go through"
           description="Nothing changed. Check your connection and try again."
         />
@@ -145,7 +147,7 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
           <Heading level={1} size="display-sm" className="text-text">
             {assignment.title}
           </Heading>
-          <Badge label={status.label} tone={status.tone} />
+          <Badge {...badgeLook(status.tone)} label={status.label} />
         </View>
         <Text variant="body" tone="muted">
           {className}
@@ -181,7 +183,7 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
         </List>
       </View>
 
-      <Card className="gap-group">
+      <Card {...cardLook({ className: 'gap-group' })}>
         <Heading level={2} size="title" className="text-text">
           {assignment.status === 'draft' ? 'Publish' : 'Manage'}
         </Heading>
@@ -192,8 +194,9 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
               Only you can see a draft. Publishing sends it to {className}.
             </Text>
             <Button
+              {...buttonLook({ variant: 'primary', disabled: lifecycle.isPending })}
+              icon={lifecycle.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Publish"
-              variant="primary"
               loading={lifecycle.isPending}
               onPress={() => {
                 // The contract's propagation-naming confirmation, verbatim.
@@ -204,8 +207,8 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
               }}
             />
             <Button
+              {...buttonLook({ variant: 'outline', disabled: lifecycle.isPending })}
               title="Edit draft"
-              variant="outline"
               disabled={lifecycle.isPending}
               onPress={() => {
                 router.push(editAssignmentPath(assignment.id));
@@ -220,8 +223,9 @@ export function AssignmentDetailScreen({ assignmentId }: { assignmentId: string 
               Closing ends it early — students stop seeing it as due work.
             </Text>
             <Button
+              {...buttonLook({ variant: 'outline', disabled: lifecycle.isPending })}
+              icon={lifecycle.isPending ? <Spinner size="sm" label="Loading" /> : undefined}
               title="Close assignment"
-              variant="outline"
               loading={lifecycle.isPending}
               onPress={() => {
                 void runAction('close', 'Assignment closed');
@@ -276,9 +280,9 @@ function ExtendDueDate({
         }}
       >
         {(field) => (
-          <field.TextField
+          <field.TextField id="assignment-detail-content-new-due-date"
             label="New due date"
-            hint={
+            helperText={
               assignment.status === 'closed'
                 ? 'YYYY-MM-DD. Extending a closed assignment reopens it.'
                 : 'YYYY-MM-DD.'
@@ -287,7 +291,7 @@ function ExtendDueDate({
         )}
       </form.AppField>
       <form.AppForm>
-        <form.SubmitButton title="Extend due date" variant="outline" />
+        <form.SubmitButton {...buttonLook({ variant: 'outline' })} title="Extend due date" />
       </form.AppForm>
     </View>
   );

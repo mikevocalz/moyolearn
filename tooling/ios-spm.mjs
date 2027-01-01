@@ -47,9 +47,19 @@ try {
   writeFileSync(metroPath, metro);
 }
 
+// Keep the installed ExpoImage SPM config in lockstep with the paired XCFramework
+// build. The current libdav1d dynamic dependency is missing from Moyo.app at
+// launch; use libavif's default libaom codec until Expo ships a paired artifact.
+const expoImageSpmConfig = join(root, 'node_modules/expo-image/spm.config.json');
+if (existsSync(expoImageSpmConfig)) {
+  run('node', [join(root, 'tooling/patch-expo-image-avif-dependency.mjs'), expoImageSpmConfig], root);
+}
+
 // react-native-executorch's Package.swift (patches/react-native-executorch@*.patch)
 // links binaries CocoaPods used to fetch or pass through OTHER_LDFLAGS. Put them
 // where the manifest reads them. See the comment at the top of that manifest.
+// ExecutorchLib.xcframework and the backend xcframeworks are downloaded by the
+// package's own postinstall, which the root package.json trusts.
 const executorch = join(root, 'node_modules/react-native-executorch/third-party/ios');
 if (existsSync(executorch)) {
   const opencv = join(executorch, 'opencv2.xcframework');
@@ -82,44 +92,37 @@ if (existsSync(executorch)) {
     }
     run('xcodebuild', [...args, '-output', opencv], root);
   }
-  const libs = join(executorch, 'libs');
+  // Per-SDK archives the podspec passes through OTHER_LDFLAGS: the thread pool
+  // (pthreadpool + cpuinfo in one archive since 1.0) and the backend archives it
+  // force-loads, because each backend registers itself from a static constructor.
+  // The manifest links them from spm-libs/$(PLATFORM_NAME). All of them come from
+  // the package's postinstall download (scripts/download-libs.js).
   const layout = {
-    iphoneos: 'pthreadpool/physical-arm64-release/libpthreadpool.a',
-    iphonesimulator: 'pthreadpool/simulator-arm64-debug/libpthreadpool.a',
+    iphoneos: { threadpool: 'libs/executorch/libthreadpool_ios.a', slice: 'ios-arm64' },
+    iphonesimulator: { threadpool: 'libs/executorch/libthreadpool_simulator.a', slice: 'ios-arm64-simulator' },
   };
-  for (const [sdk, pthreadpool] of Object.entries(layout)) {
+  for (const [sdk, { threadpool, slice }] of Object.entries(layout)) {
     const dir = join(executorch, 'spm-libs', sdk);
     mkdirSync(dir, { recursive: true });
-    cpSync(join(libs, pthreadpool), join(dir, 'libpthreadpool.a'));
-    cpSync(join(libs, 'cpuinfo/libcpuinfo.a'), join(dir, 'libcpuinfo.a'));
+    const sources = {
+      'libthreadpool.a': threadpool,
+      'libXnnpackBackend.a': `XnnpackBackend.xcframework/${slice}/libXnnpackBackend.a`,
+      'libCoreMLBackend.a': `CoreMLBackend.xcframework/${slice}/libCoreMLBackend.a`,
+    };
+    for (const [name, source] of Object.entries(sources)) {
+      if (!existsSync(join(executorch, source))) {
+        console.error(`react-native-executorch: ${source} is missing; run its postinstall (bun pm trust react-native-executorch).`);
+        process.exit(1);
+      }
+      cpSync(join(executorch, source), join(dir, name));
+    }
   }
 }
 
-// react-native-audio-api's Package.swift (patches/react-native-audio-api@*.patch)
-// links the FFmpeg XCFrameworks and the Ogg/Opus/Vorbis static libraries that the
-// podspec's prepare_command downloads. SwiftPM runs no such step, so run the
-// package's own script here. It skips what is already in place, and it reports a
-// failed download without failing, so check the files the manifest links.
-const audioApi = join(root, 'node_modules/react-native-audio-api');
-if (existsSync(audioApi)) {
-  run('bash', ['scripts/download-prebuilt-binaries.sh', 'ios'], audioApi);
-  const external = join(audioApi, 'common/cpp/audioapi/external');
-  const required = [
-    ...['libavcodec', 'libavformat', 'libavutil', 'libswresample'].map(
-      (name) => `ffmpeg_ios/${name}.xcframework/Info.plist`,
-    ),
-    ...['iphoneos', 'iphonesimulator'].flatMap((sdk) =>
-      ['libopusfile', 'libopus', 'libogg', 'libvorbis', 'libvorbisenc', 'libvorbisfile'].map(
-        (lib) => `${sdk}/${lib}.a`,
-      ),
-    ),
-  ];
-  const absent = required.filter((file) => !existsSync(join(external, file)));
-  if (absent.length > 0) {
-    console.error(`react-native-audio-api binaries missing after download: ${absent.join(', ')}`);
-    process.exit(1);
-  }
-}
+// react-native-audio-api 1.x ships its own Package.swift, which resolves FFmpeg and
+// the Ogg/Opus/Vorbis libraries as checksummed binary targets (rn-audio-libs
+// release) instead of the podspec's prepare_command download, and reads
+// `enableFFmpeg` from apps/mobile/package.json. Nothing to stage here.
 
 // The Expo plugin only warns when a precompiled module comes from a different place
 // than ExpoModulesCore. The build still succeeds, and dyld then stops the app at
@@ -141,6 +144,38 @@ if (mixedPrebuilds.length > 0) {
   console.error('Precompiled Expo modules must come from the same build as ExpoModulesCore.');
   console.error('Add the package to PACKAGES in tooling/expo-prebuilds/build.sh.');
   process.exit(1);
+}
+
+// Verify the paired ExpoImage binary no longer has an unembedded libdav1d load
+// command. A successful link is not sufficient: the previous app built and then
+// dyld terminated it at launch because this framework was absent from Moyo.app.
+const precompiledRoot = process.env.EXPO_PRECOMPILED_MODULES_PATH
+  ?? join(mobile, 'ios/build/xcframeworks');
+const walkFiles = (directory) => {
+  if (!existsSync(directory)) return [];
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return walkFiles(path);
+    const isExpoImage = entry.isFile() && entry.name === 'ExpoImage' && path.includes('ExpoImage.framework');
+    const isLibavif = entry.isFile() && entry.name === 'libavif' && path.includes('libavif.framework');
+    return isExpoImage || isLibavif ? [path] : [];
+  });
+};
+const expoImageBinaries = walkFiles(precompiledRoot);
+if (expoImageBinaries.length === 0) {
+  console.error(`ExpoImage precompiled binaries were not found under ${precompiledRoot}`);
+  process.exit(1);
+}
+for (const binary of expoImageBinaries) {
+  const linked = spawnSync('otool', ['-L', binary], { encoding: 'utf8' });
+  if (linked.status !== 0) {
+    console.error(`otool failed for ${binary}: ${linked.stderr}`);
+    process.exit(linked.status ?? 1);
+  }
+  if (linked.stdout.includes('libdav1d.framework/libdav1d')) {
+    console.error(`ExpoImage/libavif still links missing libdav1d.framework: ${binary}`);
+    process.exit(1);
+  }
 }
 
 // `react-native spm add` links only the app's direct dependencies. CocoaPods went

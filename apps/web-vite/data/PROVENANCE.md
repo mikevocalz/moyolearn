@@ -20,7 +20,7 @@ SOT-KEYWORDS: globe data provenance natural earth world atlas topojson licence 1
 
 A build that reaches the network is a build that fails on a plane, in CI without
 egress, and on the day jsDelivr has an incident — for a file that changes on the
-scale of years. Vendoring makes `pnpm --filter web-vite build` hermetic and makes
+scale of years. Vendoring makes `bun run --filter web-vite build` hermetic and makes
 the exact bytes of the geometry reviewable in a diff.
 
 The 107 kB source is a **build input only**. It is not in `public/` and is never
@@ -31,8 +31,8 @@ in `devDependencies`-shaped usage only — it never reaches a browser bundle.
 ## Replacing it
 
 1. Download the new file to this path.
-2. Re-run `pnpm --filter web-vite globe:geometry`.
-3. Re-run `pnpm --filter web-vite globe:check` — it fails if the committed
+2. Re-run `bun run --filter web-vite globe:geometry`.
+3. Re-run `bun run --filter web-vite globe:check` — it fails if the committed
    artefacts under `public/globe/` and `src/globe/generated/` no longer match a
    fresh conversion.
 4. Re-read the script's `REGIONS` table: it asserts that **every** country in the

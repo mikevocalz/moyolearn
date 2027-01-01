@@ -3,8 +3,7 @@
 // SOT: docs/pack/07-security-child-ai-safety-spec.md §S27
 // SOT-KEYWORDS: memory s27 screen feature native
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { MemoryContent } from './memory-content';
 
 export function MemoryScreen() {

@@ -19,7 +19,7 @@
 // SOT-KEYWORDS: camera sheet guided frame crop preview tutor session homework capture
 import { useCallback, useState } from 'react';
 import { Image, Modal } from 'react-native';
-import { View } from '@acme/ui/primitives';
+import { View } from '@acme/ui/html';
 import { GuidedFrame } from './guided-frame';
 import { stripExif } from './privacy-process';
 import { CropPreview } from './crop-preview';

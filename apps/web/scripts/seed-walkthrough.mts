@@ -2,7 +2,7 @@
 // actually represent (overhaul §17.4, filtered by E-matrix §2 and its §5 gap
 // ledger). These are the accounts Argent walkthroughs sign in as.
 //
-// Run: `pnpm --filter web seed:walkthrough` (append `-- --dry-run` to print the
+// Run: `bun run --filter web seed:walkthrough` (append `-- --dry-run` to print the
 // plan without touching anything).
 //
 // It is a SIBLING of `seed.mts`, not a replacement: that script writes the mock
@@ -459,15 +459,16 @@ for (const org of orderedOrgs) {
   }
   const { docs } = await payload.find({
     collection: 'organizations',
+    overrideAccess: true,
     where: { slug: { equals: org.slug } },
     limit: 1,
   });
   if (docs[0]?.id !== undefined) {
-    await payload.update({ collection: 'organizations', id: docs[0].id, data });
+    await payload.update({ collection: 'organizations', overrideAccess: true, id: docs[0].id, data });
     payloadOrgIds.set(org.slug, docs[0].id);
     console.log(`org      ~ ${org.slug}`);
   } else {
-    const created = (await payload.create({ collection: 'organizations', data })) as { id: string | number };
+    const created = (await payload.create({ collection: 'organizations', overrideAccess: true, data })) as { id: string | number };
     payloadOrgIds.set(org.slug, created.id);
     console.log(`org      + ${org.slug}`);
   }
@@ -523,12 +524,14 @@ const learnerIds = new Map<string, string>();
 async function ensureGuardianship(guardianAuthId: string, learnerAuthId: string) {
   const link = await payload.find({
     collection: 'guardianships',
+    overrideAccess: true,
     where: { and: [{ guardianAuthId: { equals: guardianAuthId } }, { learnerAuthId: { equals: learnerAuthId } }] },
     limit: 1,
   });
   if (link.docs.length === 0) {
     await payload.create({
       collection: 'guardianships',
+      overrideAccess: true,
       data: { guardianAuthId, learnerAuthId, relationship: 'parent', status: 'active' },
     });
   }
@@ -538,12 +541,14 @@ async function ensureGuardianship(guardianAuthId: string, learnerAuthId: string)
 async function ensureConsent(guardianAuthId: string, learnerAuthId: string) {
   const consent = await payload.find({
     collection: 'consents',
+    overrideAccess: true,
     where: { and: [{ guardianAuthId: { equals: guardianAuthId } }, { learnerAuthId: { equals: learnerAuthId } }] },
     limit: 1,
   });
   if (consent.docs.length === 0) {
     await payload.create({
       collection: 'consents',
+      overrideAccess: true,
       data: {
         learnerAuthId,
         guardianAuthId,
@@ -589,12 +594,14 @@ for (const learner of LEARNERS) {
   const learnerAuthId = learnerIds.get(learner.username)!;
   const existing = await payload.find({
     collection: 'enrollments',
+    overrideAccess: true,
     where: { and: [{ learnerAuthId: { equals: learnerAuthId } }, { orgId: { equals: learner.enrollOrgSlug } }] },
     limit: 1,
   });
   if (existing.docs.length === 0) {
     await payload.create({
       collection: 'enrollments',
+      overrideAccess: true,
       data: {
         learnerAuthId,
         orgId: learner.enrollOrgSlug,
@@ -616,6 +623,7 @@ for (const engagement of ENGAGEMENTS) {
   const learnerAuthId = learnerIds.get(engagement.learnerUsername)!;
   const existing = await payload.find({
     collection: 'tutorEngagements',
+    overrideAccess: true,
     where: {
       and: [
         { tutorAuthId: { equals: tutorAuthId } },
@@ -628,6 +636,7 @@ for (const engagement of ENGAGEMENTS) {
   if (existing.docs.length === 0) {
     await payload.create({
       collection: 'tutorEngagements',
+      overrideAccess: true,
       data: {
         tutorAuthId,
         learnerAuthId,
@@ -650,6 +659,7 @@ for (const engagement of ENGAGEMENTS) {
 for (const orgSlug of new Set(SESSIONS.map((session) => session.orgSlug))) {
   const existing = await payload.find({
     collection: 'sessions',
+    overrideAccess: true,
     where: { orgId: { equals: orgSlug } },
     limit: 1,
   });
@@ -664,6 +674,7 @@ for (const orgSlug of new Set(SESSIONS.map((session) => session.orgSlug))) {
     const end = new Date(start.getTime() + session.durationMin * 60_000);
     await payload.create({
       collection: 'sessions',
+      overrideAccess: true,
       data: {
         orgId: session.orgSlug,
         // The session→tutor edge (ADR-108's recorded gap): the tutor's REAL
@@ -722,6 +733,7 @@ for (const sub of SUBSCRIPTIONS) {
 for (const [slug, rows] of Object.entries(LEADS)) {
   const existing = await payload.find({
     collection: 'leads',
+    overrideAccess: true,
     where: { orgId: { equals: slug } },
     limit: 1,
   });
@@ -733,6 +745,7 @@ for (const [slug, rows] of Object.entries(LEADS)) {
     const enrolled = lead.stage === 'Enrolled' || lead.stage === 'At risk';
     await payload.create({
       collection: 'leads',
+      overrideAccess: true,
       data: {
         orgId: slug,
         family: lead.family,
@@ -764,12 +777,14 @@ for (const [slug, rows] of Object.entries(LEADS)) {
   const address = email('platform-admin');
   const { docs } = await payload.find({
     collection: 'users',
+    overrideAccess: true,
     where: { email: { equals: address } },
     limit: 1,
   });
   if (docs.length === 0) {
     await payload.create({
       collection: 'users',
+      overrideAccess: true,
       data: { email: address, password: PLATFORM_ADMIN_PASSWORD, name: 'Moyo Walkthrough Admin' },
     });
     console.log(`admin    + ${address}`);

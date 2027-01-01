@@ -1,8 +1,8 @@
 'use client';
 import { Modal } from 'react-native';
-import { VoiceRecorder } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { Mic, X } from '@acme/ui/icons';
+import { VoiceRecorder } from '../../components';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { Mic, X } from '@acme/app/components/icons';
 import { useAudioStore } from './audio.store.ts';
 
 /**
@@ -26,7 +26,7 @@ export function AudioRecorderSheet() {
         <View className="w-full max-w-md gap-5 overflow-hidden rounded-card border-2 border-border bg-surface-raised p-5 shadow-overlay">
           <View className="flex-row items-center gap-element">
             <Mic size={20} className="text-accent" />
-            <Text className="flex-1 text-lg font-semibold text-text md:text-xl">Voice note</Text>
+            <Span className="flex-1 text-lg font-semibold text-text md:text-xl">Voice note</Span>
             <Pressable
               aria-label="Close"
               onPress={() => resolve(null)}

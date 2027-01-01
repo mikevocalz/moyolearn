@@ -13,6 +13,12 @@
 //
 // Versions are an editorial feature — draft/publish, revert, who-changed-what.
 // None of that applies to an append-only record of a child's session.
+//
+// The same holds for `authorship`, which the 2026-12 canary also defaults ON:
+// a hidden polymorphic `createdBy`/`updatedBy` relationship to `users`, stored
+// in a `<table>_rels` join table that no checked-in SQL creates. Identity here
+// is an `*AuthId` text pointer, never a `users` relationship (doc 13 §5), so a
+// collection that inherits it fails every write in production.
 // SOT: docs/pack/12-systems-design.md §11.1 · docs/pack/07-security-child-ai-safety-spec.md §4
 // SOT-KEYWORDS: versions erasure cascade retention learner content payload shadow table check
 import { readdirSync, readFileSync } from 'node:fs';
@@ -28,9 +34,11 @@ const DIR = 'packages/payload/src/collections';
   reviewer, rather than inherit them from a canary default.
 */
 const offenders = [];
+const authored = [];
 for (const file of readdirSync(DIR).filter((f) => f.endsWith('.ts'))) {
   const source = readFileSync(join(DIR, file), 'utf8');
   if (!/^\s*versions:\s*false\s*,/m.test(source)) offenders.push(file.replace(/\.ts$/, ''));
+  if (!/^\s*authorship:\s*false\s*,/m.test(source)) authored.push(file.replace(/\.ts$/, ''));
 }
 
 if (offenders.length > 0) {
@@ -44,4 +52,15 @@ if (offenders.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-versions-off: ${readdirSync(DIR).filter((f) => f.endsWith('.ts')).length} collections, none shadowed`);
+if (authored.length > 0) {
+  console.error(
+    `\n${authored.length} Payload collection(s) inherit the canary's authorship-ON default:\n` +
+      authored.map((o) => `  ${o}`).join('\n') +
+      '\n\nPayload then adds a `createdBy`/`updatedBy` relationship to `users` in a\n' +
+      '`<table>_rels` join table that no checked-in migration creates, so every write\n' +
+      'fails. Set `authorship: false` (identity here is an `*AuthId` text pointer).\n',
+  );
+  process.exit(1);
+}
+
+console.log(`check-versions-off: ${readdirSync(DIR).filter((f) => f.endsWith('.ts')).length} collections, none shadowed or authorship-stamped`);

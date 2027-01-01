@@ -4,8 +4,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S5
 // SOT-KEYWORDS: session-prep screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { SessionPrepContent } from './session-prep-content';
 
 export function SessionPrepScreen() {

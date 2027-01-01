@@ -18,12 +18,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const ADMISSION = Object.freeze({
   renderer: '2.14.0', version: '158.1.0', skia: 'm158a',
   dawnCommit: '1716e88cc9e58398fab5d4473f7f2e858667b677',
-  dawnTag: 'chrome-m158', webgpu: '0.26.0',
+  dawnTag: 'chrome-m158', webgpu: '1.0.0',
   patches: ['metal-platforms.patch', 'metal-suspend-submissions-in-background.patch', 'vulkan-fifo-three-images-android.patch'],
   // Private Graphite headers come from the 158.1.0 publisher's exact Skia
   // submodule; externals/skia at 3d092273 is 75584a96, the same commit the
   // 158.0.0 publisher used. Re-hashed on 2026-11-25: all three digests unchanged.
-  // Dawn headers and binaries come from the shared npm package.
+  // Dawn headers and binaries come from the shared npm package. react-native-webgpu
+  // 1.0.0 (2026-12-29) ships the same binaries.json and Dawn tag as 0.30.0.
   headersBaseUrl: 'https://raw.githubusercontent.com/google/skia/75584a96108b2bf0b1c74b0536126fa4917b64a8/src/gpu/graphite/',
   headersSha256: Object.freeze({
     'ContextOptionsPriv.h': 'f801bcda10ea519d50983d312a06bd809cb01031c9d4f852e0dcdb8db6323274',
@@ -86,11 +87,32 @@ export function verifyHeader(name, bytes) {
   if (actual !== ADMISSION.headersSha256[name]) throw new Error(`skia-graphite: header checksum mismatch for ${name} (${actual})`);
 }
 
+// raw.githubusercontent.com answers 429/5xx now and then (a 503 failed
+// install on run 51756117745). Those, and network errors, get three more
+// tries with backoff; any other status fails at once. The checksum below is
+// what makes the bytes acceptable, however many tries they took.
+export async function fetchHeaderBytes(name, { fetchImpl = fetch, sleep = (ms) => new Promise((done) => setTimeout(done, ms)), attempts = 4 } = {}) {
+  let failure;
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    let response;
+    try {
+      response = await fetchImpl(`${ADMISSION.headersBaseUrl}${name}`, { signal: AbortSignal.timeout(60_000) });
+    } catch (error) {
+      failure = new Error(`skia-graphite: header download failed for ${name} (${error.message})`);
+    }
+    if (response?.ok) return Buffer.from(await response.arrayBuffer());
+    if (response) {
+      failure = new Error(`skia-graphite: header download failed for ${name} (${response.status})`);
+      if (response.status !== 429 && response.status < 500) throw failure;
+    }
+    if (attempt < attempts) await sleep(2_000 * 2 ** (attempt - 1));
+  }
+  throw failure;
+}
+
 async function fetchPrivateHeaders(destination) {
   for (const name of GRAPHITE_HEADERS) {
-    const response = await fetch(`${ADMISSION.headersBaseUrl}${name}`, { signal: AbortSignal.timeout(60_000) });
-    if (!response.ok) throw new Error(`skia-graphite: header download failed for ${name} (${response.status})`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await fetchHeaderBytes(name);
     verifyHeader(name, bytes);
     writeFileSync(join(destination, name), bytes);
   }

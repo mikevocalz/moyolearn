@@ -1,6 +1,6 @@
 // SOT-KEYWORDS: upload dropzone stories zone rules verdict rows primary button
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { UploadDropzone } from './UploadDropzone';
 
 const meta = { title: 'Media/UploadDropzone', component: UploadDropzone } satisfies Meta<

@@ -29,7 +29,7 @@ import type {
   XrAnswerDraft,
   XrLearningQuestion,
   XrQuestionFeedback,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 
 /** The route's wire shape — `POST /api/tutor/evaluate`. */
 interface EvaluateResponse {

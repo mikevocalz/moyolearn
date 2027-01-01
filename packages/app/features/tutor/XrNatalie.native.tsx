@@ -32,7 +32,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { Viro3DObject, ViroAnimations, ViroNode, ViroSpinner } from '@reactvision/react-viro';
 import { IdleEngine, type IdleInputs } from '@acme/avatar';
-import { XR_MATERIAL, natalieMorphs, type NatalieMorph } from '@acme/ui/xr';
+import { XR_MATERIAL, natalieMorphs, type NatalieMorph } from '@acme/app/components/xr';
 import { audioQueue } from './tutor-audio';
 import { viroFace } from './natalie-viro-targets.ts';
 import {

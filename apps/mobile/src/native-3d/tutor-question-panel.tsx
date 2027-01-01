@@ -8,7 +8,7 @@ import {
   questionPages,
   spatialSpacing,
   type XrLearningQuestion,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 import type { TutorXrQuestionPanelProps } from '@acme/app/features/tutor/tutor-xr-screen.types.ts';
 import { XrQuestionPanel } from './xr-question-panel';
 import { questionPresentationOf } from './xr-question-present';

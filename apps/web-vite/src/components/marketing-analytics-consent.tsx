@@ -5,8 +5,7 @@
  */
 import { useEffect, useMemo, useRef } from 'react';
 import { useStore } from 'zustand';
-import { Button, Link, Paragraph, View } from '@acme/ui/primitives';
-import { Container, Heading } from '@acme/ui/typography';
+import { Button, Link, Paragraph, View, Container, Heading } from '@acme/ui/html';
 import {
   browserMarketingEnvironment,
   createMarketingAnalytics,

@@ -37,6 +37,8 @@ export const HomeworkSubmissions: CollectionConfig = {
     cascade, which deletes by `learner_auth_id` on the main table only.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'learnerAuthId', 'localDate', 'status', 'currentIndex'],

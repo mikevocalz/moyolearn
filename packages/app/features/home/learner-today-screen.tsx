@@ -11,8 +11,7 @@
 // SOT: docs/pack/36-role-navigation-flows.md §3.1
 // SOT-KEYWORDS: learner today screen band adaptive hub resume-first shell landing
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { useAppSession } from '../../providers/session';
 import { LearnerHubContent } from './learner-hub-content';
 import { StudentHomeContent } from './student-home-content';

@@ -29,7 +29,7 @@ export const practicePorts: PracticePorts = {
   loadPracticeSet,
   loadLearnerBand: async (learnerAuthId) => {
     const payload = await getPayload({ config });
-    const user = await payload.findByID({ collection: 'users', id: learnerAuthId }).catch(() => null);
+    const user = await payload.findByID({ collection: 'users', overrideAccess: true, id: learnerAuthId }).catch(() => null);
     return readVoiceBand((user as { gradeBand?: string } | null)?.gradeBand);
   },
   newPracticeSetId: () => randomUUID(),

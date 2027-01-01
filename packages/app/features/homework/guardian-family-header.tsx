@@ -13,10 +13,11 @@
 //   https://mobbin.com/screens/ade862dc-3a68-429f-80be-595e4215442c (Kit — one "All kids" scope control above the list it scopes). Structure only.
 // SOT: docs/work/pr-100/contract.md §Routes · docs/design/mobbin/homework-child-switcher.md · docs/design/mobbin/homework-assign-sheet.md
 // SOT-KEYWORDS: guardian family header wards switcher upload entry read failure sign in
-
 import { useRouter } from 'solito/navigation';
-import { Button, LoadingSkeleton, ReadFailure } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { ReadFailure, skeletonPulse, buttonLook } from '../../components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { ChildSwitcher } from '../family/child-switcher.tsx';
 import type { ChildSummary } from '../family/family.store.ts';
@@ -32,7 +33,7 @@ export function GuardianFamilyHeader({ child }: GuardianFamilyHeaderProps) {
   const router = useRouter();
   const { loading, error, wards, retry } = useGuardianWardsSync();
 
-  if (loading) return <LoadingSkeleton variant="line" count={1} />;
+  if (loading) return <LoadingSkeleton className={skeletonPulse} variant="line" count={1} />;
 
   if (error !== null && wards.length === 0) {
     const copy = readFailureCopy(
@@ -47,7 +48,7 @@ export function GuardianFamilyHeader({ child }: GuardianFamilyHeaderProps) {
         onRetry={retry}
         action={
           copy.signedOut ? (
-            <Button title="Sign in" onPress={() => router.push('/login')} />
+            <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
           ) : undefined
         }
       />

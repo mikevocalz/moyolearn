@@ -1,5 +1,5 @@
 'use client';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import type { YouTubePlayerProps } from './YouTubeEmbed.types.ts';
 import { youTubeEmbedUrl } from './youtube.ts';
 

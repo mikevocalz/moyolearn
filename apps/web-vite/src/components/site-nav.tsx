@@ -47,12 +47,11 @@
  *               log in mobile takeover menu zustand thunk compress web-vite
  */
 import { useEffect } from 'react';
-import { MoyoLearnLogo } from '@acme/ui/brand';
-import { Container } from '@acme/ui/typography';
-import { Button, Header, Link, Nav, View } from '@acme/ui/primitives';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
+import { Container, Button, Header, Link, Nav, View } from '@acme/ui/html';
 // Icons come from the kit's web entry — no new dependency, and the same glyph
 // set the rest of the product uses.
-import { Menu, X } from '@acme/ui/icons';
+import { Menu, X } from '@acme/app/components/icons';
 import { useLocation } from '@tanstack/react-router';
 import { create } from 'zustand';
 import { APP_LOGIN, APP_START } from '@/app-links';

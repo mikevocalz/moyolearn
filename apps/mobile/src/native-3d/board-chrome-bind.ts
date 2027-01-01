@@ -1,2 +1,6 @@
-export { bindBoardChrome } from '@acme/ui/xr';
-export type { BoardChromeHandlers, BoardChromePresentation, BoardChromeBinding } from '@acme/ui/xr';
+export { bindBoardChrome } from '@acme/app/components/xr';
+export type {
+  BoardChromeHandlers,
+  BoardChromePresentation,
+  BoardChromeBinding,
+} from '@acme/app/components/xr';

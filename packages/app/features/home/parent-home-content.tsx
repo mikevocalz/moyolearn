@@ -36,22 +36,13 @@
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
 // SOT: design/screens/guardian/guardian.home/contract.md · docs/pack/04-screen-briefs.md §S11
 // SOT-KEYWORDS: parent home guardian feed child switcher newest report upcoming exits calendar alerts
-
-import { ArrowRight } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Avatar,
-  Banner,
-  Button,
-  Card,
-  Dial,
-  FadeIn,
-  Heading,
-  LoadingSkeleton,
-  PressScale,
-  ReadFailure,
-  Text,
-} from '@acme/ui';
+import { ArrowRight, WifiOff } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, PressScale, ReadFailure, cardLook, buttonLook, skeletonPulse, statusGlyph } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { useGuardianReports } from '../summary/use-reports';
@@ -153,7 +144,7 @@ export function ParentHomeContent() {
         things would appear — neutral tone, no count, no bell.
       */}
       <FadeIn delay={400}>
-        <Card className="flex-row flex-wrap items-center justify-between gap-stack">
+        <Card {...cardLook({ className: 'flex-row flex-wrap items-center justify-between gap-stack' })}>
           <View className="flex-1 gap-0.5">
             <TWText className="text-base font-semibold text-text">Safety alerts</TWText>
             <TWText className="text-sm text-text-muted">
@@ -161,8 +152,8 @@ export function ParentHomeContent() {
             </TWText>
           </View>
           <Button
+            {...buttonLook({ variant: 'ghost' })}
             title="Open Alerts"
-            variant="ghost"
             onPress={() => {
               router.push('/alerts');
             }}
@@ -190,7 +181,7 @@ function NewestReport() {
   const newest = reports[0];
 
   if (loading) {
-    return <LoadingSkeleton variant="card" count={1} />;
+    return <LoadingSkeleton className={skeletonPulse} variant="card" count={1} />;
   }
 
   if (error !== null && newest === undefined) {
@@ -207,6 +198,7 @@ function NewestReport() {
         action={
           copy.signedOut ? (
             <Button
+              {...buttonLook()}
               title="Sign in"
               onPress={() => {
                 router.push('/login');
@@ -220,7 +212,7 @@ function NewestReport() {
 
   if (newest === undefined) {
     return (
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <Text variant="label" tone="muted">Newest report</Text>
         <TWText className="text-base text-text">Waiting for the first session</TWText>
         <TWText className="text-sm text-text-muted">
@@ -228,9 +220,8 @@ function NewestReport() {
           lands here.
         </TWText>
         <Button
+          {...buttonLook({ variant: 'outline', className: 'self-start' })}
           title="See your children"
-          variant="outline"
-          className="self-start"
           onPress={() => {
             router.push('/children');
           }}
@@ -245,17 +236,19 @@ function NewestReport() {
           only because a saved report is genuinely on screen beneath it. */}
       {error !== null ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Showing your last saved report"
           description="We couldn’t reach the server just now, so a newer session may be missing."
-          action={{ label: 'Try again', onPress: retry }}
+          action={<Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title={'Try again'} onPress={retry} />}
         />
       ) : null}
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <Text variant="label" tone="muted">Newest report</Text>
         <TWText className="text-base font-semibold text-text">{newest.headline}</TWText>
         <View className="flex-row flex-wrap items-center gap-stack">
           <Button
+            {...buttonLook()}
             title="Read it"
             onPress={() => {
               router.push(`/reports/${newest.sessionId}`);
@@ -264,8 +257,8 @@ function NewestReport() {
           {/* The contract's `all_reports` exit, beside the primary rather than
               competing with it. */}
           <Button
+            {...buttonLook({ variant: 'ghost' })}
             title="All reports"
-            variant="ghost"
             onPress={() => {
               router.push('/reports');
             }}

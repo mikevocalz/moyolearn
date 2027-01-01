@@ -1,22 +1,23 @@
-// Fails when apps/desktop leaks into the root pnpm workspace.
+// Fails when apps/desktop leaks into the root Bun workspace.
 //
 // apps/desktop runs Expo SDK 55 / RN 0.83.10 under Spark 0.0.2, with Moyo's
 // CocoaPods port of Nitro v1; the root runs SDK 58 / RN 0.88 with upstream
-// Nitro v1 through SwiftPM. If pnpm ever adopts apps/desktop, one graph gets
+// Nitro v1 through SwiftPM. If Bun ever adopts apps/desktop, one graph gets
 // both Nitro builds and the root overrides rewrite Spark's pins. Three checks, all against committed files:
-//   1. pnpm-workspace.yaml still carries the "!apps/desktop" exclusion.
-//   2. pnpm-lock.yaml has no `apps/desktop` importer.
-//   3. pnpm-lock.yaml names none of the packages only desktop installs.
+//   1. The root package.json's workspaces.packages still carries "!apps/desktop".
+//   2. bun.lock has no `apps/desktop` workspace.
+//   3. bun.lock names none of the packages only desktop installs.
 // Shared names (react, expo) are expected in both graphs and are not checked.
 // Usage: node apps/desktop/scripts/check-root-isolation.mjs [repo root]
 // SOT: docs/desktop/adr/0001-spark-isolated-workspace.md
-// SOT-KEYWORDS: desktop isolation pnpm workspace lockfile guard spark ci
+// SOT-KEYWORDS: desktop isolation bun workspace lockfile guard spark ci
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { lockedPackages, readBunLock } from "../../../tooling/bun-lock.mjs";
 
 const root = resolve(process.argv[2] ?? join(import.meta.dirname, "../../.."));
-const workspace = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
-const lockfile = readFileSync(join(root, "pnpm-lock.yaml"), "utf8");
+const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+const lockfile = readBunLock(join(root, "bun.lock"));
 
 const DESKTOP_ONLY = [
   "@legendapp/spark",
@@ -32,17 +33,21 @@ const DESKTOP_ONLY = [
 ];
 
 const failures = [];
-if (!/^\s*-\s*["']?!apps\/desktop["']?\s*$/m.test(workspace)) {
-  failures.push('pnpm-workspace.yaml: the "!apps/desktop" exclusion is missing');
+const globs = Array.isArray(manifest.workspaces) ? manifest.workspaces : manifest.workspaces?.packages;
+if (!Array.isArray(globs) || !globs.includes("!apps/desktop")) {
+  failures.push('package.json: the workspaces.packages "!apps/desktop" exclusion is missing');
 }
-if (/^\s{2}apps\/desktop:\s*$/m.test(lockfile)) {
-  failures.push("pnpm-lock.yaml: apps/desktop is a root importer");
+if (Object.keys(lockfile.workspaces ?? {}).some((path) => path === "apps/desktop" || path.startsWith("apps/desktop/"))) {
+  failures.push("bun.lock: apps/desktop is a root workspace");
 }
+const locked = lockedPackages(lockfile);
 for (const name of DESKTOP_ONLY) {
-  // Lockfile keys look like `  name@1.2.3:` or `'@scope/name@1.2.3':`; the
-  // trailing `@` keeps expo-desktop from matching expo-desktop-metro-config.
-  const key = new RegExp(`^\\s+'?${name.replace(/[/.]/g, "\\$&")}@`, "m");
-  if (key.test(lockfile)) failures.push(`pnpm-lock.yaml: desktop-only package ${name} is in the root graph`);
+  // Match the resolved name exactly (Bun records "name@version" first), and the
+  // last key segment for nested copies, so expo-desktop never matches
+  // expo-desktop-metro-config.
+  if (locked.some((entry) => entry.name === name || entry.key === name || entry.key.endsWith(`/${name}`))) {
+    failures.push(`bun.lock: desktop-only package ${name} is in the root graph`);
+  }
 }
 
 if (failures.length > 0) {

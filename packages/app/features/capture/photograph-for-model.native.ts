@@ -11,7 +11,7 @@
 // FORKED, though `expo-image-manipulator` ships a web implementation and one
 // call would have covered both. Turbopack cannot bundle that package —
 // `./node_modules/expo-image-manipulator/src/index.ts: Unknown module type` —
-// so importing it anywhere the Next build can reach breaks `pnpm --filter web
+// so importing it anywhere the Next build can reach breaks `bun run --filter web
 // build`, which typecheck and lint both pass happily. It is the same trap
 // `capture-screen` hit with expo-image-picker, and `privacy-process` is already
 // forked for it. The web half does the same job with a canvas.

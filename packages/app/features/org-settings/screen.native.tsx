@@ -1,8 +1,8 @@
 'use client';
 // Web-first surface (org.settings contract: no mobile tab); the fork exists so
 // the barrel resolves on both bundlers, per the screen-fork pattern.
-import { ScrollView } from '@acme/ui/tw';
-import { Container, SafeArea } from '@acme/ui';
+import { ScrollView, Container } from '@acme/ui/html';
+import { SafeArea } from '../../components';
 import type { OrgSettingsRead } from './org-settings.service';
 import { OrgSettingsContent } from './org-settings-content';
 

@@ -5,8 +5,7 @@
 // SOT: docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: school home screen admin shell landing empty
 
-import { ScrollView, View, Text as TWText } from '@acme/ui/tw';
-import { Container, Heading } from '@acme/ui';
+import { ScrollView, View, Span as TWText, Container, Heading } from '@acme/ui/html';
 import type { OrgBranding } from '@acme/app';
 
 export function SchoolHomeScreen({ org }: { org?: OrgBranding | null }) {

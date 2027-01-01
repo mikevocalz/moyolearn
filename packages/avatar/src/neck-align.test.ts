@@ -79,7 +79,7 @@ describe('assertNeckAlign', () => {
 
 // The shipped documents are CDN artifacts, not repo assets. Point this at a
 // local mirror to check the real ones:
-//   MOYO_AVATAR_ASSETS=~/.cache/moyo/avatar pnpm --filter @acme/avatar test
+//   MOYO_AVATAR_ASSETS=~/.cache/moyo/avatar bun run --filter @acme/avatar test
 const assetRoot = process.env.MOYO_AVATAR_ASSETS;
 
 describe('the shipped neck-align.json', { skip: !assetRoot }, () => {

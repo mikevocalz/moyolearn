@@ -21,7 +21,7 @@
 // general className scanner: check-utilities.mjs already explains why one would
 // need an allowlist of every stock Tailwind name, and a check that cries wolf
 // gets muted.
-// SOT: packages/theme/tokens.ts · packages/ui/tv.ts
+// SOT: packages/theme/tokens.ts · packages/ui/html/tv.ts
 // SOT-KEYWORDS: check gate inert classes runtime z-index dvh tailwind-merge ramp
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -188,7 +188,7 @@ for (const dir of ['packages/ui', 'packages/app']) {
 
 // ---- 3. the tailwind-merge font-size list must cover the whole ramp --------
 const { uiRamp, typeScale, siteTypeScale } = await import('../packages/theme/tokens.ts');
-const tvSrc = readFileSync(join(ROOT, 'packages/ui/tv.ts'), 'utf8');
+const tvSrc = readFileSync(join(ROOT, 'packages/ui/html/tv.ts'), 'utf8');
 const registered = new Set(
   [...(tvSrc.match(/RAMP_FONT_SIZES = \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(
     (m) => m[1],
@@ -202,7 +202,7 @@ for (const step of [
 ]) {
   if (!registered.has(step)) {
     failures.push(
-      `packages/ui/tv.ts\n    \`text-${step}\` is missing from RAMP_FONT_SIZES — tailwind-merge will read it as a\n    COLOUR and delete it whenever the same element also sets a text colour.`,
+      `packages/ui/html/tv.ts\n    \`text-${step}\` is missing from RAMP_FONT_SIZES — tailwind-merge will read it as a\n    COLOUR and delete it whenever the same element also sets a text colour.`,
     );
   }
 }

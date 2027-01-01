@@ -7,7 +7,7 @@
 //
 // Idempotent: a piece already cached at the current BAKED_VERSION is skipped,
 // so re-running on every deploy costs nothing after the first. Run:
-//   pnpm --filter web voice:bake
+//   bun run --filter web voice:bake
 // SOT: docs/pack/32-tutor-voice-tone.md §3 · packages/voice/src/baked.ts · apps/web/lib/voice-baked.ts
 // SOT-KEYWORDS: voice bake script deploy eleven v3 baked pieces bunny upload s4 idempotent
 import nextEnv from '@next/env';

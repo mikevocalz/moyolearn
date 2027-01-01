@@ -10,7 +10,7 @@ import expo.modules.kotlin.records.Record
  * the board as a raster with live polylines over it, which is what it did before
  * this module existed. `reason` is for the log and for the next person — it is
  * never shown to a child.
- * SOT: packages/ui/xr/BoardTextureHost.types.ts
+ * SOT: packages/app/components/xr/BoardTextureHost.types.ts
  * SOT-KEYWORDS: board texture binding record bound reason event payload
  */
 class BoardTextureBinding(

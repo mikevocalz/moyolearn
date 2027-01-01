@@ -7,7 +7,7 @@
  */
 import { createFileRoute } from '@tanstack/react-router';
 import { coverageSentence, monthlyPriceSentence, CONSUMER_PLANS } from '@acme/auth/plan-catalog';
-import { Main } from '@acme/ui/primitives';
+import { Main } from '@acme/ui/html';
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
 import { StartChapter } from '@/components/chapters/start';

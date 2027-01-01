@@ -5,14 +5,15 @@
 // link when no session is present).
 // SOT: apps/web/components/site/nav.ts
 // SOT-KEYWORDS: marketing header public anon nav consumer footer
-
 import { useEffect } from 'react';
 import { Link } from 'solito/link';
 import { usePathname } from 'solito/navigation';
 import { create } from 'zustand';
-import { Header, Nav, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, MotionView, useHydrated } from '@acme/ui';
-import { MoyoLearnLogo } from '@acme/ui/brand';
+import { Header, Nav, Pressable, View, Span as TWText } from '@acme/ui/html';
+import { MotionView, useHydrated, avatarFrame, iconButtonLook } from '@acme/app/components';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
 import { useIdentity } from '@acme/app';
 import { MARKETING_ITEMS, PROFILE, useMobileMenu } from './nav';
 
@@ -212,20 +213,18 @@ export function MarketingHeader() {
                   : 'hover:ring-2 hover:ring-border-strong'
               }`}
             >
-              <Avatar name={name} size="md" />
+              <Avatar rounded={false} className={avatarFrame} name={name} size="md" />
             </Link>
           </MotionView>
 
-          <button
-            type="button"
+          <IconButton
+            {...iconButtonLook({ variant: 'outline', className: 'md:hidden' })}
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            onClick={toggle}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md border-2 border-border transition-colors duration-fast hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus active:opacity-80 md:hidden"
-          >
-            <TWText className="text-xl leading-none text-text">{open ? '✕' : '☰'}</TWText>
-          </button>
+            onPress={toggle}
+            icon={<TWText className="text-xl leading-none text-text">{open ? '✕' : '☰'}</TWText>}
+          />
         </View>
       </MotionView>
 
@@ -237,7 +236,7 @@ export function MarketingHeader() {
             transition={{ type: 'timing', duration: 160 }}
             className="fixed inset-x-0 top-0 h-screen bg-ink-950/50 backdrop-blur-[2px] md:hidden"
           >
-            <button type="button" aria-label="Close menu" onClick={close} className="h-full w-full cursor-default" />
+            <Pressable aria-label="Close menu" onPress={close} className="h-full w-full cursor-default" />
           </MotionView>
           <MotionView
             initial={{ y: -12 }}
@@ -258,7 +257,7 @@ export function MarketingHeader() {
                   profileActive ? 'bg-surface-sunken' : 'hover:bg-surface-sunken'
                 }`}
               >
-                <Avatar name={name} size="lg" />
+                <Avatar rounded={false} className={avatarFrame} name={name} size="lg" />
                 <View className="flex-1 gap-0.5">
                   <TWText className="text-base font-semibold text-text">{name}</TWText>
                   <TWText className="text-sm text-text-muted">Profile &amp; settings</TWText>

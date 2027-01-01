@@ -8,7 +8,7 @@
 //    Vercel, so `start()` runs inside a request-scoped function — that is a cold
 //    start racing DDL against the request that woke it, on the database a child
 //    is being tutored through. The schema is installed out of band by
-//    `pnpm jobs:install` and recorded in `packages/payload/migrations/jobs_schema.sql`.
+//    `bun run jobs:install` and recorded in `packages/payload/migrations/jobs_schema.sql`.
 //    A lambda that CANNOT alter a schema is better than one trusted not to.
 //
 // 2. ONLY LIVE QUEUES ARE CREATED. `docs/design/jobs.md` §2 declares fourteen;
@@ -49,7 +49,7 @@ export const JOBS_SCHEMA = 'jobs';
  * generate the migration, check it in beside the others, apply it, then move
  * this number.
  */
-export const PGBOSS_SCHEMA_VERSION = 42;
+export const PGBOSS_SCHEMA_VERSION = 49;
 
 const SECONDS_PER_DAY = 86_400;
 

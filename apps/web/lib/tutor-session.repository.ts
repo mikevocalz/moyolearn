@@ -118,6 +118,7 @@ export const loadOpenSession: LoadOpenSession = async (ctx) =>
   withPayload(async (payload) => {
     const { docs } = await payload.find({
       collection: 'tutorSessions',
+      overrideAccess: true,
       where: {
         and: [{ learnerAuthId: { equals: ctx.learnerId } }, { closedAt: { exists: false } }],
       },
@@ -141,6 +142,7 @@ export const createSession: CreateSession = async (ctx, row) => {
   await withPayload((payload) =>
     payload.create({
       collection: 'tutorSessions',
+      overrideAccess: true,
       data: {
         sessionId: row.sessionId,
         // From `ctx`, never from the row. The service fills the row's copy from
@@ -165,6 +167,7 @@ async function findOwned(
 ) {
   const { docs } = await payload.find({
     collection: 'tutorSessions',
+    overrideAccess: true,
     where: {
       and: [{ sessionId: { equals: sessionId } }, { learnerAuthId: { equals: learnerAuthId } }],
     },
@@ -187,6 +190,7 @@ async function loadMessages(
 ): Promise<StoredMessage[]> {
   const { docs } = await payload.find({
     collection: 'tutorMessages',
+    overrideAccess: true,
     where: { sessionId: { equals: sessionId } },
     sort: 'createdAt',
     limit: 1000,
@@ -218,6 +222,7 @@ export const appendMessage: AppendMessage = async (ctx, sessionId, message) =>
     */
     await payload.create({
       collection: 'tutorMessages',
+      overrideAccess: true,
       data: {
         messageId: message.id,
         sessionId,
@@ -270,7 +275,7 @@ export const mergeBoard: MergeBoard = async (ctx, sessionId, update) =>
         : encodeBoardBase64(
             Y.mergeUpdates([decodeBoardBase64(existing), decodeBoardBase64(update)]),
           );
-    await payload.update({ collection: 'tutorSessions', id: doc.id, data: { board: merged } });
+    await payload.update({ collection: 'tutorSessions', overrideAccess: true, id: doc.id, data: { board: merged } });
     return true;
   });
 
@@ -290,6 +295,7 @@ export const patchAttachment: PatchAttachment = async (
 
     const { docs } = await payload.find({
       collection: 'tutorMessages',
+      overrideAccess: true,
       where: {
         and: [{ messageId: { equals: messageId } }, { sessionId: { equals: sessionId } }],
       },
@@ -310,7 +316,7 @@ export const patchAttachment: PatchAttachment = async (
     // the upload that produced the call would be marked drained.
     if (!found) return false;
 
-    await payload.update({ collection: 'tutorMessages', id: doc.id, data: { attachments } });
+    await payload.update({ collection: 'tutorMessages', overrideAccess: true, id: doc.id, data: { attachments } });
     return true;
   });
 
@@ -328,6 +334,7 @@ export const closeTutorSession: CloseTutorSession = async (ctx, sessionId) =>
     if (doc.closedAt) return { closed: false, alreadyClosed: true };
     await payload.update({
       collection: 'tutorSessions',
+      overrideAccess: true,
       id: doc.id,
       data: { closedAt: new Date().toISOString() },
     });

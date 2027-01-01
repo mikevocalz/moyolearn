@@ -12,10 +12,10 @@
 // PayPal code + Skip escape (mobbin.com/screens/f54d0305-c0b3-4f61-93e8-f833d8fc8efd)
 // SOT: docs/pack/36-role-navigation-flows.md §2
 // SOT-KEYWORDS: handoff code panel guardian mint display child device
-
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, useInstanceStore } from '@acme/ui';
+import { Section, View, Span as TWText } from '@acme/ui/html';
+import { useInstanceStore, buttonLook } from '../../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { mintHandoffCode, type HandoffIssueResponse } from './handoff.client';
 import { HandoffQr } from './handoff-qr';
 
@@ -66,7 +66,7 @@ export function HandoffCodePanel({ displayName, learnerAuthId }: HandoffCodePane
             On {displayName}&apos;s device, open Moyo and enter this code — or scan the square with
             its camera. Either way it works once and expires in 15 minutes.
           </TWText>
-          <Button variant="outline" title="Get a new code" onPress={mint} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Get a new code" onPress={mint} />
         </View>
       ) : (
         <View className="gap-element">
@@ -79,6 +79,7 @@ export function HandoffCodePanel({ displayName, learnerAuthId }: HandoffCodePane
             <TWText className="text-body text-redpen">{state.message}</TWText>
           ) : null}
           <Button
+            {...buttonLook({ disabled: !learnerAuthId || state.phase === 'minting' })}
             title={state.phase === 'minting' ? 'Creating code…' : 'Show code'}
             onPress={mint}
             disabled={!learnerAuthId || state.phase === 'minting'}

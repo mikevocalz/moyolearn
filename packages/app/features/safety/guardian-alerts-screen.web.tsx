@@ -4,8 +4,7 @@
 // SOT: ./guardian-alerts-content.tsx · design/screens/guardian/guardian.alerts/contract.md
 // SOT-KEYWORDS: guardian alerts screen web incidents container
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { GuardianAlertsContent } from './guardian-alerts-content';
 
 export function GuardianAlertsScreen() {

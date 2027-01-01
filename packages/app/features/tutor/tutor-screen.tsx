@@ -8,28 +8,24 @@
 // a model call was slow.
 // SOT: docs/pack/24-homework-capture-spec.md §5 · docs/pack/23-tutorstage-handoff.md §3 · docs/pack/18-tutor-ai-stack.md §3
 // SOT-KEYWORDS: tutor screen capture handoff tutorstage session coach stream age band next problem
-
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'solito/navigation';
+import { TutorStage, WhiteboardSheet, XrBoardButton, hasWorkPane, isCollapsed, useSizeClass, useWindowSizeClass, useReducedMotion, type ResolvedTutorPresence, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View } from '@acme/ui/html';
 import {
-  TutorStage,
-  Button,
-  Text,
-  WhiteboardSheet,
-  XrBoardButton,
-  hasWorkPane,
-  isCollapsed,
-  useSizeClass,
-  useWindowSizeClass,
-  useReducedMotion,
-  type ResolvedTutorPresence,
-} from '@acme/ui';
-import { View } from '@acme/ui/primitives';
-import { useCaptureStore , useWorksheetStore, currentPrompt, isCurrentWorksheetQuestion, isLeftoverWorksheetProblem, outcomeForAdvance, questionIndexForPrompt } from '../capture';
+  useCaptureStore ,
+  useWorksheetStore,
+  currentPrompt,
+  isCurrentWorksheetQuestion,
+  isLeftoverWorksheetProblem,
+  outcomeForAdvance,
+  questionIndexForPrompt,
+} from '../capture';
 import type { HomeworkSubmissionView } from '../homework/homework.types.ts';
 import { nextUndoneIndex } from '../homework/homework-prior-work.ts';
 import { buttonSizeForBand, type AgeBand } from '../capture';
-import { countImages, MAX_TUTOR_IMAGES } from '@acme/ui';
+import { countImages, MAX_TUTOR_IMAGES } from '../../components';
 import { useAppSession } from '../../providers/session';
 import { useTutorStore } from './tutor.store';
 import { isOnWorksheetCursor } from './resume-problem';
@@ -46,7 +42,11 @@ import { boardImageUri } from './board-image';
 import { pickFile } from '../editor/pick-file';
 import { useAudioStore } from '../editor/audio.store.ts';
 import { readAttachment } from '../capture/read-attachment';
-import { readyForEvaluation, readinessForTurn, type AssessmentReadiness } from '../capture/assessment-readiness';
+import {
+  readyForEvaluation,
+  readinessForTurn,
+  type AssessmentReadiness,
+} from '../capture/assessment-readiness';
 import { photographForModel } from '../capture/photograph-for-model';
 import { readDocumentAt } from '../capture/read-document-at';
 import { transcribe } from '../capture/transcribe';
@@ -1032,7 +1032,7 @@ export function TutorScreen({ ageBand: ageBandProp }: TutorScreenProps) {
         : ageBand === 'child'
           ? 'All problems were marked already done. Your grown-up can change a mark.'
           : 'All problems are marked already done. A parent can review the marks if you still need to work on one.'}</Text>
-      <Button title="Go home" onPress={() => router.replace('/')} />
+      <Button {...buttonLook()} title="Go home" onPress={() => router.replace('/')} />
     </View>;
   }
   if (problem == null) {
@@ -1149,19 +1149,17 @@ export function TutorScreen({ ageBand: ageBandProp }: TutorScreenProps) {
                 <Text variant="caption" tone="muted">Worksheet finished</Text>
               ) : nextWorksheetQuestion ? (
                 <Button
+                  {...buttonLook({ variant: 'outline', size: 'sm', disabled: state.kind === 'thinking' || worksheetSync === 'syncing' })}
                   title="Next question"
                   aria-label={`Move to problem ${nextWorksheetQuestion.sourceNumber ?? nextWorksheetIndex + 1}, page ${nextWorksheetQuestion.sourcePage}`}
-                  variant="outline"
-                  size="sm"
                   disabled={state.kind === 'thinking' || worksheetSync === 'syncing'}
                   onPress={moveToNextWorksheetQuestion}
                 />
               ) : (
                 <Button
+                  {...buttonLook({ variant: 'outline', size: 'sm', disabled: state.kind === 'thinking' || worksheetSync === 'syncing' })}
                   title="Finish worksheet"
                   aria-label="Finish this worksheet"
-                  variant="outline"
-                  size="sm"
                   disabled={state.kind === 'thinking' || worksheetSync === 'syncing'}
                   onPress={moveToNextWorksheetQuestion}
                 />

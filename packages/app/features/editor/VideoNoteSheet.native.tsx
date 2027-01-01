@@ -18,9 +18,10 @@
 // SOT-KEYWORDS: video note sheet recorder upload modal root editor capability
 import { Modal } from 'react-native';
 import { Camera, useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
-import { Button, Text } from '@acme/ui';
-import { Pressable, View } from '@acme/ui/tw';
-import { Video, X } from '@acme/ui/icons';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, Pressable, View } from '@acme/ui/html';
+import { Video, X } from '@acme/app/components/icons';
 import {
   useVideoRecorder,
   useVideoUpload,
@@ -97,8 +98,8 @@ function VideoNoteBody() {
       <View className="gap-stack">
         <Text className="text-body text-text">Moyo needs the camera to record a video note.</Text>
         <View className="flex-row items-center gap-stack">
-          <Button title="Not now" variant="outline" onPress={() => resolve(null)} className="flex-1" />
-          <Button title="Allow camera" onPress={() => void requestPermission()} className="flex-[2]" />
+          <Button {...buttonLook({ variant: 'outline', className: 'flex-1' })} title="Not now" onPress={() => resolve(null)} />
+          <Button {...buttonLook({ className: 'flex-[2]' })} title="Allow camera" onPress={() => void requestPermission()} />
         </View>
       </View>
     );
@@ -132,7 +133,7 @@ function VideoNoteBody() {
           <Text variant="caption" tone="muted">
             Up to {formatClock(VIDEO_MAX_SECONDS)}. Recording stops on its own at the limit.
           </Text>
-          <Button title="Record" onPress={() => void rec.start()} />
+          <Button {...buttonLook()} title="Record" onPress={() => void rec.start()} />
         </>
       ) : null}
 
@@ -146,15 +147,14 @@ function VideoNoteBody() {
             {/* Discard throws the take away; stop keeps it. Two controls,
                 because they are two intentions and one is destructive. */}
             <Button
+              {...buttonLook({ variant: 'ghost', className: 'flex-1' })}
               title="Discard"
-              variant="ghost"
               onPress={() => {
                 rec.reset();
                 resolve(null);
               }}
-              className="flex-1"
             />
-            <Button title="Stop" variant="danger" onPress={() => void rec.stop()} className="flex-[2]" />
+            <Button {...buttonLook({ variant: 'danger', className: 'flex-[2]' })} title="Stop" onPress={() => void rec.stop()} />
           </View>
         </>
       ) : null}
@@ -180,7 +180,7 @@ function VideoNoteBody() {
               <Text className="font-mono text-data text-text-muted">
                 {Math.round((up.ratio ?? 0) * 100)}% uploaded{up.resumed ? ' · resumed' : ''}
               </Text>
-              <Button title="Cancel upload" variant="ghost" onPress={up.cancel} />
+              <Button {...buttonLook({ variant: 'ghost' })} title="Cancel upload" onPress={up.cancel} />
             </>
           ) : null}
 
@@ -194,14 +194,14 @@ function VideoNoteBody() {
           {up.phase === 'error' ? (
             <>
               <Text className="text-body text-danger">{up.error}</Text>
-              <Button title="Try again" onPress={() => void send()} />
+              <Button {...buttonLook()} title="Try again" onPress={() => void send()} />
             </>
           ) : null}
 
           {up.phase === 'idle' ? (
             <View className="flex-row items-center gap-stack">
-              <Button title="Re-record" variant="outline" onPress={rec.reset} className="flex-1" />
-              <Button title="Use this" onPress={() => void send()} className="flex-[2]" />
+              <Button {...buttonLook({ variant: 'outline', className: 'flex-1' })} title="Re-record" onPress={rec.reset} />
+              <Button {...buttonLook({ className: 'flex-[2]' })} title="Use this" onPress={() => void send()} />
             </View>
           ) : null}
         </>
@@ -210,7 +210,7 @@ function VideoNoteBody() {
       {rec.phase === 'error' ? (
         <>
           <Text className="text-body text-danger">{rec.error}</Text>
-          <Button title="Try again" onPress={() => void rec.start()} />
+          <Button {...buttonLook()} title="Try again" onPress={() => void rec.start()} />
         </>
       ) : null}
     </View>

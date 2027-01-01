@@ -1,8 +1,8 @@
 'use client';
 import { useColorScheme } from 'react-native';
 import { EnrichedText } from 'react-native-enriched-html';
-import { View } from '@acme/ui/tw';
-import { AudioPlayer } from '@acme/ui';
+import { View } from '@acme/ui/html';
+import { AudioPlayer } from '../../components';
 import { semantic, uiRamp } from '@acme/theme';
 import { splitNoteSegments } from './youtube.ts';
 import { YouTubeEmbed } from './YouTubeEmbed';

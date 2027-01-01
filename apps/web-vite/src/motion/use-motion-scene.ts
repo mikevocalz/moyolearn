@@ -60,7 +60,7 @@ export type MotionSceneBuilder = (scene: MotionScene) => (() => void) | void;
  *
  * A ref is the better form and is what a chapter using its own elements should
  * pass. The selector form exists because most of this site is built from
- * `@acme/ui/primitives`, and those cannot take one: `css()` (packages/ui/html/
+ * `@acme/ui/html`, and those cannot take one: `css()` (packages/ui/html/
  * css.web.tsx) returns a plain function component over @expo/html-elements,
  * whose elements are typed `ComponentType<ViewProps>`
  * (node_modules/@expo/html-elements/build/elements/Layout.d.ts:8) — no ref in

@@ -5,9 +5,13 @@
  * the toolbar, the settings screen, and the set of ids preferences may contain.
  * They are projections of this file; none of them holds its own list.
  *
- * SCOPE — this is written against `react-native-enriched-html@1.1.1`, which is
- * the editor this app uses. It forks by platform through its own exports map: a
- * native Fabric editor under the `react-native` condition, Tiptap 3.27.1 on web.
+ * SCOPE — this is written against `react-native-enriched-html` (1.3.0 installed;
+ * written for 1.1.1, re-checked against 1.3.0's `EnrichedTextInputInstance`), which
+ * is the editor this app uses. It forks by platform through its own exports map: a
+ * native Fabric editor under the `react-native` condition, Tiptap 3.31.3 on web.
+ * 1.3.0 added one command, `setStyle` (foreground/background colour, font size,
+ * font family for the selection); `highlight`, `color` and `fontFamily` below are
+ * therefore implementable now and are listed as unsupported only until wired.
  * The NATIVE fork has a fixed command set — there is no schema to compose and no
  * extension list to compile — so a capability exists here only if the editor
  * exposes a command for it. Every command below is cited against
@@ -17,7 +21,7 @@
  * foot of this file with the reason, rather than left as dead buttons.
  */
 import type { EnrichedTextInputInstance } from 'react-native-enriched-html';
-import type { VoiceRecording } from '@acme/ui';
+import type { VoiceRecording } from '../../components';
 import type { UploadedVideo } from './video.store.ts';
 import type { IconName } from './icon-map.ts';
 import {
@@ -116,8 +120,8 @@ export interface CapabilityContext {
 export interface Capability {
   id: string;
   label: string;
-  /** Lucide icon name, resolved by the toolbar against `@acme/ui/icons`. */
-  /** Must name a real export of `@acme/ui/icons` — checked at compile time. */
+  /** Lucide icon name, resolved by the toolbar against `@acme/app/components/icons`. */
+  /** Must name a real export of `@acme/app/components/icons` — checked at compile time. */
   icon: IconName;
   role: CapabilityRole;
   group: CapabilityGroup;
@@ -371,11 +375,11 @@ export const GROUP_LABEL: Record<CapabilityGroup, string> = {
  * `EnrichedTextInputInstance`, and anything absent from it is absent here.
  */
 export const UNSUPPORTED: readonly { id: string; reason: string }[] = [
-  { id: 'highlight', reason: 'No mark command on the native editor.' },
+  { id: 'highlight', reason: 'Not wired yet; since 1.3.0 setStyle({ backgroundColor }) can carry it.' },
   { id: 'subscript', reason: 'No mark command on the native editor.' },
   { id: 'superscript', reason: 'No mark command on the native editor.' },
-  { id: 'color', reason: 'No text-style mark; colour is set per-element via htmlStyle, not per selection.' },
-  { id: 'fontFamily', reason: 'Same as colour — no text-style mark to carry it.' },
+  { id: 'color', reason: 'Not wired yet; since 1.3.0 setStyle({ foregroundColor }) can carry it.' },
+  { id: 'fontFamily', reason: 'Not wired yet; since 1.3.0 setStyle({ fontFamily }) can carry it.' },
   { id: 'table', reason: 'No table nodes in the native schema.' },
   { id: 'horizontalRule', reason: 'No rule node in the native schema.' },
   { id: 'details', reason: 'No disclosure node in the native schema.' },

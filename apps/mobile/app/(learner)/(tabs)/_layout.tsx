@@ -1,8 +1,13 @@
 import { Tabs } from 'expo-router';
-import { Camera, Compass, Home, Star, TrendingUp, User } from '@acme/ui/icons';
+import { Camera, Compass, Home, Star, TrendingUp, User } from '@acme/app/components/icons';
 import { useAppSession } from '@acme/app';
 import { ShellHeader } from '../../../components/ShellHeader';
-import { ShellPaneEdges, ShellTabBar, useShellNavigationPlacement, type ShellTabItem } from '../../../components/ShellTabBar';
+import {
+  ShellPaneEdges,
+  ShellTabBar,
+  useShellNavigationPlacement,
+  type ShellTabItem,
+} from '../../../components/ShellTabBar';
 
 /**
  * The band-adaptive learner tab bar — doc 36 §3.1's exact table. The band comes

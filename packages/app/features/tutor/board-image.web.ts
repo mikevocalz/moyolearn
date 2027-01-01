@@ -16,7 +16,7 @@
 // Object URLs die with the document, exactly as the pickers' do — a reload
 // loses a not-yet-uploaded board the same way it loses a not-yet-uploaded
 // photo. That is the existing contract, not a new hole.
-// SOT: packages/app/features/media/transport.web.ts · packages/ui/whiteboard.types.ts
+// SOT: packages/app/features/media/transport.web.ts · packages/app/components/whiteboard.types.ts
 // SOT-KEYWORDS: whiteboard board png data url object url attachment tutor web
 
 export async function boardImageUri(dataUrl: string): Promise<string | null> {

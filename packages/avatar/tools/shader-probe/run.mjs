@@ -27,7 +27,7 @@
  * value did not shade.
  *
  * REQUIREMENTS: Playwright and esbuild, both dev-only. This is not part of the
- * package's runtime dependency graph and is not run by `pnpm test` — it needs a
+ * package's runtime dependency graph and is not run by `bun run test` — it needs a
  * browser, and a unit-test run must stay a unit-test run.
  *
  * SOT: docs/pack/22-embodied-tutor-avatar-spec.md §4, §10.5

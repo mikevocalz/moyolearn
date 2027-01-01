@@ -3,8 +3,8 @@
 // SOT: docs/pack/04-screen-briefs.md §S14
 // SOT-KEYWORDS: onboarding screen feature native
 
-import { ScrollView } from '@acme/ui/tw';
-import { Container, SafeArea } from '@acme/ui';
+import { ScrollView, Container } from '@acme/ui/html';
+import { SafeArea } from '../../components';
 import { PublicEntryContent } from './public-entry-content';
 
 export function OnboardingScreen() {

@@ -3,8 +3,8 @@
 // SOT: docs/pack/08-visual-hierarchy-spacing-spec.md §4.6 (selected-row spec)
 // SOT-KEYWORDS: youtube embed video playlist queue thumbnails selectable lesson
 import { useState } from 'react';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { Image } from '@acme/ui';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { Image } from '../../components';
 import { YouTubePlayer } from './YouTubePlayer';
 import type { PlaylistItem, YouTubeEmbedProps } from './YouTubeEmbed.types.ts';
 import { youTubeThumbnail } from './youtube.ts';
@@ -63,9 +63,9 @@ export function YouTubeEmbed({
       <YouTubePlayer videoId={current.videoId} className="my-0 rounded-none border-0" />
 
       <View className="gap-element border-t-2 border-border p-inset-tight">
-        <Text className="text-label text-text">
+        <Span className="text-label text-text">
           {queue.length} videos · playing {index + 1}
-        </Text>
+        </Span>
       </View>
 
       {/*
@@ -106,15 +106,15 @@ export function YouTubeEmbed({
               className="shrink-0 rounded-sm border-2 border-border"
             />
             <View className="min-w-0 flex-1 gap-element">
-              <Text className="text-label text-text" numberOfLines={2}>
+              <Span className="text-label text-text" numberOfLines={2}>
                 {item.title}
-              </Text>
-              <Text className="font-mono text-caption text-text-muted">
+              </Span>
+              <Span className="font-mono text-caption text-text-muted">
                 {/* Mono so the index column stays aligned down the list. */}
                 {String(i + 1).padStart(2, '0')}
                 {item.duration === undefined ? '' : ` · ${item.duration}`}
                 {isCurrent ? ' · now playing' : ''}
-              </Text>
+              </Span>
             </View>
           </Pressable>
         );

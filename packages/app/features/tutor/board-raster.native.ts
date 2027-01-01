@@ -25,11 +25,11 @@
 // `covered` is certainly in the picture, and something outside it might also
 // be. `uncoveredRecords` turns that into the live layer, and the overlap is ink
 // drawn twice in the same place rather than ink drawn nowhere.
-// SOT: packages/ui/xr/raster-coverage.ts · packages/ui/xr/XrBoardRaster.native.tsx
+// SOT: packages/app/components/xr/raster-coverage.ts · packages/app/components/xr/XrBoardRaster.native.tsx
 // SOT-KEYWORDS: board raster hook export png debounce settle coverage spatial paper whiteboard
 
 import { useEffect, useRef, useState } from 'react';
-import type { WhiteboardHandle } from '@acme/ui';
+import type { WhiteboardHandle } from '../../components';
 
 /**
  * How long the document must sit still before its picture is worth taking.

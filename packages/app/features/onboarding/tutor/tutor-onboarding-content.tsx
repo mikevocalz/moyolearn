@@ -17,20 +17,12 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding tutor s23 profile subjects credentials availability connect preview
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Badge,
-  Button,
-  Card,
-  Dial,
-  FadeIn,
-  Heading,
-  MasteryBar,
-  PressScale,
-  Text,
-  TextField,
-} from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, MasteryBar, PressScale, buttonLook, cardLook, badgeLook } from '../../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
 // The universal document picker already exists in the editor feature; a second
 // one here is exactly the duplicate the pattern rule forbids.
 import { pickFile } from '../../editor/pick-file';
@@ -72,10 +64,10 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
             </Text>
             <View className="flex-row items-center gap-element">
               {/* Angi: skipping is a labelled choice on the steps where it is one. */}
-              {optional ? <Button variant="ghost" size="sm" title="Not now" onPress={advance} /> : null}
+              {optional ? <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Not now" onPress={advance} /> : null}
               {/* H3, and consistency with S21 (H4): a way out of every step, not
                   only backwards one at a time. GoHenry keeps it on all of them. */}
-              <Button variant="ghost" size="sm" title="Save & exit" onPress={onExit} />
+              <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Save & exit" onPress={onExit} />
             </View>
           </View>
         </FadeIn>
@@ -92,14 +84,14 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
               can change all of it later.
             </TWText>
             <Button
+              {...buttonLook({ variant: draft.google ? 'outline' : 'primary' })}
               title="Continue with Google"
               onPress={() => patch({ google: true })}
-              variant={draft.google ? 'outline' : 'primary'}
             />
             <Text variant="label" tone="muted">
               or use your email
             </Text>
-            <TextField
+            <TextField id="tutor-onboarding-content-email"
               label="Email"
               value={draft.email}
               onChangeText={(email: string) => patch({ email, google: false })}
@@ -112,14 +104,14 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
             <Heading level={1} size="title">
               Your profile
             </Heading>
-            <TextField
+            <TextField id="tutor-onboarding-content-name-families-will-see"
               label="Name families will see"
               value={draft.displayName}
               onChangeText={(displayName: string) => patch({ displayName })}
             />
-            <TextField
+            <TextField id="tutor-onboarding-content-one-line-about-your-teaching"
               label="One line about your teaching"
-              hint="Optional. Families read this before they book."
+              helperText="Optional. Families read this before they book."
               value={draft.headline}
               onChangeText={(headline: string) => patch({ headline })}
             />
@@ -170,11 +162,11 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
                   className="min-h-target-adult flex-row items-center justify-between rounded-card border-2 border-border bg-surface-raised px-4"
                 >
                   <TWText className="flex-1 text-body text-text">{file.name}</TWText>
-                  <Button variant="ghost" size="sm" title="Remove" onPress={() => removeCredential(i)} />
+                  <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Remove" onPress={() => removeCredential(i)} />
                 </View>
               ))}
               <Button
-                variant="outline"
+                {...buttonLook({ variant: 'outline' })}
                 title="Add a document"
                 onPress={() => {
                   void pickFile().then((file) => file && addCredential(file));
@@ -230,13 +222,13 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
             <Heading level={1} size="title">
               Who do you teach with?
             </Heading>
-            <TextField
+            <TextField id="tutor-onboarding-content-invite-code-from-a-school-or-tut"
               label="Invite code from a school or tutoring business"
-              hint="They'll have sent you one. Leave it blank if you're independent."
+              helperText="They'll have sent you one. Leave it blank if you're independent."
               value={draft.inviteCode}
               onChangeText={(inviteCode: string) => patch({ inviteCode })}
             />
-            <Card className="gap-stack">
+            <Card {...cardLook({ className: 'gap-stack' })}>
               <Text variant="label" tone="muted">
                 Working with a family directly?
               </Text>
@@ -244,7 +236,7 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
                 Share your connect code and the guardian adds you from their side — a tutor never
                 creates a child&apos;s account.
               </TWText>
-              <Badge tone="primary" label={connectCode(draft.displayName, draft.email)} />
+              <Badge {...badgeLook('primary')} label={connectCode(draft.displayName, draft.email)} />
             </Card>
             {optional ? (
               <Text variant="label" tone="muted">
@@ -256,14 +248,14 @@ export function TutorOnboardingContent({ onExit }: { onExit: () => void }) {
 
         <View className="flex-row items-center gap-element">
           {back ? (
-            <Button variant="outline" title="Back" onPress={() => setStep(back)} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Back" onPress={() => setStep(back)} />
           ) : null}
           {/* Upwork labels the forward button with its destination — a row of
               identical "Continue"s tells a tutor nothing about what is left. */}
           <Button
+            {...buttonLook({ disabled: !ready, className: 'flex-1' })}
             title={STEP_DESTINATION[step]}
             disabled={!ready}
-            className="flex-1"
             onPress={advance}
           />
         </View>

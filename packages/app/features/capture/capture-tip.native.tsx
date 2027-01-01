@@ -11,8 +11,8 @@
 // SOT: ./capture-tip.tsx · docs/pack/37-onboarding-dual-pane.md §1.2 §4 · docs/pack/24-homework-capture-spec.md §2
 // SOT-KEYWORDS: capture tip coach mark snap camera at camera age band native
 
-import { CoachMark } from '@acme/ui';
-import { Camera } from '@acme/ui/icons';
+import { CoachMark } from '../../components';
+import { Camera } from '@acme/app/components/icons';
 import { buttonSizeForBand, type AgeBand } from './age-band';
 
 /**

@@ -1,9 +1,9 @@
 import { type ReactNode } from 'react';
 import { usePathname } from 'expo-router';
 import { useColorScheme } from 'react-native';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '@acme/app/components';
+import { View } from '@acme/ui/html';
 import { semantic } from '@acme/theme';
-import { View } from '@acme/ui/primitives';
 import { metaWindows } from './metaWindows';
 import { fitMainContent } from './main-content-geometry';
 

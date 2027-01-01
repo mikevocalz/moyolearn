@@ -61,8 +61,7 @@
  * SOT-KEYWORDS: site chapter 04 world globe headline node cards gutters leader
  *               lines phase reveal parallax reduced-motion web-vite
  */
-import { Heading, Text } from '@acme/ui/typography';
-import { Paragraph, Section, View } from '@acme/ui/primitives';
+import { Heading, Text, Paragraph, Section, View } from '@acme/ui/html';
 import { globeApi } from '@/globe/api';
 import { Globe } from '@/globe/globe';
 import { useMotionScene } from '@/motion';

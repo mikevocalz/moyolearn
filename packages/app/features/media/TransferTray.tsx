@@ -15,9 +15,13 @@
 // Mobbin: https://mobbin.com/screens/12f6528d-e78a-4540-9087-784c0baa9172 (Proton Drive — `7 uploading (0%)` header over All/Active/Completed/Failed tabs, per-file rows) · https://mobbin.com/screens/0e45d455-f884-44a9-8600-16830793250e (Fireflies — the smaller floating corner tray this minimizes into) · https://mobbin.com/screens/2a7be71f-2e9a-404c-9c56-c846d8616783 (Revolut Business — per-file status and adjacent value text on each row). Structure only.
 // SOT: docs/pack/30-upload-surfaces-spec.md §1, §4 · docs/pack/29-bunny-media-spec.md §4
 // SOT-KEYWORDS: transfer tray panel detached minimize tabs rows retry resume progress
-import { Button, IconButton, ProgressBar, SegmentedControl, Text } from '@acme/ui';
-import { Pressable, ScrollView, View } from '@acme/ui/tw';
-import { Check, ChevronDown, ChevronUp } from '@acme/ui/icons';
+import { buttonLook, iconButtonLook } from '../../components';
+import { ProgressBar } from '@nyc-tron/ui/components/feedback/ProgressBar';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { IconButton } from '@nyc-tron/ui/components/IconButton';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { Text, Pressable, ScrollView, View } from '@acme/ui/html';
+import { Check, ChevronDown, ChevronUp } from '@acme/app/components/icons';
 import { useTransferTray } from './transfer-tray.store';
 import { useOnline } from './use-online';
 import {
@@ -86,19 +90,25 @@ function TrayRow({ row }: { row: TransferRow }) {
         ) : null}
         {row.status === 'uploading' ? (
           <ProgressBar
-            ratio={ratio}
+            {...(ratio === null ? { indeterminate: true } : { value: ratio * 100 })}
             label={`${PHASE_LABEL.uploading} ${row.name}`}
-            valueText={
-              row.bytesTotal !== null && row.bytesTotal > 0
-                ? `${formatBytes(row.bytesSent)} / ${formatBytes(row.bytesTotal)}`
-                : null
-            }
+            {...(row.bytesTotal !== null && row.bytesTotal > 0
+              ? {
+                  showValue: true,
+                  valueText: () => `${formatBytes(row.bytesSent)} / ${formatBytes(row.bytesTotal ?? 0)}`,
+                }
+              : {})}
           />
         ) : null}
         {row.status === 'processing' ? (
           // Phase 2 (doc 29 §4): bytes landed, Bunny is encoding. No honest
           // percentage exists, so the bar says "moving, amount unknown".
-          <ProgressBar ratio={null} label={`${PHASE_LABEL.processing} ${row.name}`} valueText={PHASE_LABEL.processing} />
+          <ProgressBar
+            indeterminate
+            label={`${PHASE_LABEL.processing} ${row.name}`}
+            showValue
+            valueText={() => PHASE_LABEL.processing}
+          />
         ) : null}
         {row.status === 'failed' ? (
           <Text variant="caption" className={isWaiting ? 'text-text-muted' : 'text-redpen'}>
@@ -117,7 +127,7 @@ function TrayRow({ row }: { row: TransferRow }) {
       {row.status === 'failed' ? (
         // Resume, not restart: the queue re-dues this one item and the drain
         // only runs due items; TUS video continues from the server's offset.
-        <Button title="Retry" variant="outline" size="sm" onPress={() => retry(row.id)} />
+        <Button {...buttonLook({ variant: 'outline', size: 'sm' })} title="Retry" onPress={() => retry(row.id)} />
       ) : null}
     </View>
   );
@@ -164,9 +174,10 @@ export function TransferTray({ className }: TransferTrayProps) {
           <View className="flex-row items-center gap-element">
             <Text className="flex-1 font-semibold">{title}</Text>
             {doneCount > 0 ? (
-              <Button title="Clear done" variant="ghost" size="sm" onPress={clearCompleted} />
+              <Button {...buttonLook({ variant: 'ghost', size: 'sm' })} title="Clear done" onPress={clearCompleted} />
             ) : null}
             <IconButton
+              {...iconButtonLook()}
               icon={<ChevronDown size={18} />}
               aria-label="Minimize file transfers"
               onPress={() => setMinimized(true)}

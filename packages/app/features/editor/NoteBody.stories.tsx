@@ -1,6 +1,6 @@
 // SOT-KEYWORDS: notebody enriched html stories rich-text render youtube note
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Text, View } from '@acme/ui/tw';
+import { Span, View } from '@acme/ui/html';
 import { NoteBody } from './NoteBody';
 
 const meta = { title: 'Editor/NoteBody', component: NoteBody } satisfies Meta<typeof NoteBody>;
@@ -21,9 +21,9 @@ export const SavedNote: Story = {
   render: (args) => (
     <View className="gap-stack bg-surface p-inset">
       <NoteBody {...args} />
-      <Text className="text-caption text-text-muted">
+      <Span className="text-caption text-text-muted">
         Rendered by react-native-enriched-html — the same HTML the editor produced.
-      </Text>
+      </Span>
     </View>
   ),
 };
@@ -52,7 +52,7 @@ export const EmptyNote: Story = {
   render: (args) => (
     <View className="gap-stack bg-surface p-inset">
       <NoteBody {...args} />
-      <Text className="text-caption text-text-muted">Empty HTML renders nothing, not a crash.</Text>
+      <Span className="text-caption text-text-muted">Empty HTML renders nothing, not a crash.</Span>
     </View>
   ),
 };

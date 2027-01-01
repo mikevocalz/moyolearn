@@ -15,8 +15,7 @@
 // SOT-KEYWORDS: guardian homework screen route switcher timeline upload entry wards sync
 
 import { useRouter } from 'solito/navigation';
-import { Container, Heading } from '@acme/ui';
-import { ScrollView, View } from '@acme/ui/tw';
+import { Container, Heading, ScrollView, View } from '@acme/ui/html';
 import { useActiveChild } from '../family/family.store.ts';
 import { GUARDIAN_UPLOAD_PATH } from './guardian-assign-sheet.tsx';
 import { GuardianFamilyHeader } from './guardian-family-header.tsx';

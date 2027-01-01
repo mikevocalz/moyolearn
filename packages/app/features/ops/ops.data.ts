@@ -8,7 +8,7 @@
 // whose rollup tables do not exist yet.
 // SOT: docs/pack/28-crm-spec.md §2 (object model) · §3 (pipeline) · docs/pack/19-learning-outcomes-spec.md §3–§4 · docs/pack/27-reporting-charts-spec.md §4 · docs/decisions/adr-110-sessions-object.md
 // SOT-KEYWORDS: ops dashboard crm leads sessions pipeline stage suppression k-anonymity cohort
-import type { Suppressible, TrendPoint } from '@acme/ui';
+import type { Suppressible, TrendPoint } from '../../components';
 
 /** Doc 28 §3 — the trial is a first-class stage, not a note. */
 export type Stage =

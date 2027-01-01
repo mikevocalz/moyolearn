@@ -12,7 +12,7 @@
  * could — YouTube hosts a thumbnail. Once the server returns a rendered
  * waveform image, audio becomes inline by exactly the same mechanism.
  */
-import type { VoiceRecording } from '@acme/ui';
+import type { VoiceRecording } from '../../components';
 
 export interface UploadedVoiceNote {
   /** Playable audio, served remotely. Replaces the local recording. */

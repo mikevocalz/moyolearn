@@ -11,7 +11,7 @@
 // can name someone else's.
 // SOT: docs/pack/23-tutorstage-handoff.md · CONTRIBUTING.md §The block
 // SOT-KEYWORDS: tutor session message conversation persistence cross-device resume sync
-import type { TutorAttachmentKind } from '@acme/ui';
+import type { TutorAttachmentKind } from '../../components';
 import type { SessionBudgetState } from '@acme/inference';
 
 export interface StoredAttachment {

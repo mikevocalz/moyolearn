@@ -40,8 +40,8 @@ import {
   XR_MATERIAL,
   boardSurfacePixels,
   spatialSpacing,
-} from '@acme/ui/xr';
-import { WhiteboardBoard } from '@acme/ui';
+} from '@acme/app/components/xr';
+import { WhiteboardBoard } from '@acme/app/components';
 import { useTutorStore } from '@acme/app/features/tutor/tutor.store.ts';
 import { XrLayoutProbe, xrLayoutEngine, xrLayoutProbe } from '../src/native-3d/xr-layout-probe';
 

@@ -11,8 +11,7 @@
 // SOT-KEYWORDS: movement meter native reanimated kinetrell signature session report
 import { movementBar } from '@acme/motion';
 import { Motion, useMotion } from '@acme/motion/native';
-import { Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Text, View } from '@acme/ui/html';
 import { METER_CLASS, meterGeometry, type MovementMeterProps } from './movement-meter.shared.ts';
 
 export function MovementMeter({ label, beforeP, afterP, state, levelLine, positionCopy }: MovementMeterProps) {

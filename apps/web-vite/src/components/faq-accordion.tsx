@@ -12,9 +12,8 @@
  */
 'use client';
 import { useState } from 'react';
-import { Paragraph, Pressable, View } from '@acme/ui/primitives';
-import { Text } from '@acme/ui/typography';
-import { ChevronDown } from '@acme/ui/icons';
+import { Paragraph, Pressable, View, Text } from '@acme/ui/html';
+import { ChevronDown } from '@acme/app/components/icons';
 
 interface FaqAccordionProps {
   readonly items: readonly { readonly q: string; readonly a: string }[];

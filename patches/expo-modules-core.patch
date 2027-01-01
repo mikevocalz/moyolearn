@@ -350,3 +350,35 @@ index a80c006..7087ad0 100644
        var controller = Utilities.keyWindow()?.rootViewController
  
        while let presentedController = controller?.presentedViewController, !presentedController.isBeingDismissed {
+diff --git a/android/cmake/worklets.cmake b/android/cmake/worklets.cmake
+--- a/android/cmake/worklets.cmake
++++ b/android/cmake/worklets.cmake
+@@ -32,6 +32,13 @@
+   "${REACT_NATIVE_WORKLETS_DIR}/android/src/main/cpp"
+ )
+ 
++# react-native-worklets 0.15 requires a target C++ API version (expo/expo#54332).
++target_compile_definitions(
++  expo-modules-worklets
++  PRIVATE
++  "WORKLETS_STABLE_API_TARGET=\"0.14.0\""
++)
++
+ target_link_libraries(
+   expo-modules-worklets
+   PRIVATE
+diff --git a/ios/WorkletsAdapter/ExpoWorkletsBridgeProvider.mm b/ios/WorkletsAdapter/ExpoWorkletsBridgeProvider.mm
+--- a/ios/WorkletsAdapter/ExpoWorkletsBridgeProvider.mm
++++ b/ios/WorkletsAdapter/ExpoWorkletsBridgeProvider.mm
+@@ -7,6 +7,11 @@
+ 
+ #include <memory>
+ #include <vector>
++// react-native-worklets 0.15 requires a target C++ API version (expo/expo#54332
++// passes it as a compiler flag; this SPM build takes it here).
++#ifndef WORKLETS_STABLE_API_TARGET
++#define WORKLETS_STABLE_API_TARGET "0.14.0"
++#endif
+ #include <worklets/Compat/StableApi.h>
+ #include <worklets/SharedItems/Serializable/Serializable.h>
+ #include <worklets/SharedItems/Serializable/SerializableWorklet.h>

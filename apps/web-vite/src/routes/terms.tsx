@@ -5,7 +5,7 @@
  * SOT-KEYWORDS: route terms page legal terms of service content page web-vite
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { Paragraph } from '@acme/ui/primitives';
+import { Paragraph } from '@acme/ui/html';
 import { SitePage } from '@/components/site-page';
 import { PageSection } from '@/components/page-section';
 import { terms } from '@/copy/content-pages';

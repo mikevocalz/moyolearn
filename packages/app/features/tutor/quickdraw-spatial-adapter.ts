@@ -10,7 +10,7 @@
 // which claimed an ESIKU host this adapter never had; viro-external ui now
 // resolves the identity at mount and throws a RangeError when `renderer:
 // "esiku"` sits next to a non-ESIKU identity
-// (viro-external packages/ui/doc/QuickDrawSpatialSurface.md).
+// (viro-external packages/app/components/doc/QuickDrawSpatialSurface.md).
 //
 // POINTER COORDINATES ARRIVE NORMALISED. The surface that owns the world
 // transform converts a world hit to `(u, v)` once; this adapter multiplies by
@@ -22,7 +22,7 @@
 // at call time through the getter the screen gave the factory, never a
 // captured handle.
 // SOT: packages/app/features/tutor/tutor-xr-screen.native.tsx · board-session.ts
-//      packages/ui/whiteboard.types.ts · packages/ui/xr/material-names.ts
+//      packages/app/components/whiteboard.types.ts · packages/app/components/xr/material-names.ts
 // SOT-KEYWORDS: quickdraw spatial adapter external render target dispatch pointer muse stylus
 
 import { WEBVIEW_QUICKDRAW_IDENTITY } from '@viro-external/xr-contract';
@@ -37,13 +37,13 @@ import {
   SPATIAL_STYLUS_SOURCE,
   XR_MATERIAL,
   type XrSurfaceInput,
-} from '@acme/ui/xr';
+} from '@acme/app/components/xr';
 import type {
   WhiteboardHandle,
   WhiteboardInk,
   WhiteboardPointerSample,
   WhiteboardTool,
-} from '@acme/ui';
+} from '../../components';
 import type { BoardSession } from './board-session.ts';
 
 /**

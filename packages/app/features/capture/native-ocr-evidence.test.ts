@@ -15,7 +15,7 @@ it('preserves source mistakes, detector geometry and score granularity', () => {
   assert.equal(result.text, '2 + 2 = 5\nYo tieno dos hermanos');
   assert.deepEqual(result.detections, input);
   assert.equal(result.confidence, 75);
-  assert.equal(result.scoreGranularity, 'detection');
+  assert.equal(result.scoreGranularity, 'line');
   assert.equal(result.masterTransform, 'unverified');
   assert.equal(result.requiresSourceCheck, true);
   input[0]!.bbox.x1 = 999;

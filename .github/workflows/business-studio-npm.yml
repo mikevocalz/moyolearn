@@ -4,6 +4,7 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'tooling/business-studio-npm*'
+      - 'tooling/bun-lock.mjs'
       - 'tooling/enable-skia-graphite*'
       - 'tooling/run-with-resource-heartbeat*'
       - 'tooling/check-barrels*'
@@ -17,8 +18,7 @@ on:
       - '.github/workflows/ios-native.yml'
       - '**/package.json'
       - 'package.json'
-      - 'pnpm-workspace.yaml'
-      - 'pnpm-lock.yaml'
+      - 'bun.lock'
       - 'docs/business/npm*'
       - '.github/workflows/business-studio-npm.yml'
 permissions:
@@ -52,11 +52,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
-      - run: corepack enable
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - name: Resolve npm latest and pin only existing studio dependencies
         run: node tooling/business-studio-npm.mjs --write
       - name: Regenerate lock without running package lifecycle scripts
-        run: corepack pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile
+        run: bun install --lockfile-only --ignore-scripts
       - name: Validate the regenerated candidate before any commit or push
         run: node tooling/business-studio-npm.mjs --check
       - name: Commit the exact catalog, lock and registry receipt to this draft only
@@ -64,9 +66,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh auth setup-git
-          git add pnpm-workspace.yaml pnpm-lock.yaml docs/business/npm-latest.lock.json
+          git add package.json bun.lock docs/business/npm-latest.lock.json
           if git diff --cached --quiet; then exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(business): pin registry latest and refresh pnpm lock'
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(business): pin registry latest and refresh bun lock'
           git push origin HEAD:refs/heads/chore/business-studio-latest-npm
       - name: Recheck against registry latest (not cached search results)
         run: node tooling/business-studio-npm.mjs --check

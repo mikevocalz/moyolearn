@@ -2,11 +2,11 @@
 // already has one and pulling Skia's WASM in to draw 48 rectangles would cost
 // megabytes for arithmetic the platform does for free.
 //
-// Matches `packages/ui/audio/Waveform`: square-ended flat bars, BAR_COUNT of
+// Matches `packages/app/components/audio/Waveform`: square-ended flat bars, BAR_COUNT of
 // them, padded from the left.
-// SOT: packages/ui/audio/Waveform.tsx
+// SOT: packages/app/components/audio/Waveform.tsx
 // SOT-KEYWORDS: waveform render png canvas web voice note inline editor
-import { BAR_COUNT, MIN_BAR, barHeight } from '@acme/ui';
+import { BAR_COUNT, MIN_BAR, barHeight } from '../../components';
 import type { RenderWaveform, RenderedWaveform } from './render-waveform.types.ts';
 
 // See the native fork: baked into the bitmap, so it cannot be a theme token.

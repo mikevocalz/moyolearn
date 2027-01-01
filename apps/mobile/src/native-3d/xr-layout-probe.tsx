@@ -23,7 +23,7 @@
  * Mount below a Viro scene with one ViroController. `head`/`yawDeg` come from
  * a settled camera pose — see the route.
  *
- * SOT: packages/ui/xr/world-slot.ts · packages/ui/xr/premium/spatialTokens.ts
+ * SOT: packages/app/components/xr/world-slot.ts · packages/app/components/xr/premium/spatialTokens.ts
  * SOT-KEYWORDS: xr layout probe three slot arc rive board natalie engineering drag carrier tray live board
  */
 import React, { useEffect, useRef } from 'react';
@@ -45,8 +45,8 @@ import {
   worldSlot,
   type XrSurfaceInput,
   type XrVector3,
-} from '@acme/ui/xr';
-import type { WhiteboardHandle, WhiteboardInk, WhiteboardTool } from '@acme/ui';
+} from '@acme/app/components/xr';
+import type { WhiteboardHandle, WhiteboardInk, WhiteboardTool } from '@acme/app/components';
 import { XrNatalie } from '@acme/app/features/tutor/XrNatalie.native.tsx';
 import { useTutorStore } from '@acme/app/features/tutor/tutor.store.ts';
 import { RivePanelProbe, type PanelPose } from './rive-panel-probe';

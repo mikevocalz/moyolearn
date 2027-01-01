@@ -4,8 +4,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S10
 // SOT-KEYWORDS: practice screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { PracticeContent } from './practice-content';
 
 export function PracticeScreen() {

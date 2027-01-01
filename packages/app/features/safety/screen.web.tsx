@@ -8,8 +8,7 @@
 // SOT: ./org-safety-content.tsx · design/screens/org/org.safety/contract.md · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: safety queue screen web org incident triage container rail
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { OrgSafetyContent } from './org-safety-content';
 
 export function SafetyQueueScreen() {

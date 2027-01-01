@@ -1,9 +1,9 @@
 // RoleSwitcher — dev-only persona switcher for the drawer header.
 // SOT: docs/pack/09-screens-first-build-order.md §2
 // SOT-KEYWORDS: role switcher dev persona mock session release bundle require
-
-import { Button, Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Text, View } from '@acme/ui/html';
 import type { Persona } from '../../fixtures/personas';
 import { getAuthMode } from './auth-mode';
 import { useSessionStore } from './store';
@@ -36,10 +36,9 @@ export function RoleSwitcher() {
       <View className="flex-row flex-wrap gap-element">
         {personas.map((persona) => (
           <Button
+            {...buttonLook({ variant: currentId === persona.id ? 'highlighter' : 'outline', size: 'sm' })}
             key={persona.id}
             title={persona.name}
-            variant={currentId === persona.id ? 'highlighter' : 'outline'}
-            size="sm"
             onPress={() =>
               setPersona({
                 id: persona.id,

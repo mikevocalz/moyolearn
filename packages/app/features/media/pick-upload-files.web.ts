@@ -3,7 +3,7 @@
 // — so a detached imperative picker here would be a second, less accessible
 // way to do the same thing. This fork exists so the universal components
 // compile; it resolves empty and the input does the work.
-// SOT: packages/ui/file-trigger.web.tsx
+// SOT: packages/app/components/file-trigger.web.tsx
 // SOT-KEYWORDS: pick upload files web noop file trigger input
 import type { PickUploadFiles } from './pick-upload-files.types.ts';
 

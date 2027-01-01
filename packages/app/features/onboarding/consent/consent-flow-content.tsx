@@ -16,10 +16,14 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §1 · §3.1
 // SOT-KEYWORDS: consent flow screen notice method code kba guardian coppa
-
 import { useState } from 'react';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Badge, Button, Card, ErrorMessage, FadeIn, Heading, PressScale, Text, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, PressScale, cardLook, buttonLook, badgeLook } from '../../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { TextField } from '@nyc-tron/ui/components/TextField';
+import { ErrorMessage } from '@nyc-tron/ui/components/feedback/ErrorMessage';
 import {
   availableMethods,
   isFallbackMethod,
@@ -74,7 +78,7 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
 
   if (stage === 'done' && record && consentId) {
     return (
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <Heading level={2} size="display-sm" className="text-xl font-semibold text-text">
           Permission recorded
         </Heading>
@@ -82,7 +86,7 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
           Verified {METHOD_LABELS[record.method].label.toLowerCase()}. We keep a record of how and
           when — you can withdraw it any time from the family screen.
         </TWText>
-        <Button title="Continue" onPress={() => onComplete(record, consentId)} />
+        <Button {...buttonLook()} title="Continue" onPress={() => onComplete(record, consentId)} />
       </Card>
     );
   }
@@ -123,14 +127,14 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
                   is a decision offloaded onto them. email-plus was already the
                   default; saying so is what makes it a recommendation instead of
                   a silent preselection. */}
-              {option === 'email-plus' ? <Badge label="Most people use this" /> : null}
+              {option === 'email-plus' ? <Badge {...badgeLook()} label="Most people use this" /> : null}
             </View>
             <TWText className="text-caption text-text-muted">{METHOD_LABELS[option].hint}</TWText>
           </PressScale>
         ))}
 
         {method !== 'card' ? (
-          <TextField
+          <TextField id="consent-flow-content-field-1"
             label={METHOD_LABELS[method].target}
             value={target}
             onChangeText={setTarget}
@@ -140,10 +144,10 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
         {/* Doc 06 §3.1 puts KBA behind "having trouble?" — it is the fallback,
             never the first thing a parent is asked to do. */}
         {!showFallback ? (
-          <Button variant="ghost" title="Having trouble?" onPress={() => setShowFallback(true)} />
+          <Button {...buttonLook({ variant: 'ghost' })} title="Having trouble?" onPress={() => setShowFallback(true)} />
         ) : (
           fallback.map((option) => (
-            <Card key={option} className="gap-stack">
+            <Card {...cardLook({ className: 'gap-stack' })} key={option}>
               <TWText className="text-body font-semibold text-text">
                 {METHOD_LABELS[option].label}
               </TWText>
@@ -154,7 +158,7 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
                 affect your credit file.
               </TWText>
               <Button
-                variant="outline"
+                {...buttonLook({ variant: 'outline' })}
                 title="Answer questions instead"
                 onPress={() => begin(option, METHOD_LABELS[option].target, demoKbaProvider([]))}
               />
@@ -165,10 +169,10 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
         <ErrorMessage message={problem ?? undefined} />
 
         <View className="flex-row gap-element">
-          <Button variant="outline" title="Back" onPress={() => setStage('notice')} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Back" onPress={() => setStage('notice')} />
           <Button
+            {...buttonLook({ disabled: method !== 'card' && target.trim().length === 0, className: 'flex-1' })}
             title="Send the code"
-            className="flex-1"
             disabled={method !== 'card' && target.trim().length === 0}
             onPress={() => begin(method, method === 'card' ? 'card-on-file' : target)}
           />
@@ -203,7 +207,7 @@ export function ConsentFlowContent({ scope, policyVersion, onComplete }: Consent
         </Text>
       </View>
       <FadeIn>
-        <Button title="I give permission as this child’s parent or guardian" onPress={() => setStage('method')} />
+        <Button {...buttonLook()} title="I give permission as this child’s parent or guardian" onPress={() => setStage('method')} />
       </FadeIn>
     </Section>
   );
@@ -229,6 +233,7 @@ function CodeChallenge({ onDone }: { onDone: () => void }) {
         </TWText>
         <ErrorMessage message={problem ?? undefined} />
         <Button
+          {...buttonLook()}
           title="I confirmed it"
           onPress={() => {
             acknowledge();
@@ -245,16 +250,17 @@ function CodeChallenge({ onDone }: { onDone: () => void }) {
         Enter the code we sent
       </Heading>
       <TWText className="text-body text-text">Sent to {challenge.sentTo}.</TWText>
-      <TextField label="Code" value={code} onChangeText={setCode} />
+      <TextField id="consent-flow-content-code" label="Code" value={code} onChangeText={setCode} />
       {/* Kit keeps Resend directly under the input — a parent looking for it is
           already frustrated, and a hunt is what turns that into an abandon. */}
       <Button
-        variant="ghost"
+        {...buttonLook({ variant: 'ghost' })}
         title="Resend code"
         onPress={() => begin(challenge.method, challenge.sentTo)}
       />
       <ErrorMessage message={problem ?? undefined} />
       <Button
+        {...buttonLook({ disabled: code.trim().length === 0 })}
         title="Verify"
         disabled={code.trim().length === 0}
         onPress={() => void enterCode(code)}
@@ -270,7 +276,7 @@ function KbaChallenge({ onDone }: { onDone: () => void }) {
 
   if (questions.length === 0) {
     return (
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <TWText className="text-body text-text">
           We&apos;ve run out of questions we can ask safely. Support can verify you another way —
           your child&apos;s account isn&apos;t set up until they do.
@@ -312,6 +318,7 @@ function KbaChallenge({ onDone }: { onDone: () => void }) {
 
       <ErrorMessage message={problem ?? undefined} />
       <Button
+        {...buttonLook({ disabled: !answered })}
         title="Check my answers"
         disabled={!answered}
         onPress={() => {

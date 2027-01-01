@@ -7,7 +7,7 @@ artefact (redraw.dev/docs/installation).
 ## `@reactvision/react-viro` 3.0.0-moyo.3 (the spatial whiteboard + avatar bones)
 
 `reactvision-react-viro-3.0.0-moyo.3.tgz` is our fork of ReactVision's Viro,
-pinned through `pnpm.overrides` in the root `package.json` and registered as a
+pinned through `overrides` in the root `package.json` and registered as a
 config plugin in `apps/mobile/app.config.ts`. It carries the visionOS podspec
 work and the AR path the spatial board needs.
 
@@ -62,7 +62,7 @@ TO FINISH IT, drop both tarballs here and run one command:
 
 ```
 cp ~/Downloads/redraw-<ver>.tgz ~/Downloads/react-native-redraw-<ver>.tgz vendors/
-pnpm add -w "redraw@file:./vendors/redraw-<ver>.tgz" \
+bun add -w "redraw@file:./vendors/redraw-<ver>.tgz" \
              "react-native-redraw@file:./vendors/react-native-redraw-<ver>.tgz"
 ```
 
@@ -75,7 +75,7 @@ binary, so it is a JS-only change from there.
 The seven `viro-external-*-4dc2775.tgz` files are `pnpm pack` output of
 mikevocalz/viro-external branch `feat/native-whiteboard-rive-panels` at
 `4dc2775d3a07a3f9267b9e8db201fe3edda51287` (clean tree), packed 2026-10-25.
-`pnpm.overrides` in the root `package.json` points every `@viro-external/*`
+`overrides` in the root `package.json` points every `@viro-external/*`
 name at them. The older unsuffixed tarballs are what `main` used before.
 
 | Tarball | sha256 |
@@ -106,7 +106,7 @@ The app runs Nitro Modules 1.0 alpha (`react-native-nitro-modules`,
 `nitro-core` and `nitrogen` at `1.0.0-alpha.nightly.100.g107f6fc66597`, set in
 the `pnpm-workspace.yaml` catalog). No Nitro library on npm targets V1 yet, so
 each one below is our port, packed from the `nitro-v1` branch of a private
-repo (`~/nitro-v1-ports/<repo>` locally). `pnpm.overrides` in the root `package.json` points
+repo (`~/nitro-v1-ports/<repo>` locally). `overrides` in the root `package.json` points
 each package name at its tarball. Every tarball is newer than the commit it was
 packed from.
 
@@ -115,9 +115,20 @@ packed from.
 | `react-native-mmkv-4.3.2-nitro-v1.tgz` | [mikevocalz/react-native-mmkv-nitro-v1](https://github.com/mikevocalz/react-native-mmkv-nitro-v1/tree/nitro-v1) `ecb01694709e9305cc53c9b882bb9f9474fe77b8` | `b060b7531aa1cfc901da6408de38de232e161d1eeb0e1c32454fe2ba0cc70735` |
 | `react-native-nitro-fetch-1.6.2-nitro-v1.tgz` | [mikevocalz/react-native-nitro-fetch-nitro-v1](https://github.com/mikevocalz/react-native-nitro-fetch-nitro-v1/tree/nitro-v1) `5341e3fb29045a8a39150171e19733f5d2f9c142` | `7234e18c49360c43f9d11e7f730f108eae97a40737c6afe69c51bf692d307d70` |
 | `react-native-nitro-image-0.15.2-nitro-v1.tgz` | [mikevocalz/react-native-nitro-image-nitro-v1](https://github.com/mikevocalz/react-native-nitro-image-nitro-v1/tree/nitro-v1) `f0e028dc6c5ea2efc28461fed86d3c5aab747ad8` | `1a10d308cd955a37e34e5841972973933ba1bf2709eb88e71253eca1f8f57a65` |
-| `nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` | [mikevocalz/nitro-canvas-in-Vision-nitro-v1](https://github.com/mikevocalz/nitro-canvas-in-Vision-nitro-v1/tree/nitro-v1) `f3393b6331caafa0f6a1113dbedda85369f47598` | `63ec01adc7cee19b3f6cd15fb7b6154d45970d1757cd8300087b5b5d08f8db9e` |
+| `nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` | [mikevocalz/nitro-canvas-in-Vision-nitro-v1](https://github.com/mikevocalz/nitro-canvas-in-Vision-nitro-v1/tree/nitro-v1) `f3393b6331caafa0f6a1113dbedda85369f47598` | `60b9a1ca99c20f8a7509d9341778bc130cfac623adc538cb1967aa7367e49f9e` |
 | `expo-pico-core-1.0.0-nitro-v1.tgz` | [mikevocalz/expo-pico](https://github.com/mikevocalz/expo-pico/tree/nitro-v1) `13b799e230eaba5ec1812e8b301ac0ce0f9e10cc` | `eab4590b762533e2f31f59ba61a9a61077b4747ff851cd2f3132a22387bddebd` |
 | `react-native-vision-camera-5.2.3-nitro-v1.tgz` | [mikevocalz/react-native-vision-camera-nitro-v1](https://github.com/mikevocalz/react-native-vision-camera-nitro-v1/tree/nitro-v1) `19f6845ba90bbd9f3723394c66215f0ff5b5787d` | `33320156b896358ecc2798e546dd425f4df48ef550ce4bf4bab26588cdf9f146` |
+
+`nitro-canvas-in-Vision-0.0.2-rive.4-nitro-v1.tgz` was repacked on Dec 31, 2026 with one
+local edit on top of the port commit above: `createRiveCanvasRuntime` loads the
+Android-only `RivePanelFactory` class inside the function instead of importing it
+at module scope. Development builds load every route module when the router
+starts, so the rive-panel-probe route loaded this package on iOS too, and Metro's
+import-export transform reads every re-exported key when a module loads. That ran
+the generated getter and threw "HybridClass nitrocanvasinVision.RivePanelFactory
+is not registered". Release builds load the route only when opened. React Native's
+error screen then covered the app and caught every tap (iOS native run
+52996057961). The same edit belongs in the port branch.
 
 Three patches were deleted with this move because their changes are inside the
 ports: `react-native-nitro-image.patch` and `react-native-vision-camera.patch`
@@ -128,7 +139,8 @@ the port and the Swift edits are carried over).
 `react-native-nitro-image` is declared directly by `@acme/app` at
 `0.15.2-nitro-v1.0`. Without that, pnpm resolved vision-camera's dependency on
 it from the registry (stock 0.15.2, Nitro 0.37) and the override never applied.
-`@acme/secure` and `@acme/ui` declare `react-native-nitro-modules` and
+`@acme/secure` and `@acme/app` (whose `components/` took over the former
+`@acme/ui` kit) declare `react-native-nitro-modules` and
 `nitro-core` because they import `react-native-mmkv`; with the runtime
 undeclared, pnpm kept a stale 0.37.1 for mmkv's optional peer in those two
 workspaces.
@@ -160,4 +172,23 @@ No Moyo patches. Why a tarball and not the git tag:
 
 | Tarball | sha256 | npm integrity |
 | --- | --- | --- |
-| `kinetrell-0.1.0-alpha.2.tgz` | `799a7df7b2e2f83c2fd5ea7d4252417a32d7c46b2a58382490eb80fa3ce6517a` | `sha512-f/l+xcD/VUOHU…wlxPyY0gC3fnw==` (full value in `pnpm-lock.yaml`) |
+| `kinetrell-0.1.0-alpha.2.tgz` | `799a7df7b2e2f83c2fd5ea7d4252417a32d7c46b2a58382490eb80fa3ce6517a` | `sha512-f/l+xcD/VUOHU…wlxPyY0gC3fnw==` (full value in `bun.lock`) |
+
+## `@nyc-tron/core` + `@nyc-tron/ui` 2.0.0 (the UI library)
+
+Moyo's controls are [NYC-Tron UI](https://github.com/mikevocalz/NYC-Tron-UI),
+packed from branch
+[`release/v2-stable`](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable)
+at commit `9c32d98984d9dbd8851796a8b3d1586e8dd4ada2`. Both packages are
+`"private": true` upstream — they ship as release tarballs, never to npm — so
+they are pinned here through `overrides` and the workspace catalog. No Moyo
+patches: the web host and the look live on Moyo's side
+([docs/ui/nyc-tron.md](../docs/ui/nyc-tron.md)).
+
+| Tarball | Source commit | sha256 |
+| --- | --- | --- |
+| `nyc-tron-core-2.0.0-9c32d98.tgz` | [mikevocalz/NYC-Tron-UI](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable) `9c32d98` | `0013e62c562548a77290f97214e2f3509db0b823a708cb6c91f536ab4500aeee` |
+| `nyc-tron-ui-2.0.0-9c32d98.tgz` | [mikevocalz/NYC-Tron-UI](https://github.com/mikevocalz/NYC-Tron-UI/tree/release/v2-stable) `9c32d98` | `746b5f900f2b2240d6f653ecc7481d12809a0a3977a9f47f76f24b5b9c83dcae` |
+
+To recut: see "Refreshing the tarballs" in
+[docs/ui/nyc-tron.md](../docs/ui/nyc-tron.md).

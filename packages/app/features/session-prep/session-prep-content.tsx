@@ -2,9 +2,9 @@
 // Session Prep — give the human tutor a 30-second readiness read.
 // SOT: docs/pack/04-screen-briefs.md §S5
 // SOT-KEYWORDS: session prep mastery misconception provenance example learner
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Card, Heading, Text, FadeIn } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, cardLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
 import { SESSION_PREP } from './session-prep.data';
 
 export function SessionPrepContent() {
@@ -25,7 +25,7 @@ export function SessionPrepContent() {
       </FadeIn>
 
       <FadeIn delay={80}>
-        <Card className="gap-4">
+        <Card {...cardLook({ className: 'gap-4' })}>
           <Text variant="label" tone="muted">Mastery</Text>
           <View className="gap-stack">
             {SESSION_PREP.mastery.map((item) => {
@@ -62,7 +62,7 @@ export function SessionPrepContent() {
       </FadeIn>
 
       <FadeIn delay={160}>
-        <Card className="gap-stack">
+        <Card {...cardLook({ className: 'gap-stack' })}>
           <Text variant="label" tone="muted">Likely misconceptions</Text>
           <View className="flex-row flex-wrap gap-element">
             {SESSION_PREP.misconceptions.map((chip) => (

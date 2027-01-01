@@ -3,7 +3,7 @@ import {
   LayoutGrid, Palette, Code, Briefcase, Brush,
   Smartphone, LineChart, Star, Box, Navigation,
   Moon, ShieldCheck, Layers, ArrowRight,
-} from '@acme/ui/icons';
+} from '@acme/app/components/icons';
 
 export const CATEGORIES = [
   { label: 'All', icon: LayoutGrid },

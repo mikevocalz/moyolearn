@@ -11,7 +11,7 @@
 // Colours are NOT here. The traced source carried raw hexes (#3C2357 plum,
 // #E65545 coral, #F5A628 amber, #099FA6 teal); this file names the ink instead
 // and moyo-splash-scene.ts resolves each name through the token palette — same
-// rule, and the same mapping, as packages/ui/logo-fill.ts.
+// rule, and the same mapping, as packages/app/components/logo-fill.ts.
 // SOT: packages/theme/tokens.ts (colour) · this file (geometry)
 // SOT-KEYWORDS: splash moyo brand geometry logomark wordmark path svg ornaments heart
 

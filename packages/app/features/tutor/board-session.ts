@@ -30,7 +30,12 @@
 // SOT: packages/app/features/tutor/board-doc.ts · packages/app/features/tutor/board-storage.ts
 // SOT-KEYWORDS: board session controller one document presentation late joiner debounce autosave xr 2d shared ownership
 
-import type { WhiteboardDiff, WhiteboardDiffSource, WhiteboardHandle, WhiteboardSnapshot } from '@acme/ui';
+import type {
+  WhiteboardDiff,
+  WhiteboardDiffSource,
+  WhiteboardHandle,
+  WhiteboardSnapshot,
+} from '../../components';
 import { createBoardDoc, type BoardDoc } from './board-doc.ts';
 
 /**

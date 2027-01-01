@@ -55,8 +55,13 @@ test('the placeholder email is non-routable and carries nothing about the child'
   await createManagedLearner(w, input);
   const email = w.created!.email;
   assert.ok(isPlaceholderEmail(email));
+  // The local part is a random UUID and nothing else, so nothing about the
+  // child can be in it. (A bare substring check for "ada" failed about one run
+  // in 150, whenever the UUID's hex happened to spell it.)
+  const local = email.slice(0, email.indexOf('@'));
+  assert.match(local, /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
   assert.ok(!email.includes('blue-otter'), 'must not embed the username');
-  assert.ok(!email.toLowerCase().includes('ada'), 'must not embed the display name');
+  assert.ok(!email.toLowerCase().includes('lovelace'), 'must not embed the display name');
 });
 
 test('a failed consent write rolls the learner back', async () => {

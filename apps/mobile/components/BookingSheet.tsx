@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import BottomSheet, { BottomSheetScrollView } from '@gorhom/bottom-sheet';
 import { useColorScheme } from 'react-native';
 import { palette } from '@acme/theme';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { useRouter } from 'expo-router';
 import { BookingForm, useScheduleStore } from '@acme/app';
 

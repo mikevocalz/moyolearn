@@ -30,6 +30,8 @@ export const Organizations: CollectionConfig = {
   // Same reasoning as Leads: an org's history is an audit event (doc 06 §6), not
   // a row-level diff, and versions double the schema for every collection.
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   fields: [
     { name: 'name', type: 'text', required: true },
     {
@@ -102,7 +104,7 @@ export const Organizations: CollectionConfig = {
     {
       /*
         A TOKEN NAME, not a colour. Doc 08's palette is the accessible surface —
-        contrast pairs are checked per token by `pnpm check:contrast` — so letting
+        contrast pairs are checked per token by `bun run check:contrast` — so letting
         a district paste a hex would let it ship unreadable text under its own
         brand. Co-branding picks from the palette; it does not extend it.
       */

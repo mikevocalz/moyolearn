@@ -12,7 +12,7 @@
 // Expo Modules API 2.0 (`@ExpoModule` / `@JS`); the macro plugin is injected
 // into every autolinked Expo pod by expo-modules-autolinking, so the podspec
 // declares nothing for it.
-// SOT: Moyo_iPhone_Duo_Layout_Audit_2026-09-23 · packages/ui/reserved-regions.native.ts
+// SOT: Moyo_iPhone_Duo_Layout_Audit_2026-09-23 · packages/app/components/reserved-regions.native.ts
 // SOT-KEYWORDS: reserved regions fold division occlusion camera iphone duo uikit
 import ExpoModulesCore
 import UIKit

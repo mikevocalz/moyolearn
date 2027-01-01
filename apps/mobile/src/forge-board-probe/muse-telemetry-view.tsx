@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useStore } from 'zustand';
-import { Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Text, View } from '@acme/ui/html';
 import type { MuseTelemetryController } from './muse-telemetry';
 
 /** Displays only mapped control measurements from the external test reader. */

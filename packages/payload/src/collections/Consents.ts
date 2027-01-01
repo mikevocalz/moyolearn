@@ -27,6 +27,8 @@ export const Consents: CollectionConfig = {
     None of that applies to an append-only record of a child's session.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: { useAsTitle: 'learnerAuthId' },
   access: {
     read: ({ req }) => Boolean(req.user),

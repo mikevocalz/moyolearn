@@ -47,6 +47,8 @@ export const TutorSessions: CollectionConfig = {
     None of that applies to an append-only record of a child's session.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: { useAsTitle: 'sessionId', defaultColumns: ['sessionId', 'learnerAuthId', 'closedAt', 'expiresAt'] },
   /*
     Read is gated on a session, and `update` is deliberately NOT disabled — a

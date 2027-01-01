@@ -1,7 +1,7 @@
 /**
  * `Photo` — the site's one way to put a photograph on the page.
  *
- * RAW `<picture>`, DELIBERATELY. `@acme/ui` ships an `Image`, but it is the
+ * RAW `<picture>`, DELIBERATELY. `@acme/app/components` ships an `Image`, but it is the
  * react-native-web seam: one `source`, one format, no `<source>` children. A
  * `<picture>` has no react-native-web mapping at all, and the AVIF/WebP/JPEG
  * negotiation this site needs is *the* reason to reach for one. So this file

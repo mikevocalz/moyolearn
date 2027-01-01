@@ -13,9 +13,10 @@
 // (A-repo-audit defect (a)).
 // SOT: docs/pack/04-screen-briefs.md §S10 · design/screens/learner/learner.stuff/contract.md
 // SOT-KEYWORDS: practice player item ladder hint check answer progress mastery hub band my stuff
-
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, Card, Heading, PressScale, Text, FadeIn } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { PressScale, FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { useAppSession } from '../../providers/session';
 import { bandScaleFor, type AgeBand } from '../capture/age-band';
 import { practiceHubCopyFor, practiceSetById } from './practice.data';
@@ -136,7 +137,7 @@ function PracticeSession({ ageBand, setId }: { ageBand: AgeBand; setId: string }
       {/* The ladder is visible so effort feels fair, not withheld. */}
       {ladderDepth > 0 ? (
         <FadeIn>
-          <Card className="gap-element">
+          <Card {...cardLook({ className: 'gap-element' })}>
             {item.ladder.slice(0, ladderDepth).map((rung, index) => (
               <View key={rung} className="gap-1">
                 <Text variant="caption" tone="muted">
@@ -151,7 +152,7 @@ function PracticeSession({ ageBand, setId }: { ageBand: AgeBand; setId: string }
 
       {result === 'retry' ? (
         <FadeIn>
-          <Card className="gap-element border-2 border-redpen/20 bg-redpen/5">
+          <Card {...cardLook({ className: 'gap-element border-2 border-redpen/20 bg-redpen/5' })}>
             <TWText className={`text-text ${scale.rowTitle}`}>Not yet — look at it once more.</TWText>
           </Card>
         </FadeIn>
@@ -160,16 +161,16 @@ function PracticeSession({ ageBand, setId }: { ageBand: AgeBand; setId: string }
       <View className="flex-row flex-wrap gap-element">
         {ladderDepth < item.ladder.length ? (
           <Button
-            variant="outline"
+            {...buttonLook({ variant: 'outline' })}
             title={ladderDepth === 0 ? 'I need a hint' : 'Another hint'}
             onPress={nextRung}
           />
         ) : null}
         {result === 'correct' ? (
-          <Button variant="primary" title="Next question" onPress={next} />
+          <Button {...buttonLook({ variant: 'primary' })} title="Next question" onPress={next} />
         ) : (
           <Button
-            variant="primary"
+            {...buttonLook({ variant: 'primary', disabled: selectedChoice === null })}
             title={result === 'retry' ? 'Try again' : 'Check answer'}
             onPress={check}
             disabled={selectedChoice === null}
@@ -197,7 +198,7 @@ function SessionEnd({
   const copy = practiceHubCopyFor(ageBand);
   return (
     <FadeIn>
-      <Card className="gap-stack">
+      <Card {...cardLook({ className: 'gap-stack' })}>
         <Heading level={1} size={scale.title}>
           Nice work.
         </Heading>
@@ -211,8 +212,8 @@ function SessionEnd({
         </TWText>
         {/* Back to the hub is the primary: the contract's completion path is
             `self`, so finishing returns to My Stuff rather than looping. */}
-        <Button variant="primary" title={copy.back} onPress={onBack} />
-        <Button variant="outline" title={copy.again} onPress={onAgain} />
+        <Button {...buttonLook({ variant: 'primary' })} title={copy.back} onPress={onBack} />
+        <Button {...buttonLook({ variant: 'outline' })} title={copy.again} onPress={onAgain} />
       </Card>
     </FadeIn>
   );

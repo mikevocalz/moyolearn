@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createBoardDoc, decodeBoardUpdate, encodeBoardUpdate } from './board-doc.ts';
-import type { WhiteboardDiff } from '@acme/ui';
+import type { WhiteboardDiff } from '../../components';
 
 const shape = (id: string) => ({ id, typeName: 'shape', type: 'draw', x: 1, y: 2 });
 

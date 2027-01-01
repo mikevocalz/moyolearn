@@ -1,0 +1,32 @@
+diff --git a/Package.swift b/Package.swift
+index 250dcd7..2a461d8 100644
+--- a/Package.swift
++++ b/Package.swift
+@@ -78,9 +78,13 @@ let reactNativeHeaderProducts: [Target.Dependency] = [
+ // `sentry_cocoa_version` in RNSentry.podspec. The checksum is the SHA256 of the
+ // archive, which is what both `pod install` and SwiftPM verify.
+ let sentryCocoaVersion = "9.37.1"
+-let sentryCocoaChecksum = "22174ed89b687008810ccdd19a9c717eb960eefe5a1796deea90dcae08d448d8"
++// Moyo: the dynamic build (Sentry-Dynamic.xcframework.zip). Xcode 27.1 embeds a
++// static framework binary target by stripping it and injecting a stub binary, and
++// that step runs `lipo -create` with no inputs and fails the app build. A dynamic
++// framework embeds normally. Checksum: SHA-256 of the 9.37.1 release asset.
++let sentryCocoaChecksum = "1200bbe7fbdf5c457e3f6502c7bd55769074b26adfc4659780e36a1f77657184"
+ 
+-let sentryCocoa: Target.Dependency = "Sentry"
++let sentryCocoa: Target.Dependency = "Sentry-Dynamic"
+ 
+ let rnSentryDependencies: [Target.Dependency] =
+     ["RNSentrySwift", "RNSentryCpp", sentryCocoa] + reactNativeHeaderProducts
+@@ -97,9 +101,9 @@ let package = Package(
+     ],
+     targets: [
+         .binaryTarget(
+-            name: "Sentry",
++            name: "Sentry-Dynamic",
+             url: "https://github.com/getsentry/sentry-cocoa/releases/download/"
+-                + "\(sentryCocoaVersion)/Sentry.xcframework.zip",
++                + "\(sentryCocoaVersion)/Sentry-Dynamic.xcframework.zip",
+             checksum: sentryCocoaChecksum
+         ),
+         // SwiftPM cannot mix Swift with Objective-C(++) in one target, so the

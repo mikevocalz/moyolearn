@@ -2,12 +2,10 @@
 // is a side-effect import because the SDK has to be initialised, not rendered —
 // see src/telemetry.ts for what is and is not enabled, and why.
 import "../src/telemetry";
-// Registers the ExecuTorch resource-fetcher adapter. Side-effect import, and it
-// has to sit up here with telemetry rather than inside the capture feature: the
-// adapter is module-level state in react-native-executorch and `useOCR` /
-// `useSpeechToText` start fetching in their mount effect, so anything that runs
-// during the capture screen's render is already too late. See
-// src/executorch.native.ts for the failure this fixes (error code 186).
+// ExecuTorch bootstrap: opts out of the package's download analytics before
+// anything can fetch a model. Side-effect import, and it sits up here with
+// telemetry rather than inside the capture feature because the package's hooks
+// start downloading in their mount effect. See src/executorch.native.ts.
 import "../src/executorch";
 
 import { Stack } from "expo-router";
@@ -25,7 +23,7 @@ import { withUniwind } from "uniwind";
 import { AppQueryProvider, SafeAreaProvider, SessionProvider , useAskPermissionsOnLaunch, AccountSheet, AttachSheet, AudioRecorderSheet, CameraSheet, SwitchProfileSheet, UrlSheet, VideoNoteSheet, UploadQueueProvider } from "@acme/app";
 import { BookingSheet } from "../components/BookingSheet";
 import { ShellHeader } from "../components/ShellHeader";
-import { Toaster } from "@acme/ui";
+import { Toaster } from "@acme/app/components";
 import { presets } from "@acme/motion";
 import { MoyoSplash } from "../components/splash/MoyoSplash";
 import { metaWindows } from "../src/spatial/metaWindows";

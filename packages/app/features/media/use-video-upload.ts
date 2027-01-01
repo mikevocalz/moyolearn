@@ -13,7 +13,7 @@
 // SOT: packages/app/features/media/tus-url-storage.ts
 // SOT-KEYWORDS: video upload tus resumable stream bunny progress zustand
 import * as tus from 'tus-js-client';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 import { tusUrlStorage } from './tus-url-storage';
 import { useTransferTray } from './transfer-tray.store';
 import { API_URL } from '../../core/api-url.ts';

@@ -1,6 +1,7 @@
 'use client';
-import { View, Text, Pressable, ScrollView } from '@acme/ui/tw';
-import { Button } from '@acme/ui';
+import { View, Span, Pressable, ScrollView } from '@acme/ui/html';
+import { buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { formatTimeRange } from './format.ts';
 import type { Resource, ScheduleDay } from './model.ts';
 import { slotsForResource, type Slot } from './slots.ts';
@@ -60,13 +61,13 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
               accessibilityState={{ selected: isSelected }}
               className="items-center gap-1"
             >
-              <Text className="text-xs font-medium text-text-muted">{initial}</Text>
+              <Span className="text-xs font-medium text-text-muted">{initial}</Span>
               <View
                 className={`h-9 w-9 items-center justify-center rounded-full ${
                   isSelected ? 'bg-primary' : ''
                 }`}
               >
-                <Text
+                <Span
                   className={`text-sm font-semibold ${
                     isSelected
                       ? 'text-on-primary'
@@ -76,7 +77,7 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
                   }`}
                 >
                   {date.getDate()}
-                </Text>
+                </Span>
               </View>
             </Pressable>
           );
@@ -102,7 +103,7 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
                     : 'border-border/40 bg-surface-sunken'
               }`}
             >
-              <Text
+              <Span
                 className={`text-sm font-medium ${
                   slot.available ? 'text-text' : 'text-text-muted/60'
                 }`}
@@ -111,7 +112,7 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
                   { ...slot, id: iso, resourceId: resource.id, title: '', kind: 'block' },
                   day.timeZone,
                 )}
-              </Text>
+              </Span>
             </Pressable>
           );
         })}
@@ -120,10 +121,9 @@ export function BookingSurface({ day, resource, onBook }: BookingSurfaceProps) {
       {/* The kit's Button has no `disabled`, so the unavailable state is the
           absence of a press handler plus a dimmed surface, not a fake prop. */}
       <Button
-        variant="primary"
+        {...buttonLook({ variant: 'primary', className: `w-full ${selectedSlot ? '' : 'opacity-50'}` })}
         title="Book appointment"
         onPress={selectedSlot ? () => onBook(selectedSlot) : undefined}
-        className={`w-full ${selectedSlot ? '' : 'opacity-50'}`}
       />
     </View>
   );

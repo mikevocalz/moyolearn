@@ -24,6 +24,8 @@ export const HomeworkPracticeSets: CollectionConfig = {
   // VERSIONS OFF — the canary defaults them ON (see Leads.ts); a shadow copy
   // of an answer key is a second place the key lives, swept by nothing.
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'practiceSetId',
     defaultColumns: ['practiceSetId', 'learnerAuthId', 'guardianAuthId', 'status'],

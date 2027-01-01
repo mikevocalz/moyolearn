@@ -16,8 +16,12 @@
  * SOT-KEYWORDS: xr question presentation mapping rive view model labels locale answer text phase
  */
 
-import type { XrLearningQuestion } from '@acme/ui/xr';
-import { answerReady, rivePhaseOf, type XrQuestionFlowState } from '@acme/app/features/tutor/xr-question.store.ts';
+import type { XrLearningQuestion } from '@acme/app/components/xr';
+import {
+  answerReady,
+  rivePhaseOf,
+  type XrQuestionFlowState,
+} from '@acme/app/features/tutor/xr-question.store.ts';
 import type { QuestionChromePresentation } from './question-chrome-bind';
 
 const INTERACTION_LABEL: Record<XrLearningQuestion['interaction'], string> = {

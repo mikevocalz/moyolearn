@@ -8,7 +8,7 @@ One surface, as
 | --- | --- | --- | --- |
 | Marketing | `/`, `/motion-lab`, `/globe-lab`, `/chapters-lab` | `www.moyolearn.com` | prerendered to static HTML at build time |
 
-Pages are built from the shared kit (`@acme/ui`) rather than a parallel set of
+Pages are built from the shared semantic layer (`@acme/ui/html`) and kit (`@acme/app/components`) rather than a parallel set of
 marketing components, and a crawler reads their copy without executing
 JavaScript.
 
@@ -28,14 +28,14 @@ admin was built) and
 
 ## Commands
 
-Run from the repo root (or from this directory with `pnpm <script>`):
+Run from the repo root (or from this directory with `bun run <script>`):
 
 ```bash
-pnpm --filter web-vite dev        # dev server with SSR, HMR and Fast Refresh
-pnpm --filter web-vite build      # client + SSR builds, then the prerender pass
-pnpm --filter web-vite preview    # serve the built output
-pnpm --filter web-vite typecheck  # tsc --noEmit
-pnpm --filter web-vite lint       # eslint (shared flat config)
+bun run --filter web-vite dev        # dev server with SSR, HMR and Fast Refresh
+bun run --filter web-vite build      # client + SSR builds, then the prerender pass
+bun run --filter web-vite preview    # serve the built output
+bun run --filter web-vite typecheck  # tsc --noEmit
+bun run --filter web-vite lint       # eslint (shared flat config)
 ```
 
 Node must satisfy the root `engines` field (`>=24.15.0 <26`); the machine's
@@ -112,7 +112,7 @@ dist/server/server.js    the SSR fetch handler
 HTML files: `index.html`, `chapters-lab/`, `globe-lab/`, `motion-lab/`:
 
 ```bash
-pnpm --filter web-vite build
+bun run --filter web-vite build
 find apps/web-vite/dist/client -name '*.html'   # four files
 ```
 
@@ -133,7 +133,7 @@ published for Metro, not for Node. Anything Metro-shaped that reaches this app's
 import tree has to be named in `ssr.noExternal` **and** in `optimizeDeps.include`
 for both environments, or the page silently client-renders. `vite.config.ts`
 documents each failure mode with the exact error text it produces. Check
-`pnpm dev` as well as `pnpm build` after touching that config — they fail
+`bun run dev` as well as `bun run build` after touching that config — they fail
 differently and independently.
 
 Tokens only, as everywhere: spacing and colour come from

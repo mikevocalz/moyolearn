@@ -6,14 +6,14 @@ It shares Moyo's Expo Router entry and opens Viro's existing ImmersiveSpace.
 
 ## Build on a Mac
 
-Use Xcode 27.1 or later, CocoaPods, Node and the repository's pinned pnpm
+Use Xcode 27.1 or later, CocoaPods, Node and the repository's pinned Bun
 version. The Nitro V1 packages declare swift-tools-version 6.4, which Xcode 26
 cannot read.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter mobile visionos:prepare
-pnpm --filter mobile visionos:build
+bun install --frozen-lockfile
+bun run --filter mobile visionos:prepare
+bun run --filter mobile visionos:build
 ```
 
 `visionos:prepare` checks for both Apple SDKs, builds both ViroKit slices from
@@ -24,7 +24,7 @@ under `.cache/visionos` and is not committed. Its cache key includes the pinned
 source, Xcode build, and both SDK versions; missing shader output invalidates it.
 
 Open `Moyo.xcworkspace` for device signing; select your development team and Vision
-Pro. Start Metro with `pnpm --filter mobile dev`; Debug loads JS from Metro. Pair
+Pro. Start Metro with `bun run --filter mobile dev`; Debug loads JS from Metro. Pair
 Logitech Muse in the headset settings and allow accessory tracking. Test tip
 contact and side-button drawing, pressure, disconnect cancellation, immersive
 exit/reentry, and persisted strokes after the raster refresh.
@@ -32,7 +32,7 @@ exit/reentry, and persisted strokes after the raster refresh.
 ## Integration
 
 - Both Viro Expo plugins are registered. Native project files are already generated.
-- A pnpm patch applies the Viro PR #2 pen source and compiled JS/plugin to the
+- A patch (root `patchedDependencies`) applies the Viro PR #2 pen source and compiled JS/plugin to the
   exact `3.0.1-moyo.1` archive, retaining its Android changes.
 - Metro keeps the existing navigation, Three and lib0 rules while routing visionOS
   React Native imports to `@reactvision/react-native-visionos` and React imports
@@ -74,7 +74,7 @@ This project has not run on Vision Pro. ReactVision's verified stack is Expo 57
 The visionOS fork is installed alongside mobile RN. CocoaPods and runtime
 compatibility of Moyo's other native dependencies still need the Mac build above.
 Old version-specific patch-package patches from the SDK 57 guide are deliberately
-not applied to SDK 58; Moyo uses pnpm patches. Source/JS tests do not establish
+not applied to SDK 58; Moyo uses `patchedDependencies` patches. Source/JS tests do not establish
 native compatibility or stylus focus behavior.
 
 Guide: https://viro-community.readme.io/docs/visionos-setup-guide
@@ -98,7 +98,7 @@ There are two missing implementations, not just a platform flag:
    not recognize the `canvasSource` descriptor. Its Metal consumer must retain
    IOSurfaces across rendering and synchronize producer/consumer GPU work.
 
-The pnpm Apple canvas patch fixes the existing IOSurface allocation API, C
+The Apple canvas patch fixes the existing IOSurface allocation API, C
 bridge visibility, invalid dimension handling, and use-after-disposal calls.
 It does not supply either missing renderer implementation. Production retains
 native fallback controls until that complete path passes native validation.

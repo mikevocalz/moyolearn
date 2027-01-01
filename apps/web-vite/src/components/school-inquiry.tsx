@@ -6,8 +6,7 @@
 import { useMemo, useRef } from 'react';
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { Button, Input, Label, Link, Paragraph, View } from '@acme/ui/primitives';
-import { Container, Heading } from '@acme/ui/typography';
+import { Button, Input, Label, Link, Paragraph, View, Container, Heading } from '@acme/ui/html';
 import { APP_ORIGIN } from '@/app-links';
 
 const inputClass =

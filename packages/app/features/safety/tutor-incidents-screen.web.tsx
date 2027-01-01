@@ -5,8 +5,7 @@
 // SOT: ./tutor-incidents-content.tsx · design/screens/tutor/tutor.incidents/contract.md
 // SOT-KEYWORDS: tutor incidents screen web filed lifecycle container
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { TutorIncidentsContent } from './tutor-incidents-content';
 
 export function TutorIncidentsScreen() {

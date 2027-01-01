@@ -135,7 +135,7 @@ export const palette = {
   ...brandScales,
   /*
     The brand identities, as ALIASES of the scales above — the logo's own inks
-    (packages/ui/logo-fill.ts maps #3C2357 -> moyo-purple, #0A9FA6 -> moyo-teal,
+    (packages/app/components/logo-fill.ts maps #3C2357 -> moyo-purple, #0A9FA6 -> moyo-teal,
     #E55545 -> moyo-coral, #F4A629 -> moyo-mango) and the four pastels that used
     to be unrelated one-off values.
 
@@ -263,6 +263,14 @@ export const semantic = {
   focus: { light: palette.gold[500], dark: palette.gold[400] },
   danger: { light: '#D31F2B', dark: '#FF7A85' },
   'on-danger': { light: palette.white, dark: '#3D0508' },
+  /*
+    NYC-Tron UI status roles. The library styles Badge, Banner, StatusDot,
+    progress and toasts with `success` and `info` (plus the danger/accent/
+    primary roles above). They reuse the schoolhouse marks rather than adding
+    hues: success is the `grade` green, info is the brand teal.
+  */
+  success: { light: palette.forest[600], dark: palette.forest[300] },
+  info: { light: palette.lagoon[700], dark: palette.lagoon[300] },
 
   // ---- schoolhouse aliases (PR-0) -------------------------------------------
   // The design language is classroom stationery, so the tokens are named for the
@@ -303,7 +311,7 @@ export const semantic = {
 
     A swatch is a SAMPLE, not a surface: it shows the learner what the stroke
     will look like, and the stroke is drawn by Quickdraw on its light paper in
-    both schemes (see `packages/ui/whiteboard.types.ts` for why the board is
+    both schemes (see `packages/app/components/whiteboard.types.ts` for why the board is
     always light). A chip that darkened at night would be advertising a colour
     the board cannot draw.
 
@@ -761,10 +769,10 @@ export const contentWidths = {
  * `extraLarge` so tablets, desktop windows and connected displays do not
  * plateau at the 1200dp policy. TS-only export (not emitted to CSS): consumers are
  * layout policy modules that compare numbers, starting with
- * `packages/ui/adaptive-panes/constants.ts`.
+ * `packages/app/components/adaptive-panes/constants.ts`.
  *
  * TWO WIDTH SYSTEMS COEXIST, deliberately — see
- * `packages/ui/size-class.constants.ts` for the other one: a binary
+ * `packages/app/components/size-class.constants.ts` for the other one: a binary
  * `compact|regular` split at 768 that TutorStage and DashboardShell hold the
  * line on. These five-band classes drive multi-pane layouts; the 768 split
  * drives one-column/two-column decisions. Do not merge them by nudging numbers.
@@ -839,7 +847,7 @@ export const motion = {
   },
   /**
    * The one named spring. Values are the kit's existing `ScaleIn` spring
-   * (packages/ui/motion.tsx), so the Reanimated and Legend Motion paths settle
+   * (packages/app/components/motion.tsx), so the Reanimated and Legend Motion paths settle
    * the same way. `css` is the same feel as a CSS `linear()` curve (web-designer-pro
    * motion.md §1) for surfaces with no spring solver; it lives in a custom
    * property because some toolchains drop `linear()` inside a shorthand.
@@ -1384,7 +1392,7 @@ export const siteFontFamilies = {
  * leaves a corridor of dead space no layout can absorb.
  *
  * Keys stay kebab like `typeScale`, so Tailwind emits `text-site-hero` directly.
- * Every key must also appear in `RAMP_FONT_SIZES` in packages/ui/tv.ts or
+ * Every key must also appear in `RAMP_FONT_SIZES` in packages/ui/html/tv.ts or
  * tailwind-merge reads it as a COLOUR and deletes it — see that file's header.
  */
 export const siteTypeScale = {

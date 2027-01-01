@@ -16,13 +16,13 @@
 //      docs/design/overhaul-v2/G-navigation-maps.md §3.1 ·
 //      docs/pack/36-role-navigation-flows.md §3.1
 // SOT-KEYWORDS: band gate permission fallback learner surface url deep link guard subjects progress
-
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '@acme/app';
-import { LoadingSkeleton } from '@acme/ui';
-import { View } from '@acme/ui/tw';
+import { skeletonPulse } from '@acme/app/components';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { View } from '@acme/ui/html';
 import { HOT_NAV_LEARNER_BY_BAND } from './nav';
 import type { AgeBand } from './nav';
 
@@ -63,7 +63,7 @@ export function BandGate({
   if (status === 'loading' || offBand) {
     return (
       <View className="flex-1">
-        <LoadingSkeleton count={6} className="m-inset" />
+        <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={6} />
       </View>
     );
   }

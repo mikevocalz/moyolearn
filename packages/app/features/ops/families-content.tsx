@@ -19,8 +19,12 @@
 //   Structure only.
 import { Link } from 'solito/link';
 import { useRouter } from 'solito/navigation';
-import { Badge, Button, EmptyState, Heading, LoadingSkeleton, ReadFailure } from '@acme/ui';
-import { Text, View } from '@acme/ui/primitives';
+import { ReadFailure, badgeLook, skeletonPulse, buttonLook, emptyStateIconTile } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Heading, HtmlText, View } from '@acme/ui/html';
 import { readFailureCopy } from '../../core/read-failure-copy.ts';
 import { STAGE_TONE } from './ops.data';
 import type { FamilyGroup } from './family-groups';
@@ -34,18 +38,18 @@ function FamilyRow({ group }: { group: FamilyGroup }) {
       <View className="gap-stack rounded-card border-2 border-border bg-surface-raised p-inset shadow-card">
         <View className="flex-row flex-wrap items-start justify-between gap-element">
           <View className="min-w-0 flex-1 gap-0">
-            <Text className="text-body font-semibold text-text">{group.family}</Text>
-            <Text className="text-caption text-text-muted">
+            <HtmlText className="text-body font-semibold text-text">{group.family}</HtmlText>
+            <HtmlText className="text-caption text-text-muted">
               {group.leads} {group.leads === 1 ? 'lead' : 'leads'} in the pipeline
-            </Text>
+            </HtmlText>
           </View>
-          <Text className="font-mono text-data text-text">{group.totalValue}</Text>
+          <HtmlText className="font-mono text-data text-text">{group.totalValue}</HtmlText>
         </View>
         <View className="flex-row flex-wrap items-center gap-element">
           {group.stages.map((stage) => (
-            <Badge key={stage} label={stage} tone={STAGE_TONE[stage]} />
+            <Badge {...badgeLook(STAGE_TONE[stage])} key={stage} label={stage} />
           ))}
-          {group.needsAttention ? <Badge label="Needs attention" tone="attention" /> : null}
+          {group.needsAttention ? <Badge {...badgeLook('attention')} label="Needs attention" /> : null}
         </View>
       </View>
     </Link>
@@ -72,9 +76,9 @@ export function FamiliesScreen() {
         <Heading level={1} size="display-sm" className="text-text">
           Families
         </Heading>
-        <Text className="text-body-lg text-text-muted">
+        <HtmlText className="text-body-lg text-text-muted">
           Every household in the funnel, with where its leads stand.
-        </Text>
+        </HtmlText>
       </View>
 
       <View className="gap-stack">
@@ -85,7 +89,7 @@ export function FamiliesScreen() {
           count={status === 'success' ? String(families.length) : undefined}
         />
         {status === 'pending' ? (
-          <LoadingSkeleton count={4} />
+          <LoadingSkeleton className={skeletonPulse} count={4} />
         ) : status === 'error' ? (
           <ReadFailure
             title={failure.title}
@@ -95,11 +99,11 @@ export function FamiliesScreen() {
             }}
             action={
               failure.signedOut ? (
-                <Button title="Sign in" onPress={() => router.push('/login')} />
+                <Button {...buttonLook()} title="Sign in" onPress={() => router.push('/login')} />
               ) : (
                 <Button
+                  {...buttonLook({ variant: 'ghost' })}
                   title="Open the pipeline"
-                  variant="ghost"
                   onPress={() => router.push(leadsRootPath())}
                 />
               )
@@ -107,15 +111,15 @@ export function FamiliesScreen() {
           />
         ) : families.length === 0 ? (
           <EmptyState
-            icon={<Text className="text-title">＋</Text>}
+            illustration={<View aria-hidden className={emptyStateIconTile}>{<HtmlText className="text-title">＋</HtmlText>}</View>}
             title="No families yet"
             description="Families appear here as leads join the pipeline — add your first lead on the Leads page."
             /* The copy's "add your first lead" is a live door now, not a
                sentence about a door somewhere else. */
             action={
               <Button
+                {...buttonLook({ variant: 'outline' })}
                 title="Add your first lead"
-                variant="outline"
                 onPress={() => router.push(leadsRootPath())}
               />
             }

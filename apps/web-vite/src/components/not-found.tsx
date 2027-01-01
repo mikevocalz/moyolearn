@@ -18,7 +18,7 @@
  *      docs/site/copy-deck.md §1 (the nav's four product pages, in deck order)
  * SOT-KEYWORDS: not found 404 unmatched route dead end exits marketing web-vite
  */
-import { Link, List, ListItem, Paragraph } from '@acme/ui/primitives';
+import { Link, List, ListItem, Paragraph } from '@acme/ui/html';
 import { SitePage } from '@/components/site-page';
 import { PageSection } from '@/components/page-section';
 import { APP_LOGIN, APP_START } from '@/app-links';

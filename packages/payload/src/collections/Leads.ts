@@ -36,6 +36,16 @@ export const Leads: CollectionConfig = {
     in ops will ever open.
   */
   versions: false,
+  /*
+    No authorship stamping. Payload 4 canary (2026-12) defaults `authorship` ON
+    for every collection: a hidden polymorphic `createdBy`/`updatedBy`
+    relationship to the auth collections, stored in a `<table>_rels` join
+    table. Identity here is an `*AuthId` text pointer, never a relationship to
+    `users` (doc 13 §5), no checked-in SQL creates those join tables, and the
+    repositories write with `overrideAccess: true` and no `req.user`, so the
+    stamp would be empty anyway. Every collection in this package sets it off.
+  */
+  authorship: false,
   indexes: [
     // The dashboard's default read is "this org, needing attention, newest
     // first". A composite index matches that access path; three single-column

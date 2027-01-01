@@ -5,11 +5,10 @@ import {
   EnrichedTextInput,
   type EnrichedTextInputInstance,
 } from 'react-native-enriched-html';
-import { View, Text } from '@acme/ui/tw';
-import { AudioPlayer } from '@acme/ui';
+import { View, Span, Section } from '@acme/ui/html';
+import { AudioPlayer } from '../../components';
 import { uploadVoiceNote } from '../media';
 import { useRecordAudio, useRecordVideo } from '../editor/record-media';
-import { Section } from '@acme/ui/primitives';
 import { palette } from '@acme/theme';
 import {
   COALESCE_MS,
@@ -187,7 +186,7 @@ export function NotesEditor({
 
   return (
     <Section className="gap-element">
-      <Text className="text-sm font-medium text-text">{label}</Text>
+      <Span className="text-sm font-medium text-text">{label}</Span>
 
       <EditorToolbar context={context} activeState={activeState} onOpenSettings={onOpenSettings} />
 

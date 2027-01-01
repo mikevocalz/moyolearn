@@ -7,7 +7,7 @@
 // SOT: ./incident-queue-content.tsx · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: safety queue screen native org incident triage tab inset shell contract
 
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { IncidentQueueContent } from './incident-queue-content';
 
 export function SafetyQueueScreen() {

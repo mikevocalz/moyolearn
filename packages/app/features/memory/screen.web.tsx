@@ -4,8 +4,7 @@
 // SOT: docs/pack/07-security-child-ai-safety-spec.md §S27
 // SOT-KEYWORDS: memory s27 screen feature web
 
-import { Main } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { Main, Container } from '@acme/ui/html';
 import { MemoryContent } from './memory-content';
 
 export function MemoryScreen() {

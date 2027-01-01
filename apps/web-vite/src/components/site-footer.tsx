@@ -30,9 +30,10 @@
  * SOT-KEYWORDS: site footer sitemap compliance coppa ferpa contact reduce motion
  *               toggle brand logo web-vite
  */
-import { MoyoLearnLogo } from '@acme/ui/brand';
-import { Container, Text } from '@acme/ui/typography';
+import { MoyoLearnLogo } from '@acme/app/components/brand';
 import {
+  Container,
+  Text,
   Button,
   Footer,
   Link,
@@ -42,7 +43,7 @@ import {
   Paragraph,
   View,
   useHydrated,
-} from '@acme/ui/primitives';
+} from '@acme/ui/html';
 import { useLocation } from '@tanstack/react-router';
 import { APP_LOGIN } from '@/app-links';
 import { usePerfStore } from '@/stores/perf-store';

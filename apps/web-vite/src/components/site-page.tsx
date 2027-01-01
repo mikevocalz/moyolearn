@@ -12,8 +12,7 @@
  * SOT-KEYWORDS: site page shell content page legal footer nav landmark
  */
 import { ReactNode } from 'react';
-import { Container, Heading } from '@acme/ui/typography';
-import { Link, Main, Paragraph, Section, View } from '@acme/ui/primitives';
+import { Container, Heading, Link, Main, Paragraph, Section, View } from '@acme/ui/html';
 import { SiteNav } from '@/components/site-nav';
 import { SiteFooter } from '@/components/site-footer';
 

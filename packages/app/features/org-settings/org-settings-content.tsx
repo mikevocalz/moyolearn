@@ -22,8 +22,13 @@
 // SOT: design/screens/org/org.settings/contract.md · docs/38-front-door-and-flow.md §5B
 // SOT-KEYWORDS: org settings content identity plan seats status owner finance role wall pw-05
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar, Badge, Button, Card, FadeIn, Heading, LoadingSkeleton, PlanCard, Text } from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, PlanCard, cardLook, badgeLook, buttonLook, avatarFrame, skeletonPulse } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import { useAppSession } from '../../providers/session';
 import { useEntitlements } from '../../providers/entitlements';
 import { entitlementStateOf, isBusinessPlan, type SubscriptionState } from '@acme/auth';
@@ -53,8 +58,8 @@ export function OrgSettingsContent({ read }: { read: OrgSettingsRead }) {
           <Heading level={1} size="display-sm">Organization settings</Heading>
           <Text tone="muted">Your organization’s identity and plan.</Text>
         </Section>
-        <Card className="gap-element">
-          <Badge label="Owners and finance" tone="neutral" />
+        <Card {...cardLook({ className: 'gap-element' })}>
+          <Badge {...badgeLook('neutral')} label="Owners and finance" />
           <Text>These settings aren’t yours to read.</Text>
           <Text variant="caption" tone="muted">
             Organization settings are owner and finance work. Nothing is wrong with your account.
@@ -62,7 +67,7 @@ export function OrgSettingsContent({ read }: { read: OrgSettingsRead }) {
           {/* org.safety's no_data idiom: the wall carries a way out, because a
               correct refusal with no door is still a dead end. */}
           <View className="self-start">
-            <Button title="Back to Overview" variant="outline" onPress={() => router.push('/ops')} />
+            <Button {...buttonLook({ variant: 'outline' })} title="Back to Overview" onPress={() => router.push('/ops')} />
           </View>
         </Card>
       </View>
@@ -102,13 +107,13 @@ function IdentityCard({ read }: { read: Extract<OrgSettingsRead, { state: 'ok' }
   const name = org?.name ?? membershipName ?? 'Your organization';
 
   return (
-    <Card className="gap-4">
+    <Card {...cardLook({ className: 'gap-4' })}>
       <View className="gap-1">
         <Text variant="heading">Identity</Text>
         <Text variant="caption" tone="muted">How Moyo shows your organization.</Text>
       </View>
       <View className="flex-row items-center gap-stack">
-        <Avatar name={name} imageUri={org?.logoUrl} size="lg" />
+        <Avatar rounded={false} className={avatarFrame} name={name} imageUri={org?.logoUrl} size="lg" />
         <View className="flex-1 gap-0.5">
           <TWText className="text-body-lg font-semibold text-text">{name}</TWText>
           {org ? (
@@ -136,7 +141,7 @@ function PlanSection() {
   const { subscription, loaded } = useEntitlements();
 
   return (
-    <Card className="gap-4">
+    <Card {...cardLook({ className: 'gap-4' })}>
       <View className="gap-1">
         <Text variant="heading">Plan</Text>
         <Text variant="caption" tone="muted">What your organization is on, and where it stands.</Text>
@@ -144,7 +149,7 @@ function PlanSection() {
       {!loaded ? (
         // Webhook truth has not arrived; guessing a plan state here is how a
         // paying org reads as unpaid for a frame (entitlement store law).
-        <LoadingSkeleton variant="card" count={1} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={1} />
       ) : (
         <PlanSummary subscription={subscription} />
       )}
@@ -221,7 +226,7 @@ function PlanSummary({ subscription }: { subscription: SubscriptionState }) {
         // Non-blocking by design: past_due keeps writing (entitlements.ts) and
         // this banner never locks the org out of its own settings.
         <View className="gap-element rounded-card border-2 border-border bg-surface-sunken p-inset">
-          <Badge label="Payment issue" tone="attention" />
+          <Badge {...badgeLook('attention')} label="Payment issue" />
           <Text>
             {endDate
               ? `Your last payment didn’t go through. Access continues while it retries, through ${endDate}.`

@@ -1,7 +1,20 @@
 import { Tabs } from 'expo-router';
-import { Bell, CalendarDays, FileText, Home, LineChart, Sparkles, Users } from '@acme/ui/icons';
+import {
+  Bell,
+  CalendarDays,
+  FileText,
+  Home,
+  LineChart,
+  Sparkles,
+  Users,
+} from '@acme/app/components/icons';
 import { ShellHeader } from '../../../../components/ShellHeader';
-import { ShellPaneEdges, ShellTabBar, useShellNavigationPlacement, type ShellTabItem } from '../../../../components/ShellTabBar';
+import {
+  ShellPaneEdges,
+  ShellTabBar,
+  useShellNavigationPlacement,
+  type ShellTabItem,
+} from '../../../../components/ShellTabBar';
 
 /**
  * Guardian tabs — doc 36 §3.2: Home · Reports · Alerts · Family, adopted by

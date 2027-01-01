@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { AppRegistry, useColorScheme } from 'react-native';
 import { semantic } from '@acme/theme';
 import { SafeAreaProvider, whenLaunchPermissionsAsked } from '@acme/app';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { spatialPanels } from '../../modules/spatial-panels';
 import type { MetaWindowPlacement } from './metaWindowTypes';
 import { attachedWindowFrame, panelLaunchSizeDp, usePanelPlacementStore } from './panelWindowsCore';

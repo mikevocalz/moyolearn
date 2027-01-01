@@ -27,10 +27,10 @@ import { useRouter, useSegments } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { navChrome } from '@acme/theme';
-import { useReducedMotion } from '@acme/ui';
-import { Pressable, Text, View } from '@acme/ui/tw';
-import { haptics } from '@acme/ui/haptics';
-import { ChevronLeft } from '@acme/ui/icons';
+import { useReducedMotion } from '@acme/app/components';
+import { Pressable, Span, View } from '@acme/ui/html';
+import { haptics } from '@acme/app/components/haptics';
+import { ChevronLeft } from '@acme/app/components/icons';
 import { useShellNavigationPlacement } from './ShellTabBar';
 
 const NAV_RAIL_WIDTH = parseInt(navChrome.rail, 10);
@@ -114,9 +114,9 @@ export function ShellBackRail({ children }: { children: ReactNode }) {
         <View className="aspect-square h-nav-indicator items-center justify-center rounded-control">
           <ChevronLeft size={24} className="text-on-surface-footer" />
         </View>
-        <Text numberOfLines={1} className="text-label font-semibold text-on-surface-footer">
+        <Span numberOfLines={1} className="text-label font-semibold text-on-surface-footer">
           Back
-        </Text>
+        </Span>
       </Pressable>
     </View>
   ) : null;

@@ -8,7 +8,7 @@
  * the *interface* locale queue (doc 16 §3) and tutoring in any non-English
  * language is gated behind per-language safety evals that do not exist. The
  * four cards below are the committed replacements, and `check-copy-law.mjs`
- * scans this file on every `pnpm lint`.
+ * scans this file on every `bun run lint`.
  *
  * ANCHORS. Each card points at a real place its claim is actually about:
  *

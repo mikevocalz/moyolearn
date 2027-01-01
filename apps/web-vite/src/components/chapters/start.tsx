@@ -37,8 +37,17 @@ import {
   monthlyPriceLine,
   CONSUMER_PLANS,
 } from '@acme/auth/plan-catalog';
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { Link, List, ListItem, Paragraph, Section, View } from '@acme/ui/primitives';
+import {
+  Container,
+  Heading,
+  Text,
+  Link,
+  List,
+  ListItem,
+  Paragraph,
+  Section,
+  View,
+} from '@acme/ui/html';
 import { APP_START } from '@/app-links';
 import { useMotionScene } from '@/motion';
 import type { MotionScene } from '@/motion';

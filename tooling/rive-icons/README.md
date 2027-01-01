@@ -26,7 +26,7 @@ against the 24-unit Lucide viewBox.
 ## fill-scene.mjs
 
 Fills the remaining `<!-- @... -->` markers in `scene.rml` with the mechanical
-blocks driven by `packages/ui/xr/board-chrome-layout.ts`: ink swatches, the
+blocks driven by `packages/app/components/xr/board-chrome-layout.ts`: ink swatches, the
 grouped hit-rect nodes (`ToolsHits`/`InksHits` — slid 3000u off-artboard by the
 Palette layer because opacity does not gate Rive hit-testing), state machine
 layers, pointer listeners (`command` + `commandSeq` writes), the `Is index i`

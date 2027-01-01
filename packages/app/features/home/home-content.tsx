@@ -2,9 +2,10 @@
 // Dashboard home — mirrors the liquid-glass template's structure (greeting,
 // hero, stats grid, quick actions, projects) on the kit's tokens, with
 // Legend Motion in place of Reanimated.
-import { ArrowUp, ImagePlus } from '@acme/ui/icons';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Card, Heading, PressScale, Text, FadeIn, ScaleIn } from '@acme/ui';
+import { ArrowUp, ImagePlus } from '@acme/app/components/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { PressScale, FadeIn, ScaleIn, cardLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
 import { useRouter } from 'solito/navigation';
 import { useAppSession } from '../../providers/session';
 import { LearnerTodayContent } from './learner-today-screen';
@@ -163,7 +164,7 @@ export function HomeContent() {
           <View className="gap-stack">
             {PROJECTS.map((project, i) => (
               <FadeIn key={project.name} delay={360 + i * 60}>
-                <Card className="gap-stack">
+                <Card {...cardLook({ className: 'gap-stack' })}>
                   <View className="flex-row items-center gap-2.5">
                     <View className={`h-2.5 w-2.5 rounded-full ${BAR[project.tone]}`} />
                     <TWText className="flex-1 text-base font-semibold text-text">{project.name}</TWText>

@@ -39,10 +39,13 @@
 // spacing tiers are docs 02/08.
 // SOT: docs/pack/31-grade-voice-safety-incidents.md §5.3 · docs/design/route-audit-36.md §1 · docs/pack/36-role-navigation-flows.md §3.4
 // SOT-KEYWORDS: safety incident queue content org mobile triage sla breach unassigned s4 severity status list
-
-import { Section, View } from '@acme/ui/tw';
-import { Badge, Card, EmptyState, Heading, LoadingSkeleton, Text, VirtualList } from '@acme/ui';
-import { ShieldCheck } from '@acme/ui/icons';
+import { Section, View, Heading, Text } from '@acme/ui/html';
+import { VirtualList, badgeLook, cardLook, skeletonPulse, emptyStateIconTile } from '../../components';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { ShieldCheck } from '@acme/app/components/icons';
 import { incidentQueueItemsFrom, unassignedS4Line, type IncidentQueueItem } from './queue-view.ts';
 import { useIncidentQueue } from './use-incident-queue.ts';
 
@@ -53,7 +56,7 @@ const day = (iso: string): string =>
 function QueueRow({ item }: { item: IncidentQueueItem }) {
   return (
     <View className="flex-row items-center gap-stack border-b-2 border-border px-4 py-3">
-      <Badge label={item.severity} tone={item.tone} />
+      <Badge {...badgeLook(item.tone)} label={item.severity} />
       <View className="flex-1 gap-0.5">
         <Text>{item.category}</Text>
         <Text variant="caption" tone="muted">
@@ -97,8 +100,8 @@ export function IncidentQueueContent() {
         </View>
 
         {interrupt !== null ? (
-          <Card className="gap-element">
-            <Badge label="Needs a person now" tone="danger" />
+          <Card {...cardLook({ className: 'gap-element' })}>
+            <Badge {...badgeLook('danger')} label="Needs a person now" />
             <Text>{interrupt}</Text>
             <Text variant="caption" tone="muted">
               An S4 stops the child’s session until a person clears it. Triage it from the web
@@ -123,8 +126,8 @@ interface BodyProps {
 function Body({ loading, denied, error, items }: BodyProps) {
   if (denied) {
     return (
-      <Card className="mx-4 gap-element">
-        <Badge label="Owners and managers" tone="neutral" />
+      <Card {...cardLook({ className: 'mx-4 gap-element' })}>
+        <Badge {...badgeLook('neutral')} label="Owners and managers" />
         <Text>This queue isn’t yours to read.</Text>
         <Text variant="caption" tone="muted">
           Incident triage is owner and manager work. Nothing is wrong with your account.
@@ -136,7 +139,7 @@ function Body({ loading, denied, error, items }: BodyProps) {
   if (loading) {
     return (
       <View className="gap-element px-4">
-        <LoadingSkeleton variant="card" count={3} />
+        <LoadingSkeleton className={skeletonPulse} variant="card" count={3} />
       </View>
     );
   }
@@ -148,8 +151,8 @@ function Body({ loading, denied, error, items }: BodyProps) {
   */
   if (error !== null) {
     return (
-      <Card className="mx-4 gap-element">
-        <Badge label="Not loaded" tone="attention" />
+      <Card {...cardLook({ className: 'mx-4 gap-element' })}>
+        <Badge {...badgeLook('attention')} label="Not loaded" />
         <Text>We couldn’t reach the queue.</Text>
         <Text variant="caption" tone="muted">
           This needs a connection. Nothing has changed — open the tab again in a moment.
@@ -162,7 +165,7 @@ function Body({ loading, denied, error, items }: BodyProps) {
     return (
       <EmptyState
         className="flex-1"
-        icon={<ShieldCheck size={28} className="text-text-muted" />}
+        illustration={<View aria-hidden className={emptyStateIconTile}>{<ShieldCheck size={28} className="text-text-muted" />}</View>}
         title="Nothing waiting"
         description="No incident in this org owes anybody an answer. New reports land here as they are filed."
       />

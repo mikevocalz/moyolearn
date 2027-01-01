@@ -2,7 +2,7 @@
 // Fills the non-icon `<!-- @... -->` markers in the BoardChrome scene.rml.
 //
 // Everything here is mechanical repetition driven by the layout contract in
-// packages/ui/xr/board-chrome-layout.ts: 7 ink swatches + close on the inks
+// packages/app/components/xr/board-chrome-layout.ts: 7 ink swatches + close on the inks
 // row, a state machine layer per boolean-driven visual, one listener cluster
 // per hit rect, and the BoardChrome view model. Generating keeps the hit
 // rects, property ids and command codes traceable to that file instead of

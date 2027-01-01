@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const LUCIDE = join(ROOT, 'node_modules/lucide-react-native/dist/cjs/icons')
-const OUT_DIR = join(ROOT, 'packages/ui/xr/premium/icon-atlas')
+const OUT_DIR = join(ROOT, 'packages/app/components/xr/premium/icon-atlas')
 const PNG_DIR = join(OUT_DIR, 'png')
 
 // Curated panel/flyout icon set (kebab-case lucide names). Add here to grow it.

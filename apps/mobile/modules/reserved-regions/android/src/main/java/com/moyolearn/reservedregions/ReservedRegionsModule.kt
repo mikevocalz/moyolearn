@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
  * angle. The state exported here is FLAT / HALF_OPENED plus orientation,
  * occlusion and separation; callers must not synthesize an angle from it.
  *
- * SOT: packages/ui/reserved-regions.types.ts
+ * SOT: packages/app/components/reserved-regions.types.ts
  * SOT-KEYWORDS: expo modules v2 android windowmanager foldingfeature hinge fold posture
  */
 @Record

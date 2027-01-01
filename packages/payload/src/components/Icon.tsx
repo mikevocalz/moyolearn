@@ -6,10 +6,10 @@
  * "M" in it, and that class has no rule anywhere in the repo. It is the real
  * mark now, which is also the art the admin's sibling surfaces use.
  *
- * SOT: packages/ui/MoyoMark.tsx · apps/mobile/assets/images/favicon.png
+ * SOT: packages/app/components/MoyoMark.tsx · apps/mobile/assets/images/favicon.png
  * SOT-KEYWORDS: payload admin icon brand graphics mark glyph moyo
  */
-import { MoyoMark } from '@acme/ui/brand';
+import { MoyoMark } from '@acme/app/components/brand';
 
 export function Icon() {
   // Payload's icon slot is a square around 28px; sized by width because the

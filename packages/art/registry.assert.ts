@@ -2,7 +2,7 @@
  * Compile-time assertions for the art register.
  *
  * These are the register's invariants stated so that breaking one fails
- * `pnpm --filter @acme/art typecheck` rather than shipping. There is no
+ * `bun run --filter @acme/art typecheck` rather than shipping. There is no
  * runtime code here and nothing imports it — `tsc` is the test runner.
  *
  * SOT: ./registry.ts

@@ -37,7 +37,7 @@
  * SOT-KEYWORDS: globe nodes cards leader lines projected dom keyboard list a11y
  *               braintrust anchors reveal phase
  */
-import { Button, List, ListItem, Text } from '@acme/ui/primitives';
+import { Button, List, ListItem, HtmlText } from '@acme/ui/html';
 import { useEffect, useRef } from 'react';
 import { globeApi } from './api';
 import {
@@ -222,8 +222,8 @@ export function NodeLayer({ interactive }: NodeLayerProps) {
                   (isActive ? 'shadow-moyo-3' : 'shadow-moyo-2')
                 }
               >
-                <Text className="text-site-label uppercase text-moyo-secondary">{node.title}</Text>
-                <Text className="text-site-body text-moyo-ink">{node.body}</Text>
+                <HtmlText className="text-site-label uppercase text-moyo-secondary">{node.title}</HtmlText>
+                <HtmlText className="text-site-body text-moyo-ink">{node.body}</HtmlText>
               </Button>
             </ListItem>
           );

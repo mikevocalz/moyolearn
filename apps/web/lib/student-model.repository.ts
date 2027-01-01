@@ -143,7 +143,7 @@ export async function loadAssignedGradeBand(ctx: Parameters<LoadGradeBand>[0]): 
 
 async function readStoredGradeBand(ctx: Parameters<LoadGradeBand>[0]) {
   return withPayload(async (payload) => {
-    const user = await payload.findByID({ collection: 'users', id: ctx.learnerId }).catch(() => null);
+    const user = await payload.findByID({ collection: 'users', overrideAccess: true, id: ctx.learnerId }).catch(() => null);
     return (user as { gradeBand?: string } | null)?.gradeBand;
   });
 }
@@ -151,6 +151,6 @@ async function readStoredGradeBand(ctx: Parameters<LoadGradeBand>[0]) {
 /** The write half of `loadGradeBand`. Doc 07 §3 layer 1's band, persisted. */
 export const saveGradeBand: SaveGradeBand = async (ctx, gradeBand) => {
   await withPayload((payload) =>
-    payload.update({ collection: 'users', id: ctx.learnerId, data: { gradeBand } }),
+    payload.update({ collection: 'users', overrideAccess: true, id: ctx.learnerId, data: { gradeBand } }),
   );
 };

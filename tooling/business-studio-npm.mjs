@@ -3,6 +3,7 @@
 // SOT-KEYWORDS: business studio dependency npm latest catalog evidence
 import { readFile, writeFile, mkdir, glob } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
+import { parseBunLock, lockedPackages } from './bun-lock.mjs';
 
 export const TARGETS = Object.freeze([
   'react-native-gesture-handler', 'react-native-reanimated', 'react-native-worklets',
@@ -37,32 +38,57 @@ export function packageReceipt(name, data, checkedAt) {
 }
 
 export function updateCatalog(source, receipts) {
-  // Deliberately bounded to the default catalog; refuse aliases/duplicate entries
-  // rather than interpreting arbitrary YAML or rewriting unrelated SDK pins.
+  // Deliberately bounded to the root package.json's default Bun catalog
+  // (workspaces.catalog); refuse duplicate entries rather than letting
+  // JSON.parse keep the last one, and never rewrite unrelated SDK pins.
+  let manifest;
+  try { manifest = JSON.parse(source); } catch { throw new Error('Root package.json is not valid JSON'); }
+  const catalog = manifest?.workspaces?.catalog;
+  if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) throw new Error('Default Bun catalog (workspaces.catalog) not found');
   const lines = source.split('\n');
-  const begin = lines.findIndex((line) => line === 'catalog:');
-  if (begin < 0) throw new Error('Default pnpm catalog not found');
-  let end = lines.findIndex((line, index) => index > begin && /^[^\s#]/.test(line));
-  if (end < 0) end = lines.length;
+  const heads = lines.flatMap((line, index) => (/^(\s*)"catalog": \{\s*$/.test(line) ? [index] : []));
+  if (heads.length !== 1) throw new Error('Default Bun catalog (workspaces.catalog) not found exactly once');
+  const begin = heads[0];
+  const indent = /^(\s*)/.exec(lines[begin])[1];
+  const end = lines.findIndex((line, index) => index > begin && line.startsWith(`${indent}}`));
+  if (end < 0) throw new Error('Default Bun catalog is not closed');
+  const entry = /^(\s+)"((?:[^"\\]|\\.)+)": "((?:[^"\\]|\\.)*)"(,?)\s*$/;
   const changes = [];
+  const bumped = [];
   for (const receipt of receipts) {
     const matches = [];
     for (let index = begin + 1; index < end; index += 1) {
-      const match = /^(  )(?:(['"])([^'"]+)\2|([^\s:]+)):\s+([^\s#]+)(.*)$/.exec(lines[index]);
-      if (match && (match[3] ?? match[4]) === receipt.name) matches.push({ index, match });
+      const match = entry.exec(lines[index]);
+      if (match && match[2] === receipt.name) matches.push({ index, match });
     }
     if (matches.length > 1) throw new Error(`${receipt.name}: duplicate catalog entries`);
     if (!matches.length) {
+      if (Object.hasOwn(catalog, receipt.name)) throw new Error(`${receipt.name}: catalog entry is not on its own line`);
       if (REQUIRED.includes(receipt.name)) throw new Error(`${receipt.name}: required catalog entry missing`);
       changes.push({ name: receipt.name, previous: null, latest: receipt.version, installed: false });
       continue;
     }
     const { index, match } = matches[0];
-    const key = match[2] ? `${match[2]}${receipt.name}${match[2]}` : receipt.name;
-    changes.push({ name: receipt.name, previous: match[5], latest: receipt.version, installed: true });
-    lines[index] = `  ${key}: ${receipt.version}${match[6]}`;
+    if (catalog[receipt.name] !== match[3]) throw new Error(`${receipt.name}: catalog text and parsed manifest disagree`);
+    changes.push({ name: receipt.name, previous: match[3], latest: receipt.version, installed: true });
+    lines[index] = `${match[1]}"${receipt.name}": "${receipt.version}"${match[4]}`;
+    if (match[3] !== receipt.version) bumped.push({ name: receipt.name, previous: match[3], latest: receipt.version });
   }
-  return { source: lines.join('\n'), changes };
+  // Bun keys patches by exact version. A patch that pnpm applied to whatever
+  // version was installed must follow the bumped pin, or Bun silently drops it.
+  const patchBegin = lines.findIndex((line) => /^ {2}"patchedDependencies": \{\s*$/.test(line));
+  const patchEnd = patchBegin < 0 ? -1 : lines.findIndex((line, index) => index > patchBegin && /^ {2}\}/.test(line));
+  for (const { name, previous, latest } of bumped) {
+    if (!Object.hasOwn(manifest.patchedDependencies ?? {}, `${name}@${previous}`)) continue;
+    if (Object.hasOwn(manifest.patchedDependencies, `${name}@${latest}`)) throw new Error(`${name}: patchedDependencies already names ${latest}`);
+    const key = `"${name}@${previous}": `;
+    const index = lines.findIndex((line, at) => at > patchBegin && at < patchEnd && line.trimStart().startsWith(key));
+    if (index < 0) throw new Error(`${name}: patchedDependencies entry is not on its own line`);
+    lines[index] = lines[index].replace(key, `"${name}@${latest}": `);
+  }
+  const next = lines.join('\n');
+  JSON.parse(next);
+  return { source: next, changes };
 }
 
 // Every installed target must resolve through the audited default catalog.
@@ -79,7 +105,7 @@ export function validateManifestTargets(manifests, catalog) {
         }
       }
     }
-    for (const [selector, specifier] of Object.entries(manifest.pnpm?.overrides ?? {})) {
+    for (const [selector, specifier] of overrideSelectors(manifest)) {
       if (TARGETS.some((name) => selector.split('>').some((part) => part.trim() === name || part.trim().startsWith(`${name}@`)))) {
         if (path === 'package.json' && TARGETS.includes(selector) && specifier === 'catalog:' && catalog.some((entry) => entry.name === selector && entry.installed)) continue;
         throw new Error(`${path}: override ${selector} bypasses studio catalog freshness`);
@@ -88,19 +114,46 @@ export function validateManifestTargets(manifests, catalog) {
   }
 }
 
+// Bun reads top-level `overrides` (npm style, possibly nested) and `resolutions`
+// (Yarn style, "a/b" paths). A leftover pnpm.overrides block is still audited so
+// a stale migration cannot hide a pin. Nested selectors are flattened to "a>b".
+function overrideSelectors(manifest) {
+  const out = [];
+  const walk = (object, prefix) => {
+    for (const [key, value] of Object.entries(object ?? {})) {
+      const selector = prefix ? `${prefix}>${key}` : key;
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        if (Object.hasOwn(value, '.')) out.push([selector, value['.']]);
+        walk(Object.fromEntries(Object.entries(value).filter(([child]) => child !== '.')), selector);
+      } else out.push([selector, value]);
+    }
+  };
+  const yarnPath = (key) => {
+    const parts = [];
+    for (const segment of key.split('/')) {
+      if (parts.length && parts.at(-1).startsWith('@') && !parts.at(-1).includes('/')) parts[parts.length - 1] += `/${segment}`;
+      else parts.push(segment);
+    }
+    return parts.filter((part) => part !== '**').join('>');
+  };
+  walk(manifest.overrides, '');
+  walk(Object.fromEntries(Object.entries(manifest.resolutions ?? {}).map(([key, value]) => [yarnPath(key), value])), '');
+  walk(manifest.pnpm?.overrides, '');
+  return out;
+}
+
 // Frozen installs detect catalog/manifest drift, but they can still install
-// an older optional peer alongside the exact latest version. Audit the resolved
-// package section as well so all installed copies obey the same admission.
+// an older optional peer alongside the exact latest version. Audit every
+// resolved package in bun.lock as well so all installed copies obey the same
+// admission (nested copies appear under "parent/name" keys).
 export function validateLockedTargets(source, receipts) {
-  const packages = source.split('\npackages:\n')[1]?.split('\nsnapshots:\n')[0];
-  if (!packages) throw new Error('pnpm lockfile package section not found');
-  for (const line of packages.split('\n')) {
-    const match = /^  (?:'([^']+)'|"([^"]+)"|([^\s:]+)):$/.exec(line);
-    if (!match) continue;
-    const key = match[1] ?? match[2] ?? match[3];
+  let lock;
+  try { lock = parseBunLock(source); } catch { throw new Error('bun.lock package section not found'); }
+  if (!lock.packages || typeof lock.packages !== 'object' || Array.isArray(lock.packages)) throw new Error('bun.lock package section not found');
+  for (const { key, spec } of lockedPackages(lock)) {
     for (const receipt of receipts) {
-      if (key.startsWith(`${receipt.name}@`) && key !== `${receipt.name}@${receipt.version}`) {
-        throw new Error(`${receipt.name}: lockfile contains nonlatest installed copy ${key}`);
+      if (spec.startsWith(`${receipt.name}@`) && spec !== `${receipt.name}@${receipt.version}`) {
+        throw new Error(`${receipt.name}: lockfile contains nonlatest installed copy ${spec} (${key})`);
       }
     }
   }
@@ -159,7 +212,7 @@ export async function main(args = process.argv.slice(2)) {
   const checkedAt = new Date().toISOString();
   // Read every upstream result before writing anything; no fabricated fallback.
   const receipts = await Promise.all(TARGETS.map((name) => fetchReceipt(name, fetch, checkedAt)));
-  const source = await readFile('pnpm-workspace.yaml', 'utf8');
+  const source = await readFile('package.json', 'utf8');
   const result = updateCatalog(source, receipts);
   const manifests = [];
   for await (const path of glob(['package.json', 'apps/*/package.json', 'packages/*/package.json'])) {
@@ -171,11 +224,11 @@ export async function main(args = process.argv.slice(2)) {
   await mkdir('artifacts/business-studio', { recursive: true });
   await writeFile('artifacts/business-studio/npm-latest.json', JSON.stringify(report, null, 2) + '\n');
   if (args[0] === '--write') {
-    await writeFile('pnpm-workspace.yaml', result.source);
+    await writeFile('package.json', result.source);
     await mkdir('docs/business', { recursive: true });
     await writeFile('docs/business/npm-latest.lock.json', JSON.stringify(report, null, 2) + '\n');
   } else {
-    validateLockedTargets(await readFile('pnpm-lock.yaml', 'utf8'), receipts);
+    validateLockedTargets(await readFile('bun.lock', 'utf8'), receipts);
     validateSavedReceipt(JSON.parse(await readFile('docs/business/npm-latest.lock.json', 'utf8')), receipts, result.changes);
     const outdated = result.changes.filter((item) => item.installed && item.previous !== item.latest);
     if (outdated.length) throw new Error(`Not latest: ${outdated.map((item) => `${item.name} ${item.previous} -> ${item.latest}`).join(', ')}`);

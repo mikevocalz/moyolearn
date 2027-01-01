@@ -20,8 +20,7 @@
 // SOT-KEYWORDS: movement meter web gsap kinetrell signature session report
 import { compileMotion, movementBar } from '@acme/motion';
 import { GsapMotionProvider, Motion } from '@acme/motion/web';
-import { Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Text, View } from '@acme/ui/html';
 import { METER_CLASS, meterGeometry, type MovementMeterProps } from './movement-meter.shared.ts';
 
 const compiled = compileMotion(movementBar);

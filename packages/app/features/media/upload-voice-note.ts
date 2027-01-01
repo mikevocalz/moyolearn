@@ -10,7 +10,7 @@
 // player that 404s forever.
 // SOT: packages/app/features/editor/upload.ts
 // SOT-KEYWORDS: voice note upload audio waveform bunny presign editor inline
-import type { VoiceRecording } from '@acme/ui';
+import type { VoiceRecording } from '../../components';
 import { uploadTransport } from './transport';
 import { renderWaveform } from './render-waveform';
 import { fileSize } from './file-size';

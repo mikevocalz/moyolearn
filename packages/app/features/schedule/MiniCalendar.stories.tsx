@@ -1,7 +1,7 @@
 // SOT-KEYWORDS: minicalendar calendar month grid stories schedule day picker
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { Text, View } from '@acme/ui/tw';
+import { Span, View } from '@acme/ui/html';
 import { MiniCalendar } from './MiniCalendar';
 
 const meta = { title: 'Schedule/MiniCalendar' } satisfies Meta;
@@ -27,9 +27,9 @@ export const Default: Story = {
           onSelect={setSelected}
           onMonthChange={setMonth}
         />
-        <Text className="font-mono text-caption text-text-muted">
+        <Span className="font-mono text-caption text-text-muted">
           selected {selected.toDateString()}
-        </Text>
+        </Span>
       </View>
     );
   },

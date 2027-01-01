@@ -101,7 +101,7 @@ now generate8;7 remains retained as the exact hardware-tested baseline. To prese
 native outputs during iteration, capture an unrelated-source fingerprint with
 `tooling/sync-forge-bluetooth-installed.mjs /tmp/native-before.json --snapshot`,
 regenerate with `tooling/vendor-forge-pen-connect.mjs /path/to/nitro-forge --bluetooth-only`,
-update only the archive dependency lock using `pnpm install --lockfile-only --ignore-scripts --no-frozen-lockfile`,
+update only the archive dependency lock using `bun install --lockfile-only --ignore-scripts --no-frozen-lockfile`,
 then run the sync tool with the same fingerprint path. It copies changed BLE
 files only, compares all packed/installed bytes, and rejects changes to other
 native source/config mtimes. It preserves all build/.cxx directories. A frozen

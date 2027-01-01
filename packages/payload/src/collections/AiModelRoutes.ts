@@ -42,6 +42,8 @@ export const AiModelRoutes: CollectionConfig = {
   // Mandatory repo rule: do not silently add an unswept _v shadow table.
   // Durable audit events must be implemented separately before promotion.
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   fields: [
     {
       name: 'lane',

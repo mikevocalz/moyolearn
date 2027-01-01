@@ -51,21 +51,15 @@
 // Structure only. Tones, type ramp and spacing tiers are docs 02/08.
 // SOT: design/screens/guardian/guardian.calendar/contract.md · docs/pack/04-screen-briefs.md §S13
 // SOT-KEYWORDS: family calendar child chip agenda day strip exits open child past report empty
-
 import { useMemo } from 'react';
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Avatar,
-  Button,
-  Card,
-  EmptyState,
-  FadeIn,
-  Heading,
-  PressScale,
-  Text,
-} from '@acme/ui';
-import { ArrowRight, CalendarDays } from '@acme/ui/icons';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { FadeIn, PressScale, emptyStateIconTile, buttonLook, cardLook, avatarFrame } from '../../components';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { ArrowRight, CalendarDays } from '@acme/app/components/icons';
 import { useFamilyStore } from '../family/family.store';
 import { weekOf, type FamilyEvent } from './family-calendar.data';
 import { useFamilyCalendarStore } from './family-calendar.store';
@@ -228,7 +222,7 @@ export function FamilyCalendarContent() {
               that, and this surface simply cannot ask it guardian-side.
             */
             <EmptyState
-              icon={<CalendarDays size={28} className="text-text-muted" />}
+              illustration={<View aria-hidden className={emptyStateIconTile}>{<CalendarDays size={28} className="text-text-muted" />}</View>}
               title="Nothing booked this week"
               description={
                 childFilter === null
@@ -238,16 +232,16 @@ export function FamilyCalendarContent() {
               action={
                 childFilter === null ? (
                   <Button
+                    {...buttonLook({ variant: 'outline' })}
                     title="See your children"
-                    variant="outline"
                     onPress={() => {
                       router.push('/children');
                     }}
                   />
                 ) : (
                   <Button
+                    {...buttonLook({ variant: 'outline' })}
                     title="Show the whole family"
-                    variant="outline"
                     onPress={() => selectChild(null)}
                   />
                 )
@@ -279,14 +273,14 @@ function EventRow({
   onOpenReport: (() => void) | null;
 }) {
   return (
-    <Card className="gap-element">
+    <Card {...cardLook({ className: 'gap-element' })}>
       <PressScale
         onPress={onOpenChild}
         outerClassName="w-full"
         className="w-full flex-row items-center gap-stack"
         aria-label={`${event.title}, ${event.childName}, ${event.timeLabel}`}
       >
-        <Avatar name={event.childName} size="sm" />
+        <Avatar rounded={false} className={avatarFrame} name={event.childName} size="sm" />
         <View className="flex-1 gap-0.5">
           <TWText className="text-base font-semibold text-text">{event.title}</TWText>
           <TWText className="text-sm text-text-muted">
@@ -296,7 +290,7 @@ function EventRow({
         <ArrowRight size={18} className="text-text-muted" />
       </PressScale>
       {onOpenReport !== null ? (
-        <Button title="Read the report" variant="ghost" className="self-start" onPress={onOpenReport} />
+        <Button {...buttonLook({ variant: 'ghost', className: 'self-start' })} title="Read the report" onPress={onOpenReport} />
       ) : null}
     </Card>
   );

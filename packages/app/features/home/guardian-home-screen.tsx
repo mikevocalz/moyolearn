@@ -21,10 +21,11 @@
 // Acorns — You/Kid switcher pinned at the top of home re-scopes every section below (mobbin.com/screens/96c15ebb-251f-4261-b474-b4cf3c74d36a)
 // SOT: docs/pack/36-role-navigation-flows.md §3.2 · docs/pack/34-session-summary-reports.md · docs/pack/37-onboarding-dual-pane.md §2 · docs/work/pr-100/contract.md §Routes
 // SOT-KEYWORDS: guardian home screen family feed shell landing children cards whats next switcher wards homework upload
-
 import { useRouter } from 'solito/navigation';
-import { ScrollView, Section, Text as TWText, View } from '@acme/ui/tw';
-import { Button, Card, Container, FadeIn, Text } from '@acme/ui';
+import { ScrollView, Section, Span as TWText, View, Container, Text } from '@acme/ui/html';
+import { FadeIn, cardLook, buttonLook } from '../../components';
+import { Card } from '@nyc-tron/ui/components/Card';
+import { Button } from '@nyc-tron/ui/components/Button';
 import { useGuardianWhatsNext } from '../onboarding/guardian/whats-next.store';
 import { useActiveChild } from '../family/family.store';
 import { GUARDIAN_UPLOAD_PATH } from '../homework/guardian-assign-sheet';
@@ -91,7 +92,7 @@ function WhatsNextCard() {
 
   return (
     <FadeIn>
-      <Card className="mb-4 gap-stack">
+      <Card {...cardLook({ className: 'mb-4 gap-stack' })}>
         <TWText className="text-title font-semibold text-text">What happens next</TWText>
         <TWText className="text-body text-text">
           Your child opens Moyo on their device and signs in with the code — nothing else to set
@@ -100,7 +101,7 @@ function WhatsNextCard() {
         <TWText className="text-body text-text">
           After their first session, their first report lands right here in this feed.
         </TWText>
-        <Button variant="ghost" title="Got it" onPress={dismiss} />
+        <Button {...buttonLook({ variant: 'ghost' })} title="Got it" onPress={dismiss} />
       </Card>
     </FadeIn>
   );

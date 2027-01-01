@@ -3,8 +3,14 @@
 // side effect have no semantic RNW equivalent. No app chrome or drag handlers.
 // SOT: docs/business/semantic-gestures.md · packages/ui/html/dom.web.tsx
 // SOT-KEYWORDS: semantic primitive isolated email document download browser geometry
-import type { EmailRowRect } from '../email-reorder';
-import { emailPreviewDocument } from '../email-document-policy';
+import { emailPreviewDocument } from './email-document-policy';
+
+/**
+ * A measured row of the isolated document. Structurally identical to
+ * `EmailRowRect` in packages/app/components/email-reorder.ts — declared here
+ * because this package depends only on @acme/theme and cannot import the app.
+ */
+export type EmailDocumentRowRect = Readonly<{ id: string; left: number; top: number; width: number; height: number }>;
 
 export function IsolatedEmailDocument({ html, compact, showImages }: { html: string; compact: boolean; showImages: boolean }) {
   return <iframe title="Email design preview. Links are inactive." sandbox="" referrerPolicy="no-referrer"
@@ -21,8 +27,8 @@ export function downloadEmailDocument(content: string, filename: string): void {
   } finally { anchor.remove(); setTimeout(() => URL.revokeObjectURL(url), 1_000); }
 }
 
-export function readEmailRows(scope: string, ids: readonly string[]): readonly EmailRowRect[] {
-  const rows: EmailRowRect[] = [];
+export function readEmailRows(scope: string, ids: readonly string[]): readonly EmailDocumentRowRect[] {
+  const rows: EmailDocumentRowRect[] = [];
   for (const id of ids) {
     const node = document.getElementById(`${scope}-${id}`);
     if (!node) return [];

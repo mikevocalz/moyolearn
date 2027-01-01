@@ -20,22 +20,11 @@
 // Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding learner s22 first-run hello subjects tiny win screen
-
 import { useStore } from 'zustand';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import {
-  Avatar,
-  Button,
-  Dial,
-  FadeIn,
-  Heading,
-  MessageBubble,
-  PressScale,
-  ScaleIn,
-  Text,
-  AudioPlayer,
-  useInstanceStore,
-} from '@acme/ui';
+import { Section, View, Span as TWText, Heading, Text } from '@acme/ui/html';
+import { Dial, FadeIn, MessageBubble, PressScale, ScaleIn, AudioPlayer, useInstanceStore, buttonLook, avatarFrame } from '../../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
 import { useLearnerFirstRun } from './store';
 import {
   canAdvance,
@@ -99,7 +88,7 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
             {/* A child's target comes from the age band (doc 08 §2.4), so the
                 kit's 44 default is the wrong one on this screen. */}
             {back ? (
-              <Button variant="ghost" size="xl" title="Back" onPress={() => setStep(back)} />
+              <Button {...buttonLook({ variant: 'ghost', size: 'xl' })} title="Back" onPress={() => setStep(back)} />
             ) : null}
             <View
               accessibilityRole="progressbar"
@@ -152,7 +141,7 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
           <Section className="items-center gap-group">
             {/* Replika gives the character the frame and puts one action under it.
                 The tutor IS the screen here (doc 06 §5's "full hot dial"). */}
-            <Avatar name="Natalie" size="xl" />
+            <Avatar rounded={false} className={avatarFrame} name="Natalie" size="xl" />
             {/* The bubble IS the caption (doc 37 §2 "captioned always"): these
                 are the words the baked clip speaks, on screen before, during and
                 after any audio — the words are the content, the voice is the
@@ -168,18 +157,15 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
               <AudioPlayer uri={greeting.uri} label="Natalie says hi" className="w-full" />
             ) : greeting.phase === 'silent' ? null : (
               <Button
-                size="lg"
-                variant="outline"
+                {...buttonLook({ variant: 'outline', size: 'lg', disabled: greeting.phase === 'loading', className: 'min-h-target-child w-full' })}
                 title={greeting.phase === 'loading' ? 'One sec…' : 'Hear Natalie say hi'}
-                className="min-h-target-child w-full"
                 onPress={() => void hearGreeting()}
                 disabled={greeting.phase === 'loading'}
               />
             )}
             <Button
-              size="lg"
+              {...buttonLook({ size: 'lg', className: 'min-h-target-child w-full' })}
               title="Hi Natalie"
-              className="min-h-target-child w-full"
               onPress={() => forward && setStep(forward)}
             />
           </Section>
@@ -230,10 +216,9 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
               })}
             </View>
             <Button
-              size="lg"
+              {...buttonLook({ size: 'lg', disabled: !ready, className: 'min-h-target-child w-full' })}
               title="That's it"
               disabled={!ready}
-              className="min-h-target-child w-full"
               onPress={() => forward && setStep(forward)}
             />
           </Section>
@@ -243,7 +228,7 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
 
         {step === 'snap' ? (
           <Section className="items-center gap-group">
-            <Avatar name="Natalie" size="xl" />
+            <Avatar rounded={false} className={avatarFrame} name="Natalie" size="xl" />
             {/* No sample worksheet: the asset doc 37 §2 imagined does not exist
                 yet (open item, doc 37 §2 amendment), and a pretend worksheet
                 would make the first Snap a rehearsal of nothing. Their own
@@ -254,18 +239,15 @@ export function LearnerFirstRunContent({ onDone, onTrySnap }: LearnerFirstRunPro
               homework and I&apos;ll look at it with you. Want to try?
             </MessageBubble>
             <Button
-              size="lg"
+              {...buttonLook({ size: 'lg', className: 'min-h-target-child w-full' })}
               title="Try it on your homework"
-              className="min-h-target-child w-full"
               onPress={onTrySnap}
             />
             {/* The explicit skip doc 37 §2 requires: a full-size button, not a
                 corner link a child cannot find — declining is a real choice. */}
             <Button
-              size="lg"
-              variant="outline"
+              {...buttonLook({ variant: 'outline', size: 'lg', className: 'min-h-target-child w-full' })}
               title="Maybe later"
-              className="min-h-target-child w-full"
               onPress={onDone}
             />
           </Section>
@@ -302,7 +284,7 @@ function Win({ onNext }: { onNext: () => void }) {
           That&apos;s it. That&apos;s how this works — you try, I help, you get there. Ready when
           you are.
         </MessageBubble>
-        <Button size="lg" title="Let's go" className="min-h-target-child w-full" onPress={onNext} />
+        <Button {...buttonLook({ size: 'lg', className: 'min-h-target-child w-full' })} title="Let's go" onPress={onNext} />
       </Section>
     );
   }

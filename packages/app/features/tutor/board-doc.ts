@@ -27,7 +27,7 @@
 // SOT-KEYWORDS: tutor board document yjs crdt collaboration persistence origin undo diff quickdraw
 
 import * as Y from 'yjs';
-import type { WhiteboardDiff, WhiteboardSnapshot } from '@acme/ui';
+import type { WhiteboardDiff, WhiteboardSnapshot } from '../../components';
 
 /**
  * Who a change came from, and it is load-bearing in three places at once.

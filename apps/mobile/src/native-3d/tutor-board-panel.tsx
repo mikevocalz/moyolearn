@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import type { TutorXrBoardPanelProps } from '@acme/app/features/tutor/tutor-xr-screen.types.ts';
-import { PANEL_HEIGHT_M, spatialSpacing } from '@acme/ui/xr';
+import { PANEL_HEIGHT_M, spatialSpacing } from '@acme/app/components/xr';
 import { RiveBoardPanel } from './rive-board-panel';
 
 /* Half the grip bar's height (rive-board-panel GRIP_H). */

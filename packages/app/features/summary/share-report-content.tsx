@@ -18,8 +18,7 @@
 //   generated report shared as a standalone branded page). Structure only.
 // SOT: docs/pack/34-session-summary-reports.md §3 §5
 // SOT-KEYWORDS: teacher share content read only branded classroom context signed crops no session
-import { Text } from '@acme/ui';
-import { View } from '@acme/ui/primitives';
+import { Text, View } from '@acme/ui/html';
 import type { TeacherShareView } from './summary.service.ts';
 import { ReportBody } from './report-blocks.tsx';
 

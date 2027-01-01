@@ -1,7 +1,12 @@
 import { Tabs } from 'expo-router';
-import { Calendar, FileText, User, Users } from '@acme/ui/icons';
+import { Calendar, FileText, User, Users } from '@acme/app/components/icons';
 import { ShellHeader } from '../../../../components/ShellHeader';
-import { ShellPaneEdges, ShellTabBar, useShellNavigationPlacement, type ShellTabItem } from '../../../../components/ShellTabBar';
+import {
+  ShellPaneEdges,
+  ShellTabBar,
+  useShellNavigationPlacement,
+  type ShellTabItem,
+} from '../../../../components/ShellTabBar';
 
 /**
  * Tutor tabs — doc 36 §3.3: Today (sessions timeline) · Learners (my roster →

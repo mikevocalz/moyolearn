@@ -20,10 +20,11 @@
 // error after submit). Structure only; style stays on docs 02/08.
 // SOT: docs/pack/06-auth-onboarding-spec.md §5
 // SOT-KEYWORDS: onboarding guardian s21 consent children grants screen
-
 import { useRouter } from 'solito/navigation';
-import { Section, View, Text as TWText } from '@acme/ui/tw';
-import { Button, FadeIn, Heading, ScaleIn, TextField } from '@acme/ui';
+import { Section, View, Span as TWText, Heading } from '@acme/ui/html';
+import { FadeIn, ScaleIn, buttonLook } from '../../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { TextField } from '@nyc-tron/ui/components/TextField';
 import { authClient, getAuthMode, useAppSession } from '../../../providers/session';
 import { useGuardianWhatsNext } from './whats-next.store';
 import { ConsentFlowContent } from '../consent/consent-flow-content';
@@ -199,7 +200,7 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
             Step {index} of {total}
           </TWText>
           {/* H3 — a way out from every step, not only backwards one at a time. */}
-          <Button variant="ghost" title="Save & exit" onPress={onExit} />
+          <Button {...buttonLook({ variant: 'ghost' })} title="Save & exit" onPress={onExit} />
         </View>
       </FadeIn>
 
@@ -234,7 +235,7 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
             </TWText>
           ) : (
             <>
-              <TextField
+              <TextField id="guardian-your-name"
                 label="Your name"
                 value={draft.guardianName}
                 onChangeText={(guardianName: string) => patch({ guardianName })}
@@ -242,9 +243,9 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
                 textContentType="name"
                 editable={!account.busy && !account.verifyPending}
               />
-              <TextField
+              <TextField id="guardian-your-email"
                 label="Your email"
-                hint="Yours, not your child’s. Children here never have an email address."
+                helperText="Yours, not your child’s. Children here never have an email address."
                 value={draft.email}
                 onChangeText={(email: string) => patch({ email })}
                 inputMode="email"
@@ -256,9 +257,9 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
               {/* Password rules validate live and per field (Kit, doc 06 §5),
                   and only once something has been typed: an empty form that
                   is already red is a scolding, not a hint. */}
-              <TextField
+              <TextField id="guardian-password"
                 label="Password"
-                hint="Twelve characters or more. Length beats symbols."
+                helperText="Twelve characters or more. Length beats symbols."
                 value={account.password}
                 onChangeText={(password: string) => patchAccount({ password, feedback: null })}
                 secureTextEntry
@@ -266,7 +267,7 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
                 autoComplete="new-password"
                 textContentType="newPassword"
                 editable={!account.busy}
-                error={account.password ? guardianAccountProblems(accountInput).password : undefined}
+                errorText={account.password ? guardianAccountProblems(accountInput).password : undefined}
               />
               {/* One live region for both registers; see sign-in-content.tsx. */}
               {account.feedback ? (
@@ -285,14 +286,14 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
               ) : null}
               {account.verifyPending ? (
                 <Button
-                  variant="ghost"
+                  {...buttonLook({ variant: 'ghost', disabled: account.busy })}
                   title="Send the link again"
                   onPress={() => void resend()}
                   disabled={account.busy}
                 />
               ) : null}
               <Button
-                variant="ghost"
+                {...buttonLook({ variant: 'ghost' })}
                 title="Already have an account? Sign in"
                 onPress={() => router.push('/onboarding/sign-in')}
               />
@@ -316,9 +317,9 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
           <Heading level={1} size="title">
             Name your family
           </Heading>
-          <TextField
+          <TextField id="guardian-what-should-moyo-call-your-famil"
             label="What should Moyo call your family?"
-            hint="A last name works — it’s what your children will see on their screen."
+            helperText="A last name works — it’s what your children will see on their screen."
             value={draft.familyName}
             onChangeText={(familyName: string) => patch({ familyName })}
           />
@@ -372,12 +373,12 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
             >
               {/* DOB first: it selects the consent regime, so asking it after the
                   credentials would let a guardian fill a form the answer invalidates. */}
-              <TextField
+              <TextField id={`guardian-child-${i}-date-of-birth`}
                 label="Date of birth"
-                hint="YYYY-MM-DD. This sets which rules protect them, so it can’t be changed later."
+                helperText="YYYY-MM-DD. This sets which rules protect them, so it can’t be changed later."
                 value={child.dob}
                 onChangeText={(dob: string) => patchChild(i, { dob })}
-                error={problems(child).dob}
+                errorText={problems(child).dob}
               />
               {consentRegime(child.dob) !== 'unknown' ? (
                 <TWText className="text-caption text-text-muted">
@@ -386,32 +387,32 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
                     : '13 or older — they can sign in themselves, you still control permissions.'}
                 </TWText>
               ) : null}
-              <TextField
+              <TextField id={`guardian-child-${i}-what-should-the-tutor-call-them`}
                 label="What should the tutor call them?"
                 value={child.displayName}
                 onChangeText={(displayName: string) => patchChild(i, { displayName })}
-                error={problems(child).displayName}
+                errorText={problems(child).displayName}
               />
-              <TextField
+              <TextField id={`guardian-child-${i}-username`}
                 label="Username"
-                hint="Not their full name, and never an email."
+                helperText="Not their full name, and never an email."
                 value={child.username}
                 onChangeText={(username: string) => patchChild(i, { username })}
-                error={problems(child).username}
+                errorText={problems(child).username}
               />
-              <TextField
+              <TextField id={`guardian-child-${i}-password`}
                 label="Password"
-                hint="Twelve characters or more. Length beats symbols."
+                helperText="Twelve characters or more. Length beats symbols."
                 value={child.password}
                 onChangeText={(password: string) => patchChild(i, { password })}
-                error={problems(child).password}
+                errorText={problems(child).password}
                 secureTextEntry
               />
               {/* H3 — a wrongly added child is removable, not permanent. */}
-              <Button variant="ghost" title="Remove" onPress={() => removeChild(i)} />
+              <Button {...buttonLook({ variant: 'ghost' })} title="Remove" onPress={() => removeChild(i)} />
             </View>
           ))}
-          <Button variant="outline" title="Add a child" onPress={addChild} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Add a child" onPress={addChild} />
         </Section>
       ) : null}
 
@@ -443,10 +444,11 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
 
       <View className="flex-row gap-stack">
         {back ? (
-          <Button variant="outline" title="Back" onPress={() => setStep(back)} />
+          <Button {...buttonLook({ variant: 'outline' })} title="Back" onPress={() => setStep(back)} />
         ) : null}
         {forward ? (
           <Button
+            {...buttonLook({ disabled: !ready || committing || account.busy })}
             title={
               committing || account.busy
                 ? 'Saving…'
@@ -462,7 +464,7 @@ export function GuardianOnboardingContent({ onExit }: { onExit: () => void }) {
           // which keeps the draft. On web the paywall owns both exits, so this
           // would be a third completion button and is left out; on native the
           // flow ends on handoff and this is the only exit that completes it.
-          <Button title="Finish setup" onPress={complete} />
+          <Button {...buttonLook()} title="Finish setup" onPress={complete} />
         )}
       </View>
     </View>

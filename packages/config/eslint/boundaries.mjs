@@ -45,11 +45,31 @@ export const FORBID_DEEP_IMPORTS = [
   },
 ];
 
-// packages/ui is pure presentation: no domains, no backends, no navigation.
+// packages/ui is the semantic HTML layer (`@acme/ui/html`) and pure
+// presentation: no domains, no backends, no navigation, no product components.
 export const FORBID_DOMAIN_FROM_UI = [
   {
     group: ['@acme/app', '@acme/app/*', '@acme/payload*'],
     message: 'packages/ui depends only on @acme/theme.',
+  },
+];
+
+// packages/app/components holds the product components. They sit inside
+// packages/app but below its features: a component takes data as props and
+// never reaches up into a screen, a domain, the app barrel or the backend.
+export const FORBID_FEATURES_FROM_COMPONENTS = [
+  {
+    group: [
+      '**/features',
+      '**/features/**',
+      '@acme/app',
+      '@acme/app/features/*',
+      '@acme/app/server',
+      '@acme/app/marketing*',
+      '@acme/payload*',
+    ],
+    message:
+      'packages/app/components must not import packages/app/features (or the app barrel/server/backend) — pass data in as props.',
   },
 ];
 

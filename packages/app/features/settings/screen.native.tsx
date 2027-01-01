@@ -1,6 +1,5 @@
 'use client';
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { SettingsContent } from './settings-content';
 
 export function SettingsScreen() {

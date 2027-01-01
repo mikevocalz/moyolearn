@@ -7,7 +7,6 @@
 // not match the canonical route.
 // SOT: apps/web/components/site/nav.ts · packages/app/providers/session/shell.ts
 // SOT-KEYWORDS: role shell sidebar rail nav guard switcher hot cool
-
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import Image from 'next/image';
@@ -27,10 +26,12 @@ import {
 } from '@acme/app';
 import type { ActiveContextKind, Membership, AppUser, OrgBranding } from '@acme/app';
 import { isBillingRole } from '@acme/auth';
-import { DashboardShell, LoadingSkeleton, Menu, MoyoLearnLogo, NavDrawerButton, RoleScope, TenantScope } from '@acme/ui';
-import type { MenuAction, NavGroup } from '@acme/ui';
-import { Header, Main, Nav, Pressable, View, Text as TWText } from '@acme/ui/tw';
-import { Avatar } from '@acme/ui';
+import { DashboardShell, MoyoLearnLogo, NavDrawerButton, RoleScope, TenantScope, avatarFrame, skeletonPulse } from '@acme/app/components';
+import { Header, Main, Nav, Pressable, View, Span as TWText } from '@acme/ui/html';
+import type { NavGroup } from '@acme/app/components';
+import { Avatar } from '@nyc-tron/ui/components/content/Avatar';
+import { MenuButton, type CommandMenuItem } from '@nyc-tron/ui/components/shell/MenuButton';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
 import {
   Home,
   Compass,
@@ -48,8 +49,14 @@ import {
   Settings,
   Shield,
   Star,
-} from '@acme/ui/icons';
-import { HOT_NAV_BY_ROLE, HOT_NAV_LEARNER_BY_BAND, RAIL_BY_ROLE, PROFILE, useMobileMenu } from './nav';
+} from '@acme/app/components/icons';
+import {
+  HOT_NAV_BY_ROLE,
+  HOT_NAV_LEARNER_BY_BAND,
+  RAIL_BY_ROLE,
+  PROFILE,
+  useMobileMenu,
+} from './nav';
 import type { HotNavKind, NavItem as NavItemSpec, NavGroup as NavGroupSpec } from './nav';
 
 const isActive = (pathname: string, href: string) =>
@@ -178,8 +185,8 @@ function MembershipMenu({ user }: { user: AppUser | null }) {
   const router = useRouter();
   const name = useProfileName();
 
-  const actions: MenuAction[] = useMemo(() => {
-    const out: MenuAction[] = [{ id: 'profile', title: 'Profile & settings' }];
+  const actions: CommandMenuItem[] = useMemo(() => {
+    const out: CommandMenuItem[] = [{ id: 'profile', label: 'Profile & settings' }];
     // G §4 no-duplication law: an item lives in the rail or utility bar's start
     // slot XOR the avatar menu. In institutional shells the ScopeSwitcher owns
     // org/role switching, so the avatar menu keeps only account actions plus
@@ -192,7 +199,7 @@ function MembershipMenu({ user }: { user: AppUser | null }) {
       : memberships;
     if (memberships.length > 1) {
       for (const m of switchable) {
-        out.push({ id: m.id, title: labelForMembership(m) });
+        out.push({ id: m.id, label: labelForMembership(m) });
       }
     }
     return out;
@@ -205,15 +212,16 @@ function MembershipMenu({ user }: { user: AppUser | null }) {
         aria-label="Your profile and settings"
         className="rounded-full transition-shadow duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus hover:ring-2 hover:ring-border-strong"
       >
-        <Avatar name={name} size="md" />
+        <Avatar rounded={false} className={avatarFrame} name={name} size="md" />
       </Link>
     );
   }
 
   return (
-    <Menu
-      actions={actions}
-      onAction={(id) => {
+    <MenuButton
+      label="Your profile and settings"
+      items={actions}
+      onSelect={(id) => {
         if (id === 'profile') {
           router.push(PROFILE.href);
           return;
@@ -233,9 +241,9 @@ function MembershipMenu({ user }: { user: AppUser | null }) {
       }}
     >
       <View className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus hover:ring-2 hover:ring-border-strong">
-        <Avatar name={name} size="md" />
+        <Avatar rounded={false} className={avatarFrame} name={name} size="md" />
       </View>
-    </Menu>
+    </MenuButton>
   );
 }
 
@@ -341,7 +349,7 @@ function HotShell({
 
           {/*
             The SAME control the Cool shell's top bar carries (`NavDrawerButton`
-            in @acme/ui), where this was a 40px `rounded-full` tinted circle
+            in @acme/app/components), where this was a 40px `rounded-full` tinted circle
             against that shell's 44px `rounded-control` square — two shapes for
             one job, and the circle was the kit's only pill-shaped chrome.
 
@@ -413,7 +421,7 @@ function HotShell({
                 profileActive ? 'bg-tenant-surface-subtle' : 'hover:bg-tenant-surface-subtle'
               }`}
             >
-              <Avatar name={name} size="lg" />
+              <Avatar rounded={false} className={avatarFrame} name={name} size="lg" />
               <View className="flex-1 gap-0.5">
                 <TWText className="text-base font-semibold text-tenant-header-foreground">{name}</TWText>
                 <TWText className="text-sm text-tenant-header-muted">Profile & settings</TWText>
@@ -623,7 +631,7 @@ export function RoleShell({ children, allowedKinds, orgBranding }: RoleShellProp
   if (status === 'loading' || misguarded) {
     return (
       <View className="flex-1">
-        <LoadingSkeleton count={6} className="m-inset" />
+        <LoadingSkeleton className={`${skeletonPulse} ${'m-inset'}`} count={6} />
       </View>
     );
   }

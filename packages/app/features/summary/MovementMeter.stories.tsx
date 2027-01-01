@@ -3,7 +3,7 @@
 // SOT: DIRECTION.md §Signatures S1
 // SOT-KEYWORDS: movement meter stories signature filmstrip
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { View } from '@acme/ui/tw';
+import { View } from '@acme/ui/html';
 import { MovementMeter } from './movement-meter';
 
 const meta = { title: 'Summary/MovementMeter', component: MovementMeter } satisfies Meta<

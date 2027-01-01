@@ -13,7 +13,7 @@
 // SOT: packages/app/features/media/video-note.constants.ts
 // SOT-KEYWORDS: video recorder vision-camera native duration limit zustand
 import { useVideoOutput } from 'react-native-vision-camera';
-import { useInstanceStore, useStore } from '@acme/ui';
+import { useInstanceStore, useStore } from '../../components';
 import { VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS } from './video-note.constants.ts';
 
 export type RecorderPhase = 'idle' | 'recording' | 'finished' | 'error';

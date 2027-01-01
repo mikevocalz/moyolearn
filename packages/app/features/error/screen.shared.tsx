@@ -15,8 +15,9 @@
 //   the copy, not an illustration, carries the warmth) ·
 //   https://mobbin.com/screens/a7b3ff5b-38e8-4d00-8b50-0900ee10f423 (Coinbase — a
 //   404 inside app chrome keeps its navigation)
-import { View, H1, Text } from '@acme/ui/tw';
-import { Container, Button, FadeIn, ScaleIn } from '@acme/ui';
+import { View, H1, Span, Container } from '@acme/ui/html';
+import { FadeIn, ScaleIn, buttonLook } from '../../components';
+import { Button } from '@nyc-tron/ui/components/Button';
 
 export interface ErrorScreenProps {
   /** 404 vs generic failure. */
@@ -83,7 +84,7 @@ function TornSheet({ mark }: { mark: string }) {
         ))}
       </View>
 
-      <Text className="pl-section text-center font-display text-display-2xl text-text">{mark}</Text>
+      <Span className="pl-section text-center font-display text-display-2xl text-text">{mark}</Span>
     </ScaleIn>
   );
 }
@@ -116,7 +117,7 @@ export function ErrorScreen({
               here would be the second display moment.
             */}
             <H1 className="font-sans text-title-lg font-semibold text-text">{copy.title}</H1>
-            <Text className="text-body text-text-muted">{copy.body}</Text>
+            <Span className="text-body text-text-muted">{copy.body}</Span>
 
             {/*
               Two actions, because a 404 and a crash have different fixes: most
@@ -128,14 +129,14 @@ export function ErrorScreen({
             <View className="flex-row flex-wrap items-center gap-element pt-element">
               {kind === 'error' && onRetry ? (
                 <>
-                  <Button title="Try again" onPress={onRetry} />
-                  <Button title="Back to home" variant="outline" onPress={onGoHome} />
+                  <Button {...buttonLook()} title="Try again" onPress={onRetry} />
+                  <Button {...buttonLook({ variant: 'outline' })} title="Back to home" onPress={onGoHome} />
                 </>
               ) : (
                 <>
-                  <Button title="Back to home" onPress={onGoHome} />
+                  <Button {...buttonLook()} title="Back to home" onPress={onGoHome} />
                   {onGoBack ? (
-                    <Button title="Go back" variant="outline" onPress={onGoBack} />
+                    <Button {...buttonLook({ variant: 'outline' })} title="Go back" onPress={onGoBack} />
                   ) : null}
                 </>
               )}
@@ -152,8 +153,8 @@ export function ErrorScreen({
             */}
             {reference ? (
               <View className="mt-stack w-full gap-element border-t-2 border-border-faint pt-stack">
-                <Text className="text-caption text-text-muted">Reference</Text>
-                <Text className="font-mono text-data text-text">{reference}</Text>
+                <Span className="text-caption text-text-muted">Reference</Span>
+                <Span className="font-mono text-data text-text">{reference}</Span>
               </View>
             ) : null}
           </FadeIn>

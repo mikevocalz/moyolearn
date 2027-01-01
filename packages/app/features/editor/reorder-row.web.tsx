@@ -1,6 +1,6 @@
 'use client';
-import { Pressable, View } from '@acme/ui/tw';
-import { GripVertical } from '@acme/ui/icons';
+import { Pressable, View } from '@acme/ui/html';
+import { GripVertical } from '@acme/app/components/icons';
 import type { ReorderRowProps } from './reorder-row.types.ts';
 
 /**

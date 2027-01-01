@@ -6,13 +6,12 @@ on:
       - '.github/workflows/visionos.yml'
       - 'apps/mobile/**'
       - 'packages/app/features/tutor/**'
-      - 'packages/ui/xr/**'
+      - 'packages/app/components/xr/**'
       - 'patches/**'
       - 'vendors/**'
       - 'tooling/*visionos*'
       - 'package.json'
-      - 'pnpm-lock.yaml'
-      - 'pnpm-workspace.yaml'
+      - 'bun.lock'
 permissions:
   contents: read
 concurrency:
@@ -27,11 +26,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
       - name: Check native build cache behavior
         run: node --test tooling/visionos-build-cache.test.mjs
       - name: Verify Apple SDKs
@@ -40,12 +40,12 @@ jobs:
           swift --version
           xcrun --sdk xros --show-sdk-version
           xcrun --sdk xrsimulator --show-sdk-version
-      - run: pnpm install --frozen-lockfile
+      - run: bun install --frozen-lockfile
       - name: Build pinned ViroKit and resolve native dependencies
         run: |
           set -o pipefail
           mkdir -p artifacts/visionos
-          pnpm --filter mobile visionos:prepare 2>&1 | tee artifacts/visionos/prepare.log
+          bun run --filter mobile visionos:prepare 2>&1 | tee artifacts/visionos/prepare.log
       - name: Compile app and native tests
         run: |
           set -o pipefail

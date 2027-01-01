@@ -13,7 +13,7 @@
 // SOT: packages/app/features/editor/audio.store.ts
 // SOT-KEYWORDS: voice recorder web mediarecorder audio tutor composer microphone
 import { useEffect, useRef } from 'react';
-import { frameLevel } from '@acme/ui';
+import { frameLevel } from '../../components';
 import { useAudioStore } from './audio.store.ts';
 
 export function AudioRecorderSheet() {

@@ -22,6 +22,8 @@ export const Classes: CollectionConfig = {
     read: ({ req }) => Boolean(req.user),
   },
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   fields: [
     {
       name: 'name',

@@ -33,6 +33,8 @@ export const Sessions: CollectionConfig = {
     row-level diff; a `_sessions_v` shadow table would be rows nothing sweeps.
   */
   versions: false,
+  // Authorship OFF: the canary would add a createdBy/updatedBy `users` relationship (see Leads.ts).
+  authorship: false,
   admin: {
     useAsTitle: 'learner',
     defaultColumns: ['scheduledAt', 'learner', 'subject', 'tutorAuthId', 'status'],

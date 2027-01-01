@@ -7,6 +7,24 @@
   "exports": {
     ".": "./index.ts",
     "./server": "./server.ts",
+    "./components": "./components/index.ts",
+    "./components/brand": {
+      "react-native": "./components/brand.ts",
+      "default": "./components/brand.web.ts"
+    },
+    "./components/haptics": {
+      "react-native": "./components/haptics.native.ts",
+      "default": "./components/haptics.web.ts"
+    },
+    "./components/xr": {
+      "react-native": "./components/xr/index.native.ts",
+      "default": "./components/xr/index.web.ts"
+    },
+    "./components/icons": {
+      "react-native": "./components/icons.native.tsx",
+      "default": "./components/icons.web.ts"
+    },
+    "./components/email-canvas": "./components/email-canvas.tsx",
     "./features/*": "./features/*",
     "./telemetry": "./core/telemetry.ts",
     "./telemetry/mask": "./core/telemetry-mask.ts",
@@ -20,7 +38,7 @@
   "scripts": {
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test 'core/**/*.test.ts' 'features/**/*.test.ts' 'providers/**/*.test.ts' && node --test --conditions=react-server 'core/**/*.server-test.ts' 'features/**/*.server-test.ts'",
+    "test": "node --test 'core/**/*.test.ts' 'features/**/*.test.ts' 'providers/**/*.test.ts' 'components/**/*.test.ts' && node --test --conditions=react-server 'core/**/*.server-test.ts' 'features/**/*.server-test.ts'",
     "test:forge": "tsx --test features/tutor/forge-board-binding.integration.ts features/tutor/forge-pen-connection.integration.ts"
   },
   "dependencies": {
@@ -35,13 +53,29 @@
     "@acme/ui": "workspace:*",
     "@acme/voice": "workspace:*",
     "@anthropic-ai/sdk": "catalog:",
+    "@cortex-js/compute-engine": "0.230.4",
+    "@expo/ui": "catalog:",
     "@gsap/react": "catalog:",
     "@huggingface/transformers": "4.3.2",
+    "@legendapp/list": "catalog:",
+    "@legendapp/motion": "catalog:",
+    "@nandorojo/galeria": "3.1.0",
+    "@nitro-forge/bluetooth-v1": "file:../../vendors/nitro-forge-bluetooth-v1-0.1.0-moyo.15.tgz",
+    "@nitro-forge/board": "0.1.0-moyo.1",
+    "@nitro-forge/icons": "0.1.0-moyo.1",
+    "@nitro-forge/pen-connect": "file:../../vendors/nitro-forge-pen-connect-0.1.0-moyo.10.tgz",
+    "@nyc-tron/core": "catalog:",
+    "@nyc-tron/ui": "catalog:",
+    "@quickdrawjs/core": "catalog:",
+    "@quickdrawjs/react": "catalog:",
+    "@quickdrawjs/react-native": "catalog:",
     "@reactvision/react-viro": "3.0.0-moyo.4",
     "@shopify/react-native-skia": "catalog:",
+    "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
     "@viro-external/core": "0.1.0",
     "@viro-external/media": "0.1.0",
     "@viro-external/meta-layout": "0.1.0",
@@ -51,27 +85,34 @@
     "@xmldom/xmldom": "0.9.12",
     "date-fns": "catalog:",
     "expo-document-picker": "catalog:",
-    "expo-file-system": "58.0.14",
+    "expo-drag-drop-content-view": "catalog:",
+    "expo-file-system": "58.0.18",
     "expo-image-manipulator": "catalog:",
     "expo-image-picker": "catalog:",
+    "expo-paste-input": "catalog:",
     "expo-print": "catalog:",
     "expo-sharing": "catalog:",
-    "fflate": "0.8.3",
+    "fflate": "0.8.4",
     "gsap": "catalog:",
     "lenis": "catalog:",
     "lucide-react": "catalog:",
     "lucide-react-native": "catalog:",
     "nitro-core": "catalog:",
     "pdfjs-dist": "6.5.438",
+    "pg": "catalog:",
     "qrcode": "catalog:",
+    "react-freeze": "catalog:",
     "react-native-audio-api": "catalog:",
     "react-native-enriched-html": "catalog:",
     "react-native-executorch": "catalog:",
     "react-native-gesture-handler": "catalog:",
+    "react-native-graph": "1.6.1",
+    "react-native-keyboard-controller": "catalog:",
     "react-native-mmkv": "catalog:",
     "react-native-nitro-fetch": "1.6.2",
     "react-native-nitro-image": "0.15.2-nitro-v1.0",
     "react-native-nitro-modules": "catalog:",
+    "react-native-pulsar": "catalog:",
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
     "react-native-skia-graphite-android": "catalog:",
@@ -79,6 +120,7 @@
     "react-native-skia-graphite-apple-macos": "catalog:",
     "react-native-svg": "catalog:",
     "react-native-vision-camera": "catalog:",
+    "react-native-webview": "catalog:",
     "react-native-worklets": "catalog:",
     "react-native-youtube-bridge": "catalog:",
     "server-only": "catalog:",
@@ -86,25 +128,32 @@
     "tesseract.js": "^7.0.0",
     "tus-js-client": "4.3.1",
     "yjs": "catalog:",
-    "zustand": "catalog:",
-    "@nitro-forge/board": "0.1.0-moyo.1",
-    "@nitro-forge/bluetooth-v1": "file:../../vendors/nitro-forge-bluetooth-v1-0.1.0-moyo.15.tgz",
-    "@nitro-forge/pen-connect": "file:../../vendors/nitro-forge-pen-connect-0.1.0-moyo.10.tgz",
-    "pg": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "zustand": "catalog:"
   },
   "devDependencies": {
     "@acme/config": "workspace:*",
+    "@storybook/react-vite": "catalog:",
+    "@types/pg": "catalog:",
     "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "eslint": "catalog:",
     "eslint-config-expo": "catalog:",
-    "typescript": "catalog:",
-    "tsx": "4.23.15",
-    "@types/pg": "catalog:"
+    "expo": "catalog:",
+    "expo-router": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "tsx": "4.23.16",
+    "typescript": "catalog:"
   },
   "peerDependencies": {
+    "expo-router": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-router": {
+      "optional": true
+    }
   }
 }

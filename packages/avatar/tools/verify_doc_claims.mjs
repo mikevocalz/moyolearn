@@ -45,12 +45,12 @@ if (!docPath) {
 }
 if (!existsSync(docPath)) {
   // The package script points at `../../docs/pack/…`, which resolves from the
-  // package directory (where pnpm runs scripts) and NOT from the repo root.
+  // package directory (where `bun run` runs scripts) and NOT from the repo root.
   // Saying so beats an ENOENT stack trace.
   process.stderr.write(
     `cannot read ${docPath}\n` +
       '  (the package script resolves this relative to packages/avatar/, which is\n' +
-      '   where pnpm runs it — run it from there, or pass an absolute path)\n'
+      '   where `bun run` runs it — run it from there, or pass an absolute path)\n'
   );
   process.exit(2);
 }

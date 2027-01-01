@@ -1,7 +1,7 @@
 // The day/week schedule with pressable events.
 // SOT-KEYWORDS: schedule calendar day week grid events pressable booking stories S1
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Text, View } from '@acme/ui/tw';
+import { Span, View } from '@acme/ui/html';
 import { DEMO_DAY, DEMO_NOW } from './fixtures';
 import { Schedule } from './Schedule';
 import { ScheduleGrid } from './ScheduleGrid';
@@ -49,9 +49,9 @@ export const GridOnly: Story = {
     const selected = useScheduleStore((s) => s.selectedEventId);
     return (
       <View className="gap-stack bg-surface p-inset">
-        <Text className="font-mono text-caption text-text-muted">
+        <Span className="font-mono text-caption text-text-muted">
           selectedEventId: {selected ?? '(none)'} — press an event to change it
-        </Text>
+        </Span>
         <View className="h-[460px] overflow-hidden border-2 border-border">
           <ScheduleGrid day={DEMO_DAY} now={DEMO_NOW} />
         </View>

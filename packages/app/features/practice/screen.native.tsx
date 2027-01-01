@@ -3,8 +3,7 @@
 // SOT: docs/pack/04-screen-briefs.md §S10
 // SOT-KEYWORDS: practice screen feature native
 
-import { ScrollView, View } from '@acme/ui/tw';
-import { Container } from '@acme/ui';
+import { ScrollView, View, Container } from '@acme/ui/html';
 import { PracticeContent } from './practice-content';
 
 export function PracticeScreen() {

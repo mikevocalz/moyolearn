@@ -8,7 +8,7 @@
 // session simply renders as locked. One run here distinguishes "the tutor is
 // broken" from "the tutor cannot see its key".
 //
-// Run: pnpm --filter web tutor:verify
+// Run: bun run --filter web tutor:verify
 // SOT: docs/pack/18-tutor-ai-stack.md §1 · packages/app/features/tutor/tutor-model.ts
 // SOT-KEYWORDS: tutor verify claude anthropic key model stream check
 import nextEnv from '@next/env';

@@ -1,6 +1,6 @@
 'use client';
 import { create } from 'zustand';
-import type { VoiceRecording } from '@acme/ui';
+import type { VoiceRecording } from '../../components';
 
 /*
   The recorder's own type, not a narrower copy of it.

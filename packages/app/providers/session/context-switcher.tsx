@@ -4,9 +4,8 @@
 // SOT: docs/pack/04-screen-briefs.md §S15
 // SOT-KEYWORDS: context switcher membership hat org role active context multi-role
 
-import { Check } from '@acme/ui/icons';
-import { Text } from '@acme/ui';
-import { Pressable, View } from '@acme/ui/tw';
+import { Check } from '@acme/app/components/icons';
+import { Text, Pressable, View } from '@acme/ui/html';
 import { useSessionStore } from './store';
 import { setLastShellRole } from './last-shell';
 import type { ActiveContextKind, Membership } from './types';

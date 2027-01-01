@@ -14,7 +14,7 @@
 // already holds, and the system may reclaim it. If it is gone, the upload
 // retries against a missing file and fails — which is the same outcome a photo
 // has, and better than growing a directory the child cannot see or empty.
-// SOT: packages/app/features/media/transport.native.ts · packages/ui/whiteboard.types.ts
+// SOT: packages/app/features/media/transport.native.ts · packages/app/components/whiteboard.types.ts
 // SOT-KEYWORDS: whiteboard board png data url file cache attachment tutor native
 
 import { Directory, File, Paths } from 'expo-file-system';

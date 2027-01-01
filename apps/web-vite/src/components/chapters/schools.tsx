@@ -34,8 +34,17 @@
  * SOT-KEYWORDS: site chapter schools tutoring business operations cloud crm
  *               scheduling payroll org admin lti roadmap wall duotone web-vite
  */
-import { Container, Heading, Text } from '@acme/ui/typography';
-import { Link, List, ListItem, Paragraph, Section, View } from '@acme/ui/primitives';
+import {
+  Container,
+  Heading,
+  Text,
+  Link,
+  List,
+  ListItem,
+  Paragraph,
+  Section,
+  View,
+} from '@acme/ui/html';
 import { useMotionScene } from '@/motion';
 import type { MotionScene } from '@/motion';
 import { Photo } from '@/components/photo';

@@ -7,7 +7,7 @@ import {
   type TutorMessage,
   TutorStageState,
   type TutorPresencePreference,
-} from '@acme/ui';
+} from '../../components';
 import { streamFetch } from './stream-fetch';
 import { fetchSession, postMessage } from './session.client.ts';
 import { resumedProblem } from './resume-problem.ts';

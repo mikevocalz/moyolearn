@@ -25,23 +25,18 @@
 // SOT: design/screens/teacher/teacher.assign/contract.md · packages/app/features/classes/classes-content.tsx
 // SOT-KEYWORDS: assign screen teacher tracking list assignments status filter due create empty offline
 import { useRouter } from 'solito/navigation';
-import {
-  Badge,
-  Banner,
-  Button,
-  EmptyState,
-  FilterBar,
-  Heading,
-  List,
-  ListItem,
-  LoadingSkeleton,
-  Menu,
-  ReadFailure,
-  SegmentedControl,
-  Text,
-} from '@acme/ui';
-import { GraduationCap, ListChecks } from '@acme/ui/icons';
-import { View } from '@acme/ui/primitives';
+import { ReadFailure, skeletonPulse, buttonLook, emptyStateIconTile, badgeLook, statusGlyph } from '../../components';
+import { Banner } from '@nyc-tron/ui/components/feedback/Banner';
+import { LoadingSkeleton } from '@nyc-tron/ui/components/feedback/LoadingSkeleton';
+import { Button } from '@nyc-tron/ui/components/Button';
+import { EmptyState } from '@nyc-tron/ui/components/feedback/EmptyState';
+import { FilterBar } from '@nyc-tron/ui/components/data/FilterBar';
+import { SegmentedControl } from '@nyc-tron/ui/components/SegmentedControl';
+import { MenuButton } from '@nyc-tron/ui/components/shell/MenuButton';
+import { List, ListItem } from '@nyc-tron/ui/components/List';
+import { Badge } from '@nyc-tron/ui/components/feedback/Badge';
+import { Heading, Text, View } from '@acme/ui/html';
+import { GraduationCap, ListChecks, WifiOff } from '@acme/app/components/icons';
 import { classesRootPath } from '../classes/classes-paths';
 import { useTeacherClasses } from '../classes/use-classes.ts';
 import { STATUS_BADGE, dueLabel } from './assign-copy.ts';
@@ -112,14 +107,15 @@ export function AssignScreen() {
           lives on the form and detail; each fails visibly there. */}
       {staleSomewhere ? (
         <Banner
-          tone="offline"
+          tone="neutral"
+          icon={<WifiOff size={18} className={statusGlyph.offline} />}
           title="Out of sync"
           description="Showing the last saved list — it may be stale until you reconnect."
         />
       ) : null}
 
       {loading || classesLoading ? (
-        <LoadingSkeleton count={3} />
+        <LoadingSkeleton className={skeletonPulse} count={3} />
       ) : coldFailure ? (
         /*
           Error before empty: "you have assigned nothing" and "we could not
@@ -137,8 +133,8 @@ export function AssignScreen() {
           }}
           action={
             <Button
+              {...buttonLook({ variant: 'ghost' })}
               title="Go to Classes"
-              variant="ghost"
               onPress={() => {
                 router.push(classesRootPath());
               }}
@@ -149,13 +145,13 @@ export function AssignScreen() {
         /* Contract no_data path, class half: a routed exit, never a dead end —
            the create form cannot be offered honestly with nothing to assign to. */
         <EmptyState
-          icon={<GraduationCap size={28} className="text-text-muted" />}
+          illustration={<View aria-hidden className={emptyStateIconTile}>{<GraduationCap size={28} className="text-text-muted" />}</View>}
           title="Set up a class first"
           description="Assignments go to a class. Create one, and students join it with its class code."
           action={
             <Button
+              {...buttonLook({ variant: 'primary' })}
               title="Go to Classes"
-              variant="primary"
               onPress={() => {
                 router.push(classesRootPath());
               }}
@@ -165,9 +161,8 @@ export function AssignScreen() {
       ) : (
         <>
           <Button
+            {...buttonLook({ variant: 'primary', className: 'self-start' })}
             title="Create an assignment"
-            variant="primary"
-            className="self-start"
             onPress={() => {
               router.push(newAssignmentPath());
             }}
@@ -177,7 +172,7 @@ export function AssignScreen() {
               over an empty list it is noise (the FilterBar zero-badge law). */}
           {assignments.length > 0 || activeFilters > 0 ? (
             <FilterBar
-              activeCount={activeFilters}
+              count={activeFilters}
               onClearAll={() => {
                 setStatusFilter('all');
                 setClassFilter(null);
@@ -206,20 +201,20 @@ export function AssignScreen() {
                   }}
                 />
               ) : classes.length > 3 ? (
-                <Menu
-                  title="Class"
-                  actions={[
+                <MenuButton
+                  label="Class"
+                  items={[
                     // The current choice stays listed but inert (the leads
                     // stage-menu rule): removing it would shuffle the list
                     // under the cursor every time the value changed.
-                    { id: '', title: 'All classes', disabled: classFilter === null },
+                    { id: '', label: 'All classes', disabled: classFilter === null },
                     ...classes.map((klass) => ({
                       id: klass.id,
-                      title: klass.name,
+                      label: klass.name,
                       disabled: classFilter === klass.id,
                     })),
                   ]}
-                  onAction={(id) => {
+                  onSelect={(id) => {
                     setClassFilter(id === '' ? null : id);
                   }}
                 >
@@ -237,7 +232,7 @@ export function AssignScreen() {
                       ▾
                     </Text>
                   </View>
-                </Menu>
+                </MenuButton>
               ) : null}
             </FilterBar>
           ) : null}
@@ -246,13 +241,13 @@ export function AssignScreen() {
             assignments.length === 0 ? (
               /* Contract no_data path, assignment half: create is one tap away. */
               <EmptyState
-                icon={<ListChecks size={28} className="text-text-muted" />}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<ListChecks size={28} className="text-text-muted" />}</View>}
                 title="No assignments yet"
                 description="Create one — it stays a draft until you publish it to a class."
                 action={
                   <Button
+                    {...buttonLook({ variant: 'outline' })}
                     title="Create an assignment"
-                    variant="outline"
                     onPress={() => {
                       router.push(newAssignmentPath());
                     }}
@@ -261,7 +256,7 @@ export function AssignScreen() {
               />
             ) : (
               <EmptyState
-                icon={<ListChecks size={28} className="text-text-muted" />}
+                illustration={<View aria-hidden className={emptyStateIconTile}>{<ListChecks size={28} className="text-text-muted" />}</View>}
                 title="Nothing matches these filters"
                 description="Clear them to see everything you’ve assigned."
               />
@@ -289,8 +284,8 @@ export function AssignScreen() {
                   }`}
                   trailing={
                     <Badge
+                      {...badgeLook(STATUS_BADGE[assignment.status].tone)}
                       label={STATUS_BADGE[assignment.status].label}
-                      tone={STATUS_BADGE[assignment.status].tone}
                     />
                   }
                 >

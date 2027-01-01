@@ -22,6 +22,8 @@ const nativePanels = process.env.MOYO_NATIVE_PANELS === '1';
 module.exports = {
   dependencies: {
     'react-native-executorch': visionOS ? { platforms: { ios: null } } : {},
+    // ExecuTorch 1.0's own downloader; only ExecuTorch needs it, so it follows it.
+    'react-native-blob-util': visionOS ? { platforms: { ios: null } } : {},
     'react-native-keyboard-controller': visionOS ? { platforms: { ios: null } } : {},
     'react-native-pulsar': visionOS ? { platforms: { ios: null } } : {},
     'react-native-webgpu': visionOS ? { platforms: { ios: null } } : {},

@@ -5,4 +5,6 @@
 @source './app/**/*.{ts,tsx}';
 @source './components/**/*.{ts,tsx}';
 @source '../../packages/ui';
+@source '../../node_modules/@nyc-tron/ui/dist';
 @source '../../packages/app/features';
+@source '../../packages/app/components';
